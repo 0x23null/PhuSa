@@ -473,7 +473,7 @@ body {
   height: 64px;
   background: #35251D;
   border-radius: 9999px;
-  padding: 0 6px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -496,9 +496,10 @@ body {
 .nav-tab-btn {
   position: relative;
   z-index: 2;
-  flex: 1 1 0%;
+  flex: 0 0 48px;
+  width: 48px;
   height: 48px;
-  padding: 0 4px;
+  padding: 0;
   border-radius: 9999px;
   border: none;
   background: transparent;
@@ -535,7 +536,7 @@ body {
   position: relative;
   z-index: 4;
   flex-shrink: 0;
-  padding: 0 4px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
