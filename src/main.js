@@ -1077,7 +1077,7 @@ function navigate(screenId, search = '', options = {}) {
 
 function resolveDefaultLanding() {
   try {
-    const onboarded = localStorage.getItem('phusa_demo_onboarded') === '1';
+    const onboarded = localStorage.getItem('phusa_demo_onboarded_v2') === '1';
     if (!onboarded) return 'onboarding';
     return localStorage.getItem('phusa_demo_signed_in') === '1' ? 'home-d5' : 'auth';
   } catch {
