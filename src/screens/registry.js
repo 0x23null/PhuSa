@@ -432,8 +432,8 @@ export const SCREENS = {
               <path d="M28 190C70 164 118 198 164 176C194 162 218 176 232 190C234 220 186 236 130 236C74 236 28 218 28 190Z" fill="#D49A73" fill-opacity="0.38"/>
 
               <!-- User prompt bubble layer -->
-              <rect x="74" y="42" width="150" height="40" rx="18" fill="#35251D"/>
-              <text x="90" y="66" fill="#F8F5EF" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Phòng đang đông không?</text>
+              <rect x="58" y="42" width="176" height="40" rx="18" fill="#35251D"/>
+              <text x="146" y="66" text-anchor="middle" fill="#F8F5EF" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Phòng đang đông không?</text>
 
               <!-- Layered Assistant Occupancy Card -->
               <rect x="34" y="96" width="192" height="106" rx="20" fill="#F8F5EF" stroke="#D8CFC4" stroke-width="1.5"/>
