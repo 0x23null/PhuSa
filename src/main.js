@@ -259,7 +259,7 @@ function buildAppShell() {
   root.innerHTML = `
     <div class="phusa-stage">
       <!-- Desktop Screen Index Panel -->
-      <aside id="phusa-index" class="phusa-index" aria-label="Danh mục màn hình trình diễn">
+      <aside id="phusa-index" class="phusa-index is-collapsed" aria-label="Danh mục màn hình trình diễn">
         <div class="shrink-0 p-4 border-b border-light-outline flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -314,7 +314,6 @@ function buildAppShell() {
         <button
           type="button"
           id="reopen-index-btn"
-          hidden
           title="Mở danh mục màn hình"
           class="index-reopen-btn absolute top-4 left-4 z-30 h-10 px-3.5 rounded-full bg-light-surface border border-light-outline shadow-sm text-[13px] font-semibold text-light-on-surface inline-flex items-center gap-2 hover:bg-light-surface-container/60"
         >
