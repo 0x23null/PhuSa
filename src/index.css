@@ -446,7 +446,7 @@ body {
 }
 
 .global-workout-pill-wrap.has-bottom-nav {
-  bottom: 114px;
+  bottom: 120px;
 }
 
 .global-workout-pill-wrap.has-assistant-composer {
@@ -546,7 +546,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: -16px;
+  margin-top: -26px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -554,17 +554,17 @@ body {
 }
 
 .nav-center-circle {
-  width: 58px;
-  height: 58px;
+  width: 60px;
+  height: 60px;
   border-radius: 9999px;
   background: #D49A73;
-  border: none;
+  border: 3.5px solid #F8F5EF;
   color: #35251D;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 16px -4px rgba(53, 37, 29, 0.34);
-  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  box-shadow: 0 8px 18px -4px rgba(53, 37, 29, 0.36);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .nav-center-btn:hover .nav-center-circle {
@@ -574,7 +574,8 @@ body {
 .nav-center-btn.is-active .nav-center-circle {
   background: #F8F5EF;
   color: #35251D;
-  box-shadow: 0 6px 16px -4px rgba(53, 37, 29, 0.34);
+  border-color: #F8F5EF;
+  box-shadow: inset 0 0 0 2px #D49A73, 0 8px 18px -4px rgba(53, 37, 29, 0.36);
 }
 
 .nav-center-label {
