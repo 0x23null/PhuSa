@@ -799,6 +799,180 @@ body {
 }
 
 /* ============================================================
+   ATLAS-STYLE ISOLATED FLOATING PEBBLE NAV (A/B Variant A)
+   Keeps old capsule pill nav intact above as fallback (Variant B).
+   ============================================================ */
+.phusa-bottom-nav-wrap.is-atlas {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  transform: none;
+  padding: 28px 14px 18px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 245, 239, 0) 0%,
+    rgba(248, 245, 239, 0.72) 52%,
+    rgba(248, 245, 239, 0.96) 100%
+  );
+}
+
+.phusa-bottom-nav-wrap.is-atlas .phusa-bottom-nav {
+  display: none;
+}
+
+.phusa-bottom-nav-wrap:not(.is-atlas) .atlas-bottom-nav {
+  display: none;
+}
+
+.atlas-bottom-nav {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.atlas-tab-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+@media (max-width: 359px) {
+  .phusa-bottom-nav-wrap.is-atlas {
+    padding: 24px 10px 16px;
+  }
+
+  .atlas-tab-group {
+    gap: 6px;
+  }
+}
+
+.atlas-tab-btn {
+  position: relative;
+  flex: 0 0 auto;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: #35251D;
+  color: #F8F5EF;
+  box-shadow: 0 10px 24px rgba(53, 37, 29, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  will-change: width, background-color;
+}
+
+.atlas-tab-btn.is-active {
+  background: #D49A73;
+  color: #35251D;
+}
+
+.atlas-tab-btn .atlas-tab-inner {
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  padding-left: 14px;
+  padding-right: 14px;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.atlas-tab-btn .material-symbols-outlined {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.atlas-tab-btn.is-active .material-symbols-outlined {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.atlas-tab-btn .atlas-svg-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.atlas-tab-btn.is-active .bar-fill {
+  fill: currentColor;
+}
+
+.atlas-tab-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.atlas-ask-btn {
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  margin-left: auto;
+  padding: 0;
+  border-radius: 9999px;
+  background: #35251D;
+  border: 2.5px solid #D49A73;
+  box-shadow: 0 14px 28px rgba(53, 37, 29, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  position: relative;
+  z-index: 4;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
+}
+
+.atlas-ask-btn:hover {
+  background: #443025;
+}
+
+.atlas-ask-btn:active {
+  transform: scale(0.98);
+}
+
+.ask-ripple-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 85;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ask-ripple-disc {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at center, #D49A73 0%, #C68A62 68%, #986446 100%);
+  will-change: transform, opacity;
+}
+
+/* ============================================================
    SIGNATURE SEDIMENT FLUID REVEAL OVERLAY
    ============================================================ */
 .sediment-reveal-overlay {

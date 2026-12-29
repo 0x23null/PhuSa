@@ -6,6 +6,9 @@ import {
   animateBars,
   updateBottomNavPill,
   bindCenterAssistantPress,
+  updateAtlasNav,
+  bindAtlasMascot,
+  playAskRipple,
   bindActiveWorkoutDropdown,
   bindGsapSheets,
   bindQrTicketAnimation,
@@ -51,6 +54,69 @@ let activeCleanups = [];
 let isFirstRender = true;
 let minimizedWorkout = null;
 let workoutPillInterval = null;
+let mascotController = { setState: () => {}, dispose: () => {} };
+
+function resolveInitialNavVariant() {
+  try {
+    const searchParam = new URLSearchParams(window.location.search).get('nav');
+    const hashQuery = window.location.hash.includes('?') ? window.location.hash.split('?')[1] : '';
+    const hashParam = new URLSearchParams(hashQuery).get('nav');
+    const param = searchParam || hashParam;
+    if (param === 'pill' || param === 'atlas') {
+      localStorage.setItem('phusa_nav_variant', param);
+      return param;
+    }
+    const saved = localStorage.getItem('phusa_nav_variant');
+    if (saved === 'pill' || saved === 'atlas') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'atlas';
+}
+
+let navVariant = resolveInitialNavVariant();
+
+function syncNavVariantUI() {
+  const navWrap = document.getElementById('persistent-bottom-nav');
+  const atlasBtn = document.getElementById('nav-variant-atlas');
+  const pillBtn = document.getElementById('nav-variant-pill');
+  const isAtlas = navVariant === 'atlas';
+
+  if (navWrap) {
+    navWrap.classList.toggle('is-atlas', isAtlas);
+    navWrap.classList.toggle('is-pill', !isAtlas);
+  }
+  if (atlasBtn && pillBtn) {
+    atlasBtn.className = isAtlas
+      ? 'min-h-[28px] rounded-full text-[11px] font-semibold bg-light-surface-dark text-light-on-surface-dark transition-colors'
+      : 'min-h-[28px] rounded-full text-[11px] font-medium text-light-on-surface-muted hover:text-light-on-surface transition-colors';
+    pillBtn.className = !isAtlas
+      ? 'min-h-[28px] rounded-full text-[11px] font-semibold bg-light-surface-dark text-light-on-surface-dark transition-colors'
+      : 'min-h-[28px] rounded-full text-[11px] font-medium text-light-on-surface-muted hover:text-light-on-surface transition-colors';
+  }
+}
+
+function setNavVariant(next) {
+  if (next !== 'atlas' && next !== 'pill') return;
+  navVariant = next;
+  try {
+    localStorage.setItem('phusa_nav_variant', next);
+  } catch {
+    // ignore storage errors
+  }
+  syncNavVariantUI();
+  const meta = SCREENS[currentScreenId];
+  const navWrap = document.getElementById('persistent-bottom-nav');
+  if (meta && meta.hasNav && navWrap) {
+    requestAnimationFrame(() => {
+      if (navVariant === 'atlas') {
+        updateAtlasNav(navWrap.querySelector('#atlas-bottom-nav'), meta.navTab, true);
+      } else {
+        updateBottomNavPill(navWrap.querySelector('.phusa-bottom-nav'), meta.navTab, true);
+      }
+    });
+  }
+}
 
 function formatElapsed(sec) {
   const safe = Math.max(0, Math.floor(sec || 0));
@@ -219,6 +285,12 @@ function buildAppShell() {
             <button type="button" id="mode-btn-member" class="min-h-[34px] rounded-full text-[12px] font-semibold bg-light-surface-dark text-light-on-surface-dark transition-colors">Ứng dụng</button>
             <button type="button" id="mode-btn-admin" class="min-h-[34px] rounded-full text-[12px] font-medium text-light-on-surface-muted hover:text-light-on-surface transition-colors">Quản trị Web</button>
           </div>
+
+          <!-- A/B Nav Variant Switcher -->
+          <div class="grid grid-cols-2 gap-1 p-0.5 rounded-full bg-light-surface-container/40 border border-light-outline/80" aria-label="Biến thể thanh điều hướng">
+            <button type="button" id="nav-variant-atlas" class="min-h-[28px] rounded-full text-[11px] font-semibold bg-light-surface-dark text-light-on-surface-dark transition-colors">Nav A · Nổi</button>
+            <button type="button" id="nav-variant-pill" class="min-h-[28px] rounded-full text-[11px] font-medium text-light-on-surface-muted hover:text-light-on-surface transition-colors">Nav B · Viên nang</button>
+          </div>
         </div>
 
         <div class="phusa-index-scroll p-3 flex flex-col gap-3">
@@ -319,8 +391,62 @@ function buildAppShell() {
               </button>
             </div>
 
-            <!-- Persistent 5-Position Floating Capsule Navigation -->
+            <!-- Persistent Bottom Navigation (Variant A: Atlas Floating Pebbles | Variant B: Capsule Pill Fallback) -->
             <div id="persistent-bottom-nav" class="phusa-bottom-nav-wrap" hidden>
+              <!-- Variant A: Atlas-style Isolated Floating Pebbles + Far-Right Ask! Dumbbell Mascot -->
+              <div id="atlas-bottom-nav" class="atlas-bottom-nav" role="navigation" aria-label="Điều hướng chính">
+                <div class="atlas-tab-group" role="tablist" aria-label="Chuyển màn hình">
+                  <button type="button" data-atlas-tab="home-d5" class="atlas-tab-btn" aria-label="Trang chủ" title="Trang chủ">
+                    <span class="atlas-tab-inner">
+                      <span class="material-symbols-outlined" aria-hidden="true">home</span>
+                      <span class="atlas-tab-label">Trang chủ</span>
+                    </span>
+                  </button>
+                  <button type="button" data-atlas-tab="workout-tab" class="atlas-tab-btn" aria-label="Tập luyện" title="Tập luyện">
+                    <span class="atlas-tab-inner">
+                      <span class="material-symbols-outlined" aria-hidden="true">fitness_center</span>
+                      <span class="atlas-tab-label">Tập luyện</span>
+                    </span>
+                  </button>
+                  <button type="button" data-atlas-tab="progress-tab" class="atlas-tab-btn" aria-label="Tiến độ" title="Tiến độ">
+                    <span class="atlas-tab-inner">
+                      <span class="atlas-svg-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" class="w-[20px] h-[20px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                          <rect class="bar-fill" x="3.5" y="13.5" width="4" height="7" rx="1.6"/>
+                          <rect class="bar-fill" x="10" y="9" width="4" height="11.5" rx="1.6"/>
+                          <rect class="bar-fill" x="16.5" y="4" width="4" height="16.5" rx="1.6"/>
+                        </svg>
+                      </span>
+                      <span class="atlas-tab-label">Tiến độ</span>
+                    </span>
+                  </button>
+                  <button type="button" data-atlas-tab="profile-tab" class="atlas-tab-btn" aria-label="Cá nhân" title="Cá nhân">
+                    <span class="atlas-tab-inner">
+                      <span class="material-symbols-outlined" aria-hidden="true">person</span>
+                      <span class="atlas-tab-label">Cá nhân</span>
+                    </span>
+                  </button>
+                </div>
+
+                <button type="button" id="atlas-ask-btn" class="atlas-ask-btn" aria-label="Hỏi trợ lý Phù Sa (Ask!)" title="Ask!">
+                  <svg viewBox="0 0 44 44" class="w-[42px] h-[42px]" aria-hidden="true">
+                    <g class="mascot-body">
+                      <rect x="4" y="13" width="6.5" height="18" rx="3" fill="#D49A73"/>
+                      <rect x="10.5" y="15.5" width="4.5" height="13" rx="2" fill="#986446"/>
+                      <rect x="33.5" y="13" width="6.5" height="18" rx="3" fill="#D49A73"/>
+                      <rect x="29" y="15.5" width="4.5" height="13" rx="2" fill="#986446"/>
+                      <rect x="14.5" y="15.8" width="15" height="12.4" rx="4.5" fill="#E9D8C5"/>
+                      <g class="mascot-eyes">
+                        <circle cx="19.3" cy="20.4" r="1.45" fill="#35251D"/>
+                        <circle cx="24.7" cy="20.4" r="1.45" fill="#35251D"/>
+                      </g>
+                      <path class="mascot-mouth" d="M19.5 24.4 Q22 26.2 24.5 24.4" fill="none" stroke="#35251D" stroke-width="1.5" stroke-linecap="round"/>
+                    </g>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Variant B (Fallback): Classic Deep Earth Capsule Pill Nav -->
               <nav aria-label="Điều hướng chính" class="phusa-bottom-nav">
                 <div class="nav-sliding-pill" aria-hidden="true"></div>
                 <button type="button" data-tab="home-d5" class="nav-tab-btn" aria-label="Trang chủ" title="Trang chủ">
@@ -464,8 +590,14 @@ function buildAppShell() {
     reopenBtn.hidden = true;
   });
 
-  // Wire Persistent Bottom Nav
+  // Wire A/B nav variant switchers
+  document.getElementById('nav-variant-atlas')?.addEventListener('click', () => setNavVariant('atlas'));
+  document.getElementById('nav-variant-pill')?.addEventListener('click', () => setNavVariant('pill'));
+
+  // Wire Persistent Bottom Nav (both Variant A Atlas & Variant B Pill)
   const navWrap = document.getElementById('persistent-bottom-nav');
+  syncNavVariantUI();
+
   navWrap.querySelectorAll('[data-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetTab = btn.dataset.tab;
@@ -477,6 +609,27 @@ function buildAppShell() {
     });
   });
   bindCenterAssistantPress(navWrap.querySelector('.nav-center-btn'));
+
+  navWrap.querySelectorAll('[data-atlas-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetTab = btn.dataset.atlasTab;
+      if (targetTab && targetTab !== currentScreenId) {
+        navigate(targetTab, '', { navType: 'tab' });
+      }
+    });
+  });
+
+  const atlasAskBtn = document.getElementById('atlas-ask-btn');
+  mascotController = bindAtlasMascot(atlasAskBtn);
+  if (atlasAskBtn) {
+    atlasAskBtn.addEventListener('click', () => {
+      const deviceScreen = document.getElementById('device-screen');
+      mascotController.setState('thinking');
+      playAskRipple(deviceScreen, atlasAskBtn, () => {
+        navigate('assistant-hub', '', { navType: 'forward' });
+      });
+    });
+  }
 
   // Wire persistent mini-workout pill -> smoothly expand back into Active Workout
   const pillWrap = document.getElementById('global-workout-pill');
@@ -524,11 +677,15 @@ function buildAppShell() {
     noticeEl.addEventListener('click', () => dismissMobileAdminNotice());
   }
 
-  // Recalculate bottom nav pill on resize
+  // Recalculate bottom nav layout on resize
   window.addEventListener('resize', () => {
     const meta = SCREENS[currentScreenId];
     if (meta && meta.hasNav) {
-      updateBottomNavPill(navWrap.querySelector('.phusa-bottom-nav'), meta.navTab, true);
+      if (navVariant === 'atlas') {
+        updateAtlasNav(navWrap.querySelector('#atlas-bottom-nav'), meta.navTab, true);
+      } else {
+        updateBottomNavPill(navWrap.querySelector('.phusa-bottom-nav'), meta.navTab, true);
+      }
     }
   });
 }
@@ -653,14 +810,15 @@ function syncChromeUI(screen) {
   // Show/hide persistent floating bottom nav
   const wasHidden = navWrap.hidden;
   navWrap.hidden = !screen.hasNav;
+  syncNavVariantUI();
   gsap.set(navWrap, { clearProps: 'transform,opacity' });
   if (screen.hasNav) {
     requestAnimationFrame(() => {
-      updateBottomNavPill(
-        navWrap.querySelector('.phusa-bottom-nav'),
-        screen.navTab,
-        wasHidden
-      );
+      if (navVariant === 'atlas') {
+        updateAtlasNav(navWrap.querySelector('#atlas-bottom-nav'), screen.navTab, wasHidden);
+      } else {
+        updateBottomNavPill(navWrap.querySelector('.phusa-bottom-nav'), screen.navTab, wasHidden);
+      }
     });
   }
 
@@ -796,6 +954,15 @@ function wireScreenPolishHooks(screen, viewport) {
     }
   }
 
+  // Sync Atlas dumbbell mascot mood based on screen context
+  if (screen.id === 'home-d5') {
+    mascotController.setState('crowded');
+  } else if (screen.id === 'progress-tab') {
+    mascotController.setState('success');
+  } else {
+    mascotController.setState('idle');
+  }
+
   // Home D5: interactive occupancy hour bars synced to Stitch copy
   if (screen.id === 'home-d5') {
     const barsWrap = viewport.querySelector('#occ-bars');
@@ -833,6 +1000,7 @@ function wireScreenPolishHooks(screen, viewport) {
             detailEl.textContent = `${hour} · ${count} lượt · ${note}`;
             gsap.fromTo(detailEl, { opacity: 0.4, y: 3 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out' });
           }
+          mascotController.setState(hour === '18:00' ? 'crowded' : 'idle');
         });
       });
     }

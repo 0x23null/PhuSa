@@ -292,6 +292,278 @@ export function bindCenterAssistantPress(centerBtn) {
 }
 
 /**
+ * Atlas-style isolated floating pebble nav morph (Variant A):
+ * - Inactive tabs: 48px Deep Earth circles, Warm Ivory icon only
+ * - Active tab: expands to Natural Clay pill with Deep Earth icon + Vietnamese label
+ * - Synchronized 500ms power3.inOut width morph; label fades/slides in at 150ms
+ * - Ask! button anchored at right edge never moves or resizes during morphs
+ */
+export function updateAtlasNav(atlasEl, activeTabId, immediate = false) {
+  if (!atlasEl) return;
+  const buttons = [...atlasEl.querySelectorAll('.atlas-tab-btn')];
+  if (!buttons.length) return;
+
+  const isMobileTight = window.innerWidth < 360;
+  const gap = isMobileTight ? 6 : 8;
+  const sidePad = isMobileTight ? 10 : 14;
+  const availWidth = Math.max(260, atlasEl.getBoundingClientRect().width || (window.innerWidth - sidePad * 2));
+  const askSpace = 58 + 10; // Ask! button + breathing gap
+  const inactiveSpace = 48 * 3 + gap * 3;
+  const maxActiveWidth = Math.max(104, Math.floor(availWidth - askSpace - inactiveSpace));
+
+  const getExpandedWidth = (btn) => {
+    const label = btn.querySelector('.atlas-tab-label');
+    const textW = label ? Math.ceil(label.scrollWidth || label.getBoundingClientRect().width || 52) : 0;
+    // 14px left pad + 20px icon + 6px gap + label + 14px right pad
+    const desired = 14 + 20 + 6 + textW + 14;
+    return Math.min(maxActiveWidth, Math.max(106, desired));
+  };
+
+  if (immediate || isReducedMotion()) {
+    buttons.forEach((btn) => {
+      const active = btn.dataset.atlasTab === activeTabId;
+      const label = btn.querySelector('.atlas-tab-label');
+      gsap.killTweensOf(btn);
+      if (label) gsap.killTweensOf(label);
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-current', active ? 'page' : 'false');
+      gsap.set(btn, {
+        width: active ? getExpandedWidth(btn) : 48,
+        backgroundColor: active ? '#D49A73' : '#35251D',
+        color: active ? '#35251D' : '#F8F5EF',
+      });
+      if (label) {
+        gsap.set(label, { opacity: active ? 1 : 0, x: active ? 0 : -8 });
+      }
+    });
+    return;
+  }
+
+  const tl = gsap.timeline();
+
+  buttons.forEach((btn) => {
+    const active = btn.dataset.atlasTab === activeTabId;
+    const label = btn.querySelector('.atlas-tab-label');
+    gsap.killTweensOf(btn);
+    if (label) gsap.killTweensOf(label);
+
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-current', active ? 'page' : 'false');
+
+    if (active) {
+      const targetW = getExpandedWidth(btn);
+      tl.to(
+        btn,
+        {
+          width: targetW,
+          backgroundColor: '#D49A73',
+          color: '#35251D',
+          duration: 0.5,
+          ease: 'power3.inOut',
+        },
+        0
+      );
+      if (label) {
+        tl.fromTo(
+          label,
+          { opacity: 0, x: -8 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.24,
+            ease: 'power3.out',
+          },
+          0.15
+        );
+      }
+    } else {
+      if (label) {
+        tl.to(
+          label,
+          {
+            opacity: 0,
+            x: -6,
+            duration: 0.14,
+            ease: 'power2.in',
+          },
+          0
+        );
+      }
+      tl.to(
+        btn,
+        {
+          width: 48,
+          backgroundColor: '#35251D',
+          color: '#F8F5EF',
+          duration: 0.5,
+          ease: 'power3.inOut',
+        },
+        0
+      );
+    }
+  });
+}
+
+/**
+ * Anthropomorphized Phù Sa dumbbell mascot inside the far-right Ask! button:
+ * - Gentle breathing float (2-3px) and calm blinking every few seconds
+ * - States: 'idle', 'thinking' (eyes up + head tilt), 'success' (wider smile), 'crowded' (wide eyes)
+ * - Respects prefers-reduced-motion
+ */
+export function bindAtlasMascot(askBtn) {
+  if (!askBtn) {
+    return { setState: () => {}, dispose: () => {} };
+  }
+  const body = askBtn.querySelector('.mascot-body');
+  const eyes = askBtn.querySelector('.mascot-eyes');
+  const mouth = askBtn.querySelector('.mascot-mouth');
+
+  let currentState = 'idle';
+  let blinkTimer = null;
+  let breathTween = null;
+
+  const MOUTHS = {
+    idle: 'M19.5 24.4 Q22 26.2 24.5 24.4',
+    thinking: 'M19.8 25.0 Q22 24.8 24.2 25.0',
+    success: 'M18.2 23.8 Q22 27.6 25.8 23.8',
+    crowded: 'M20.4 25.2 Q22 23.8 23.6 25.2',
+  };
+
+  const scheduleBlink = () => {
+    if (blinkTimer) {
+      window.clearTimeout(blinkTimer);
+      blinkTimer = null;
+    }
+    if (isReducedMotion() || !eyes) return;
+    const delay = 3600 + Math.random() * 1600;
+    blinkTimer = window.setTimeout(() => {
+      if (currentState !== 'crowded' && eyes) {
+        gsap
+          .timeline()
+          .to(eyes, { scaleY: 0.12, duration: 0.075, transformOrigin: 'center center', ease: 'power1.in' })
+          .to(eyes, { scaleY: 1, duration: 0.1, transformOrigin: 'center center', ease: 'power1.out' });
+      }
+      scheduleBlink();
+    }, delay);
+  };
+
+  if (body && !isReducedMotion()) {
+    breathTween = gsap.to(body, {
+      y: -2.5,
+      duration: 2.1,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut',
+    });
+  }
+  scheduleBlink();
+
+  const setState = (state) => {
+    const next = MOUTHS[state] ? state : 'idle';
+    currentState = next;
+    if (mouth) mouth.setAttribute('d', MOUTHS[next]);
+
+    if (!body || !eyes) return;
+    gsap.killTweensOf(eyes);
+
+    if (isReducedMotion()) {
+      gsap.set(body, { rotation: next === 'thinking' ? -7 : next === 'success' ? 3 : 0 });
+      gsap.set(eyes, {
+        y: next === 'thinking' ? -1.4 : next === 'success' ? -0.5 : next === 'crowded' ? -0.3 : 0,
+        scale: next === 'crowded' ? 1.38 : next === 'success' ? 1.05 : 1,
+        scaleY: 1,
+      });
+      return;
+    }
+
+    gsap.to(body, {
+      rotation: next === 'thinking' ? -7 : next === 'success' ? 3 : 0,
+      transformOrigin: 'center center',
+      duration: 0.28,
+      ease: 'power3.out',
+    });
+    gsap.to(eyes, {
+      y: next === 'thinking' ? -1.4 : next === 'success' ? -0.5 : next === 'crowded' ? -0.3 : 0,
+      scale: next === 'crowded' ? 1.38 : next === 'success' ? 1.05 : 1,
+      scaleY: next === 'crowded' ? 1.38 : 1,
+      transformOrigin: 'center center',
+      duration: 0.24,
+      ease: 'power3.out',
+    });
+  };
+
+  const down = () => {
+    if (!isReducedMotion()) gsap.to(askBtn, { scale: 0.98, duration: 0.1, ease: 'power2.out' });
+  };
+  const up = () => {
+    if (!isReducedMotion()) gsap.to(askBtn, { scale: 1, duration: 0.18, ease: 'power2.out' });
+  };
+  askBtn.addEventListener('pointerdown', down);
+  askBtn.addEventListener('pointerup', up);
+  askBtn.addEventListener('pointerleave', up);
+
+  return {
+    setState,
+    dispose: () => {
+      if (blinkTimer) window.clearTimeout(blinkTimer);
+      if (breathTween) breathTween.kill();
+      askBtn.removeEventListener('pointerdown', down);
+      askBtn.removeEventListener('pointerup', up);
+      askBtn.removeEventListener('pointerleave', up);
+      if (body) gsap.killTweensOf(body);
+      if (eyes) gsap.killTweensOf(eyes);
+      gsap.killTweensOf(askBtn);
+    },
+  };
+}
+
+/**
+ * Expands a Natural Clay sediment ripple from the Ask! button across the screen,
+ * fires onMidpoint() so the Trợ lý screen rises in smoothly, then fades away.
+ */
+export function playAskRipple(deviceScreen, originBtn, onMidpoint) {
+  if (!deviceScreen || !originBtn || isReducedMotion()) {
+    onMidpoint();
+    return;
+  }
+
+  deviceScreen.querySelectorAll('.ask-ripple-overlay').forEach((el) => el.remove());
+
+  const hostRect = deviceScreen.getBoundingClientRect();
+  const btnRect = originBtn.getBoundingClientRect();
+  const cx = btnRect.left - hostRect.left + btnRect.width / 2;
+  const cy = btnRect.top - hostRect.top + btnRect.height / 2;
+
+  const maxDist = Math.hypot(
+    Math.max(cx, hostRect.width - cx),
+    Math.max(cy, hostRect.height - cy)
+  );
+  const targetScale = (maxDist * 2.15) / 58;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'ask-ripple-overlay';
+  const disc = document.createElement('div');
+  disc.className = 'ask-ripple-disc';
+  disc.style.left = `${cx - 29}px`;
+  disc.style.top = `${cy - 29}px`;
+  overlay.appendChild(disc);
+  deviceScreen.appendChild(overlay);
+
+  const tl = gsap.timeline({
+    onComplete: () => overlay.remove(),
+  });
+
+  tl.fromTo(
+    disc,
+    { scale: 0.15, opacity: 0.94, transformOrigin: 'center center' },
+    { scale: targetScale, opacity: 1, duration: 0.36, ease: 'power3.inOut' },
+    0
+  );
+  tl.call(() => onMidpoint(), [], 0.21);
+  tl.to(overlay, { opacity: 0, duration: 0.22, ease: 'power2.out' }, 0.3);
+}
+
+/**
  * Dedicated 60fps GSAP timeline for Active Workout minimize/expand & rest banner.
  * Minimizing smoothly slides #active-surface down and hands off to the persistent
  * floating mini-workout pill over the live app (no blank dock screen).
