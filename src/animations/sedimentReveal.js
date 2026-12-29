@@ -6,6 +6,22 @@ const REDUCED_MOTION = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
+ * Builds a sine-edged SVG fill path inside the 64×64 checkmark disc.
+ */
+function buildDiscWavePath(baseY, amp, phase) {
+  let d = `M 0 68 L 0 ${baseY.toFixed(2)}`;
+  const steps = 20;
+  for (let i = 1; i <= steps; i++) {
+    const u = i / steps;
+    const x = u * 64;
+    const y = baseY + Math.sin(u * Math.PI * 2.1 + phase) * amp;
+    d += ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
+  }
+  d += ' L 64 68 Z';
+  return d;
+}
+
+/**
  * Signature Alluvial Sediment Fluid Reveal (GSAP + Canvas 2D)
  * Used ONLY for payment success and QR check-in success.
  *
@@ -16,7 +32,7 @@ const REDUCED_MOTION = () =>
  *
  * Continuously redrawn multi-harmonic sine-wave top edge whose amplitude
  * peaks mid-journey and settles completely flat (~1.48s), followed by
- * staggered GSAP reveal of the success content.
+ * small-scale fluid Natural Clay fill rising inside the checkmark disc (< 600ms).
  */
 export function playSedimentReveal(hostContainer, options = {}) {
   const {
@@ -37,9 +53,16 @@ export function playSedimentReveal(hostContainer, options = {}) {
   overlay.innerHTML = `
     <canvas class="sediment-canvas" aria-hidden="true"></canvas>
     <div class="sediment-content">
-      <div data-sed-item class="w-16 h-16 rounded-full bg-sage-green/20 text-sage-green flex items-center justify-center">
-        <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path class="sed-check-path" d="M5 12.5l4.5 4.5L19 7.5"/>
+      <div data-sed-item class="w-16 h-16 flex items-center justify-center">
+        <svg viewBox="0 0 64 64" class="w-16 h-16" aria-hidden="true">
+          <defs>
+            <clipPath id="sed-disc-clip">
+              <circle cx="32" cy="32" r="30"/>
+            </clipPath>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="#503626" stroke="#D49A73" stroke-opacity="0.38" stroke-width="1.5"/>
+          <path class="sed-disc-wave" clip-path="url(#sed-disc-clip)" fill="#D49A73" d="M 0 68 L 64 68 Z"/>
+          <path class="sed-check-path" d="M21 33.5l7.5 7.5L44 25.5" fill="none" stroke="#35251D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
       <div data-sed-item class="flex flex-col gap-1.5">
@@ -57,6 +80,7 @@ export function playSedimentReveal(hostContainer, options = {}) {
 
   const ctaBtn = overlay.querySelector('[data-sed-cta]');
   const items = overlay.querySelectorAll('[data-sed-item]');
+  const discWave = overlay.querySelector('.sed-disc-wave');
   const checkPath = overlay.querySelector('.sed-check-path');
   const canvas = overlay.querySelector('.sediment-canvas');
   const ctx = canvas.getContext('2d');
@@ -74,10 +98,11 @@ export function playSedimentReveal(hostContainer, options = {}) {
     });
   });
 
-  // Reduced motion: calm short fade only
+  // Reduced motion: static solid clay checkmark disc + calm short fade
   if (REDUCED_MOTION()) {
     canvas.style.display = 'none';
     overlay.style.backgroundColor = '#35251D';
+    if (discWave) discWave.setAttribute('d', 'M 0 -4 L 64 -4 L 64 68 L 0 68 Z');
     gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: 'power2.out' });
     return () => overlay.remove();
   }
@@ -94,7 +119,7 @@ export function playSedimentReveal(hostContainer, options = {}) {
   // Initial hidden state for content
   gsap.set(items, { opacity: 0, y: 14 });
   if (checkPath) {
-    const len = checkPath.getTotalLength ? checkPath.getTotalLength() : 28;
+    const len = checkPath.getTotalLength ? checkPath.getTotalLength() : 32;
     gsap.set(checkPath, { strokeDasharray: len, strokeDashoffset: len });
   }
 
@@ -106,6 +131,7 @@ export function playSedimentReveal(hostContainer, options = {}) {
   ];
 
   const state = { t: 0 };
+  const discState = { p: 0 };
 
   function drawFrame() {
     ctx.clearRect(0, 0, W, H);
@@ -115,13 +141,8 @@ export function playSedimentReveal(hostContainer, options = {}) {
       const p = Math.max(0, Math.min(1, raw));
       if (p <= 0) continue;
 
-      // Smooth cubic ease per layer
       const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-
-      // Wave base Y rises from H + 32 to -28 so edges settle completely flat above top
       const baseY = H + 32 - eased * (H + 60);
-
-      // Amplitude peaks mid-journey and settles flat at 0
       const amp = layer.maxAmp * Math.sin(p * Math.PI);
       const drift = state.t * 4.8;
 
@@ -145,6 +166,15 @@ export function playSedimentReveal(hostContainer, options = {}) {
     }
   }
 
+  function drawDiscWave() {
+    if (!discWave) return;
+    const p = discState.p;
+    const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    const baseY = 66 - eased * 70;
+    const amp = 5.5 * Math.sin(p * Math.PI);
+    discWave.setAttribute('d', buildDiscWavePath(baseY, amp, p * 5.2));
+  }
+
   // Ensure exact wall-clock timing even on low-FPS software renderers
   gsap.ticker.lagSmoothing(0);
 
@@ -158,7 +188,7 @@ export function playSedimentReveal(hostContainer, options = {}) {
     onUpdate: drawFrame,
   });
 
-  // Stagger success content once Deep Earth settles over center (~1.08s)
+  // Stagger success content once Deep Earth settles over center (~1.02s)
   tl.to(
     items,
     {
@@ -169,18 +199,31 @@ export function playSedimentReveal(hostContainer, options = {}) {
       ease: 'power3.out',
       clearProps: 'transform,opacity',
     },
-    1.08
+    1.02
   );
 
+  // Small-scale fluid clay fill inside checkmark disc (0.46s < 600ms)
+  tl.to(
+    discState,
+    {
+      p: 1,
+      duration: 0.46,
+      ease: 'sine.inOut',
+      onUpdate: drawDiscWave,
+    },
+    1.02
+  );
+
+  // Checkmark draws across the settled flat clay fill
   if (checkPath) {
     tl.to(
       checkPath,
       {
         strokeDashoffset: 0,
-        duration: 0.32,
+        duration: 0.26,
         ease: 'power2.out',
       },
-      1.14
+      1.28
     );
   }
 

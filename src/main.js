@@ -9,9 +9,12 @@ import {
   bindActiveWorkoutDropdown,
   bindGsapSheets,
   bindQrTicketAnimation,
+  bindOnboardingMotion,
+  bindAuthWaveMotion,
   morphDeviceFrame,
 } from './animations/transitions.js';
 import { playSedimentReveal } from './animations/sedimentReveal.js';
+import { playAppOpenSplash } from './animations/splashReveal.js';
 
 // Map relative Stitch paths -> SPA screen IDs
 const DIR_TO_ID = Object.fromEntries(SCREEN_LIST.map((s) => [s.dir, s.id]));
@@ -196,7 +199,7 @@ function buildAppShell() {
               <div class="w-8 h-8 rounded-lg bg-light-surface-dark text-light-on-surface-dark flex items-center justify-center font-display text-[13px]">PS</div>
               <div class="flex flex-col">
                 <span class="font-display text-[16px] leading-tight text-light-on-surface">Phù Sa</span>
-                <span class="text-[11px] text-light-on-surface-muted tabular-nums">28 màn hình tương tác</span>
+                <span class="text-[11px] text-light-on-surface-muted tabular-nums">${SCREEN_LIST.length} màn hình tương tác</span>
               </div>
             </div>
             <button
@@ -224,6 +227,7 @@ function buildAppShell() {
         <div class="shrink-0 p-3 border-t border-light-outline bg-light-surface-container/25 flex flex-col gap-1.5">
           <span class="text-[11px] font-semibold text-light-on-surface-muted px-1">Luồng trình diễn nhanh</span>
           <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="replay-splash-btn" class="col-span-2 px-2.5 py-1.5 rounded-md bg-deep-earth text-warm-ivory text-[12px] font-semibold hover:bg-rich-soil truncate">Mở app + Onboarding</button>
             <button type="button" data-quick-nav="qr-pass" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Check-in QR</button>
             <button type="button" data-quick-nav="renewal" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Gia hạn VietQR</button>
             <button type="button" data-quick-nav="active-workout" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Đang tập</button>
@@ -242,7 +246,7 @@ function buildAppShell() {
           class="index-reopen-btn absolute top-4 left-4 z-30 h-10 px-3.5 rounded-full bg-light-surface border border-light-outline shadow-sm text-[13px] font-semibold text-light-on-surface inline-flex items-center gap-2 hover:bg-light-surface-container/60"
         >
           <span class="material-symbols-outlined text-[18px]">menu</span>
-          <span>Danh mục (28)</span>
+          <span>Danh mục (${SCREEN_LIST.length})</span>
         </button>
 
         <!-- Device Frame: Morphs between iPhone Mockup (Member) and Browser Window (Admin) -->
@@ -421,6 +425,16 @@ function buildAppShell() {
       navigate(btn.dataset.quickNav, '', { navType: 'index' });
     });
   });
+
+  // Wire replay app-open splash + onboarding shortcut
+  const replaySplashBtn = document.getElementById('replay-splash-btn');
+  if (replaySplashBtn) {
+    replaySplashBtn.addEventListener('click', () => {
+      const deviceScreen = document.getElementById('device-screen');
+      navigate('onboarding', '', { navType: 'index' });
+      playAppOpenSplash(deviceScreen, { targetId: 'onboarding' });
+    });
+  }
 
   // Wire 2-mode switcher
   document.getElementById('mode-btn-member').addEventListener('click', () => {
@@ -724,6 +738,18 @@ function wireScreenPolishHooks(screen, viewport) {
   // QR Pass: bold event-ticket rise (-2deg -> 0), staggered QR modules & smooth countdown ring
   if (screen.id === 'qr-pass') {
     const dispose = bindQrTicketAnimation(viewport);
+    activeCleanups.push(dispose);
+  }
+
+  // Onboarding: smooth clay progress bar scaleX + strata hero settle + sediment grains
+  if (screen.id === 'onboarding') {
+    const dispose = bindOnboardingMotion(viewport);
+    activeCleanups.push(dispose);
+  }
+
+  // Auth Choice: low sediment wave rises softly when login form sheet opens
+  if (screen.id === 'auth') {
+    const dispose = bindAuthWaveMotion(viewport);
     activeCleanups.push(dispose);
   }
 
@@ -1035,21 +1061,40 @@ function navigate(screenId, search = '', options = {}) {
   isFirstRender = false;
 }
 
+function resolveDefaultLanding() {
+  try {
+    const onboarded = localStorage.getItem('phusa_demo_onboarded') === '1';
+    if (!onboarded) return 'onboarding';
+    return localStorage.getItem('phusa_demo_signed_in') === '1' ? 'home-d5' : 'auth';
+  } catch {
+    return 'onboarding';
+  }
+}
+
 function parseInitialHash() {
   const raw = window.location.hash.replace(/^#/, '');
-  if (!raw) return { id: 'home-d5', search: '' };
+  if (!raw) return { id: resolveDefaultLanding(), search: '', isBareOpen: true };
   const [id, q] = raw.split('?');
   if (SCREENS[id]) {
-    return { id, search: q ? `?${q}` : '' };
+    return { id, search: q ? `?${q}` : '', isBareOpen: false };
   }
-  return { id: 'home-d5', search: '' };
+  return { id: resolveDefaultLanding(), search: '', isBareOpen: true };
 }
 
 // Boot
 buildAppShell();
 const initial = parseInitialHash();
 navigate(initial.id, initial.search, { pushHistory: false, updateHash: false, navType: 'forward' });
-maybeShowMobileAdminNotice();
+
+if (initial.isBareOpen) {
+  const deviceScreen = document.getElementById('device-screen');
+  playAppOpenSplash(deviceScreen, {
+    targetId: initial.id,
+    onDone: () => maybeShowMobileAdminNotice(),
+  });
+} else {
+  maybeShowMobileAdminNotice();
+}
 
 mobileMql.addEventListener('change', () => {
   syncMobileAdminGate(SCREENS[currentScreenId]);

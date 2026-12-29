@@ -695,3 +695,132 @@ export function morphDeviceFrame(frameEl, toAdmin) {
     }
   );
 }
+
+/**
+ * GSAP motion controller for the 3-screen Onboarding flow:
+ * - Progress bar grows smoothly via scaleX
+ * - Active slide fades + rises 12px (280ms power3.out)
+ * - Hero strata gently float/settle and sediment grains drift downward
+ * Returns cleanup function.
+ */
+export function bindOnboardingMotion(viewport) {
+  const progressFill = viewport.querySelector('#ob-progress-fill');
+  const slides = [...viewport.querySelectorAll('.ob-slide')];
+  const cleanups = [];
+
+  const animateSlide = (index) => {
+    const ratio = Math.max(0, Math.min(1, (index + 1) / Math.max(1, slides.length)));
+    if (progressFill) {
+      gsap.killTweensOf(progressFill);
+      if (isReducedMotion()) {
+        gsap.set(progressFill, { scaleX: ratio });
+      } else {
+        gsap.to(progressFill, {
+          scaleX: ratio,
+          duration: 0.34,
+          ease: 'power3.out',
+        });
+      }
+    }
+
+    const active = slides[index];
+    if (!active) return;
+
+    const hero = active.querySelector('.ob-hero');
+    const copy = active.querySelector('.ob-copy');
+    const grains = active.querySelectorAll('.ob-grain');
+
+    gsap.killTweensOf([active, hero, copy, ...grains].filter(Boolean));
+
+    if (isReducedMotion()) {
+      gsap.fromTo(active, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: 'power1.out', clearProps: 'opacity' });
+      return;
+    }
+
+    gsap.fromTo(
+      active,
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'transform,opacity' }
+    );
+
+    if (hero) {
+      gsap.fromTo(
+        hero,
+        { scale: 0.94, y: 6 },
+        { scale: 1, y: 0, duration: 0.42, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
+
+    if (copy) {
+      gsap.fromTo(
+        copy,
+        { opacity: 0, y: 8 },
+        { opacity: 1, y: 0, duration: 0.28, delay: 0.06, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
+    }
+
+    if (grains.length) {
+      gsap.fromTo(
+        grains,
+        { opacity: 0, y: -10 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.52,
+          stagger: 0.045,
+          delay: 0.12,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+        }
+      );
+    }
+  };
+
+  animateSlide(0);
+
+  const onSlideEvent = (e) => {
+    const idx = typeof e.detail?.index === 'number' ? e.detail.index : 0;
+    animateSlide(idx);
+  };
+  viewport.addEventListener('phusa:onboarding-slide', onSlideEvent);
+  cleanups.push(() => viewport.removeEventListener('phusa:onboarding-slide', onSlideEvent));
+
+  return () => {
+    if (progressFill) gsap.killTweensOf(progressFill);
+    slides.forEach((s) => gsap.killTweensOf(s));
+    cleanups.forEach((fn) => fn());
+  };
+}
+
+/**
+ * Raises the low sediment wave band slightly when the Auth login form sheet opens,
+ * tying loading, auth choice, form sheet, and Home into one continuous surface.
+ */
+export function bindAuthWaveMotion(viewport) {
+  const wave = viewport.querySelector('#auth-sediment-wave');
+  const sheet = viewport.querySelector('#login-sheet');
+  if (!wave || !sheet) return () => {};
+
+  const syncWave = () => {
+    const open = !sheet.hidden;
+    gsap.killTweensOf(wave);
+    if (isReducedMotion()) {
+      gsap.set(wave, { y: open ? -16 : 0 });
+      return;
+    }
+    gsap.to(wave, {
+      y: open ? -18 : 0,
+      duration: open ? 0.34 : 0.28,
+      ease: open ? 'power3.out' : 'power2.out',
+    });
+  };
+
+  const obs = new MutationObserver(syncWave);
+  obs.observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
+  syncWave();
+
+  return () => {
+    obs.disconnect();
+    gsap.killTweensOf(wave);
+  };
+}
