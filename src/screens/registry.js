@@ -502,8 +502,6 @@ export const SCREENS = {
     <!-- Top Brand Header -->
     <header class="shrink-0 relative z-10 px-gutter-lg pt-gutter-lg pb-2 flex items-center justify-between gap-2">
       <svg viewBox="0 0 520 120" class="h-7 w-auto" role="img" aria-label="PHUSA"><g fill="#35251D"><path d="M10 105V15h52l18 18v28L62 79H32v26H10zm22-48h26l8-8V41l-8-8H32v24z"/><path d="M96 105V15h22v34h34V15h22v90h-22V71H118v34H96z"/><path d="M190 15h22v62l10 10h24l10-10V15h22v70l-20 20h-48l-20-20V15z"/><path d="M294 105V79h22v4l6 6h30l8-8V71l-8-8h-38l-20-20V33l18-18h66v26h-22v-4l-6-6h-28l-8 8v8l8 8h38l20 20v14l-18 18h-68z"/><path d="M396 105l28-90h34l28 90h-24l-6-20h-32l-6 20h-22zm34-42h20l-10-32-10 32z"/></g></svg>
-        <span class="font-display text-[19px] font-bold text-deep-earth tracking-[-0.02em]">Phù Sa</span>
-      </div>
       <a href="../onboarding/Onboarding.html" class="min-h-[48px] px-3 -mr-2 rounded-full inline-flex items-center text-[13px] font-semibold text-rich-soil hover:bg-soft-sand/45">
         Giới thiệu
       </a>
