@@ -556,13 +556,13 @@ body {
   height: 62px;
   border-radius: 9999px;
   background: #D49A73;
-  border: 3.5px solid #35251D;
+  border: none;
   color: #35251D;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 2px #F8F5EF, 0 8px 18px -5px rgba(53, 37, 29, 0.36);
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  box-shadow: 0 6px 16px -4px rgba(53, 37, 29, 0.34);
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
 .nav-center-btn:hover .nav-center-circle {
@@ -572,8 +572,7 @@ body {
 .nav-center-btn.is-active .nav-center-circle {
   background: #F8F5EF;
   color: #35251D;
-  border-color: #35251D;
-  box-shadow: 0 0 0 2.5px #D49A73, 0 8px 18px -5px rgba(53, 37, 29, 0.42);
+  box-shadow: 0 6px 16px -4px rgba(53, 37, 29, 0.34);
 }
 
 .nav-center-label {
