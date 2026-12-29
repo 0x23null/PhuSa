@@ -3212,7 +3212,7 @@ export const SCREENS = {
         </div>
 
         <button type="button" id="to-pending-btn" class="paywall-cta w-full">
-          Tôi đã chuyển khoản
+          Chuyển khoản thành công demo
         </button>
       </section>
 
@@ -3475,7 +3475,7 @@ export const SCREENS = {
             <p id="ptp-copy-toast" hidden class="text-[12px] font-medium text-sage-green text-right">Đã sao chép mã tham chiếu</p>
           </div>
         </div>
-        <button type="button" id="ptp-to-pending-btn" class="paywall-cta w-full">Tôi đã chuyển khoản</button>
+        <button type="button" id="ptp-to-pending-btn" class="paywall-cta w-full">Chuyển khoản thành công demo</button>
       </section>
 
       <!-- STEP 3: Pending -->
