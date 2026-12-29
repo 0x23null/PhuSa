@@ -544,7 +544,7 @@ export const SCREENS = {
 
 
         <a href="../home-d5/HomeVariationD5.html" id="guest-entry-link" class="w-full min-h-[48px] rounded-full text-[13px] font-semibold text-rich-soil inline-flex items-center justify-center hover:underline">
-          Dùng thử không cần đăng nhập
+          Đăng nhập demo
         </a>
       </div>
     </main>
