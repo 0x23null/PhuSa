@@ -458,8 +458,8 @@ export const SCREENS = {
             </svg>
           </div>
           <div class="ob-copy flex flex-col gap-2.5 max-w-[300px]">
-            <h1 class="font-display text-[26px] leading-[32px] tracking-[-0.025em] font-bold text-deep-earth text-balance">Trợ lý biết phòng đang đông hay vắng</h1>
-            <p class="font-body text-[15px] leading-[22px] text-rich-soil">Hỏi nhanh giờ ít người, hạn thẻ và gợi ý buổi tập hôm nay.</p>
+            <h1 class="font-display text-[26px] leading-[32px] tracking-[-0.025em] font-bold text-deep-earth text-balance">AI đọc dữ liệu tập của bạn</h1>
+            <p class="font-body text-[15px] leading-[22px] text-rich-soil">Dự báo giờ vắng, gợi ý mức tạ và tóm tắt tuần, tính từ chính lịch sử tập của bạn.</p>
           </div>
         </article>
 
