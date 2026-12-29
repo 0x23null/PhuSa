@@ -33,6 +33,69 @@ let currentSearch = '';
 const historyStack = [];
 let activeCleanups = [];
 let isFirstRender = true;
+let minimizedWorkout = null;
+let workoutPillInterval = null;
+
+function formatElapsed(sec) {
+  const safe = Math.max(0, Math.floor(sec || 0));
+  const m = String(Math.floor(safe / 60)).padStart(2, '0');
+  const s = String(safe % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function stopWorkoutPillTimer() {
+  if (workoutPillInterval) {
+    window.clearInterval(workoutPillInterval);
+    workoutPillInterval = null;
+  }
+}
+
+function syncWorkoutPillContent() {
+  if (!minimizedWorkout) return;
+  const titleEl = document.getElementById('global-pill-title');
+  const subEl = document.getElementById('global-pill-sub');
+  const timerEl = document.getElementById('global-pill-timer');
+  if (titleEl) titleEl.textContent = minimizedWorkout.title;
+  if (subEl) subEl.textContent = minimizedWorkout.sub;
+  if (timerEl) timerEl.textContent = formatElapsed(minimizedWorkout.elapsedSec);
+}
+
+function startWorkoutPillTimer() {
+  stopWorkoutPillTimer();
+  if (!minimizedWorkout) return;
+  workoutPillInterval = window.setInterval(() => {
+    if (!minimizedWorkout) {
+      stopWorkoutPillTimer();
+      return;
+    }
+    minimizedWorkout.elapsedSec += 1;
+    const timerEl = document.getElementById('global-pill-timer');
+    if (timerEl) timerEl.textContent = formatElapsed(minimizedWorkout.elapsedSec);
+    try {
+      const existing = JSON.parse(localStorage.getItem('phusa_demo_active_session') || 'null') || {};
+      localStorage.setItem(
+        'phusa_demo_active_session',
+        JSON.stringify({
+          ...existing,
+          elapsedSec: minimizedWorkout.elapsedSec,
+          startedAt: existing.startedAt || Date.now(),
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, 1000);
+}
+
+function shouldShowWorkoutPill(screen) {
+  return Boolean(
+    minimizedWorkout &&
+      screen &&
+      screen.mode === 'member' &&
+      screen.group !== 'Xác thực' &&
+      screen.id !== 'active-workout'
+  );
+}
 
 function resolveTarget(rawHref) {
   if (!rawHref) return null;
@@ -215,6 +278,30 @@ function buildAppShell() {
           <div id="device-screen" class="device-screen">
             <div id="screen-viewport" class="screen-viewport"></div>
 
+            <!-- Persistent Floating Mini-Workout Pill (shown when Active Workout is minimized) -->
+            <div id="global-workout-pill" class="global-workout-pill-wrap" hidden>
+              <button
+                type="button"
+                id="global-workout-pill-btn"
+                aria-label="Mở lại buổi tập đang diễn ra"
+                class="w-full rounded-full bg-light-surface-dark text-light-on-surface-dark px-4 py-2.5 shadow-lg flex items-center justify-between gap-3 text-left hover:bg-light-surface-soil cursor-pointer"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sage-green shrink-0 animate-pulse"></span>
+                  <div class="flex flex-col min-w-0">
+                    <span id="global-pill-title" class="font-section text-[14px] font-bold text-light-on-surface-dark truncate">Ngực &amp; tay sau</span>
+                    <span id="global-pill-sub" class="text-[12px] font-medium text-soft-sand truncate">Đẩy tạ đòn ghế phẳng · Bài 1/6</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span id="global-pill-timer" class="font-display text-[15px] font-bold text-natural-clay tabular-nums">00:00</span>
+                  <span class="w-8 h-8 rounded-full bg-light-surface-soil text-light-on-surface-dark inline-flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">expand_less</span>
+                  </span>
+                </div>
+              </button>
+            </div>
+
             <!-- Persistent 5-Position Floating Capsule Navigation -->
             <div id="persistent-bottom-nav" class="phusa-bottom-nav-wrap" hidden>
               <nav aria-label="Điều hướng chính" class="phusa-bottom-nav">
@@ -330,6 +417,33 @@ function buildAppShell() {
   });
   bindCenterAssistantPress(navWrap.querySelector('.nav-center-btn'));
 
+  // Wire persistent mini-workout pill -> smoothly expand back into Active Workout
+  const pillWrap = document.getElementById('global-workout-pill');
+  const pillBtn = document.getElementById('global-workout-pill-btn');
+  if (pillWrap && pillBtn) {
+    pillBtn.addEventListener('click', () => {
+      stopWorkoutPillTimer();
+      gsap.killTweensOf(pillWrap);
+      const goExpand = () => {
+        pillWrap.hidden = true;
+        gsap.set(pillWrap, { clearProps: 'transform,opacity' });
+        navigate('active-workout', '', { navType: 'expand-workout' });
+      };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        goExpand();
+      } else {
+        gsap.to(pillWrap, {
+          y: -14,
+          scale: 1.02,
+          opacity: 0,
+          duration: 0.16,
+          ease: 'power2.in',
+          onComplete: goExpand,
+        });
+      }
+    });
+  }
+
   // Recalculate bottom nav pill on resize
   window.addEventListener('resize', () => {
     const meta = SCREENS[currentScreenId];
@@ -386,6 +500,28 @@ function syncChromeUI(screen) {
       );
     });
   }
+
+  // Show/hide persistent mini-workout pill over live screens when minimized
+  const deviceScreen = document.getElementById('device-screen');
+  const pillWrap = document.getElementById('global-workout-pill');
+  if (pillWrap && deviceScreen) {
+    const showPill = shouldShowWorkoutPill(screen);
+    pillWrap.classList.toggle('has-bottom-nav', Boolean(screen.hasNav));
+    pillWrap.classList.toggle('has-assistant-composer', screen.id === 'assistant-hub');
+    deviceScreen.classList.toggle('has-minimized-workout', showPill);
+
+    if (showPill) {
+      syncWorkoutPillContent();
+      pillWrap.hidden = false;
+      startWorkoutPillTimer();
+    } else {
+      pillWrap.hidden = true;
+      gsap.set(pillWrap, { clearProps: 'transform,opacity' });
+      if (screen.id === 'active-workout') {
+        stopWorkoutPillTimer();
+      }
+    }
+  }
 }
 
 function wireInlineOnclickNavs(viewport) {
@@ -408,6 +544,7 @@ function wireInlineOnclickNavs(viewport) {
 
 function wireScreenPolishHooks(screen, viewport) {
   const navWrap = document.getElementById('persistent-bottom-nav');
+  const pillWrap = document.getElementById('global-workout-pill');
 
   // Randomized greeting ("Chào Minh." / "Chào Hà.") across home-d5, assistant-hub, home-edge-states
   viewport.querySelectorAll('h1').forEach((h1) => {
@@ -416,10 +553,46 @@ function wireScreenPolishHooks(screen, viewport) {
     }
   });
 
-  // Active Workout: dedicated GSAP minimize/expand dropdown & rest banner entrance
+  // While a workout is minimized, ensure "Bắt đầu" links resume cleanly instead of resetting with ?fresh=1
+  if (minimizedWorkout && (screen.id === 'home-d5' || screen.id === 'workout-tab')) {
+    const startBtn = viewport.querySelector('#d5-start-btn, #wt-start-btn');
+    if (startBtn) {
+      startBtn.setAttribute('href', '../active-workout/ActiveWorkout.html');
+    }
+  }
+
+  // Active Workout: dedicated GSAP minimize -> persistent floating pill & rest banner entrance
   if (screen.id === 'active-workout') {
-    const dispose = bindActiveWorkoutDropdown(viewport);
+    const dispose = bindActiveWorkoutDropdown(viewport, (snapshot) => {
+      minimizedWorkout = snapshot;
+      // Pick the previous member screen, defaulting to workout-tab
+      let dest = 'workout-tab';
+      for (let i = historyStack.length - 1; i >= 0; i--) {
+        const candidate = SCREENS[historyStack[i].id];
+        if (candidate && candidate.mode === 'member' && candidate.group !== 'Xác thực' && candidate.id !== 'active-workout') {
+          dest = candidate.id;
+          break;
+        }
+      }
+      navigate(dest, '', { pushHistory: false, navType: 'back' });
+      if (pillWrap && !pillWrap.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.fromTo(
+          pillWrap,
+          { y: 18, scale: 0.96, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+      }
+    });
     activeCleanups.push(dispose);
+
+    // Clear minimized workout state once session is saved/completed
+    const saveBtn = viewport.querySelector('#save-session-btn');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        minimizedWorkout = null;
+        stopWorkoutPillTimer();
+      });
+    }
   }
 
   // Home D5: interactive occupancy hour bars synced to Stitch copy
@@ -510,8 +683,14 @@ function wireScreenPolishHooks(screen, viewport) {
     });
   }
 
-  // Upgrade ALL bottom sheets across all screens to GSAP fade + slide and bottom-nav coordination
-  const disposeSheets = bindGsapSheets(viewport, navWrap, screen.hasNav);
+  // Upgrade ALL bottom sheets across all screens to GSAP fade + slide and bottom-nav / pill coordination
+  const disposeSheets = bindGsapSheets(
+    viewport,
+    navWrap,
+    screen.hasNav,
+    pillWrap,
+    () => shouldShowWorkoutPill(screen)
+  );
   activeCleanups.push(disposeSheets);
 }
 

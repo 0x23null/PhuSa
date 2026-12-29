@@ -130,7 +130,20 @@ export function animateScreenEnter(container, opts = {}) {
     return;
   }
 
-  if (navType === 'tab') {
+  if (navType === 'expand-workout') {
+    gsap.fromTo(
+      root,
+      { opacity: 0, y: 44, scale: 0.96, transformOrigin: 'center bottom' },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.34,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      }
+    );
+  } else if (navType === 'tab') {
     gsap.fromTo(
       root,
       { opacity: 0, x: direction * 14 },
@@ -273,30 +286,23 @@ export function bindCenterAssistantPress(centerBtn) {
 }
 
 /**
- * Dedicated 60fps GSAP timeline for Active Workout minimize/expand dropdown.
- * Replaces Stitch's broken clip-path class swap with pure transform/opacity choreography.
+ * Dedicated 60fps GSAP timeline for Active Workout minimize/expand & rest banner.
+ * Minimizing smoothly slides #active-surface down and hands off to the persistent
+ * floating mini-workout pill over the live app (no blank dock screen).
  * Returns a cleanup function.
  */
-export function bindActiveWorkoutDropdown(viewport) {
+export function bindActiveWorkoutDropdown(viewport, onMinimize) {
   const activeSurface = viewport.querySelector('#active-surface');
-  const minimizedDock = viewport.querySelector('#minimized-dock');
   const oldMinBtn = viewport.querySelector('#minimize-btn');
-  const oldExpandBtn = viewport.querySelector('#expand-pill-btn');
   const restBanner = viewport.querySelector('#rest-banner');
 
   const cleanups = [];
 
-  if (activeSurface && minimizedDock && oldMinBtn && oldExpandBtn) {
-    // Clone buttons to cleanly replace Stitch's clip-path click handlers
+  if (activeSurface && oldMinBtn) {
     const minBtn = oldMinBtn.cloneNode(true);
     oldMinBtn.replaceWith(minBtn);
-    const expandBtn = oldExpandBtn.cloneNode(true);
-    oldExpandBtn.replaceWith(expandBtn);
 
-    // Ensure clean layout stacking for seamless overlap choreography
     gsap.set(activeSurface, { position: 'relative', zIndex: 35, transformOrigin: 'center bottom' });
-    gsap.set(minimizedDock, { zIndex: 25 });
-    const dockHeader = minimizedDock.firstElementChild;
 
     let currentTl = null;
 
@@ -305,109 +311,69 @@ export function bindActiveWorkoutDropdown(viewport) {
         currentTl.kill();
         currentTl = null;
       }
-      gsap.killTweensOf([activeSurface, expandBtn, dockHeader].filter(Boolean));
+      gsap.killTweensOf(activeSurface);
     };
 
-    const syncPillText = () => {
-      const title = viewport.querySelector('#session-title')?.textContent || 'Ngực & tay sau';
-      const exName = viewport.querySelector('#cur-ex-name')?.textContent || '';
-      const exProg = (viewport.querySelector('#ex-progress-label')?.textContent || 'Bài 1 / 6').replace(/\s*\/\s*/, '/');
-      const pillTitle = viewport.querySelector('#pill-session-title');
-      const pillSub = viewport.querySelector('#pill-ex-sub');
-      if (pillTitle) pillTitle.textContent = title;
-      if (pillSub) pillSub.textContent = exName ? `${exName} · ${exProg}` : exProg;
+    const readLiveSnapshot = () => {
+      const title = (viewport.querySelector('#session-title')?.textContent || 'Ngực & tay sau').trim();
+      const exName = (viewport.querySelector('#cur-ex-name')?.textContent || '').trim();
+      const exProg = (viewport.querySelector('#ex-progress-label')?.textContent || 'Bài 1 / 6')
+        .trim()
+        .replace(/\s*\/\s*/g, '/');
+      const timerTxt = (viewport.querySelector('#elapsed-timer')?.textContent || '00:00').trim();
+      const parts = timerTxt.split(':').map((n) => parseInt(n, 10));
+      const elapsedSec =
+        parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])
+          ? parts[0] * 60 + parts[1]
+          : 0;
+
+      // Sync exact elapsedSec into localStorage so resuming picks up live time seamlessly
+      try {
+        const existing = JSON.parse(localStorage.getItem('phusa_demo_active_session') || 'null') || {};
+        localStorage.setItem(
+          'phusa_demo_active_session',
+          JSON.stringify({
+            ...existing,
+            title,
+            elapsedSec,
+            startedAt: existing.startedAt || Date.now(),
+          })
+        );
+      } catch {
+        // ignore storage errors
+      }
+
+      return {
+        title,
+        sub: exName ? `${exName} · ${exProg}` : exProg,
+        elapsedSec,
+      };
     };
 
     minBtn.addEventListener('click', () => {
       killActive();
-      syncPillText();
+      const snapshot = readLiveSnapshot();
 
-      if (isReducedMotion()) {
-        minimizedDock.hidden = false;
-        activeSurface.hidden = true;
+      if (isReducedMotion() || typeof onMinimize !== 'function') {
+        if (typeof onMinimize === 'function') onMinimize(snapshot);
         return;
       }
 
-      minimizedDock.hidden = false;
-      activeSurface.hidden = false;
-      gsap.set(expandBtn, { y: 22, scale: 0.96, opacity: 0 });
-      if (dockHeader) gsap.set(dockHeader, { y: -8, opacity: 0 });
-
       currentTl = gsap.timeline({
         onComplete: () => {
-          activeSurface.hidden = true;
-          gsap.set(activeSurface, { clearProps: 'transform,opacity' });
-          gsap.set(expandBtn, { clearProps: 'transform,opacity' });
-          if (dockHeader) gsap.set(dockHeader, { clearProps: 'transform,opacity' });
           currentTl = null;
+          onMinimize(snapshot);
         },
       });
 
       currentTl.to(activeSurface, {
-        y: 56,
+        y: 64,
         scale: 0.93,
         opacity: 0,
         transformOrigin: 'center bottom',
-        duration: 0.32,
+        duration: 0.28,
         ease: 'power3.inOut',
       });
-
-      if (dockHeader) {
-        currentTl.to(
-          dockHeader,
-          { y: 0, opacity: 1, duration: 0.24, ease: 'power3.out' },
-          0.1
-        );
-      }
-
-      currentTl.to(
-        expandBtn,
-        { y: 0, scale: 1, opacity: 1, duration: 0.3, ease: 'power3.out' },
-        0.14
-      );
-    });
-
-    expandBtn.addEventListener('click', () => {
-      killActive();
-
-      if (isReducedMotion()) {
-        minimizedDock.hidden = true;
-        activeSurface.hidden = false;
-        return;
-      }
-
-      activeSurface.hidden = false;
-      gsap.set(activeSurface, { y: 48, scale: 0.95, opacity: 0, transformOrigin: 'center bottom' });
-
-      currentTl = gsap.timeline({
-        onComplete: () => {
-          minimizedDock.hidden = true;
-          gsap.set(activeSurface, { clearProps: 'transform,opacity' });
-          gsap.set(expandBtn, { clearProps: 'transform,opacity' });
-          if (dockHeader) gsap.set(dockHeader, { clearProps: 'transform,opacity' });
-          currentTl = null;
-        },
-      });
-
-      currentTl.to(expandBtn, {
-        y: 14,
-        scale: 0.97,
-        opacity: 0,
-        duration: 0.16,
-        ease: 'power2.in',
-      });
-
-      currentTl.to(
-        activeSurface,
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.34,
-          ease: 'power3.out',
-        },
-        0.08
-      );
     });
 
     cleanups.push(killActive);
@@ -439,39 +405,65 @@ export function bindActiveWorkoutDropdown(viewport) {
  * GSAP controller for all .sheet-scrim bottom sheets inside the screen viewport.
  * - Fades scrim and glides .sheet-panel smoothly up on open.
  * - Backdrop click closes the sheet cleanly.
- * - Coordinates visibility of the persistent floating capsule bottom nav.
+ * - Coordinates visibility of the persistent floating capsule bottom nav & mini-workout pill.
  */
-export function bindGsapSheets(viewport, navWrap, screenHasNav) {
+export function bindGsapSheets(viewport, navWrap, screenHasNav, workoutPillWrap, shouldShowPill) {
   const scrims = [...viewport.querySelectorAll('.sheet-scrim')];
   if (!scrims.length) return () => {};
 
-  const syncNavVisibility = () => {
-    if (!navWrap || !screenHasNav) return;
+  const syncFloaters = () => {
     const anyOpen = scrims.some((s) => !s.hidden);
-    if (isReducedMotion()) {
-      navWrap.hidden = anyOpen;
-      return;
+
+    if (navWrap && screenHasNav) {
+      if (isReducedMotion()) {
+        navWrap.hidden = anyOpen;
+      } else if (anyOpen) {
+        gsap.to(navWrap, {
+          opacity: 0,
+          y: 10,
+          duration: 0.16,
+          ease: 'power2.in',
+          onComplete: () => {
+            if (scrims.some((s) => !s.hidden)) {
+              navWrap.hidden = true;
+              gsap.set(navWrap, { clearProps: 'transform,opacity' });
+            }
+          },
+        });
+      } else if (navWrap.hidden) {
+        navWrap.hidden = false;
+        gsap.fromTo(
+          navWrap,
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.22, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+      }
     }
-    if (anyOpen) {
-      gsap.to(navWrap, {
-        opacity: 0,
-        y: 10,
-        duration: 0.16,
-        ease: 'power2.in',
-        onComplete: () => {
-          if (scrims.some((s) => !s.hidden)) {
-            navWrap.hidden = true;
-            gsap.set(navWrap, { clearProps: 'transform,opacity' });
-          }
-        },
-      });
-    } else if (navWrap.hidden) {
-      navWrap.hidden = false;
-      gsap.fromTo(
-        navWrap,
-        { opacity: 0, y: 10 },
-        { opacity: 1, y: 0, duration: 0.22, ease: 'power3.out', clearProps: 'transform,opacity' }
-      );
+
+    if (workoutPillWrap && shouldShowPill && shouldShowPill()) {
+      if (isReducedMotion()) {
+        workoutPillWrap.hidden = anyOpen;
+      } else if (anyOpen) {
+        gsap.to(workoutPillWrap, {
+          opacity: 0,
+          y: 10,
+          duration: 0.16,
+          ease: 'power2.in',
+          onComplete: () => {
+            if (scrims.some((s) => !s.hidden)) {
+              workoutPillWrap.hidden = true;
+              gsap.set(workoutPillWrap, { clearProps: 'transform,opacity' });
+            }
+          },
+        });
+      } else if (workoutPillWrap.hidden) {
+        workoutPillWrap.hidden = false;
+        gsap.fromTo(
+          workoutPillWrap,
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.22, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+      }
     }
   };
 
@@ -505,7 +497,7 @@ export function bindGsapSheets(viewport, navWrap, screenHasNav) {
         }
       }
       wasHidden = nowHidden;
-      syncNavVisibility();
+      syncFloaters();
     });
     obs.observe(scrim, { attributes: true, attributeFilter: ['hidden'] });
     observers.push(obs);
