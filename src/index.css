@@ -846,41 +846,41 @@ body {
 
 @media (max-width: 430px) {
   .phusa-bottom-nav-wrap.is-atlas {
-    padding: 24px 10px 16px;
+    padding: 24px 8px 14px;
   }
 
   .atlas-bottom-nav {
-    gap: 6px;
+    gap: 4px;
   }
 
   .atlas-tab-group {
-    gap: 6px;
+    gap: 4px;
   }
 
   .atlas-tab-btn {
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
   }
 
   .atlas-tab-btn .atlas-tab-inner {
-    padding-left: 11px;
-    padding-right: 11px;
-    gap: 5px;
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 4px;
   }
 
   .atlas-tab-label {
-    font-size: 12px;
+    font-size: 11.5px;
   }
 
   .atlas-ask-btn {
-    flex-basis: 52px;
-    width: 52px;
-    height: 52px;
+    flex-basis: 48px;
+    width: 48px;
+    height: 48px;
   }
 
   .atlas-ask-label {
-    font-size: 14px;
+    font-size: 13px;
   }
 }
 

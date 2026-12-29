@@ -305,10 +305,10 @@ export function updateAtlasNav(atlasEl, activeTabId, immediate = false) {
 
   const isMobileTight = window.innerWidth <= 430;
   const gap = isMobileTight ? 6 : 8;
-  const tabSize = isMobileTight ? 44 : 48;
+  const tabSize = isMobileTight ? 40 : 48;
   const sidePad = isMobileTight ? 10 : 14;
   const availWidth = Math.max(260, atlasEl.getBoundingClientRect().width || (window.innerWidth - sidePad * 2));
-  const askSpace = (isMobileTight ? 52 : 58) + gap; // Ask! button + breathing gap
+  const askSpace = (isMobileTight ? 48 : 58) + gap; // Ask! button + breathing gap
   const inactiveSpace = tabSize * 3 + gap * 3;
   const maxActiveWidth = Math.max(104, Math.floor(availWidth - askSpace - inactiveSpace));
 
@@ -316,7 +316,7 @@ export function updateAtlasNav(atlasEl, activeTabId, immediate = false) {
     const label = btn.querySelector('.atlas-tab-label');
     const textW = label ? Math.ceil(label.scrollWidth || label.getBoundingClientRect().width || 52) : 0;
     // 14px left pad + 20px icon + 6px gap + label + 14px right pad
-    const desired = (isMobileTight ? 11 + 20 + 5 + textW + 11 : 14 + 20 + 6 + textW + 14);
+    const desired = (isMobileTight ? 10 + 20 + 4 + textW + 10 : 14 + 20 + 6 + textW + 14);
     return Math.min(maxActiveWidth, Math.max(106, desired));
   };
 
