@@ -259,7 +259,7 @@ function buildAppShell() {
         </div>
 
         <div class="shrink-0 p-3 border-t border-light-outline bg-light-surface-container/25 flex flex-col gap-1.5">
-          <span class="text-[11px] font-semibold text-light-on-surface-muted px-1">Luồng trình diễn nhanh</span>
+          <span class="text-[11px] font-semibold text-light-on-surface-muted px-1">Luồng demo nhanh</span>
           <div class="grid grid-cols-2 gap-1.5">
             <button type="button" id="replay-splash-btn" class="col-span-2 px-2.5 py-1.5 rounded-md bg-deep-earth text-warm-ivory text-[12px] font-semibold hover:bg-rich-soil truncate">Mở app + Onboarding</button>
             <button type="button" data-quick-nav="qr-pass" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Check-in QR</button>
