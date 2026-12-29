@@ -389,6 +389,33 @@ body {
   line-height: 1.2;
 }
 
+/* ============================================================
+   ADMIN BENTO DASHBOARD PATTERNS
+   ============================================================ */
+.bento-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #D49A73,
+    #D49A73 6px,
+    #C2865E 6px,
+    #C2865E 12px
+  );
+}
+
+.bento-petal-bg {
+  background-image: radial-gradient(circle at 24px 24px, rgba(212, 154, 115, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.tile-card {
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.device-frame.is-admin aside nav a {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
 /* Interactive tactile press */
 .screen-viewport a,
 .screen-viewport button,
