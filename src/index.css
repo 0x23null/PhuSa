@@ -361,6 +361,37 @@ body {
   -ms-overflow-style: none;
 }
 
+.screen-viewport .app-scroll-area {
+  min-height: 0;
+  flex: 1 1 0%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.screen-viewport .app-scroll-area::-webkit-scrollbar {
+  display: none;
+}
+
+.screen-viewport .app-scroll-area > .app-main {
+  flex: 1 0 auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+@media (min-width: 768px) {
+  .device-frame:not(.is-admin):not(.is-dark-screen) .screen-viewport .app-shell {
+    padding-top: 44px;
+  }
+
+  .device-frame:not(.is-admin):not(.is-dark-screen) .screen-viewport .app-scroll-area > header {
+    padding-top: 14px;
+  }
+}
+
 .screen-viewport .app-main::-webkit-scrollbar,
 .screen-viewport .overflow-x-auto::-webkit-scrollbar {
   display: none;

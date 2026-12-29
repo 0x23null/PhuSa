@@ -535,6 +535,27 @@ function syncChromeUI(screen) {
   }
 }
 
+function wrapScrollableHeaderAndMain(screen, viewport) {
+  if (!screen || screen.mode !== 'member' || screen.id === 'qr-pass') return;
+  const main = viewport.querySelector('main.app-main');
+  const parent = main?.parentElement;
+  if (!main || !parent) return;
+  const header = parent.querySelector(':scope > header');
+  if (!header) return;
+
+  const scrollArea = document.createElement('div');
+  scrollArea.className = 'app-scroll-area';
+  parent.insertBefore(scrollArea, header);
+
+  let node = header;
+  while (node) {
+    const next = node.nextSibling;
+    scrollArea.appendChild(node);
+    if (node === main) break;
+    node = next;
+  }
+}
+
 function wireInlineOnclickNavs(viewport) {
   viewport.querySelectorAll('[onclick]').forEach((el) => {
     const attr = el.getAttribute('onclick') || '';
@@ -865,6 +886,7 @@ function navigate(screenId, search = '', options = {}) {
   viewport.scrollTop = 0;
   viewport.innerHTML = applyMemberName(screen.html);
 
+  wrapScrollableHeaderAndMain(screen, viewport);
   wireInlineOnclickNavs(viewport);
   executeScreenScript(screen, viewport);
   wireScreenPolishHooks(screen, viewport);
