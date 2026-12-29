@@ -1,0 +1,576 @@
+import './index.css';
+import { SCREENS, SCREEN_LIST } from './screens/registry.js';
+import {
+  animateScreenEnter,
+  updateBottomNavPill,
+  bindCenterAssistantPress,
+  morphDeviceFrame,
+} from './animations/transitions.js';
+import { playSedimentReveal } from './animations/sedimentReveal.js';
+
+// Map relative Stitch paths -> SPA screen IDs
+const DIR_TO_ID = Object.fromEntries(SCREEN_LIST.map((s) => [s.dir, s.id]));
+const HASH_TAB_MAP = {
+  '#home': 'home-d5',
+  '#workout': 'workout-tab',
+  '#assistant': 'assistant-hub',
+  '#progress': 'progress-tab',
+  '#profile': 'profile-tab',
+  '#classes': 'class-schedule',
+  '#pt': 'pt-booking',
+};
+
+let currentScreenId = 'home-d5';
+let currentSearch = '';
+const historyStack = [];
+let activeCleanups = [];
+let isIndexCollapsed = false;
+
+function resolveTarget(rawHref) {
+  if (!rawHref) return null;
+  const href = rawHref.trim();
+  if (href === 'javascript:history.back()') {
+    return { back: true };
+  }
+  if (HASH_TAB_MAP[href]) {
+    return { id: HASH_TAB_MAP[href], search: '' };
+  }
+  if (href.startsWith('#') && SCREENS[href.slice(1)]) {
+    return { id: href.slice(1), search: '' };
+  }
+  // Match ../dir/File.html?query
+  const m = href.match(/\.\.\/([^/?#]+)\/[^?#]*(\?[^#]*)?/);
+  if (m && DIR_TO_ID[m[1]]) {
+    return { id: DIR_TO_ID[m[1]], search: m[2] || '' };
+  }
+  // Direct screen id
+  const [base, q] = href.split('?');
+  if (SCREENS[base]) {
+    return { id: base, search: q ? `?${q}` : '' };
+  }
+  return null;
+}
+
+function runCleanups() {
+  while (activeCleanups.length > 0) {
+    const fn = activeCleanups.pop();
+    try {
+      fn();
+    } catch {
+      // ignore cleanup error
+    }
+  }
+}
+
+function buildAppShell() {
+  const root = document.getElementById('app');
+
+  // Group screens for the desktop Screen Index
+  const groups = [];
+  const groupMap = new Map();
+  for (const s of SCREEN_LIST) {
+    if (!groupMap.has(s.group)) {
+      const g = { name: s.group, mode: s.mode, items: [] };
+      groupMap.set(s.group, g);
+      groups.push(g);
+    }
+    groupMap.get(s.group).items.push(s);
+  }
+
+  const indexGroupsHtml = groups
+    .map(
+      (g) => `
+      <div class="flex flex-col gap-1">
+        <div class="px-2.5 pt-2 pb-1 flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.06em] text-light-on-surface-muted">${g.name}</span>
+          <span class="text-[10px] font-medium text-light-on-surface-muted/75 tabular-nums">${g.items.length}</span>
+        </div>
+        ${g.items
+          .map(
+            (s) => `
+          <button
+            type="button"
+            data-index-screen="${s.id}"
+            class="index-item w-full text-left px-3 py-2 rounded-md text-[13px] font-medium text-light-on-surface hover:bg-light-surface-container/60 flex items-center justify-between gap-2 transition-colors"
+          >
+            <span class="truncate">${s.label}</span>
+            ${s.mode === 'admin' ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-light-surface-container text-rich-soil font-semibold shrink-0">Web</span>' : ''}
+          </button>`
+          )
+          .join('')}
+      </div>`
+    )
+    .join('');
+
+  root.innerHTML = `
+    <div class="phusa-stage">
+      <!-- Desktop Screen Index Panel -->
+      <aside id="phusa-index" class="phusa-index" aria-label="Danh mục màn hình trình diễn">
+        <div class="shrink-0 p-4 border-b border-light-outline flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-light-surface-dark text-light-on-surface-dark flex items-center justify-center font-display text-[13px]">PS</div>
+              <div class="flex flex-col">
+                <span class="font-display text-[16px] leading-tight text-light-on-surface">Phù Sa</span>
+                <span class="text-[11px] text-light-on-surface-muted tabular-nums">28 màn hình tương tác</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="collapse-index-btn"
+              title="Thu gọn danh mục"
+              aria-label="Thu gọn danh mục"
+              class="w-8 h-8 rounded-full hover:bg-light-surface-container/70 text-light-on-surface-muted inline-flex items-center justify-center"
+            >
+              <span class="material-symbols-outlined text-[18px]">dock_to_left</span>
+            </button>
+          </div>
+
+          <!-- 2-Mode Switcher: Member App / Admin Web -->
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-light-surface-container/60 border border-light-outline">
+            <button type="button" id="mode-btn-member" class="min-h-[34px] rounded-full text-[12px] font-semibold bg-light-surface-dark text-light-on-surface-dark transition-colors">Ứng dụng</button>
+            <button type="button" id="mode-btn-admin" class="min-h-[34px] rounded-full text-[12px] font-medium text-light-on-surface-muted hover:text-light-on-surface transition-colors">Quản trị Web</button>
+          </div>
+        </div>
+
+        <div class="phusa-index-scroll p-3 flex flex-col gap-3">
+          ${indexGroupsHtml}
+        </div>
+
+        <div class="shrink-0 p-3 border-t border-light-outline bg-light-surface-container/25 flex flex-col gap-1.5">
+          <span class="text-[11px] font-semibold text-light-on-surface-muted px-1">Luồng trình diễn nhanh</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-quick-nav="qr-pass" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Check-in QR</button>
+            <button type="button" data-quick-nav="renewal" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Gia hạn VietQR</button>
+            <button type="button" data-quick-nav="active-workout" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Đang tập</button>
+            <button type="button" data-quick-nav="assistant-hub" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Trợ lý AI</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Presentation Canvas -->
+      <div class="phusa-canvas">
+        <button
+          type="button"
+          id="reopen-index-btn"
+          hidden
+          title="Mở danh mục màn hình"
+          class="index-reopen-btn absolute top-4 left-4 z-30 h-10 px-3.5 rounded-full bg-light-surface border border-light-outline shadow-sm text-[13px] font-semibold text-light-on-surface inline-flex items-center gap-2 hover:bg-light-surface-container/60"
+        >
+          <span class="material-symbols-outlined text-[18px]">menu</span>
+          <span>Danh mục (28)</span>
+        </button>
+
+        <!-- Device Frame: Morphs between iPhone Mockup (Member) and Browser Window (Admin) -->
+        <div id="device-frame" class="device-frame">
+          <!-- Hardware Side Buttons -->
+          <span class="hw-btn hw-btn-silent" aria-hidden="true"></span>
+          <span class="hw-btn hw-btn-vol-up" aria-hidden="true"></span>
+          <span class="hw-btn hw-btn-vol-down" aria-hidden="true"></span>
+          <span class="hw-btn hw-btn-power" aria-hidden="true"></span>
+
+          <!-- Dynamic Island -->
+          <div class="dynamic-island" aria-hidden="true"></div>
+
+          <!-- iPhone Status Bar -->
+          <div class="iphone-status-bar" aria-hidden="true">
+            <span>18:02</span>
+            <div class="flex items-center gap-1.5">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13" y="0" width="3" height="11" rx="1"/></svg>
+              <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x="0.75" y="0.75" width="18.5" height="9.5" rx="2.5" stroke="currentColor" stroke-width="1.3"/><rect x="2.5" y="2.5" width="14" height="6" rx="1.2" fill="currentColor"/><path d="M20.5 3.8v3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <!-- Desktop Browser Chrome (visible in Admin mode on desktop) -->
+          <div class="browser-chrome">
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="w-3 h-3 rounded-full bg-[#D8CFC4]"></span>
+              <span class="w-3 h-3 rounded-full bg-[#D49A73]/70"></span>
+              <span class="w-3 h-3 rounded-full bg-[#A8B99A]/85"></span>
+            </div>
+            <div class="flex-1 max-w-md h-7 px-3 rounded-full bg-light-surface border border-light-outline flex items-center justify-center gap-1.5 text-[12px] text-light-on-surface-muted tabular-nums">
+              <span class="material-symbols-outlined text-[14px] text-dark-olive">lock</span>
+              <span id="browser-url-label" class="truncate">admin.phusa.vn/tong-quan</span>
+            </div>
+            <button
+              type="button"
+              id="back-to-member-btn"
+              class="h-7 px-3 rounded-full bg-light-surface-dark text-light-on-surface-dark text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-light-surface-soil shrink-0"
+            >
+              <span class="material-symbols-outlined text-[14px]">smartphone</span>
+              <span>Ứng dụng</span>
+            </button>
+          </div>
+
+          <!-- Inner Interactive Screen -->
+          <div id="device-screen" class="device-screen">
+            <div id="screen-viewport" class="screen-viewport"></div>
+
+            <!-- Persistent 5-Position Floating Capsule Navigation -->
+            <div id="persistent-bottom-nav" class="phusa-bottom-nav-wrap" hidden>
+              <nav aria-label="Điều hướng chính" class="phusa-bottom-nav">
+                <div class="nav-sliding-pill" aria-hidden="true"></div>
+                <button type="button" data-tab="home-d5" class="nav-tab-btn">
+                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">home</span>
+                  <span class="font-label text-[10px] font-semibold leading-none whitespace-nowrap">Trang chủ</span>
+                </button>
+                <button type="button" data-tab="workout-tab" class="nav-tab-btn">
+                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">fitness_center</span>
+                  <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tập luyện</span>
+                </button>
+                <div class="nav-center-wrap">
+                  <button type="button" data-tab="assistant-hub" class="nav-center-btn" aria-label="Trợ lý">
+                    <span class="nav-center-circle">
+                      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L4 20.5l1.4-4.2A8.5 8.5 0 1 1 21 11.5Z"/>
+                        <path d="M9.5 13.5c0-3 2.5-5 5.5-5-0.2 3-2.2 5-5.5 5Z"/>
+                      </svg>
+                    </span>
+                    <span class="font-label text-[10px] font-medium text-soft-sand leading-none whitespace-nowrap">Trợ lý</span>
+                  </button>
+                </div>
+                <button type="button" data-tab="progress-tab" class="nav-tab-btn">
+                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">show_chart</span>
+                  <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tiến độ</span>
+                </button>
+                <button type="button" data-tab="profile-tab" class="nav-tab-btn">
+                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person</span>
+                  <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Cá nhân</span>
+                </button>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Wire Screen Index buttons
+  root.querySelectorAll('[data-index-screen]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      navigate(btn.dataset.indexScreen);
+    });
+  });
+
+  // Wire quick demo shortcuts
+  root.querySelectorAll('[data-quick-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      navigate(btn.dataset.quickNav);
+    });
+  });
+
+  // Wire 2-mode switcher
+  document.getElementById('mode-btn-member').addEventListener('click', () => {
+    if (SCREENS[currentScreenId]?.mode !== 'member') {
+      navigate('home-d5');
+    }
+  });
+  document.getElementById('mode-btn-admin').addEventListener('click', () => {
+    if (SCREENS[currentScreenId]?.mode !== 'admin') {
+      navigate('admin-dashboard');
+    }
+  });
+  document.getElementById('back-to-member-btn').addEventListener('click', () => {
+    navigate('home-d5');
+  });
+
+  // Wire collapse/reopen sidebar
+  const indexEl = document.getElementById('phusa-index');
+  const reopenBtn = document.getElementById('reopen-index-btn');
+  document.getElementById('collapse-index-btn').addEventListener('click', () => {
+    isIndexCollapsed = true;
+    indexEl.classList.add('is-collapsed');
+    reopenBtn.hidden = false;
+  });
+  reopenBtn.addEventListener('click', () => {
+    isIndexCollapsed = false;
+    indexEl.classList.remove('is-collapsed');
+    reopenBtn.hidden = true;
+  });
+
+  // Wire Persistent Bottom Nav
+  const navWrap = document.getElementById('persistent-bottom-nav');
+  navWrap.querySelectorAll('[data-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetTab = btn.dataset.tab;
+      if (targetTab && targetTab !== currentScreenId) {
+        navigate(targetTab);
+      }
+    });
+  });
+  bindCenterAssistantPress(navWrap.querySelector('.nav-center-btn'));
+
+  // Recalculate bottom nav pill on resize
+  window.addEventListener('resize', () => {
+    const meta = SCREENS[currentScreenId];
+    if (meta && meta.hasNav) {
+      updateBottomNavPill(navWrap.querySelector('.phusa-bottom-nav'), meta.navTab, true);
+    }
+  });
+}
+
+function syncChromeUI(screen) {
+  const isAdmin = screen.mode === 'admin';
+  const frameEl = document.getElementById('device-frame');
+  const urlLabel = document.getElementById('browser-url-label');
+  const navWrap = document.getElementById('persistent-bottom-nav');
+  const memberBtn = document.getElementById('mode-btn-member');
+  const adminBtn = document.getElementById('mode-btn-admin');
+
+  morphDeviceFrame(frameEl, isAdmin);
+
+  if (urlLabel) {
+    urlLabel.textContent = screen.url;
+  }
+
+  // Update 2-mode switcher pills
+  if (memberBtn && adminBtn) {
+    memberBtn.className = !isAdmin
+      ? 'min-h-[34px] rounded-full text-[12px] font-semibold bg-light-surface-dark text-light-on-surface-dark transition-colors'
+      : 'min-h-[34px] rounded-full text-[12px] font-medium text-light-on-surface-muted hover:text-light-on-surface transition-colors';
+    adminBtn.className = isAdmin
+      ? 'min-h-[34px] rounded-full text-[12px] font-semibold bg-light-surface-dark text-light-on-surface-dark transition-colors'
+      : 'min-h-[34px] rounded-full text-[12px] font-medium text-light-on-surface-muted hover:text-light-on-surface transition-colors';
+  }
+
+  // Highlight active item in Screen Index
+  document.querySelectorAll('[data-index-screen]').forEach((btn) => {
+    const on = btn.dataset.indexScreen === screen.id;
+    btn.classList.toggle('bg-light-surface-dark', on);
+    btn.classList.toggle('text-light-on-surface-dark', on);
+    btn.classList.toggle('font-semibold', on);
+    btn.classList.toggle('hover:bg-light-surface-container/60', !on);
+    btn.classList.toggle('text-light-on-surface', !on);
+  });
+
+  // Show/hide persistent floating bottom nav
+  const wasHidden = navWrap.hidden;
+  navWrap.hidden = !screen.hasNav;
+  if (screen.hasNav) {
+    requestAnimationFrame(() => {
+      updateBottomNavPill(
+        navWrap.querySelector('.phusa-bottom-nav'),
+        screen.navTab,
+        wasHidden
+      );
+    });
+  }
+}
+
+function executeScreenScript(screen, viewport) {
+  if (!screen.script) return;
+
+  const deviceScreen = document.getElementById('device-screen');
+
+  // Scoped timers & listeners so switching screens leaks zero intervals/listeners
+  const scopedSetInterval = (fn, ms) => {
+    const id = window.setInterval(fn, ms);
+    activeCleanups.push(() => window.clearInterval(id));
+    return id;
+  };
+  const scopedSetTimeout = (fn, ms) => {
+    const id = window.setTimeout(fn, ms);
+    activeCleanups.push(() => window.clearTimeout(id));
+    return id;
+  };
+  const scopedClearInterval = (id) => window.clearInterval(id);
+  const scopedClearTimeout = (id) => window.clearTimeout(id);
+
+  const navigateFromScript = (href) => {
+    const target = resolveTarget(href);
+    if (!target) return;
+    if (target.back) {
+      goBack();
+    } else {
+      navigate(target.id, target.search);
+    }
+  };
+
+  // Transform inline Stitch script so window.location.href & window.location.search use our SPA router
+  let transformed = screen.script
+    .replace(/window\.location\.href\s*=\s*([^;\n]+)/g, '__spaNav($1)')
+    .replace(/window\.location\.search/g, '__spaSearch')
+    .replace(/window\.addEventListener\(/g, '__spaWinAdd(')
+    .replace(/\bsetInterval\(/g, '__spaSetInterval(')
+    .replace(/\bsetTimeout\(/g, '__spaSetTimeout(')
+    .replace(/\bclearInterval\(/g, '__spaClearInterval(')
+    .replace(/\bclearTimeout\(/g, '__spaClearTimeout(');
+
+  const winAdd = (evt, handler, opts) => {
+    window.addEventListener(evt, handler, opts);
+    activeCleanups.push(() => window.removeEventListener(evt, handler, opts));
+  };
+
+  try {
+    const runner = new Function(
+      '__spaNav',
+      '__spaSearch',
+      '__spaWinAdd',
+      '__spaSetInterval',
+      '__spaSetTimeout',
+      '__spaClearInterval',
+      '__spaClearTimeout',
+      transformed
+    );
+    runner(
+      navigateFromScript,
+      currentSearch,
+      winAdd,
+      scopedSetInterval,
+      scopedSetTimeout,
+      scopedClearInterval,
+      scopedClearTimeout
+    );
+  } catch (err) {
+    console.error(`[PhuSa] Script error on screen "${screen.id}":`, err);
+  }
+
+  // Upgrade QR Check-in & Renewal Payment Success to use Signature GSAP Layered Sediment Reveal
+  if (screen.id === 'qr-pass') {
+    const qrBtn = viewport.querySelector('#demo-qr-btn');
+    if (qrBtn) {
+      const clone = qrBtn.cloneNode(true);
+      qrBtn.replaceWith(clone);
+      clone.addEventListener('click', () => {
+        const dispose = playSedimentReveal(deviceScreen, {
+          badge: 'Check-in thành công',
+          title: 'Đã vào lúc 18:02',
+          description: 'Chúc Hải có buổi tập hiệu quả tại Phù Sa.',
+          ctaLabel: 'Về trang chủ',
+          onCta: () => navigate('home-d5'),
+        });
+        activeCleanups.push(dispose);
+      });
+    }
+  }
+
+  if (screen.id === 'renewal') {
+    const oldOverlay = viewport.querySelector('#silt-liquid-overlay');
+    if (oldOverlay) {
+      // Watch when Stitch's renewal script tries to show #silt-liquid-overlay,
+      // and replace it immediately with our signature GSAP layered sediment wave reveal!
+      const observer = new MutationObserver(() => {
+        if (!oldOverlay.hidden) {
+          oldOverlay.hidden = true;
+          const title = viewport.querySelector('#silt-title')?.textContent || 'Đã gia hạn thêm 3 tháng';
+          const desc =
+            viewport.querySelector('#silt-desc')?.textContent ||
+            'Thẻ Premium của Hải có hiệu lực đến 19/04/2027.';
+          const dispose = playSedimentReveal(deviceScreen, {
+            badge: 'Gia hạn thành công',
+            title,
+            description: desc,
+            ctaLabel: 'Quay lại Cá nhân',
+            onCta: () => navigate('profile-tab'),
+          });
+          activeCleanups.push(dispose);
+        }
+      });
+      observer.observe(oldOverlay, { attributes: true, attributeFilter: ['hidden'] });
+      activeCleanups.push(() => observer.disconnect());
+    }
+  }
+}
+
+function wireViewportLinks(viewport) {
+  // Intercept all <a> clicks inside screen
+  viewport.querySelectorAll('a[href]').forEach((a) => {
+    const rawHref = a.getAttribute('href');
+    const target = resolveTarget(rawHref);
+    if (!target) return;
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (target.back) {
+        goBack();
+      } else {
+        navigate(target.id, target.search);
+      }
+    });
+  });
+
+  // Intercept inline onclick="window.location.href='...'"
+  viewport.querySelectorAll('[onclick]').forEach((el) => {
+    const attr = el.getAttribute('onclick') || '';
+    const m = attr.match(/window\.location\.href\s*=\s*['"]([^'"]+)['"]/);
+    if (m) {
+      const target = resolveTarget(m[1]);
+      if (target) {
+        el.removeAttribute('onclick');
+        el.addEventListener('click', () => {
+          if (target.back) goBack();
+          else navigate(target.id, target.search);
+        });
+      }
+    }
+  });
+}
+
+function goBack() {
+  if (historyStack.length > 0) {
+    const prev = historyStack.pop();
+    navigate(prev.id, prev.search, { pushHistory: false });
+  } else {
+    navigate('home-d5', '', { pushHistory: false });
+  }
+}
+
+function navigate(screenId, search = '', options = {}) {
+  const { pushHistory = true, updateHash = true } = options;
+  const screen = SCREENS[screenId] || SCREENS['home-d5'];
+  if (!screen) return;
+
+  if (pushHistory && currentScreenId && currentScreenId !== screen.id) {
+    historyStack.push({ id: currentScreenId, search: currentSearch });
+    if (historyStack.length > 30) historyStack.shift();
+  }
+
+  runCleanups();
+
+  // Remove any leftover sediment reveal overlay
+  const deviceScreen = document.getElementById('device-screen');
+  deviceScreen?.querySelectorAll('.sediment-reveal-overlay').forEach((el) => el.remove());
+
+  currentScreenId = screen.id;
+  currentSearch = search || '';
+
+  if (updateHash) {
+    const newHash = `#${screen.id}${currentSearch}`;
+    if (window.location.hash !== newHash) {
+      window.history.replaceState(null, '', newHash);
+    }
+  }
+
+  syncChromeUI(screen);
+
+  const viewport = document.getElementById('screen-viewport');
+  viewport.scrollTop = 0;
+  viewport.innerHTML = screen.html;
+
+  wireViewportLinks(viewport);
+  executeScreenScript(screen, viewport);
+
+  // Trigger calm Wise-style GSAP entrance, card staggers, count-ups, and bar grows
+  animateScreenEnter(viewport, screen.mode === 'admin');
+}
+
+function parseInitialHash() {
+  const raw = window.location.hash.replace(/^#/, '');
+  if (!raw) return { id: 'home-d5', search: '' };
+  const [id, q] = raw.split('?');
+  if (SCREENS[id]) {
+    return { id, search: q ? `?${q}` : '' };
+  }
+  return { id: 'home-d5', search: '' };
+}
+
+// Boot
+buildAppShell();
+const initial = parseInitialHash();
+navigate(initial.id, initial.search, { pushHistory: false, updateHash: false });
+
+window.addEventListener('hashchange', () => {
+  const next = parseInitialHash();
+  if (next.id !== currentScreenId || next.search !== currentSearch) {
+    navigate(next.id, next.search, { pushHistory: false, updateHash: false });
+  }
+});

@@ -1,0 +1,191 @@
+import gsap from 'gsap';
+
+const REDUCED_MOTION = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Signature Alluvial Sediment Fluid Reveal (GSAP + Canvas 2D)
+ * Used ONLY for payment success and QR check-in success.
+ *
+ * 3 layered sediment waves rising from bottom to top:
+ *  - Natural Clay (#D49A73)
+ *  - Alluvial Brown (#986446)
+ *  - Deep Earth (#35251D)
+ *
+ * Continuously redrawn multi-harmonic sine-wave top edge whose amplitude
+ * peaks mid-journey and settles completely flat (~1.45s), followed by
+ * staggered GSAP reveal of the success content.
+ */
+export function playSedimentReveal(hostContainer, options = {}) {
+  const {
+    badge = 'Thành công',
+    title = 'Hoàn tất',
+    description = '',
+    ctaLabel = 'Về trang chủ',
+    onCta = () => {},
+  } = options;
+
+  // Clean up any existing overlay
+  const existing = hostContainer.querySelector('.sediment-reveal-overlay');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.className = 'sediment-reveal-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.innerHTML = `
+    <canvas class="sediment-canvas" aria-hidden="true"></canvas>
+    <div class="sediment-content">
+      <div data-sed-item class="w-16 h-16 rounded-full bg-sage-green/20 text-sage-green flex items-center justify-center">
+        <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="sed-check-path" d="M5 12.5l4.5 4.5L19 7.5"/>
+        </svg>
+      </div>
+      <div data-sed-item class="flex flex-col gap-1.5">
+        <span class="text-[13px] font-semibold text-sage-green">${badge}</span>
+        <h2 class="font-section text-[26px] leading-tight font-bold text-light-on-surface-dark">${title}</h2>
+        <p class="font-body text-d5-support font-medium text-soft-sand tabular-nums">${description}</p>
+      </div>
+      <button type="button" data-sed-item data-sed-cta class="w-full min-h-[48px] mt-1 rounded-full bg-light-surface text-light-surface-dark font-label text-d5-button inline-flex items-center justify-center hover:bg-light-surface-container cursor-pointer">
+        ${ctaLabel}
+      </button>
+    </div>
+  `;
+
+  hostContainer.appendChild(overlay);
+
+  const ctaBtn = overlay.querySelector('[data-sed-cta]');
+  const items = overlay.querySelectorAll('[data-sed-item]');
+  const checkPath = overlay.querySelector('.sed-check-path');
+  const canvas = overlay.querySelector('.sediment-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Wire CTA
+  ctaBtn.addEventListener('click', () => {
+    gsap.to(overlay, {
+      opacity: 0,
+      duration: 0.22,
+      ease: 'power2.out',
+      onComplete: () => {
+        overlay.remove();
+        onCta();
+      },
+    });
+  });
+
+  // Reduced motion: calm short fade only
+  if (REDUCED_MOTION()) {
+    canvas.style.display = 'none';
+    overlay.style.backgroundColor = '#35251D';
+    gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: 'power2.out' });
+    return () => overlay.remove();
+  }
+
+  // Size canvas sharply for DPR
+  const rect = hostContainer.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = Math.max(1, Math.round(rect.width));
+  const H = Math.max(1, Math.round(rect.height));
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  // Initial hidden state for content
+  gsap.set(items, { opacity: 0, y: 14 });
+  if (checkPath) {
+    const len = checkPath.getTotalLength ? checkPath.getTotalLength() : 28;
+    gsap.set(checkPath, { strokeDasharray: len, strokeDashoffset: len });
+  }
+
+  // Three alluvial strata: Natural Clay -> Alluvial Brown -> Deep Earth
+  const layers = [
+    { color: '#D49A73', start: 0.0, span: 0.72, freq: 1.5, phase: 0.4, maxAmp: 34 },
+    { color: '#986446', start: 0.13, span: 0.74, freq: 1.85, phase: 2.1, maxAmp: 30 },
+    { color: '#35251D', start: 0.26, span: 0.74, freq: 1.35, phase: 3.8, maxAmp: 26 },
+  ];
+
+  const state = { t: 0 };
+
+  function drawFrame() {
+    ctx.clearRect(0, 0, W, H);
+
+    for (const layer of layers) {
+      const raw = (state.t - layer.start) / layer.span;
+      const p = Math.max(0, Math.min(1, raw));
+      if (p <= 0) continue;
+
+      // Smooth cubic-like ease per layer
+      const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+
+      // Wave base Y rises from H + 28 to -24 so edges settle completely flat above top
+      const baseY = H + 28 - eased * (H + 52);
+
+      // Amplitude peaks mid-journey and settles flat at 0
+      const amp = layer.maxAmp * Math.sin(p * Math.PI);
+      const drift = state.t * 4.6;
+
+      ctx.beginPath();
+      ctx.moveTo(0, H + 4);
+
+      const steps = 48;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const x = u * W;
+        const wave1 = Math.sin(u * Math.PI * 2 * layer.freq + layer.phase + drift);
+        const wave2 = 0.35 * Math.sin(u * Math.PI * 4 * layer.freq - drift * 0.7 + layer.phase);
+        const y = baseY + (wave1 + wave2) * amp;
+        ctx.lineTo(x, y);
+      }
+
+      ctx.lineTo(W, H + 4);
+      ctx.closePath();
+      ctx.fillStyle = layer.color;
+      ctx.fill();
+    }
+  }
+
+  // Ensure exact 1.5s wall-clock timing even on low-FPS software renderers
+  gsap.ticker.lagSmoothing(0);
+
+  const tl = gsap.timeline();
+
+  // 1.5s layered sediment rise
+  tl.to(state, {
+    t: 1,
+    duration: 1.5,
+    ease: 'sine.inOut',
+    onUpdate: drawFrame,
+  });
+
+  // Stagger success content once Deep Earth settles over center (~1.12s)
+  tl.to(
+    items,
+    {
+      opacity: 1,
+      y: 0,
+      duration: 0.36,
+      stagger: 0.08,
+      ease: 'power3.out',
+    },
+    1.12
+  );
+
+  if (checkPath) {
+    tl.to(
+      checkPath,
+      {
+        strokeDashoffset: 0,
+        duration: 0.34,
+        ease: 'power2.out',
+      },
+      1.18
+    );
+  }
+
+  return () => {
+    tl.kill();
+    overlay.remove();
+  };
+}

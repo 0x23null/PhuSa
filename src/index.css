@@ -1,0 +1,583 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/plus-jakarta-sans/800.css';
+@import 'material-symbols/outlined.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --phusa-ivory: #F8F5EF;
+  --phusa-deep-earth: #35251D;
+  --phusa-rich-soil: #503626;
+  --phusa-alluvial: #986446;
+  --phusa-clay: #D49A73;
+  --phusa-sand: #E9D8C5;
+  --phusa-sage: #A8B99A;
+  --phusa-olive: #506044;
+  --phusa-charcoal: #191816;
+  --phusa-muted: #73665E;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+  background-color: #EFEAE1;
+  color: #191816;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+}
+
+.font-section {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined' !important;
+  font-weight: 400;
+  font-style: normal;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ============================================================
+   DESKTOP PRESENTATION STAGE
+   ============================================================ */
+.phusa-stage {
+  display: flex;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(212, 154, 115, 0.14), transparent 45%),
+    radial-gradient(circle at 82% 88%, rgba(152, 100, 70, 0.10), transparent 50%),
+    #EFEAE1;
+}
+
+/* Left Screen Index Sidebar (Desktop only) */
+.phusa-index {
+  width: 276px;
+  flex-shrink: 0;
+  height: 100%;
+  background: #F8F5EF;
+  border-right: 1px solid #D8CFC4;
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.phusa-index.is-collapsed {
+  width: 0;
+  border-right-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.phusa-index-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #D8CFC4 transparent;
+}
+
+.phusa-index-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.phusa-index-scroll::-webkit-scrollbar-thumb {
+  background: #D8CFC4;
+  border-radius: 9999px;
+}
+
+/* Center Presentation Canvas */
+.phusa-canvas {
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ============================================================
+   IPHONE DEVICE MOCKUP (Member Mode on Desktop)
+   ============================================================ */
+.device-frame {
+  position: relative;
+  width: 414px;
+  height: min(868px, calc(100dvh - 36px));
+  padding: 12px;
+  border-radius: 56px;
+  background: linear-gradient(155deg, #3E332C 0%, #261C17 48%, #1C1410 100%);
+  box-shadow:
+    0 32px 68px -18px rgba(53, 37, 29, 0.34),
+    0 12px 28px -8px rgba(25, 24, 22, 0.22),
+    inset 0 0 0 1.5px rgba(233, 216, 197, 0.16),
+    inset 0 0 0 4px #18120F;
+  display: flex;
+  flex-direction: column;
+  will-change: width, height, border-radius;
+}
+
+/* Hardware Side Buttons (iPhone mode only) */
+.hw-btn {
+  position: absolute;
+  background: linear-gradient(180deg, #433730, #251C17);
+  border-radius: 2px;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.hw-btn-silent { left: -3px; top: 124px; width: 3px; height: 28px; }
+.hw-btn-vol-up { left: -3px; top: 174px; width: 3px; height: 52px; }
+.hw-btn-vol-down { left: -3px; top: 238px; width: 3px; height: 52px; }
+.hw-btn-power { right: -3px; top: 196px; width: 3px; height: 76px; }
+
+/* Dynamic Island (iPhone mode only) */
+.dynamic-island {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112px;
+  height: 30px;
+  border-radius: 9999px;
+  background: #120E0C;
+  z-index: 60;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 11px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition: opacity 200ms ease;
+}
+
+.dynamic-island::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #3B4958 0%, #151920 55%, #090A0D 100%);
+}
+
+/* Status Bar inside iPhone (subtle time + signal) */
+.iphone-status-bar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  height: 44px;
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 50;
+  pointer-events: none;
+  color: #191816;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Browser Chrome (Admin Mode on Desktop) */
+.browser-chrome {
+  display: none;
+  height: 44px;
+  flex-shrink: 0;
+  background: #EFEAE1;
+  border-bottom: 1px solid #D8CFC4;
+  padding: 0 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.device-screen {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  border-radius: 44px;
+  overflow: hidden;
+  background: #F8F5EF;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   WIDE BROWSER WINDOW (Admin Mode on Desktop)
+   ============================================================ */
+.device-frame.is-admin {
+  width: min(1220px, calc(100% - 12px));
+  height: min(820px, calc(100dvh - 44px));
+  padding: 0;
+  border-radius: 16px;
+  background: #F8F5EF;
+  border: 1px solid #D8CFC4;
+  box-shadow:
+    0 28px 60px -18px rgba(53, 37, 29, 0.22),
+    0 8px 20px -8px rgba(25, 24, 22, 0.12);
+}
+
+.device-frame.is-admin .hw-btn,
+.device-frame.is-admin .dynamic-island,
+.device-frame.is-admin .iphone-status-bar {
+  display: none;
+}
+
+.device-frame.is-admin .browser-chrome {
+  display: flex;
+}
+
+.device-frame.is-admin .device-screen {
+  border-radius: 0 0 15px 15px;
+}
+
+/* ============================================================
+   MOUNTED SCREEN CONTAINER INSIDE VIEWPORT
+   ============================================================ */
+.screen-viewport {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #F8F5EF;
+}
+
+/* Member mode adds top status bar clearance on desktop iPhone mockup */
+.device-frame:not(.is-admin) .screen-viewport .app-shell {
+  padding-top: 34px;
+}
+
+.screen-viewport .app-shell {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.screen-viewport .app-main {
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.screen-viewport .app-main::-webkit-scrollbar,
+.screen-viewport .overflow-x-auto::-webkit-scrollbar {
+  display: none;
+}
+
+.screen-viewport .overflow-x-auto {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+/* Prevent pill buttons and compact badges from wrapping onto 2 lines */
+.screen-viewport a.rounded-full,
+.screen-viewport button.rounded-full,
+.screen-viewport span.rounded-full {
+  white-space: nowrap;
+}
+
+/* Admin screen scrolling inside browser viewport */
+.device-frame.is-admin .screen-viewport {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Interactive tactile press */
+.screen-viewport a,
+.screen-viewport button,
+.screen-viewport [role="button"],
+.screen-viewport article[onclick] {
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease-out, opacity 150ms ease-out, border-color 150ms ease-out;
+}
+
+.screen-viewport a:active,
+.screen-viewport button:active,
+.screen-viewport [role="button"]:active,
+.screen-viewport article[onclick]:active {
+  transform: scale(0.98);
+}
+
+/* Bottom sheet animations preserved from Stitch */
+@keyframes scrimIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheetUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sheet-scrim:not([hidden]) {
+  animation: scrimIn 220ms cubic-bezier(0.05, 0.7, 0.1, 1.0) forwards;
+}
+.sheet-scrim:not([hidden]) > .sheet-panel {
+  animation: sheetUp 240ms cubic-bezier(0.05, 0.7, 0.1, 1.0) forwards;
+}
+
+/* ============================================================
+   PERSISTENT FLOATING CAPSULE BOTTOM NAV
+   ============================================================ */
+.phusa-bottom-nav-wrap {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 94%;
+  max-width: 368px;
+  z-index: 35;
+}
+
+.phusa-bottom-nav {
+  position: relative;
+  width: 100%;
+  height: 64px;
+  background: #35251D;
+  border-radius: 9999px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 10px 24px -8px rgba(53, 37, 29, 0.38);
+}
+
+.nav-sliding-pill {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  height: 48px;
+  border-radius: 9999px;
+  background: #F8F5EF;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform, width, opacity;
+}
+
+.nav-tab-btn {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0%;
+  height: 48px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: #E9D8C5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.nav-tab-btn.is-active {
+  color: #35251D;
+}
+
+.nav-tab-btn.is-active .material-symbols-outlined {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.nav-center-wrap {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  padding: 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-center-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: -16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.nav-center-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: #35251D;
+  border: 2px solid #D49A73;
+  color: #E9D8C5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px -4px rgba(25, 24, 22, 0.45);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.nav-center-btn.is-active .nav-center-circle {
+  background: #503626;
+  color: #F8F5EF;
+  box-shadow: 0 0 0 3px rgba(212, 154, 115, 0.28), 0 6px 16px -4px rgba(25, 24, 22, 0.5);
+}
+
+/* ============================================================
+   SIGNATURE SEDIMENT FLUID REVEAL OVERLAY
+   ============================================================ */
+.sediment-reveal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.sediment-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sediment-content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 320px;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+/* ============================================================
+   MOBILE VIEWPORT (< 768px): NATIVE FULL-BLEED APP PORT
+   No frame, no safe-area padding, no screen index
+   ============================================================ */
+@media (max-width: 767px) {
+  html,
+  body {
+    background-color: #F8F5EF;
+  }
+
+  .phusa-stage {
+    background: #F8F5EF;
+  }
+
+  .phusa-index,
+  .index-reopen-btn {
+    display: none !important;
+  }
+
+  .phusa-canvas {
+    padding: 0;
+    width: 100vw;
+    height: 100dvh;
+  }
+
+  .device-frame,
+  .device-frame.is-admin {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    background: #F8F5EF !important;
+    box-shadow: none !important;
+  }
+
+  .hw-btn,
+  .dynamic-island,
+  .iphone-status-bar,
+  .browser-chrome {
+    display: none !important;
+  }
+
+  .device-screen,
+  .device-frame.is-admin .device-screen {
+    border-radius: 0 !important;
+    width: 100%;
+    height: 100%;
+  }
+
+  .device-frame:not(.is-admin) .screen-viewport .app-shell {
+    padding-top: 0 !important;
+  }
+}
+
+/* ============================================================
+   PREFERS-REDUCED-MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
