@@ -25,6 +25,9 @@ const HASH_TAB_MAP = {
   '#pt': 'pt-booking',
 };
 
+const GREETING_NAMES = ['Minh', 'Hà'];
+const activeGreetingName = GREETING_NAMES[Math.floor(Math.random() * GREETING_NAMES.length)];
+
 let currentScreenId = 'home-d5';
 let currentSearch = '';
 const historyStack = [];
@@ -405,6 +408,13 @@ function wireInlineOnclickNavs(viewport) {
 
 function wireScreenPolishHooks(screen, viewport) {
   const navWrap = document.getElementById('persistent-bottom-nav');
+
+  // Randomized greeting ("Chào Minh." / "Chào Hà.") across home-d5, assistant-hub, home-edge-states
+  viewport.querySelectorAll('h1').forEach((h1) => {
+    if (h1.textContent.trim() === 'Chào Hải.') {
+      h1.textContent = `Chào ${activeGreetingName}.`;
+    }
+  });
 
   // Active Workout: dedicated GSAP minimize/expand dropdown & rest banner entrance
   if (screen.id === 'active-workout') {
