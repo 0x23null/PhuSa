@@ -518,6 +518,18 @@ body {
   font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
 }
 
+.nav-tab-btn .nav-svg-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+}
+
+.nav-tab-btn.is-active .bar-fill {
+  fill: currentColor;
+}
+
 .nav-center-wrap {
   position: relative;
   z-index: 4;

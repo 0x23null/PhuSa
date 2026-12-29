@@ -333,7 +333,13 @@ function buildAppShell() {
                   </button>
                 </div>
                 <button type="button" data-tab="progress-tab" class="nav-tab-btn">
-                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">show_chart</span>
+                  <span class="nav-svg-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect class="bar-fill" x="3.5" y="13.5" width="4" height="7" rx="1.6"/>
+                      <rect class="bar-fill" x="10" y="9" width="4" height="11.5" rx="1.6"/>
+                      <rect class="bar-fill" x="16.5" y="4" width="4" height="16.5" rx="1.6"/>
+                    </svg>
+                  </span>
                   <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tiến độ</span>
                 </button>
                 <button type="button" data-tab="profile-tab" class="nav-tab-btn">
