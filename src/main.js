@@ -25,8 +25,19 @@ const HASH_TAB_MAP = {
   '#pt': 'pt-booking',
 };
 
-const GREETING_NAMES = ['Minh', 'Hà'];
-const activeGreetingName = GREETING_NAMES[Math.floor(Math.random() * GREETING_NAMES.length)];
+const MEMBER_PROFILES = [
+  { name: 'Minh', fullName: 'Nguyễn Quang Minh' },
+  { name: 'Hà', fullName: 'Nguyễn Thu Hà' },
+];
+const activeMember = MEMBER_PROFILES[Math.floor(Math.random() * MEMBER_PROFILES.length)];
+
+function applyMemberName(str) {
+  if (!str) return str;
+  return str
+    .replace(/Hải · Minh · Linh/g, `${activeMember.name} · Quân · Linh`)
+    .replace(/Nguyễn Minh Hải/g, activeMember.fullName)
+    .replace(/(?<![A-Za-zÀ-ỹ])Hải(?![A-Za-zÀ-ỹ])/g, activeMember.name);
+}
 
 let currentScreenId = 'home-d5';
 let currentSearch = '';
@@ -542,13 +553,6 @@ function wireScreenPolishHooks(screen, viewport) {
   const navWrap = document.getElementById('persistent-bottom-nav');
   const pillWrap = document.getElementById('global-workout-pill');
 
-  // Randomized greeting ("Chào Minh." / "Chào Hà.") across home-d5, assistant-hub, home-edge-states
-  viewport.querySelectorAll('h1').forEach((h1) => {
-    if (h1.textContent.trim() === 'Chào Hải.') {
-      h1.textContent = `Chào ${activeGreetingName}.`;
-    }
-  });
-
   // While a workout is minimized, ensure "Bắt đầu" links resume cleanly instead of resetting with ?fresh=1
   if (minimizedWorkout && (screen.id === 'home-d5' || screen.id === 'workout-tab')) {
     const startBtn = viewport.querySelector('#d5-start-btn, #wt-start-btn');
@@ -720,7 +724,7 @@ function executeScreenScript(screen, viewport) {
   };
 
   // Transform inline Stitch script so window.location.href & window.location.search use our SPA router
-  let transformed = screen.script
+  let transformed = applyMemberName(screen.script)
     .replace(/window\.location\.href\s*=\s*([^;\n]+)/g, '__spaNav($1)')
     .replace(/window\.location\.search/g, '__spaSearch')
     .replace(/window\.addEventListener\(/g, '__spaWinAdd(')
@@ -768,7 +772,7 @@ function executeScreenScript(screen, viewport) {
         const dispose = playSedimentReveal(deviceScreen, {
           badge: 'Check-in thành công',
           title: 'Đã vào lúc 18:02',
-          description: 'Chúc Hải có buổi tập hiệu quả tại Phù Sa.',
+          description: `Chúc ${activeMember.name} có buổi tập hiệu quả tại Phù Sa.`,
           ctaLabel: 'Về trang chủ',
           onCta: () => navigate('home-d5', '', { navType: 'tab' }),
         });
@@ -786,7 +790,7 @@ function executeScreenScript(screen, viewport) {
           const title = viewport.querySelector('#silt-title')?.textContent || 'Đã gia hạn thêm 3 tháng';
           const desc =
             viewport.querySelector('#silt-desc')?.textContent ||
-            'Thẻ Premium của Hải có hiệu lực đến 19/04/2027.';
+            `Thẻ Premium của ${activeMember.name} có hiệu lực đến 19/04/2027.`;
           const dispose = playSedimentReveal(deviceScreen, {
             badge: 'Gia hạn thành công',
             title,
@@ -849,7 +853,7 @@ function navigate(screenId, search = '', options = {}) {
 
   const viewport = document.getElementById('screen-viewport');
   viewport.scrollTop = 0;
-  viewport.innerHTML = screen.html;
+  viewport.innerHTML = applyMemberName(screen.html);
 
   wireInlineOnclickNavs(viewport);
   executeScreenScript(screen, viewport);
