@@ -737,154 +737,205 @@ export const SCREENS = {
   },
   "qr-pass": {
     ...{"id":"qr-pass","dir":"qr-pass","file":"QRPass.html","label":"Mã QR thành viên","group":"Thành viên","mode":"member","hasNav":false,"url":"phusa.vn/ma-qr"},
-    html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
+    html: `<div class="app-shell qr-pass-shell flex flex-col relative overflow-hidden">
 
-    <!-- Header -->
-    <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+    <!-- Subtle Alluvial Sediment Textured Backdrop -->
+    <svg aria-hidden="true" viewBox="0 0 390 844" fill="none" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none">
+      <path d="M-40 120C60 72 150 164 260 110C330 76 385 96 430 82V880H-40V120Z" fill="#35251D" fill-opacity="0.58"/>
+      <path d="M-40 280C76 230 168 332 280 274C348 238 394 262 430 248V880H-40V280Z" fill="#503626" fill-opacity="0.34"/>
+      <path d="M-40 520C84 470 182 574 294 514C358 480 400 496 430 486V880H-40V520Z" fill="#986446" fill-opacity="0.18"/>
+      <path d="M-40 724C58 692 140 766 232 730C312 698 372 722 430 704V880H-40V724Z" fill="#986446" fill-opacity="0.28"/>
+      <path d="M-40 784C72 754 164 812 278 776C346 756 392 768 430 758V880H-40V784Z" fill="#180F0B" fill-opacity="0.46"/>
+    </svg>
+
+    <!-- Minimal Top Header -->
+    <header class="relative z-10 shrink-0 px-4 pt-2.5 pb-2 flex items-center justify-between gap-3">
       <a
         href="../home-d5/HomeVariationD5.html"
-        aria-label="Quay lại"
-        class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline bg-light-surface text-light-on-surface hover:bg-light-surface-container"
+        aria-label="Quay lại Trang chủ"
+        class="min-h-[40px] px-2 -ml-1 rounded-full inline-flex items-center gap-1.5 text-warm-ivory/90 hover:text-warm-ivory hover:bg-warm-ivory/10 transition-colors"
       >
-        <span class="material-symbols-outlined text-d5-workout" aria-hidden="true">arrow_back</span>
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        <span class="font-section text-[14px] font-semibold leading-none">Mã QR thành viên</span>
       </a>
-      <h1 class="font-section text-d5-section text-light-on-surface">Mã QR thành viên</h1>
-      <div class="w-11 h-11" aria-hidden="true"></div>
+
+      <!-- Thin Countdown Ring Badge (tap to toggle expired preview) -->
+      <button
+        type="button"
+        id="qr-top-ring-wrap"
+        title="Đếm ngược làm mới mã (chạm để xem trạng thái hết hạn)"
+        aria-label="Đếm ngược làm mới mã QR"
+        class="relative w-10 h-10 rounded-full bg-warm-ivory/10 inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-warm-ivory/15"
+      >
+        <svg viewBox="0 0 36 36" class="w-10 h-10 -rotate-90" aria-hidden="true">
+          <circle cx="18" cy="18" r="15" fill="none" stroke="#F8F5EF" stroke-opacity="0.18" stroke-width="2"></circle>
+          <circle id="qr-ring-progress" cx="18" cy="18" r="15" fill="none" stroke="#A8B99A" stroke-width="2" stroke-linecap="round"></circle>
+        </svg>
+        <span id="qr-countdown-top" class="absolute text-[10px] font-bold text-warm-ivory tabular-nums leading-none">24s</span>
+      </button>
     </header>
 
-    <main class="app-main px-gutter-lg pb-8 flex flex-col justify-center">
+    <!-- Main Ticket Stage -->
+    <main class="relative z-10 flex-1 min-h-0 px-4 pt-1 pb-4 flex flex-col justify-between gap-3">
 
-      <!-- Dark Membership Pass Container -->
-      <section class="relative overflow-hidden bg-light-surface-dark text-light-on-surface-dark rounded-lg p-gutter-xl flex flex-col items-center gap-gutter-lg shadow-lg">
-        <!-- Organic Sediment Contour Graphics -->
-        <svg aria-hidden="true" viewBox="0 0 350 520" fill="none" class="absolute inset-0 w-full h-full pointer-events-none opacity-55">
-          <path d="M-20 60C70 28 150 96 245 52C300 26 335 42 370 30" stroke="#503626" stroke-width="1.5"/>
-          <path d="M-20 240C76 204 166 278 260 232C312 206 342 222 370 210" stroke="#503626" stroke-width="2"/>
-          <path d="M-20 430C84 398 176 466 270 424C318 402 346 414 370 404" stroke="#D49A73" stroke-width="1"/>
-        </svg>
-
-        <!-- Member Identity Row -->
-        <div class="relative w-full flex items-center justify-between gap-gutter-md">
-          <div class="flex items-center gap-3.5">
-            <img
-              src="./images/member_avatar_hai.jpg"
-              alt="Ảnh đại diện Hải"
-              class="w-12 h-12 rounded-full object-cover border border-light-surface-soil shrink-0"
-            >
-            <div class="flex flex-col">
-              <span class="font-section text-d5-workout text-light-on-surface-dark">Hải</span>
-              <span class="text-d5-support font-medium text-soft-sand tabular-nums">ID: PS-2026-0842</span>
-            </div>
+      <!-- Dominant Full-Bleed Event-Ticket Pass (Flat #DA9668, >7.7:1 contrast with #14100D QR) -->
+      <section
+        id="qr-ticket-card"
+        aria-label="Thẻ vào cửa Phù Sa"
+        class="qr-ticket-card flex-1 min-h-0 w-full px-5 pt-5 pb-4 flex flex-col justify-between overflow-hidden"
+      >
+        <!-- Ticket Headline Block -->
+        <div class="shrink-0 flex flex-col gap-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <h1 class="font-display text-[48px] leading-[0.9] tracking-[-0.045em] font-extrabold uppercase text-[#14100D]">PHÙ SA</h1>
+            <svg viewBox="0 0 32 32" class="w-7 h-7 shrink-0 mt-1 text-[#14100D]" fill="none" aria-hidden="true">
+              <path d="M4 11C8.5 7.5 13 7.5 16 11C19 14.5 23.5 14.5 28 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M4 17.5C8.5 14 13 14 16 17.5C19 21 23.5 21 28 17.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M8 23.5C11 21.5 13.5 21.5 16 23.5C18.5 25.5 21 25.5 24 23.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
           </div>
-          <div class="text-right flex flex-col">
-            <span class="text-[13px] font-semibold text-natural-clay">Premium</span>
-            <span class="text-[13px] font-medium text-soft-sand tabular-nums">Hạn 19/01/2027</span>
+          <div class="flex items-center justify-between gap-2 pt-1 text-[11px] font-bold uppercase tracking-[0.055em] text-[#14100D]/80 tabular-nums border-t border-[#14100D]/15">
+            <span>PREMIUM · CÒN 24 NGÀY</span>
+            <span>Hạn 19/01/2027</span>
           </div>
         </div>
 
-        <!-- QR Surface -->
-        <div class="relative w-full bg-light-surface rounded-md p-5 flex flex-col items-center justify-center gap-4">
+        <!-- Centered High-Contrast Scannable QR Stage -->
+        <div id="qr-code-stage" class="qr-code-stage relative flex-1 min-h-0 flex flex-col items-center justify-center gap-2.5 my-2">
+          <button
+            type="button"
+            id="demo-qr-btn"
+            aria-label="Chạm mã để thử check-in"
+            class="qr-svg-wrap relative p-4 rounded-xl bg-[#DA9668] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14100D]"
+          >
+            <svg viewBox="0 0 210 210" class="w-[216px] h-[216px] text-[#14100D]" fill="currentColor" aria-label="Mã QR vào cửa Phù Sa">
+              <!-- Finder patterns (quiet zone: 10px flat #DA9668 margin) -->
+              <path class="qr-mod" d="M10 10h54v54H10V10zm9 9v36h36V19H19zm9 9h18v18H28V28z"/>
+              <path class="qr-mod" d="M146 10h54v54h-54V10zm9 9v36h36V19h-36zm9 9h18v18h-18V28z"/>
+              <path class="qr-mod" d="M10 146h54v54H10v-54zm9 9v36h36v-36H19zm9 9h18v18H28v-18z"/>
 
-          <!-- Active QR State (Tappable to simulate scan) -->
-          <div id="qr-state-active" class="flex flex-col items-center gap-4 w-full">
-            <button
-              type="button"
-              id="demo-qr-btn"
-              aria-label="Chạm mã để thử"
-              class="p-4 bg-white rounded-md border border-light-outline/60 shadow-sm cursor-pointer"
-            >
-              <svg viewBox="0 0 180 180" class="w-56 h-56 text-charcoal" fill="currentColor" aria-label="Mã QR vào cửa Phù Sa">
-                <path d="M10 10h46v46H10V10zm8 8v30h30V18H18zm8 8h14v14H26V26z"/>
-                <path d="M124 10h46v46h-46V10zm8 8v30h30V18h-30zm8 8h14v14h-14V26z"/>
-                <path d="M10 124h46v46H10v-46zm8 8v30h30v-30H18zm8 8h14v14H26v-14z"/>
-                <rect x="68" y="14" width="8" height="8"/><rect x="84" y="14" width="8" height="8"/><rect x="100" y="14" width="12" height="8"/>
-                <rect x="68" y="30" width="16" height="8"/><rect x="92" y="30" width="8" height="8"/><rect x="108" y="30" width="8" height="8"/>
-                <rect x="76" y="46" width="8" height="8"/><rect x="92" y="46" width="16" height="8"/>
-                <rect x="14" y="68" width="8" height="8"/><rect x="30" y="68" width="16" height="8"/><rect x="60" y="68" width="12" height="8"/><rect x="84" y="68" width="8" height="8"/><rect x="108" y="68" width="16" height="8"/><rect x="136" y="68" width="8" height="8"/><rect x="158" y="68" width="8" height="8"/>
-                <rect x="22" y="84" width="12" height="8"/><rect x="46" y="84" width="8" height="8"/><rect x="68" y="84" width="16" height="8"/><rect x="96" y="84" width="16" height="8"/><rect x="124" y="84" width="8" height="8"/><rect x="148" y="84" width="18" height="8"/>
-                <rect x="14" y="100" width="8" height="8"/><rect x="34" y="100" width="8" height="8"/><rect x="50" y="100" width="16" height="8"/><rect x="76" y="100" width="8" height="8"/><rect x="100" y="100" width="8" height="8"/><rect x="120" y="100" width="16" height="8"/><rect x="144" y="100" width="8" height="8"/><rect x="160" y="100" width="10" height="8"/>
-                <rect x="68" y="116" width="8" height="12"/><rect x="88" y="116" width="16" height="8"/><rect x="116" y="116" width="8" height="8"/><rect x="132" y="116" width="16" height="8"/><rect x="158" y="116" width="8" height="12"/>
-                <rect x="68" y="136" width="16" height="8"/><rect x="96" y="136" width="8" height="12"/><rect x="112" y="136" width="12" height="8"/><rect x="136" y="136" width="8" height="8"/><rect x="156" y="136" width="12" height="8"/>
-                <rect x="68" y="154" width="8" height="16"/><rect x="84" y="154" width="12" height="8"/><rect x="108" y="154" width="16" height="8"/><rect x="132" y="154" width="8" height="16"/><rect x="148" y="154" width="18" height="8"/>
-              </svg>
-            </button>
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container/70 text-light-on-surface tabular-nums">
-              <span class="w-2 h-2 rounded-full bg-dark-olive"></span>
-              <span class="text-[13px] font-medium">Làm mới sau <strong id="qr-countdown" class="font-semibold">42s</strong></span>
+              <!-- Timing & top data modules -->
+              <rect class="qr-mod" x="74" y="10" width="9" height="9"/><rect class="qr-mod" x="92" y="10" width="9" height="9"/><rect class="qr-mod" x="110" y="10" width="18" height="9"/><rect class="qr-mod" x="132" y="10" width="9" height="9"/>
+              <rect class="qr-mod" x="74" y="28" width="18" height="9"/><rect class="qr-mod" x="101" y="28" width="9" height="18"/><rect class="qr-mod" x="119" y="28" width="18" height="9"/>
+              <rect class="qr-mod" x="83" y="46" width="9" height="18"/><rect class="qr-mod" x="119" y="46" width="9" height="9"/><rect class="qr-mod" x="132" y="46" width="9" height="18"/>
+              <rect class="qr-mod" x="74" y="64" width="9" height="9"/><rect class="qr-mod" x="92" y="64" width="18" height="9"/><rect class="qr-mod" x="119" y="64" width="18" height="9"/>
+
+              <!-- Left band -->
+              <rect class="qr-mod" x="10" y="74" width="9" height="18"/><rect class="qr-mod" x="28" y="74" width="18" height="9"/><rect class="qr-mod" x="55" y="74" width="18" height="9"/>
+              <rect class="qr-mod" x="19" y="92" width="18" height="9"/><rect class="qr-mod" x="46" y="92" width="9" height="18"/><rect class="qr-mod" x="64" y="92" width="9" height="9"/>
+              <rect class="qr-mod" x="10" y="110" width="18" height="9"/><rect class="qr-mod" x="37" y="110" width="9" height="18"/><rect class="qr-mod" x="55" y="110" width="18" height="9"/>
+              <rect class="qr-mod" x="19" y="128" width="9" height="9"/><rect class="qr-mod" x="46" y="128" width="18" height="9"/>
+
+              <!-- Right band -->
+              <rect class="qr-mod" x="137" y="74" width="18" height="9"/><rect class="qr-mod" x="164" y="74" width="9" height="18"/><rect class="qr-mod" x="182" y="74" width="18" height="9"/>
+              <rect class="qr-mod" x="146" y="92" width="9" height="18"/><rect class="qr-mod" x="173" y="92" width="18" height="9"/>
+              <rect class="qr-mod" x="137" y="110" width="18" height="9"/><rect class="qr-mod" x="164" y="110" width="9" height="9"/><rect class="qr-mod" x="182" y="110" width="9" height="18"/>
+              <rect class="qr-mod" x="146" y="128" width="18" height="9"/><rect class="qr-mod" x="173" y="128" width="27" height="9"/>
+
+              <!-- Center perimeter (leaves clean flat zone x=76..134, y=76..134 for emblem) -->
+              <rect class="qr-mod" x="83" y="137" width="18" height="9"/><rect class="qr-mod" x="110" y="137" width="18" height="9"/>
+
+              <!-- Bottom band -->
+              <rect class="qr-mod" x="74" y="155" width="9" height="18"/><rect class="qr-mod" x="92" y="155" width="18" height="9"/><rect class="qr-mod" x="119" y="155" width="9" height="9"/><rect class="qr-mod" x="137" y="155" width="18" height="9"/><rect class="qr-mod" x="164" y="155" width="18" height="18"/><rect class="qr-mod" x="191" y="155" width="9" height="18"/>
+              <rect class="qr-mod" x="83" y="173" width="9" height="9"/><rect class="qr-mod" x="101" y="173" width="18" height="9"/><rect class="qr-mod" x="128" y="173" width="18" height="9"/><rect class="qr-mod" x="155" y="173" width="9" height="18"/><rect class="qr-mod" x="182" y="173" width="9" height="9"/>
+              <rect class="qr-mod" x="74" y="191" width="18" height="9"/><rect class="qr-mod" x="101" y="191" width="9" height="9"/><rect class="qr-mod" x="119" y="191" width="18" height="9"/><rect class="qr-mod" x="146" y="191" width="9" height="9"/><rect class="qr-mod" x="164" y="191" width="18" height="9"/><rect class="qr-mod" x="191" y="191" width="9" height="9"/>
+
+              <!-- Clean center cutout & Phù Sa leaf/sediment emblem -->
+              <rect x="81" y="81" width="48" height="48" rx="10" fill="#DA9668"/>
+              <g class="qr-mod" transform="translate(88, 88)" fill="none" stroke="#14100D" stroke-width="2.75" stroke-linecap="round">
+                <path d="M4 11C9 7 14 7 17 11C20 15 25 15 30 11"/>
+                <path d="M4 18C9 14 14 14 17 18C20 22 25 22 30 18"/>
+                <path d="M8.5 24.5C11.5 22.3 14.3 22.3 17 24.5C19.7 26.7 22.5 26.7 25.5 24.5"/>
+              </g>
+            </svg>
+          </button>
+
+          <p class="text-[12px] font-semibold text-[#14100D]/80 tabular-nums text-center">
+            Làm mới sau <strong id="qr-countdown" class="font-bold text-[#14100D]">24s</strong> · Độ sáng tự động
+          </p>
+
+          <!-- Expired State Overlay -->
+          <div
+            id="qr-expired-overlay"
+            hidden
+            class="absolute inset-0 z-20 flex items-center justify-center p-4"
+          >
+            <div class="bg-[#35251D] text-[#F8F5EF] rounded-2xl px-6 py-5 shadow-xl flex flex-col items-center gap-3 text-center max-w-[240px]">
+              <span class="w-11 h-11 rounded-full bg-[#F8F5EF]/12 text-[#D49A73] inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">schedule</span>
+              </span>
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-section text-[16px] font-bold text-[#F8F5EF]">Mã đã hết hạn</h2>
+                <p class="text-[12px] text-soft-sand/85">Tạo lại mã mới để tiếp tục vào cửa.</p>
+              </div>
+              <button
+                type="button"
+                id="qr-retry-btn"
+                class="min-h-[42px] px-5 rounded-full bg-[#F8F5EF] text-[#35251D] font-label text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-soft-sand cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+                <span>Thử lại</span>
+              </button>
             </div>
           </div>
 
-          <!-- Scan Success State -->
-          <div id="qr-state-success" hidden class="flex flex-col items-center gap-4 w-full py-10 text-center">
-            <div class="pop-once w-16 h-16 rounded-full bg-sage-green/25 text-dark-olive flex items-center justify-center">
-              <span class="material-symbols-outlined text-[36px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+          <!-- Offline State Overlay -->
+          <div
+            id="qr-offline-overlay"
+            hidden
+            class="absolute inset-0 z-20 flex items-center justify-center p-4"
+          >
+            <div class="bg-[#35251D] text-[#F8F5EF] rounded-2xl px-6 py-5 shadow-xl flex flex-col items-center gap-3 text-center max-w-[240px]">
+              <span class="w-11 h-11 rounded-full bg-[#F8F5EF]/12 text-soft-sand inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">wifi_off</span>
+              </span>
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-section text-[16px] font-bold text-[#F8F5EF]">Không có kết nối mạng</h2>
+                <p class="text-[12px] text-soft-sand/85">Kiểm tra kết nối và thử lại.</p>
+              </div>
+              <button
+                type="button"
+                id="qr-offline-retry-btn"
+                class="min-h-[42px] px-5 rounded-full bg-[#F8F5EF] text-[#35251D] font-label text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-soft-sand cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+                <span>Thử lại</span>
+              </button>
             </div>
-            <div class="flex flex-col gap-1">
-              <h2 class="font-section text-[22px] font-bold text-light-on-surface">Đã vào lúc 18:02</h2>
-              <p class="font-body text-d5-support font-medium text-light-on-surface-muted">Chúc Hải có buổi tập hiệu quả tại Phù Sa.</p>
-            </div>
-            <a href="../home-d5/HomeVariationD5.html" class="min-h-[48px] px-6 rounded-full bg-light-surface-dark text-light-on-surface-dark font-label text-d5-button inline-flex items-center justify-center hover:bg-light-surface-soil">
-              Về trang chủ
-            </a>
           </div>
-
-          <!-- Expired / Invalid Code State -->
-          <div id="qr-state-expired" hidden class="flex flex-col items-center gap-4 w-full py-10 text-center">
-            <div class="w-16 h-16 rounded-full bg-light-surface-container flex items-center justify-center text-light-primary">
-              <span class="material-symbols-outlined text-[32px]" aria-hidden="true">schedule</span>
-            </div>
-            <div class="flex flex-col gap-1">
-              <h2 class="font-section text-d5-section text-light-on-surface">Mã QR đã hết hạn</h2>
-              <p class="font-body text-d5-support font-medium text-light-on-surface-muted">Tạo lại mã mới để tiếp tục vào cửa.</p>
-            </div>
-            <button id="qr-retry-btn" type="button" class="min-h-[48px] px-6 rounded-full bg-light-primary text-light-on-primary font-label text-d5-button inline-flex items-center gap-2 hover:bg-light-surface-dark">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">refresh</span>
-              <span>Thử lại</span>
-            </button>
-          </div>
-
-          <!-- Offline State -->
-          <div id="qr-state-offline" hidden class="flex flex-col items-center gap-4 w-full py-10 text-center">
-            <div class="w-16 h-16 rounded-full bg-light-surface-container flex items-center justify-center text-light-on-surface-muted">
-              <span class="material-symbols-outlined text-[32px]" aria-hidden="true">wifi_off</span>
-            </div>
-            <div class="flex flex-col gap-1">
-              <h2 class="font-section text-d5-section text-light-on-surface">Không có kết nối mạng</h2>
-              <p class="font-body text-d5-support font-medium text-light-on-surface-muted">Kiểm tra lại kết nối và thử lại.</p>
-            </div>
-            <button id="qr-offline-retry-btn" type="button" class="min-h-[48px] px-6 rounded-full bg-light-surface-dark text-light-on-surface-dark font-label text-d5-button inline-flex items-center gap-2 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">refresh</span>
-              <span>Thử lại</span>
-            </button>
-          </div>
-
         </div>
 
-        <p class="relative text-[13px] font-medium text-soft-sand/90 text-center">Chạm mã để thử</p>
+        <!-- Bottom Member Row -->
+        <div class="shrink-0 flex items-end justify-between gap-3 pt-2 border-t border-[#14100D]/15">
+          <div class="flex flex-col">
+            <span class="font-section text-[15px] font-bold leading-tight text-[#14100D]">Hải</span>
+            <span class="text-[12px] font-semibold text-[#14100D]/75 tabular-nums">PS-2026-0842</span>
+          </div>
+          <span class="text-[11px] font-semibold text-[#14100D]/65">Chạm mã để thử</span>
+        </div>
       </section>
 
-    </main>
-
-    <!-- Check-in Success Overlay -->
-    <div id="silt-liquid-overlay" hidden class="silt-overlay" role="dialog" aria-modal="true" aria-labelledby="silt-title">
-      <div class="silt-content relative z-10 w-full max-w-xs px-6 flex flex-col items-center text-center gap-5">
-        <div class="w-16 h-16 rounded-full bg-sage-green/20 text-sage-green flex items-center justify-center">
-          <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path class="silt-check-path" d="M5 12.5l4.5 4.5L19 7.5"/>
-          </svg>
-        </div>
-        <div class="flex flex-col gap-1.5">
-          <span class="text-[13px] font-semibold text-sage-green">Check-in thành công</span>
-          <h2 id="silt-title" class="font-section text-[26px] leading-tight font-bold text-light-on-surface-dark">Đã vào lúc 18:02</h2>
-          <p class="font-body text-d5-support font-medium text-soft-sand">Chúc Hải có buổi tập hiệu quả tại Phù Sa.</p>
-        </div>
-        <a href="../home-d5/HomeVariationD5.html" class="w-full min-h-[48px] mt-1 rounded-full bg-light-surface text-light-surface-dark font-label text-d5-button inline-flex items-center justify-center hover:bg-light-surface-container">
-          Về trang chủ
+      <!-- Two Frosted-Glass Action Buttons Below Ticket (only glassmorphism on this screen) -->
+      <div class="grid grid-cols-2 gap-3 shrink-0">
+        <a
+          href="../my-bookings/MyBookings.html"
+          class="qr-glass-btn rounded-[20px] p-3.5 h-[84px] flex flex-col justify-between text-left"
+        >
+          <span class="material-symbols-outlined text-[22px] text-deep-earth" aria-hidden="true">calendar_month</span>
+          <span class="font-section text-[14px] font-bold text-deep-earth leading-none">Lịch của tôi</span>
+        </a>
+        <a
+          href="../renewal/Renewal.html"
+          class="qr-glass-btn rounded-[20px] p-3.5 h-[84px] flex flex-col justify-between text-left"
+        >
+          <span class="material-symbols-outlined text-[22px] text-deep-earth" aria-hidden="true">autorenew</span>
+          <span class="font-section text-[14px] font-bold text-deep-earth leading-none">Gia hạn</span>
         </a>
       </div>
-    </div>
+
+    </main>
   </div>`,
-    script: "const appShell = document.querySelector('.app-shell');\n    const siltOverlay = document.getElementById('silt-liquid-overlay');\n    const siltTitle = document.getElementById('silt-title');\n    const stateActive = document.getElementById('qr-state-active');\n    const stateSuccess = document.getElementById('qr-state-success');\n    const stateExpired = document.getElementById('qr-state-expired');\n    const stateOffline = document.getElementById('qr-state-offline');\n    const countdownEl = document.getElementById('qr-countdown');\n\n    let seconds = 42;\n\n    function showState(target) {\n      [stateActive, stateSuccess, stateExpired, stateOffline].forEach(el => {\n        el.hidden = el !== target;\n      });\n    }\n\n    if (!navigator.onLine) {\n      showState(stateOffline);\n    }\n\n    window.addEventListener('offline', () => showState(stateOffline));\n    window.addEventListener('online', () => {\n      seconds = 60;\n      countdownEl.textContent = seconds + 's';\n      showState(stateActive);\n    });\n\n    document.getElementById('demo-qr-btn').addEventListener('click', (e) => {\n      const btn = e.currentTarget;\n      const shellRect = appShell.getBoundingClientRect();\n      const btnRect = btn.getBoundingClientRect();\n      const ox = (btnRect.left + btnRect.width / 2) - shellRect.left;\n      const oy = (btnRect.top + btnRect.height / 2) - shellRect.top;\n      siltOverlay.style.setProperty('--silt-x', ox + 'px');\n      siltOverlay.style.setProperty('--silt-y', oy + 'px');\n\n      const now = new Date();\n      const hh = String(now.getHours()).padStart(2, '0');\n      const mm = String(now.getMinutes()).padStart(2, '0');\n      siltTitle.textContent = `Đã vào lúc ${hh}:${mm}`;\n\n      siltOverlay.hidden = false;\n      siltOverlay.classList.remove('is-active');\n      void siltOverlay.offsetWidth;\n      siltOverlay.classList.add('is-active');\n    });\n\n    document.getElementById('qr-retry-btn').addEventListener('click', () => {\n      seconds = 60;\n      countdownEl.textContent = seconds + 's';\n      showState(stateActive);\n    });\n\n    document.getElementById('qr-offline-retry-btn').addEventListener('click', () => {\n      if (navigator.onLine) {\n        seconds = 60;\n        countdownEl.textContent = seconds + 's';\n        showState(stateActive);\n      }\n    });\n\n    setInterval(() => {\n      if (!stateActive.hidden && siltOverlay.hidden) {\n        if (seconds > 1) {\n          seconds -= 1;\n          countdownEl.textContent = seconds + 's';\n        } else {\n          seconds = 0;\n          showState(stateExpired);\n        }\n      }\n    }, 1000);"
+    script: "const stage = document.getElementById('qr-code-stage');\n    const expiredOverlay = document.getElementById('qr-expired-overlay');\n    const offlineOverlay = document.getElementById('qr-offline-overlay');\n    const countdownEl = document.getElementById('qr-countdown');\n    const countdownTop = document.getElementById('qr-countdown-top');\n    const topRingBtn = document.getElementById('qr-top-ring-wrap');\n\n    let seconds = 24;\n    let isExpired = false;\n\n    function updateCountdownText() {\n      if (countdownEl) countdownEl.textContent = seconds + 's';\n      if (countdownTop) countdownTop.textContent = seconds + 's';\n    }\n\n    function setExpired(expired) {\n      isExpired = expired;\n      if (stage) stage.classList.toggle('is-expired', expired);\n      if (expiredOverlay) expiredOverlay.hidden = !expired;\n      if (offlineOverlay && expired) offlineOverlay.hidden = true;\n      if (!expired) {\n        seconds = 24;\n        updateCountdownText();\n      }\n    }\n\n    function setOffline(offline) {\n      if (offlineOverlay) offlineOverlay.hidden = !offline;\n      if (stage) stage.classList.toggle('is-expired', offline || isExpired);\n      if (expiredOverlay && offline) expiredOverlay.hidden = true;\n    }\n\n    if (!navigator.onLine) {\n      setOffline(true);\n    }\n\n    window.addEventListener('offline', () => setOffline(true));\n    window.addEventListener('online', () => {\n      setOffline(false);\n      setExpired(false);\n    });\n\n    document.getElementById('qr-retry-btn')?.addEventListener('click', () => setExpired(false));\n    document.getElementById('qr-offline-retry-btn')?.addEventListener('click', () => {\n      if (navigator.onLine) {\n        setOffline(false);\n        setExpired(false);\n      }\n    });\n\n    topRingBtn?.addEventListener('click', () => {\n      setExpired(!isExpired);\n    });\n\n    updateCountdownText();\n    setInterval(() => {\n      if (!isExpired && offlineOverlay && offlineOverlay.hidden) {\n        if (seconds > 1) {\n          seconds -= 1;\n          updateCountdownText();\n        } else {\n          seconds = 0;\n          updateCountdownText();\n          setExpired(true);\n        }\n      }\n    }, 1000);"
   },
   "notifications": {
     ...{"id":"notifications","dir":"notifications","file":"Notifications.html","label":"Thông báo","group":"Thành viên","mode":"member","hasNav":false,"url":"phusa.vn/thong-bao"},

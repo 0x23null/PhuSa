@@ -384,6 +384,54 @@ body {
   overflow-x: hidden;
 }
 
+/* Dark screen status bar adaptation (Mã QR thành viên ticket pass) */
+.device-frame.is-dark-screen .iphone-status-bar {
+  color: #F8F5EF;
+}
+
+.device-frame.is-dark-screen .device-screen,
+.device-frame.is-dark-screen .screen-viewport {
+  background: #231712;
+}
+
+.qr-pass-shell {
+  background-color: #231712;
+  color: #F8F5EF;
+}
+
+.qr-ticket-card {
+  background-color: #DA9668;
+  color: #14100D;
+  border-radius: 22px;
+  box-shadow: 0 24px 48px -14px rgba(10, 6, 4, 0.55);
+  will-change: transform, opacity;
+}
+
+.qr-glass-btn {
+  background: linear-gradient(155deg, rgba(248, 245, 239, 0.70) 0%, rgba(233, 216, 197, 0.50) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(248, 245, 239, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 246, 0.45),
+    0 12px 26px -12px rgba(0, 0, 0, 0.46);
+  color: #35251D;
+  transition: background 160ms ease, transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qr-glass-btn:hover {
+  background: linear-gradient(155deg, rgba(248, 245, 239, 0.82) 0%, rgba(233, 216, 197, 0.64) 100%);
+}
+
+.qr-code-stage .qr-svg-wrap {
+  transition: filter 260ms ease, opacity 260ms ease;
+}
+
+.qr-code-stage.is-expired .qr-svg-wrap {
+  filter: grayscale(1);
+  opacity: 0.24;
+}
+
 .device-frame.is-admin section[aria-label="Chỉ số chính"] .font-display.text-2xl {
   font-size: clamp(1.1rem, 1.42vw, 1.5rem);
   line-height: 1.2;

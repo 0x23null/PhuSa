@@ -8,6 +8,7 @@ import {
   bindCenterAssistantPress,
   bindActiveWorkoutDropdown,
   bindGsapSheets,
+  bindQrTicketAnimation,
   morphDeviceFrame,
 } from './animations/transitions.js';
 import { playSedimentReveal } from './animations/sedimentReveal.js';
@@ -471,6 +472,7 @@ function syncChromeUI(screen) {
   const adminBtn = document.getElementById('mode-btn-admin');
 
   morphDeviceFrame(frameEl, isAdmin);
+  frameEl.classList.toggle('is-dark-screen', screen.id === 'qr-pass');
 
   if (urlLabel) {
     urlLabel.textContent = screen.url;
@@ -561,6 +563,12 @@ function wireScreenPolishHooks(screen, viewport) {
     if (startBtn) {
       startBtn.setAttribute('href', '../active-workout/ActiveWorkout.html');
     }
+  }
+
+  // QR Pass: bold event-ticket rise (-2deg -> 0), staggered QR modules & smooth countdown ring
+  if (screen.id === 'qr-pass') {
+    const dispose = bindQrTicketAnimation(viewport);
+    activeCleanups.push(dispose);
   }
 
   // Active Workout: dedicated GSAP minimize -> persistent floating pill & rest banner entrance
@@ -863,7 +871,7 @@ function navigate(screenId, search = '', options = {}) {
 
   animateScreenEnter(viewport, {
     isAdmin: screen.mode === 'admin',
-    navType: inferredNavType,
+    navType: screen.id === 'qr-pass' ? 'qr-custom' : inferredNavType,
     direction,
     isFirstLoad: isFirstRender,
   });
