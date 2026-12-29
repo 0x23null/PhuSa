@@ -3682,7 +3682,7 @@ export const SCREENS = {
     <main class="app-main px-gutter-lg pb-8 flex flex-col justify-between gap-gutter-xl">
       <form id="edit-profile-form" class="flex flex-col gap-gutter-md">
         <div class="flex items-center gap-4 pb-2">
-          <img src="./images/member_avatar_hai.jpg" alt="Ảnh đại diện Hải" class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0">
+          <img loading="lazy" decoding="async" src="./images/member_avatar_hai.jpg" alt="Ảnh đại diện Hải" class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0">
           <div class="flex flex-col">
             <span class="font-section text-[16px] text-light-on-surface">Hải</span>
             <span class="text-[13px] text-light-on-surface-muted tabular-nums">ID: PS-2026-0842 · Premium</span>
@@ -4052,13 +4052,13 @@ export const SCREENS = {
 
         <!-- 1. Large 2x2 Square Hero Photo Tile (Cols 1-5, Rows 1-2) -->
         <article data-group="ops" data-gsap-card class="tile-card col-span-5 row-span-2 rounded-2xl overflow-hidden relative bg-light-surface-dark">
-          <img src="./images/abcgym_strength_workout.jpg" alt="Không gian tập luyện tại Phù Sa" class="w-full h-full object-cover">
+          <img loading="lazy" decoding="async" src="./images/abcgym_strength_workout.jpg" alt="Không gian tập luyện tại Phù Sa" class="w-full h-full object-cover">
           <div class="absolute inset-0 bg-gradient-to-t from-deep-earth/85 via-deep-earth/20 to-transparent"></div>
 
           <!-- Top-left floating pill -->
           <div class="absolute top-4 left-4">
             <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface-dark/90 text-light-on-surface-dark text-xs font-semibold">
-              <img src="./images/member_avatar_hai.jpg" alt="Cơ sở Thảo Điền" class="w-5 h-5 rounded-full object-cover">
+              <img loading="lazy" decoding="async" src="./images/member_avatar_hai.jpg" alt="Cơ sở Thảo Điền" class="w-5 h-5 rounded-full object-cover">
               <span>Cơ sở Thảo Điền</span>
             </span>
           </div>
@@ -4426,7 +4426,7 @@ export const SCREENS = {
       <div class="grid grid-cols-12 gap-6">
         <section class="col-span-7 rounded-lg border border-light-outline bg-light-surface p-6 flex items-center justify-between gap-6">
           <div class="flex items-center gap-5">
-            <img src="./images/member_avatar_hai.jpg" alt="Ảnh đại diện Hải" class="w-20 h-20 rounded-full object-cover border border-light-outline shrink-0">
+            <img loading="lazy" decoding="async" src="./images/member_avatar_hai.jpg" alt="Ảnh đại diện Hải" class="w-20 h-20 rounded-full object-cover border border-light-outline shrink-0">
             <div class="flex flex-col gap-1">
               <div class="flex items-center gap-2.5">
                 <h2 class="font-display text-2xl text-light-on-surface">Hải</h2>
