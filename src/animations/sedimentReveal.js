@@ -15,7 +15,7 @@ const REDUCED_MOTION = () =>
  *  - Deep Earth (#35251D)
  *
  * Continuously redrawn multi-harmonic sine-wave top edge whose amplitude
- * peaks mid-journey and settles completely flat (~1.45s), followed by
+ * peaks mid-journey and settles completely flat (~1.48s), followed by
  * staggered GSAP reveal of the success content.
  */
 export function playSedimentReveal(hostContainer, options = {}) {
@@ -27,7 +27,6 @@ export function playSedimentReveal(hostContainer, options = {}) {
     onCta = () => {},
   } = options;
 
-  // Clean up any existing overlay
   const existing = hostContainer.querySelector('.sediment-reveal-overlay');
   if (existing) existing.remove();
 
@@ -79,7 +78,7 @@ export function playSedimentReveal(hostContainer, options = {}) {
   if (REDUCED_MOTION()) {
     canvas.style.display = 'none';
     overlay.style.backgroundColor = '#35251D';
-    gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: 'power2.out' });
+    gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: 'power2.out' });
     return () => overlay.remove();
   }
 
@@ -116,20 +115,20 @@ export function playSedimentReveal(hostContainer, options = {}) {
       const p = Math.max(0, Math.min(1, raw));
       if (p <= 0) continue;
 
-      // Smooth cubic-like ease per layer
+      // Smooth cubic ease per layer
       const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
 
-      // Wave base Y rises from H + 28 to -24 so edges settle completely flat above top
-      const baseY = H + 28 - eased * (H + 52);
+      // Wave base Y rises from H + 32 to -28 so edges settle completely flat above top
+      const baseY = H + 32 - eased * (H + 60);
 
       // Amplitude peaks mid-journey and settles flat at 0
       const amp = layer.maxAmp * Math.sin(p * Math.PI);
-      const drift = state.t * 4.6;
+      const drift = state.t * 4.8;
 
       ctx.beginPath();
       ctx.moveTo(0, H + 4);
 
-      const steps = 48;
+      const steps = 80;
       for (let i = 0; i <= steps; i++) {
         const u = i / steps;
         const x = u * W;
@@ -146,30 +145,31 @@ export function playSedimentReveal(hostContainer, options = {}) {
     }
   }
 
-  // Ensure exact 1.5s wall-clock timing even on low-FPS software renderers
+  // Ensure exact wall-clock timing even on low-FPS software renderers
   gsap.ticker.lagSmoothing(0);
 
   const tl = gsap.timeline();
 
-  // 1.5s layered sediment rise
+  // 1.48s layered sediment rise
   tl.to(state, {
     t: 1,
-    duration: 1.5,
+    duration: 1.48,
     ease: 'sine.inOut',
     onUpdate: drawFrame,
   });
 
-  // Stagger success content once Deep Earth settles over center (~1.12s)
+  // Stagger success content once Deep Earth settles over center (~1.08s)
   tl.to(
     items,
     {
       opacity: 1,
       y: 0,
-      duration: 0.36,
+      duration: 0.34,
       stagger: 0.08,
       ease: 'power3.out',
+      clearProps: 'transform,opacity',
     },
-    1.12
+    1.08
   );
 
   if (checkPath) {
@@ -177,10 +177,10 @@ export function playSedimentReveal(hostContainer, options = {}) {
       checkPath,
       {
         strokeDashoffset: 0,
-        duration: 0.34,
+        duration: 0.32,
         ease: 'power2.out',
       },
-      1.18
+      1.14
     );
   }
 

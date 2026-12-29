@@ -1,15 +1,20 @@
 import './index.css';
+import gsap from 'gsap';
 import { SCREENS, SCREEN_LIST } from './screens/registry.js';
 import {
   animateScreenEnter,
+  animateBars,
   updateBottomNavPill,
   bindCenterAssistantPress,
+  bindActiveWorkoutDropdown,
+  bindGsapSheets,
   morphDeviceFrame,
 } from './animations/transitions.js';
 import { playSedimentReveal } from './animations/sedimentReveal.js';
 
 // Map relative Stitch paths -> SPA screen IDs
 const DIR_TO_ID = Object.fromEntries(SCREEN_LIST.map((s) => [s.dir, s.id]));
+const TAB_ORDER = ['home-d5', 'workout-tab', 'assistant-hub', 'progress-tab', 'profile-tab'];
 const HASH_TAB_MAP = {
   '#home': 'home-d5',
   '#workout': 'workout-tab',
@@ -24,11 +29,12 @@ let currentScreenId = 'home-d5';
 let currentSearch = '';
 const historyStack = [];
 let activeCleanups = [];
-let isIndexCollapsed = false;
+let isFirstRender = true;
 
 function resolveTarget(rawHref) {
   if (!rawHref) return null;
   const href = rawHref.trim();
+  if (href === '#') return null;
   if (href === 'javascript:history.back()') {
     return { back: true };
   }
@@ -245,45 +251,60 @@ function buildAppShell() {
     </div>
   `;
 
+  // Single delegated click handler for ALL links inside #screen-viewport
+  // Ensures dynamically updated hrefs (Notifications, AssistantHub, AdminMembers) always route cleanly.
+  const viewport = document.getElementById('screen-viewport');
+  viewport.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || !viewport.contains(a)) return;
+    const rawHref = a.getAttribute('href');
+    const target = resolveTarget(rawHref);
+    if (!target) return;
+    e.preventDefault();
+    if (target.back) {
+      goBack();
+    } else {
+      navigate(target.id, target.search);
+    }
+  });
+
   // Wire Screen Index buttons
   root.querySelectorAll('[data-index-screen]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      navigate(btn.dataset.indexScreen);
+      navigate(btn.dataset.indexScreen, '', { navType: 'index' });
     });
   });
 
   // Wire quick demo shortcuts
   root.querySelectorAll('[data-quick-nav]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      navigate(btn.dataset.quickNav);
+      navigate(btn.dataset.quickNav, '', { navType: 'index' });
     });
   });
 
   // Wire 2-mode switcher
   document.getElementById('mode-btn-member').addEventListener('click', () => {
     if (SCREENS[currentScreenId]?.mode !== 'member') {
-      navigate('home-d5');
+      navigate('home-d5', '', { navType: 'index' });
     }
   });
   document.getElementById('mode-btn-admin').addEventListener('click', () => {
     if (SCREENS[currentScreenId]?.mode !== 'admin') {
-      navigate('admin-dashboard');
+      navigate('admin-dashboard', '', { navType: 'index' });
     }
   });
   document.getElementById('back-to-member-btn').addEventListener('click', () => {
-    navigate('home-d5');
+    navigate('home-d5', '', { navType: 'index' });
   });
 
   // Wire collapse/reopen sidebar
   const indexEl = document.getElementById('phusa-index');
   const reopenBtn = document.getElementById('reopen-index-btn');
   document.getElementById('collapse-index-btn').addEventListener('click', () => {
-    isIndexCollapsed = true;
     indexEl.classList.add('is-collapsed');
     reopenBtn.hidden = false;
   });
   reopenBtn.addEventListener('click', () => {
-    isIndexCollapsed = false;
     indexEl.classList.remove('is-collapsed');
     reopenBtn.hidden = true;
   });
@@ -294,7 +315,7 @@ function buildAppShell() {
     btn.addEventListener('click', () => {
       const targetTab = btn.dataset.tab;
       if (targetTab && targetTab !== currentScreenId) {
-        navigate(targetTab);
+        navigate(targetTab, '', { navType: 'tab' });
       }
     });
   });
@@ -346,6 +367,7 @@ function syncChromeUI(screen) {
   // Show/hide persistent floating bottom nav
   const wasHidden = navWrap.hidden;
   navWrap.hidden = !screen.hasNav;
+  gsap.set(navWrap, { clearProps: 'transform,opacity' });
   if (screen.hasNav) {
     requestAnimationFrame(() => {
       updateBottomNavPill(
@@ -355,6 +377,125 @@ function syncChromeUI(screen) {
       );
     });
   }
+}
+
+function wireInlineOnclickNavs(viewport) {
+  viewport.querySelectorAll('[onclick]').forEach((el) => {
+    const attr = el.getAttribute('onclick') || '';
+    const m = attr.match(/window\.location\.href\s*=\s*['"]([^'"]+)['"]/);
+    if (m) {
+      const target = resolveTarget(m[1]);
+      if (target) {
+        el.removeAttribute('onclick');
+        el.addEventListener('click', () => {
+          if (target.back) goBack();
+          else navigate(target.id, target.search);
+        });
+      }
+    }
+  });
+}
+
+function wireScreenPolishHooks(screen, viewport) {
+  const navWrap = document.getElementById('persistent-bottom-nav');
+
+  // Active Workout: dedicated GSAP minimize/expand dropdown & rest banner entrance
+  if (screen.id === 'active-workout') {
+    const dispose = bindActiveWorkoutDropdown(viewport);
+    activeCleanups.push(dispose);
+  }
+
+  // Home D5: interactive occupancy hour bars synced to Stitch copy
+  if (screen.id === 'home-d5') {
+    const barsWrap = viewport.querySelector('#occ-bars');
+    const detailEl = viewport.querySelector('#occ-detail');
+    if (barsWrap) {
+      const btns = [...barsWrap.querySelectorAll('[data-occ-hour]')];
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const hour = btn.dataset.occHour;
+          const count = btn.dataset.occCount;
+          const note = btn.dataset.occNote;
+          btns.forEach((b) => {
+            const on = b === btn;
+            const bar = b.querySelector('[data-bar-grow]');
+            const lbl = b.querySelector('span');
+            b.setAttribute('aria-pressed', String(on));
+            if (bar) {
+              bar.classList.remove('bg-light-primary', 'bg-sage-green', 'bg-light-surface-container');
+              if (on) {
+                bar.classList.add(b.dataset.occHour === '20:30' ? 'bg-dark-olive' : 'bg-light-primary');
+              } else {
+                bar.classList.add(b.dataset.occHour === '20:30' ? 'bg-sage-green' : 'bg-light-surface-container');
+              }
+            }
+            if (lbl) {
+              lbl.classList.remove('text-light-primary', 'text-dark-olive', 'text-light-on-surface-muted', 'font-semibold', 'font-medium');
+              if (on) {
+                lbl.classList.add(b.dataset.occHour === '20:30' ? 'text-dark-olive' : 'text-light-primary', 'font-semibold');
+              } else {
+                lbl.classList.add(b.dataset.occHour === '20:30' ? 'text-dark-olive' : 'text-light-on-surface-muted', 'font-medium');
+              }
+            }
+          });
+          if (detailEl) {
+            detailEl.textContent = `${hour} · ${count} lượt · ${note}`;
+            gsap.fromTo(detailEl, { opacity: 0.4, y: 3 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out' });
+          }
+        });
+      });
+    }
+  }
+
+  // Progress Tab: re-animate strength trend bars and headline value on switch
+  if (screen.id === 'progress-tab') {
+    const trendBars = viewport.querySelector('#trend-bars');
+    const trendCurrent = viewport.querySelector('#trend-current');
+    if (trendBars) {
+      const obs = new MutationObserver(() => {
+        animateBars(trendBars);
+        if (trendCurrent) {
+          gsap.fromTo(
+            trendCurrent,
+            { opacity: 0.5, y: 4 },
+            { opacity: 1, y: 0, duration: 0.22, ease: 'power3.out', clearProps: 'transform,opacity' }
+          );
+        }
+      });
+      obs.observe(trendBars, { childList: true });
+      activeCleanups.push(() => obs.disconnect());
+    }
+  }
+
+  // PT Booking: keep trailing chevron/expand_more synced and smoothly lift slot panel on trainer switch
+  if (screen.id === 'pt-booking') {
+    const ptCards = [...viewport.querySelectorAll('.pt-card')];
+    const slotPanel = viewport.querySelector('section[aria-label="Chọn khung giờ PT"]');
+    ptCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        ptCards.forEach((c) => {
+          const on = c === card;
+          const icon = c.querySelector('.material-symbols-outlined');
+          if (icon) {
+            icon.textContent = on ? 'expand_more' : 'chevron_right';
+            icon.classList.toggle('text-light-primary', on);
+            icon.classList.toggle('text-light-on-surface-muted', !on);
+          }
+        });
+        if (slotPanel) {
+          gsap.fromTo(
+            slotPanel,
+            { opacity: 0.65, y: 6 },
+            { opacity: 1, y: 0, duration: 0.24, ease: 'power3.out', clearProps: 'transform,opacity' }
+          );
+        }
+      });
+    });
+  }
+
+  // Upgrade ALL bottom sheets across all screens to GSAP fade + slide and bottom-nav coordination
+  const disposeSheets = bindGsapSheets(viewport, navWrap, screen.hasNav);
+  activeCleanups.push(disposeSheets);
 }
 
 function executeScreenScript(screen, viewport) {
@@ -437,7 +578,7 @@ function executeScreenScript(screen, viewport) {
           title: 'Đã vào lúc 18:02',
           description: 'Chúc Hải có buổi tập hiệu quả tại Phù Sa.',
           ctaLabel: 'Về trang chủ',
-          onCta: () => navigate('home-d5'),
+          onCta: () => navigate('home-d5', '', { navType: 'tab' }),
         });
         activeCleanups.push(dispose);
       });
@@ -447,8 +588,6 @@ function executeScreenScript(screen, viewport) {
   if (screen.id === 'renewal') {
     const oldOverlay = viewport.querySelector('#silt-liquid-overlay');
     if (oldOverlay) {
-      // Watch when Stitch's renewal script tries to show #silt-liquid-overlay,
-      // and replace it immediately with our signature GSAP layered sediment wave reveal!
       const observer = new MutationObserver(() => {
         if (!oldOverlay.hidden) {
           oldOverlay.hidden = true;
@@ -461,7 +600,7 @@ function executeScreenScript(screen, viewport) {
             title,
             description: desc,
             ctaLabel: 'Quay lại Cá nhân',
-            onCta: () => navigate('profile-tab'),
+            onCta: () => navigate('profile-tab', '', { navType: 'tab' }),
           });
           activeCleanups.push(dispose);
         }
@@ -472,45 +611,12 @@ function executeScreenScript(screen, viewport) {
   }
 }
 
-function wireViewportLinks(viewport) {
-  // Intercept all <a> clicks inside screen
-  viewport.querySelectorAll('a[href]').forEach((a) => {
-    const rawHref = a.getAttribute('href');
-    const target = resolveTarget(rawHref);
-    if (!target) return;
-    a.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (target.back) {
-        goBack();
-      } else {
-        navigate(target.id, target.search);
-      }
-    });
-  });
-
-  // Intercept inline onclick="window.location.href='...'"
-  viewport.querySelectorAll('[onclick]').forEach((el) => {
-    const attr = el.getAttribute('onclick') || '';
-    const m = attr.match(/window\.location\.href\s*=\s*['"]([^'"]+)['"]/);
-    if (m) {
-      const target = resolveTarget(m[1]);
-      if (target) {
-        el.removeAttribute('onclick');
-        el.addEventListener('click', () => {
-          if (target.back) goBack();
-          else navigate(target.id, target.search);
-        });
-      }
-    }
-  });
-}
-
 function goBack() {
   if (historyStack.length > 0) {
     const prev = historyStack.pop();
-    navigate(prev.id, prev.search, { pushHistory: false });
+    navigate(prev.id, prev.search, { pushHistory: false, navType: 'back' });
   } else {
-    navigate('home-d5', '', { pushHistory: false });
+    navigate('home-d5', '', { pushHistory: false, navType: 'back' });
   }
 }
 
@@ -519,6 +625,14 @@ function navigate(screenId, search = '', options = {}) {
   const screen = SCREENS[screenId] || SCREENS['home-d5'];
   if (!screen) return;
 
+  const prevId = currentScreenId;
+  const prevIdx = TAB_ORDER.indexOf(prevId);
+  const nextIdx = TAB_ORDER.indexOf(screen.id);
+  const inferredNavType =
+    options.navType ||
+    (prevIdx !== -1 && nextIdx !== -1 ? 'tab' : 'forward');
+  const direction = prevIdx !== -1 && nextIdx !== -1 ? (nextIdx >= prevIdx ? 1 : -1) : 1;
+
   if (pushHistory && currentScreenId && currentScreenId !== screen.id) {
     historyStack.push({ id: currentScreenId, search: currentSearch });
     if (historyStack.length > 30) historyStack.shift();
@@ -526,7 +640,6 @@ function navigate(screenId, search = '', options = {}) {
 
   runCleanups();
 
-  // Remove any leftover sediment reveal overlay
   const deviceScreen = document.getElementById('device-screen');
   deviceScreen?.querySelectorAll('.sediment-reveal-overlay').forEach((el) => el.remove());
 
@@ -546,11 +659,17 @@ function navigate(screenId, search = '', options = {}) {
   viewport.scrollTop = 0;
   viewport.innerHTML = screen.html;
 
-  wireViewportLinks(viewport);
+  wireInlineOnclickNavs(viewport);
   executeScreenScript(screen, viewport);
+  wireScreenPolishHooks(screen, viewport);
 
-  // Trigger calm Wise-style GSAP entrance, card staggers, count-ups, and bar grows
-  animateScreenEnter(viewport, screen.mode === 'admin');
+  animateScreenEnter(viewport, {
+    isAdmin: screen.mode === 'admin',
+    navType: inferredNavType,
+    direction,
+    isFirstLoad: isFirstRender,
+  });
+  isFirstRender = false;
 }
 
 function parseInitialHash() {
@@ -566,7 +685,7 @@ function parseInitialHash() {
 // Boot
 buildAppShell();
 const initial = parseInitialHash();
-navigate(initial.id, initial.search, { pushHistory: false, updateHash: false });
+navigate(initial.id, initial.search, { pushHistory: false, updateHash: false, navType: 'forward' });
 
 window.addEventListener('hashchange', () => {
   const next = parseInitialHash();

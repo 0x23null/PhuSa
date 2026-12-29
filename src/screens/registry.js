@@ -81,7 +81,8 @@ export const SCREEN_LIST = [
     "label": "Lịch lớp",
     "group": "Đặt lịch & Tập luyện",
     "mode": "member",
-    "hasNav": false,
+    "hasNav": true,
+    "navTab": "workout-tab",
     "url": "phusa.vn/lich-lop"
   },
   {
@@ -91,7 +92,8 @@ export const SCREEN_LIST = [
     "label": "Chi tiết lớp",
     "group": "Đặt lịch & Tập luyện",
     "mode": "member",
-    "hasNav": false,
+    "hasNav": true,
+    "navTab": "workout-tab",
     "url": "phusa.vn/chi-tiet-lop"
   },
   {
@@ -101,7 +103,8 @@ export const SCREEN_LIST = [
     "label": "PT 1:1",
     "group": "Đặt lịch & Tập luyện",
     "mode": "member",
-    "hasNav": false,
+    "hasNav": true,
+    "navTab": "workout-tab",
     "url": "phusa.vn/pt"
   },
   {
@@ -111,7 +114,8 @@ export const SCREEN_LIST = [
     "label": "Lịch của tôi",
     "group": "Đặt lịch & Tập luyện",
     "mode": "member",
-    "hasNav": false,
+    "hasNav": true,
+    "navTab": "workout-tab",
     "url": "phusa.vn/lich-cua-toi"
   },
   {
@@ -224,7 +228,8 @@ export const SCREEN_LIST = [
     "label": "Trạng thái thẻ & lịch tập",
     "group": "Tài khoản & Thanh toán",
     "mode": "member",
-    "hasNav": false,
+    "hasNav": true,
+    "navTab": "home-d5",
     "url": "phusa.vn/trang-thai-the"
   },
   {
@@ -234,7 +239,8 @@ export const SCREEN_LIST = [
     "label": "Trạng thái hệ thống",
     "group": "Tài khoản & Thanh toán",
     "mode": "member",
-    "hasNav": false,
+    "hasNav": true,
+    "navTab": null,
     "url": "phusa.vn/he-thong"
   },
   {
@@ -601,8 +607,8 @@ export const SCREENS = {
             <!-- 5 Horizontal Progress Segments -->
             <div class="grid grid-cols-5 gap-1.5" aria-label="Tiến độ 3 trên 5 buổi tuần này">
               <span class="h-1.5 rounded-full bg-sage-green sage-seg"></span>
-              <span class="h-1.5 rounded-full bg-sage-green sage-seg" style="animation-delay:40ms"></span>
-              <span class="h-1.5 rounded-full bg-sage-green sage-seg" style="animation-delay:80ms"></span>
+              <span class="h-1.5 rounded-full bg-sage-green sage-seg"></span>
+              <span class="h-1.5 rounded-full bg-sage-green sage-seg"></span>
               <span class="h-1.5 rounded-full bg-light-surface-soil"></span>
               <span class="h-1.5 rounded-full bg-light-surface-soil"></span>
             </div>
@@ -664,52 +670,40 @@ export const SCREENS = {
       </section>
 
       
-      <!-- 03C — Live Gym Occupancy Module -->
+      <!-- 03C — Live Gym Occupancy Module (Aligned with Stitch AssistantHub & WorkoutTab data) -->
       <section aria-label="Mức đông tại phòng" data-gsap-card class="rounded-lg border border-light-outline bg-light-surface p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-light-primary shrink-0"></span>
             <h3 class="font-section text-[15px] text-light-on-surface">Mức đông tại phòng</h3>
           </div>
-          <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-rich-soil text-[12px] font-semibold tabular-nums">Khá đông · 38 người</span>
+          <span id="occ-badge" class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-rich-soil text-[12px] font-semibold tabular-nums">Khá đông · 28 người</span>
         </div>
-        <div class="grid grid-cols-8 gap-1.5 items-end h-14 pt-1" aria-label="Biểu đồ mức đông theo khung giờ">
-          <div class="flex flex-col items-center gap-1 h-full justify-end">
-            <div class="w-full rounded-t-[4px] bg-light-surface-container gsap-bar" style="height: 30%;"></div>
-            <span class="text-[10px] text-light-on-surface-muted tabular-nums">06h</span>
-          </div>
-          <div class="flex flex-col items-center gap-1 h-full justify-end">
-            <div class="w-full rounded-t-[4px] bg-light-surface-container gsap-bar" style="height: 44%;"></div>
-            <span class="text-[10px] text-light-on-surface-muted tabular-nums">08h</span>
-          </div>
-          <div class="flex flex-col items-center gap-1 h-full justify-end">
-            <div class="w-full rounded-t-[4px] bg-light-surface-container gsap-bar" style="height: 24%;"></div>
-            <span class="text-[10px] text-light-on-surface-muted tabular-nums">10h</span>
-          </div>
-          <div class="flex flex-col items-center gap-1 h-full justify-end">
-            <div class="w-full rounded-t-[4px] bg-light-surface-container gsap-bar" style="height: 32%;"></div>
-            <span class="text-[10px] text-light-on-surface-muted tabular-nums">12h</span>
-          </div>
-          <div class="flex flex-col items-center gap-1 h-full justify-end">
-            <div class="w-full rounded-t-[4px] bg-light-surface-container gsap-bar" style="height: 26%;"></div>
-            <span class="text-[10px] text-light-on-surface-muted tabular-nums">14h</span>
-          </div>
-          <div class="flex flex-col items-center gap-1 h-full justify-end">
-            <div class="w-full rounded-t-[4px] bg-light-surface-container gsap-bar" style="height: 52%;"></div>
-            <span class="text-[10px] text-light-on-surface-muted tabular-nums">16h</span>
-          </div>
-          <div class="flex flex-col items-center gap-1 h-full justify-end">
-            <div class="w-full rounded-t-[4px] bg-light-primary gsap-bar" style="height: 92%;"></div>
-            <span class="text-[10px] font-semibold text-light-primary tabular-nums">18h</span>
-          </div>
-          <div class="flex flex-col items-center gap-1 h-full justify-end">
-            <div class="w-full rounded-t-[4px] bg-sage-green gsap-bar" style="height: 38%;"></div>
-            <span class="text-[10px] text-dark-olive font-medium tabular-nums">20h</span>
-          </div>
+        <div id="occ-bars" class="grid grid-cols-5 gap-2 items-end h-16 pt-1" aria-label="Lượt vào theo giờ">
+          <button type="button" data-occ-hour="06:00" data-occ-count="18" data-occ-note="Vắng" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer">
+            <div class="w-full rounded-t-[4px] bg-light-surface-container transition-colors" data-bar-grow style="height: 43%;"></div>
+            <span class="text-[11px] text-light-on-surface-muted tabular-nums">06:00</span>
+          </button>
+          <button type="button" data-occ-hour="12:00" data-occ-count="16" data-occ-note="Vắng" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer">
+            <div class="w-full rounded-t-[4px] bg-light-surface-container transition-colors" data-bar-grow style="height: 38%;"></div>
+            <span class="text-[11px] text-light-on-surface-muted tabular-nums">12:00</span>
+          </button>
+          <button type="button" data-occ-hour="16:00" data-occ-count="24" data-occ-note="Vừa phải" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer">
+            <div class="w-full rounded-t-[4px] bg-light-surface-container transition-colors" data-bar-grow style="height: 57%;"></div>
+            <span class="text-[11px] text-light-on-surface-muted tabular-nums">16:00</span>
+          </button>
+          <button type="button" data-occ-hour="18:00" data-occ-count="42" data-occ-note="Cao điểm" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer" aria-pressed="true">
+            <div class="w-full rounded-t-[4px] bg-light-primary transition-colors" data-bar-grow style="height: 100%;"></div>
+            <span class="text-[11px] font-semibold text-light-primary tabular-nums">18:00</span>
+          </button>
+          <button type="button" data-occ-hour="20:30" data-occ-count="15" data-occ-note="Vắng hơn" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer">
+            <div class="w-full rounded-t-[4px] bg-sage-green transition-colors" data-bar-grow style="height: 36%;"></div>
+            <span class="text-[11px] font-medium text-dark-olive tabular-nums">20:30</span>
+          </button>
         </div>
         <div class="flex items-center justify-between text-[12px] text-light-on-surface-muted tabular-nums pt-0.5">
-          <span>Giờ quen của Hải: 18:02</span>
-          <span class="text-dark-olive font-medium">Vắng hơn sau 20:30</span>
+          <span id="occ-detail">18:00 · 42 lượt · Cao điểm</span>
+          <span class="text-dark-olive font-medium">Vắng hơn từ 20:30</span>
         </div>
       </section>
 
@@ -1187,54 +1181,13 @@ export const SCREENS = {
       </form>
     </div>
 
-    <!-- 5-Position Floating Capsule Navigation (Center Raised Trợ lý) -->
-    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 w-[94%] max-w-[368px] z-20">
-      <nav aria-label="Điều hướng chính" class="w-full h-16 bg-light-surface-dark rounded-full px-1.5 flex items-center justify-between shadow-md">
-        <ul class="w-full flex items-center justify-between gap-0.5">
-          <li class="flex-1">
-            <a href="../home-d5/HomeVariationD5.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">home</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Trang chủ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../workout-tab/WorkoutTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">fitness_center</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tập luyện</span>
-            </a>
-          </li>
-          <li class="flex-1 flex flex-col items-center justify-end pb-1">
-            <a href="#assistant" aria-current="page" class="flex flex-col items-center gap-1 -mt-4">
-              <span class="w-11 h-11 rounded-full bg-light-surface-dark border-2 border-natural-clay text-natural-clay inline-flex items-center justify-center shadow-md">
-                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L4 20.5l1.4-4.2A8.5 8.5 0 1 1 21 11.5Z"></path>
-                  <path d="M9.5 13.5c0-3 2.5-5 5.5-5-0.2 3-2.2 5-5.5 5Z"></path>
-                </svg>
-              </span>
-              <span class="font-label text-[10px] font-semibold text-natural-clay leading-none whitespace-nowrap">Trợ lý</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../progress-tab/ProgressTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">show_chart</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tiến độ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../profile-tab/ProfileTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Cá nhân</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
+    
 
   </div>`,
     script: "const qaMap = {\n      'Phòng đang đông không?': {\n        answer: 'Hiện tại đang khá đông (28 người đang tập). Cao điểm khoảng 18:00, từ 20:30 sẽ vắng hơn.',\n        cta: 'Xem mức đông',\n        href: '../home-d5/HomeVariationD5.html',\n      },\n      'Gói của tôi còn bao nhiêu ngày?': {\n        answer: 'Gói Premium của Hải còn 24 ngày, hết hạn ngày 19/01/2027.',\n        cta: 'Xem thẻ thành viên',\n        href: '../profile-tab/ProfileTab.html',\n      },\n      'Giờ nào vắng?': {\n        answer: 'Khung giờ vắng nhất hôm nay là trước 16:00 và sau 20:30 (giảm khoảng 40% so với 18:00).',\n        cta: 'Xem mức đông',\n        href: '../home-d5/HomeVariationD5.html',\n      },\n      'Tết phòng mở mấy giờ?': {\n        answer: 'Lịch mở cửa dịp Tết được lễ tân cập nhật tại quầy và mục Thông báo của phòng tập.',\n        cta: 'Xem thông báo',\n        href: '../notifications/Notifications.html',\n      },\n    };\n\n    function showAnswer(question) {\n      document.getElementById('qa-user-msg').textContent = question;\n      const hit = qaMap[question];\n      const botMsg = document.getElementById('qa-bot-msg');\n      const actionWrap = document.getElementById('qa-bot-action-wrap');\n      const actionLink = document.getElementById('qa-bot-action');\n\n      if (hit) {\n        botMsg.textContent = hit.answer;\n        actionLink.href = hit.href;\n        actionLink.querySelector('span').textContent = hit.cta;\n        actionWrap.hidden = false;\n      } else {\n        botMsg.textContent = 'Câu hỏi này nằm ngoài dữ liệu phòng tập và hồ sơ của bạn. Bạn vui lòng hỏi lễ tân để được hỗ trợ trực tiếp.';\n        actionWrap.hidden = true;\n      }\n\n      const thread = document.getElementById('assistant-thread');\n      thread.classList.remove('calm-rise');\n      void thread.offsetWidth;\n      thread.classList.add('calm-rise');\n    }\n\n    document.querySelectorAll('.qa-chip').forEach(btn => {\n      btn.addEventListener('click', () => {\n        const q = btn.dataset.q;\n        document.querySelectorAll('.qa-chip').forEach(b => {\n          const on = b.dataset.q === q;\n          b.className = on\n            ? 'qa-chip shrink-0 min-h-9 px-3.5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-medium'\n            : 'qa-chip shrink-0 min-h-9 px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/50';\n        });\n        showAnswer(q);\n      });\n    });\n\n    document.getElementById('assistant-form').addEventListener('submit', e => {\n      e.preventDefault();\n      const input = document.getElementById('assistant-input');\n      const val = input.value.trim();\n      if (!val) return;\n      showAnswer(val);\n      input.value = '';\n    });\n\n    document.getElementById('reset-chat-btn').addEventListener('click', () => {\n      showAnswer('Phòng đang đông không?');\n    });\n\n    document.getElementById('quick-attach-btn').addEventListener('click', () => {\n      document.getElementById('assistant-input').focus();\n    });"
   },
   "class-schedule": {
-    ...{"id":"class-schedule","dir":"class-schedule","file":"ClassSchedule.html","label":"Lịch lớp","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":false,"url":"phusa.vn/lich-lop"},
+    ...{"id":"class-schedule","dir":"class-schedule","file":"ClassSchedule.html","label":"Lịch lớp","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/lich-lop"},
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <!-- Header -->
@@ -1374,54 +1327,13 @@ export const SCREENS = {
 
     </main>
 
-    <!-- 5-Position Floating Capsule Navigation -->
-    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 w-[94%] max-w-[368px] z-20">
-      <nav aria-label="Điều hướng chính" class="w-full h-16 bg-light-surface-dark rounded-full px-1.5 flex items-center justify-between shadow-md">
-        <ul class="w-full flex items-center justify-between gap-0.5">
-          <li class="flex-1">
-            <a href="../home-d5/HomeVariationD5.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">home</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Trang chủ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../workout-tab/WorkoutTab.html" aria-current="page" class="w-full h-12 px-1 rounded-full bg-light-surface text-light-surface-dark flex flex-col items-center justify-center gap-0.5">
-              <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">fitness_center</span>
-              <span class="font-label text-[10px] font-semibold leading-none whitespace-nowrap">Tập luyện</span>
-            </a>
-          </li>
-          <li class="shrink-0 px-0.5 flex items-center justify-center">
-            <a href="../assistant-hub/AssistantHub.html" class="flex flex-col items-center gap-1 -mt-4">
-              <span class="w-11 h-11 rounded-full bg-light-surface-dark border-2 border-natural-clay text-soft-sand inline-flex items-center justify-center shadow-md hover:bg-light-surface-soil transition-colors">
-                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L4 20.5l1.4-4.2A8.5 8.5 0 1 1 21 11.5Z"/>
-                  <path d="M9.5 13.5c0-3 2.5-5 5.5-5-0.2 3-2.2 5-5.5 5Z"/>
-                </svg>
-              </span>
-              <span class="font-label text-[10px] font-medium text-soft-sand leading-none whitespace-nowrap">Trợ lý</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../progress-tab/ProgressTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">show_chart</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tiến độ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../profile-tab/ProfileTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Cá nhân</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
+    
 
   </div>`,
     script: "document.querySelectorAll('.cs-day-btn').forEach(btn => {\n      btn.addEventListener('click', () => {\n        document.querySelectorAll('.cs-day-btn').forEach(b => {\n          const on = b === btn;\n          b.className = on\n            ? 'cs-day-btn min-h-14 rounded-lg bg-light-surface-dark text-light-on-surface-dark flex flex-col items-center justify-center gap-0.5'\n            : 'cs-day-btn min-h-14 rounded-lg border border-light-outline bg-light-surface flex flex-col items-center justify-center gap-0.5 text-light-on-surface hover:bg-light-surface-container/40';\n          const daySpan = b.querySelector('span:first-child');\n          if (daySpan) {\n            daySpan.className = on ? 'text-[11px] font-medium text-soft-sand' : 'text-[11px] font-medium text-light-on-surface-muted';\n          }\n        });\n      });\n    });\n\n    document.querySelectorAll('.cs-cat-btn').forEach(btn => {\n      btn.addEventListener('click', () => {\n        const cat = btn.dataset.cat;\n        document.querySelectorAll('.cs-cat-btn').forEach(b => {\n          const on = b === btn;\n          b.className = on\n            ? 'cs-cat-btn shrink-0 min-h-10 px-4 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-semibold'\n            : 'cs-cat-btn shrink-0 min-h-10 px-4 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/40';\n        });\n        document.querySelectorAll('.cs-class-card').forEach(card => {\n          card.hidden = cat !== 'all' && card.dataset.cat !== cat;\n        });\n      });\n    });\n\n    const waitlistBtn = document.getElementById('waitlist-btn');\n    const waitlistBadge = document.getElementById('waitlist-badge');\n    let onWaitlist = false;\n    waitlistBtn.addEventListener('click', () => {\n      onWaitlist = !onWaitlist;\n      if (onWaitlist) {\n        waitlistBtn.textContent = 'Đã vào danh sách chờ';\n        waitlistBtn.className = 'w-full min-h-10 rounded-full bg-sage-green/25 text-dark-olive text-xs font-semibold';\n        waitlistBadge.textContent = 'Đang chờ · #4';\n        waitlistBadge.className = 'px-2 py-0.5 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold';\n      } else {\n        waitlistBtn.textContent = 'Vào danh sách chờ';\n        waitlistBtn.className = 'w-full min-h-10 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-semibold hover:bg-light-surface-container/50';\n        waitlistBadge.textContent = 'Đã đầy';\n        waitlistBadge.className = 'px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface text-[11px] font-semibold';\n      }\n    });"
   },
   "class-detail": {
-    ...{"id":"class-detail","dir":"class-detail","file":"ClassDetail.html","label":"Chi tiết lớp","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":false,"url":"phusa.vn/chi-tiet-lop"},
+    ...{"id":"class-detail","dir":"class-detail","file":"ClassDetail.html","label":"Chi tiết lớp","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/chi-tiet-lop"},
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <!-- Contextual Header -->
@@ -1507,54 +1419,13 @@ export const SCREENS = {
 
     </main>
 
-    <!-- 5-Position Floating Capsule Navigation -->
-    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 w-[94%] max-w-[368px] z-20">
-      <nav aria-label="Điều hướng chính" class="w-full h-16 bg-light-surface-dark rounded-full px-1.5 flex items-center justify-between shadow-md">
-        <ul class="w-full flex items-center justify-between gap-0.5">
-          <li class="flex-1">
-            <a href="../home-d5/HomeVariationD5.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">home</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Trang chủ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../workout-tab/WorkoutTab.html" aria-current="page" class="w-full h-12 px-1 rounded-full bg-light-surface text-light-surface-dark flex flex-col items-center justify-center gap-0.5">
-              <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">fitness_center</span>
-              <span class="font-label text-[10px] font-semibold leading-none whitespace-nowrap">Tập luyện</span>
-            </a>
-          </li>
-          <li class="shrink-0 px-0.5 flex items-center justify-center">
-            <a href="../assistant-hub/AssistantHub.html" class="flex flex-col items-center gap-1 -mt-4">
-              <span class="w-11 h-11 rounded-full bg-light-surface-dark border-2 border-natural-clay text-soft-sand inline-flex items-center justify-center shadow-md hover:bg-light-surface-soil transition-colors">
-                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L4 20.5l1.4-4.2A8.5 8.5 0 1 1 21 11.5Z"/>
-                  <path d="M9.5 13.5c0-3 2.5-5 5.5-5-0.2 3-2.2 5-5.5 5Z"/>
-                </svg>
-              </span>
-              <span class="font-label text-[10px] font-medium text-soft-sand leading-none whitespace-nowrap">Trợ lý</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../progress-tab/ProgressTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">show_chart</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tiến độ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../profile-tab/ProfileTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Cá nhân</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
+    
 
   </div>`,
     script: "const bookBtn = document.getElementById('cd-book-btn');\n    const cancelBtn = document.getElementById('cd-cancel-btn');\n    const confirmedBanner = document.getElementById('cd-confirmed-banner');\n    const myBookingsLink = document.getElementById('cd-my-bookings-link');\n    const spotsBadge = document.getElementById('cd-spots-badge');\n    const spotsText = document.getElementById('cd-spots-text');\n\n    function setBooked(isBooked) {\n      confirmedBanner.hidden = !isBooked;\n      myBookingsLink.hidden = !isBooked;\n      bookBtn.hidden = isBooked;\n      spotsBadge.textContent = isBooked ? 'Đã đặt · Còn 3/12 chỗ' : 'Còn 4/12 chỗ';\n      spotsText.textContent = isBooked ? 'Còn 3/12 chỗ' : 'Còn 4/12 chỗ';\n    }\n\n    bookBtn.addEventListener('click', () => setBooked(true));\n    cancelBtn.addEventListener('click', () => setBooked(false));"
   },
   "pt-booking": {
-    ...{"id":"pt-booking","dir":"pt-booking","file":"PTBooking.html","label":"PT 1:1","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":false,"url":"phusa.vn/pt"},
+    ...{"id":"pt-booking","dir":"pt-booking","file":"PTBooking.html","label":"PT 1:1","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/pt"},
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <!-- Header -->
@@ -1683,54 +1554,13 @@ export const SCREENS = {
 
     </main>
 
-    <!-- 5-Position Floating Capsule Navigation -->
-    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 w-[94%] max-w-[368px] z-20">
-      <nav aria-label="Điều hướng chính" class="w-full h-16 bg-light-surface-dark rounded-full px-1.5 flex items-center justify-between shadow-md">
-        <ul class="w-full flex items-center justify-between gap-0.5">
-          <li class="flex-1">
-            <a href="../home-d5/HomeVariationD5.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">home</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Trang chủ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../workout-tab/WorkoutTab.html" aria-current="page" class="w-full h-12 px-1 rounded-full bg-light-surface text-light-surface-dark flex flex-col items-center justify-center gap-0.5">
-              <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">fitness_center</span>
-              <span class="font-label text-[10px] font-semibold leading-none whitespace-nowrap">Tập luyện</span>
-            </a>
-          </li>
-          <li class="shrink-0 px-0.5 flex items-center justify-center">
-            <a href="../assistant-hub/AssistantHub.html" class="flex flex-col items-center gap-1 -mt-4">
-              <span class="w-11 h-11 rounded-full bg-light-surface-dark border-2 border-natural-clay text-soft-sand inline-flex items-center justify-center shadow-md hover:bg-light-surface-soil transition-colors">
-                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L4 20.5l1.4-4.2A8.5 8.5 0 1 1 21 11.5Z"/>
-                  <path d="M9.5 13.5c0-3 2.5-5 5.5-5-0.2 3-2.2 5-5.5 5Z"/>
-                </svg>
-              </span>
-              <span class="font-label text-[10px] font-medium text-soft-sand leading-none whitespace-nowrap">Trợ lý</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../progress-tab/ProgressTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">show_chart</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tiến độ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../profile-tab/ProfileTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Cá nhân</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
+    
 
   </div>`,
     script: "let selectedPt = 'Trần Quốc Anh';\n    let selectedSlot = '09:00';\n\n    document.querySelectorAll('.pt-card').forEach(card => {\n      card.addEventListener('click', () => {\n        selectedPt = card.dataset.pt;\n        document.getElementById('pt-detail-name').textContent = `Lịch trống · ${selectedPt}`;\n        document.querySelectorAll('.pt-card').forEach(c => {\n          const on = c === card;\n          c.className = on\n            ? 'pt-card w-full text-left rounded-lg border-2 border-light-primary bg-light-surface-container/30 p-3.5 flex items-center justify-between gap-3'\n            : 'pt-card w-full text-left rounded-lg border border-light-outline bg-light-surface p-3.5 flex items-center justify-between gap-3 hover:bg-light-surface-container/30';\n        });\n      });\n    });\n\n    document.querySelectorAll('.pt-day-btn').forEach(btn => {\n      btn.addEventListener('click', () => {\n        document.querySelectorAll('.pt-day-btn').forEach(b => {\n          const on = b === btn;\n          b.className = on\n            ? 'pt-day-btn min-h-10 rounded-full bg-light-surface-dark text-xs font-semibold text-light-on-surface-dark'\n            : 'pt-day-btn min-h-10 rounded-full border border-light-outline bg-light-surface text-xs font-medium text-light-on-surface';\n        });\n      });\n    });\n\n    document.querySelectorAll('.pt-slot-btn').forEach(btn => {\n      btn.addEventListener('click', () => {\n        selectedSlot = btn.dataset.slot;\n        document.querySelectorAll('.pt-slot-btn').forEach(b => {\n          const on = b === btn;\n          b.className = on\n            ? 'pt-slot-btn min-h-10 rounded-lg border-2 border-dark-olive bg-sage-green/25 text-xs font-semibold text-dark-olive tabular-nums'\n            : 'pt-slot-btn min-h-10 rounded-lg border border-sage-green bg-sage-green/15 text-xs font-semibold text-dark-olive tabular-nums';\n        });\n      });\n    });\n\n    document.getElementById('pt-book-btn').addEventListener('click', () => {\n      const note = document.getElementById('pt-booked-note');\n      note.textContent = `Đã đặt buổi PT lúc ${selectedSlot} với ${selectedPt}.`;\n      note.hidden = false;\n      document.getElementById('pt-package-count').textContent = 'Còn 5/10 buổi PT';\n      document.getElementById('pt-book-btn').textContent = 'Đã đặt buổi PT';\n    });"
   },
   "my-bookings": {
-    ...{"id":"my-bookings","dir":"my-bookings","file":"MyBookings.html","label":"Lịch của tôi","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":false,"url":"phusa.vn/lich-cua-toi"},
+    ...{"id":"my-bookings","dir":"my-bookings","file":"MyBookings.html","label":"Lịch của tôi","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/lich-cua-toi"},
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <!-- Contextual Header -->
@@ -1815,48 +1645,7 @@ export const SCREENS = {
 
     </main>
 
-    <!-- 5-Position Floating Capsule Navigation -->
-    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 w-[94%] max-w-[368px] z-20">
-      <nav aria-label="Điều hướng chính" class="w-full h-16 bg-light-surface-dark rounded-full px-1.5 flex items-center justify-between shadow-md">
-        <ul class="w-full flex items-center justify-between gap-0.5">
-          <li class="flex-1">
-            <a href="../home-d5/HomeVariationD5.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">home</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Trang chủ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../workout-tab/WorkoutTab.html" aria-current="page" class="w-full h-12 px-1 rounded-full bg-light-surface text-light-surface-dark flex flex-col items-center justify-center gap-0.5">
-              <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">fitness_center</span>
-              <span class="font-label text-[10px] font-semibold leading-none whitespace-nowrap">Tập luyện</span>
-            </a>
-          </li>
-          <li class="shrink-0 px-0.5 flex items-center justify-center">
-            <a href="../assistant-hub/AssistantHub.html" class="flex flex-col items-center gap-1 -mt-4">
-              <span class="w-11 h-11 rounded-full bg-light-surface-dark border-2 border-natural-clay text-soft-sand inline-flex items-center justify-center shadow-md hover:bg-light-surface-soil transition-colors">
-                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L4 20.5l1.4-4.2A8.5 8.5 0 1 1 21 11.5Z"/>
-                  <path d="M9.5 13.5c0-3 2.5-5 5.5-5-0.2 3-2.2 5-5.5 5Z"/>
-                </svg>
-              </span>
-              <span class="font-label text-[10px] font-medium text-soft-sand leading-none whitespace-nowrap">Trợ lý</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../progress-tab/ProgressTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">show_chart</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tiến độ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../profile-tab/ProfileTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Cá nhân</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
+    
 
   </div>`,
     script: "document.querySelectorAll('.mb-cancel-btn').forEach(btn => {\n      btn.addEventListener('click', () => {\n        const card = btn.closest('.mb-booking-card');\n        const status = card.querySelector('.mb-status');\n        status.textContent = 'Đã huỷ';\n        status.className = 'mb-status px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface text-[11px] font-semibold shrink-0';\n        btn.disabled = true;\n        btn.textContent = 'Đã huỷ đặt';\n        btn.className = 'mb-cancel-btn min-h-9 px-3.5 rounded-full bg-light-surface-container/60 text-xs font-medium text-light-on-surface-muted cursor-not-allowed';\n      });\n    });"
@@ -2065,48 +1854,7 @@ export const SCREENS = {
       </div>
     </div>
 
-    <!-- Floating Capsule Navigation -->
-    <div id="wt-floating-nav" class="absolute bottom-5 left-1/2 -translate-x-1/2 w-[94%] max-w-[368px] z-20">
-      <nav aria-label="Điều hướng chính" class="w-full h-16 bg-light-surface-dark rounded-full px-1.5 flex items-center justify-between shadow-md">
-        <ul class="w-full flex items-center justify-between gap-0.5">
-          <li class="flex-1">
-            <a href="../home-d5/HomeVariationD5.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">home</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Trang chủ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="#workout" aria-current="page" class="w-full h-12 px-1 rounded-full bg-light-surface text-light-surface-dark flex flex-col items-center justify-center gap-0.5">
-              <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">fitness_center</span>
-              <span class="font-label text-[10px] font-semibold leading-none whitespace-nowrap">Tập luyện</span>
-            </a>
-          </li>
-          <li class="shrink-0 px-0.5 flex items-center justify-center">
-            <a href="../assistant-hub/AssistantHub.html" class="flex flex-col items-center gap-1 -mt-4">
-              <span class="w-11 h-11 rounded-full bg-light-surface-dark border-2 border-natural-clay text-soft-sand inline-flex items-center justify-center shadow-md hover:bg-light-surface-soil transition-colors">
-                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L4 20.5l1.4-4.2A8.5 8.5 0 1 1 21 11.5Z"/>
-                  <path d="M9.5 13.5c0-3 2.5-5 5.5-5-0.2 3-2.2 5-5.5 5Z"/>
-                </svg>
-              </span>
-              <span class="font-label text-[10px] font-medium text-soft-sand leading-none whitespace-nowrap">Trợ lý</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../progress-tab/ProgressTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">show_chart</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tiến độ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../profile-tab/ProfileTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Cá nhân</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
+    
 
   </div>
 
@@ -2667,28 +2415,28 @@ export const SCREENS = {
             <div class="flex flex-col items-center gap-1.5">
               <span class="text-[12px] font-medium text-light-on-surface-muted tabular-nums">11,2</span>
               <div class="w-full h-28 flex items-end border-b border-light-outline">
-                <div class="w-full rounded-t-sm bg-light-surface-container" style="height: 70%;"></div>
+                <div data-bar-grow class="w-full rounded-t-sm bg-light-surface-container" style="height: 70%;"></div>
               </div>
               <span class="text-[12px] font-medium text-light-on-surface-muted">Tuần 1</span>
             </div>
             <div class="flex flex-col items-center gap-1.5">
               <span class="text-[12px] font-medium text-light-on-surface-muted tabular-nums">12,9</span>
               <div class="w-full h-28 flex items-end border-b border-light-outline">
-                <div class="w-full rounded-t-sm bg-light-surface-container" style="height: 80.6%;"></div>
+                <div data-bar-grow class="w-full rounded-t-sm bg-light-surface-container" style="height: 80.6%;"></div>
               </div>
               <span class="text-[12px] font-medium text-light-on-surface-muted">Tuần 2</span>
             </div>
             <div class="flex flex-col items-center gap-1.5">
               <span class="text-[12px] font-medium text-light-on-surface-muted tabular-nums">13,7</span>
               <div class="w-full h-28 flex items-end border-b border-light-outline">
-                <div class="w-full rounded-t-sm bg-light-surface-container" style="height: 85.6%;"></div>
+                <div data-bar-grow class="w-full rounded-t-sm bg-light-surface-container" style="height: 85.6%;"></div>
               </div>
               <span class="text-[12px] font-medium text-light-on-surface-muted">Tuần 3</span>
             </div>
             <div class="flex flex-col items-center gap-1.5">
               <span class="text-[12px] font-semibold text-light-primary tabular-nums">14,8</span>
               <div class="w-full h-28 flex items-end border-b border-light-outline">
-                <div class="w-full rounded-t-sm bg-light-primary" style="height: 92.5%;"></div>
+                <div data-bar-grow class="w-full rounded-t-sm bg-light-primary" style="height: 92.5%;"></div>
               </div>
               <span class="text-[12px] font-semibold text-light-on-surface">Tuần này</span>
             </div>
@@ -2756,7 +2504,6 @@ export const SCREENS = {
 
     </main>
 
-    <!-- Floating Capsule Navigation -->
     
 
   </div>`,
@@ -2954,7 +2701,6 @@ export const SCREENS = {
       </div>
     </div>
 
-    <!-- Floating Capsule Navigation -->
     
 
   </div>`,
@@ -3333,7 +3079,7 @@ export const SCREENS = {
     script: "document.querySelectorAll('.goal-chip').forEach(btn => {\n      btn.addEventListener('click', () => {\n        document.querySelectorAll('.goal-chip').forEach(b => {\n          const on = b === btn;\n          b.className = on\n            ? 'goal-chip min-h-[44px] px-3 rounded-full bg-light-surface-dark text-light-on-surface-dark text-[13px] font-semibold'\n            : 'goal-chip min-h-[44px] px-3 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-[13px] font-medium';\n        });\n      });\n    });\n\n    document.getElementById('edit-profile-form').addEventListener('submit', function (e) {\n      e.preventDefault();\n      document.getElementById('ep-saved').hidden = false;\n    });"
   },
   "home-edge-states": {
-    ...{"id":"home-edge-states","dir":"home-edge-states","file":"HomeEdgeStates.html","label":"Trạng thái thẻ & lịch tập","group":"Tài khoản & Thanh toán","mode":"member","hasNav":false,"url":"phusa.vn/trang-thai-the"},
+    ...{"id":"home-edge-states","dir":"home-edge-states","file":"HomeEdgeStates.html","label":"Trạng thái thẻ & lịch tập","group":"Tài khoản & Thanh toán","mode":"member","hasNav":true,"navTab":"home-d5","url":"phusa.vn/trang-thai-the"},
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <!-- Designer Edge State Selector Bar (Preview Only) -->
@@ -3503,48 +3249,7 @@ export const SCREENS = {
 
     </main>
 
-    <!-- Floating Capsule Navigation -->
-    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 w-[94%] max-w-[368px] z-20">
-      <nav aria-label="Điều hướng chính" class="w-full h-16 bg-light-surface-dark rounded-full px-1.5 flex items-center justify-between shadow-md">
-        <ul class="w-full flex items-center justify-between gap-0.5">
-          <li class="flex-1">
-            <a href="../home-d5/HomeVariationD5.html" aria-current="page" class="w-full h-12 px-1 rounded-full bg-light-surface text-light-surface-dark flex flex-col items-center justify-center gap-0.5 transition-colors duration-tab-spring ease-tab-spring">
-              <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">home</span>
-              <span class="font-label text-[10px] font-semibold leading-none whitespace-nowrap">Trang chủ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../workout-tab/WorkoutTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 transition-colors duration-tab-spring ease-tab-spring hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">fitness_center</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tập luyện</span>
-            </a>
-          </li>
-          <li class="shrink-0 px-0.5 flex items-center justify-center">
-            <a href="../assistant-hub/AssistantHub.html" class="flex flex-col items-center gap-1 -mt-4">
-              <span class="w-11 h-11 rounded-full bg-light-surface-dark border-2 border-natural-clay text-soft-sand inline-flex items-center justify-center shadow-md hover:bg-light-surface-soil transition-colors">
-                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L4 20.5l1.4-4.2A8.5 8.5 0 1 1 21 11.5Z"/>
-                  <path d="M9.5 13.5c0-3 2.5-5 5.5-5-0.2 3-2.2 5-5.5 5Z"/>
-                </svg>
-              </span>
-              <span class="font-label text-[10px] font-medium text-soft-sand leading-none whitespace-nowrap">Trợ lý</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../progress-tab/ProgressTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 transition-colors duration-tab-spring ease-tab-spring hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">show_chart</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tiến độ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../profile-tab/ProfileTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 transition-colors duration-tab-spring ease-tab-spring hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Cá nhân</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
+    
 
     <!-- Frozen Status Sheet -->
     <div id="frozen-sheet" hidden class="sheet-scrim absolute inset-0 z-40 flex items-end justify-center bg-light-on-surface/45">
@@ -3573,7 +3278,7 @@ export const SCREENS = {
     script: "const edgeTabs = document.querySelectorAll('.edge-tab-btn');\n    const expiryLine = document.getElementById('edge-expiry-line');\n    const actExpiring = document.getElementById('edge-actions-expiring');\n    const actNormal = document.getElementById('edge-actions-normal');\n    const actExpired = document.getElementById('edge-actions-expired');\n    const actFrozen = document.getElementById('edge-actions-frozen');\n    const wkDefault = document.getElementById('edge-workout-default');\n    const wkNone = document.getElementById('edge-workout-none');\n\n    const frozenBtn = document.getElementById('frozen-info-btn');\n    const frozenSheet = document.getElementById('frozen-sheet');\n    const frozenClose = document.getElementById('frozen-close');\n    const frozenOk = document.getElementById('frozen-ok');\n\n    function setEdgeState(key) {\n      edgeTabs.forEach(t => {\n        const active = t.dataset.edgeTab === key;\n        t.classList.toggle('bg-light-surface-dark', active);\n        t.classList.toggle('text-light-on-surface-dark', active);\n        t.classList.toggle('font-semibold', active);\n        t.classList.toggle('text-light-on-surface-muted', !active);\n        t.classList.toggle('font-medium', !active);\n      });\n\n      actExpiring.hidden = key !== 'expiring';\n      actNormal.hidden = key !== 'noworkout';\n      actExpired.hidden = key !== 'expired';\n      actFrozen.hidden = key !== 'frozen';\n      wkDefault.hidden = key === 'noworkout';\n      wkNone.hidden = key !== 'noworkout';\n\n      if (key === 'expiring') {\n        expiryLine.className = 'font-body text-d5-support font-semibold text-[#F0B48A] tabular-nums';\n        expiryLine.innerHTML = '<span class=\"text-natural-clay font-semibold\">Premium</span> · Còn 5 ngày · Hạn 03/01/2027';\n      } else if (key === 'expired') {\n        expiryLine.className = 'font-body text-d5-support font-semibold text-[#F0B48A] tabular-nums';\n        expiryLine.innerHTML = '<span class=\"text-natural-clay font-semibold\">Premium</span> · Đã hết hạn · 19/12/2026';\n      } else if (key === 'frozen') {\n        expiryLine.className = 'font-body text-d5-support font-medium text-soft-sand tabular-nums';\n        expiryLine.innerHTML = '<span class=\"text-natural-clay font-semibold\">Premium</span> · Đang bảo lưu · Còn 24 ngày';\n      } else {\n        expiryLine.className = 'font-body text-d5-support font-medium text-soft-sand tabular-nums';\n        expiryLine.innerHTML = '<span class=\"text-natural-clay font-semibold\">Premium</span> · Còn 24 ngày · Hạn 19/01/2027';\n      }\n    }\n\n    edgeTabs.forEach(btn => btn.addEventListener('click', () => setEdgeState(btn.dataset.edgeTab)));\n\n    frozenBtn.addEventListener('click', () => { frozenSheet.hidden = false; });\n    frozenClose.addEventListener('click', () => { frozenSheet.hidden = true; });\n    frozenOk.addEventListener('click', () => { frozenSheet.hidden = true; });\n    frozenSheet.addEventListener('click', e => {\n      if (e.target === frozenSheet) frozenSheet.hidden = true;\n    });"
   },
   "system-states": {
-    ...{"id":"system-states","dir":"system-states","file":"SystemStates.html","label":"Trạng thái hệ thống","group":"Tài khoản & Thanh toán","mode":"member","hasNav":false,"url":"phusa.vn/he-thong"},
+    ...{"id":"system-states","dir":"system-states","file":"SystemStates.html","label":"Trạng thái hệ thống","group":"Tài khoản & Thanh toán","mode":"member","hasNav":true,"navTab":null,"url":"phusa.vn/he-thong"},
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
@@ -3625,48 +3330,7 @@ export const SCREENS = {
       </section>
     </main>
 
-    <!-- Floating Capsule Navigation -->
-    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 w-[94%] max-w-[368px] z-20">
-      <nav aria-label="Điều hướng chính" class="w-full h-16 bg-light-surface-dark rounded-full px-1.5 flex items-center justify-between shadow-md">
-        <ul class="w-full flex items-center justify-between gap-0.5">
-          <li class="flex-1">
-            <a href="../home-d5/HomeVariationD5.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">home</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Trang chủ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../workout-tab/WorkoutTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">fitness_center</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tập luyện</span>
-            </a>
-          </li>
-          <li class="shrink-0 px-0.5 flex items-center justify-center">
-            <a href="../assistant-hub/AssistantHub.html" class="flex flex-col items-center gap-1 -mt-4">
-              <span class="w-11 h-11 rounded-full bg-light-surface-dark border-2 border-natural-clay text-soft-sand inline-flex items-center justify-center shadow-md hover:bg-light-surface-soil transition-colors">
-                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L4 20.5l1.4-4.2A8.5 8.5 0 1 1 21 11.5Z"/>
-                  <path d="M9.5 13.5c0-3 2.5-5 5.5-5-0.2 3-2.2 5-5.5 5Z"/>
-                </svg>
-              </span>
-              <span class="font-label text-[10px] font-medium text-soft-sand leading-none whitespace-nowrap">Trợ lý</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../progress-tab/ProgressTab.html" class="w-full h-12 px-1 rounded-full text-soft-sand flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-soil">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">show_chart</span>
-              <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tiến độ</span>
-            </a>
-          </li>
-          <li class="flex-1">
-            <a href="../profile-tab/ProfileTab.html" class="w-full h-12 px-1 rounded-full bg-light-surface text-light-surface-dark flex flex-col items-center justify-center gap-0.5">
-              <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">person</span>
-              <span class="font-label text-[10px] font-semibold leading-none whitespace-nowrap">Cá nhân</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
+    
 
   </div>`,
     script: ""
