@@ -403,7 +403,6 @@ export const SCREENS = {
       <div class="flex flex-col gap-gutter-lg">
         <div class="flex flex-col gap-1.5">
           <h2 class="font-display text-[26px] leading-[32px] text-light-on-surface">Tạo thẻ thành viên Phù Sa</h2>
-          <p class="font-body text-d5-support text-light-on-surface-muted text-balance">Nhập thông tin cơ bản để nhận mã QR ra vào phòng tập.</p>
         </div>
 
         <form id="register-form" novalidate class="flex flex-col gap-gutter-md">
