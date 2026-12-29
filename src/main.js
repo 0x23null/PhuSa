@@ -326,7 +326,7 @@ function buildAppShell() {
                 <div class="nav-center-wrap">
                   <button type="button" data-tab="assistant-hub" class="nav-center-btn" aria-label="Trợ lý" title="Trợ lý">
                     <span class="nav-center-circle">
-                      <span class="nav-center-label font-display">Trợ lý</span>
+                      <span class="nav-center-label font-display">Ask!</span>
                     </span>
                   </button>
                 </div>
