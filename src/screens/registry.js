@@ -441,7 +441,7 @@ export const SCREENS = {
               <rect x="48" y="110" width="28" height="28" rx="9" fill="#35251D"/>
               <path d="M53 120c3-2.5 6-2.5 9 0 3 2.5 6 2.5 9 0" stroke="#F8F5EF" stroke-width="1.8" stroke-linecap="round"/>
               <path d="M53 126.5c3-2.5 6-2.5 9 0 3 2.5 6 2.5 9 0" stroke="#D49A73" stroke-width="1.8" stroke-linecap="round"/>
-              <text x="84" y="122" fill="#35251D" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">28 người đang tập</text>
+              <text x="84" y="122" fill="#35251D" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">17 người đang tập</text>
               <text x="84" y="136" fill="#503626" font-family="Inter, sans-serif" font-size="10.5" font-weight="500">Vắng hơn từ 20:30</text>
               <!-- 5 calm occupancy bars -->
               <rect x="52" y="168" width="22" height="20" rx="5" fill="#E9D8C5"/>
@@ -537,6 +537,22 @@ export const SCREENS = {
           <div class="relative flex flex-col gap-0.5 pt-6">
             <span class="font-section text-[16px] font-semibold text-warm-ivory">Đang có 17 người · vắng hơn sau 20:30</span>
             <span class="text-[13px] text-soft-sand/90">Lớp tiếp theo: Yoga phục hồi 18:30 · còn 4 chỗ</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 rounded-2xl border border-light-outline bg-light-surface p-4">
+          <svg viewBox="0 0 64 64" class="w-14 h-14 shrink-0" aria-hidden="true">
+            <rect x="6" y="20" width="9" height="24" rx="4" fill="#D49A73"/>
+            <rect x="49" y="20" width="9" height="24" rx="4" fill="#D49A73"/>
+            <rect x="14" y="14" width="8" height="36" rx="4" fill="#986446"/>
+            <rect x="42" y="14" width="8" height="36" rx="4" fill="#986446"/>
+            <rect x="20" y="28" width="24" height="8" rx="4" fill="#35251D"/>
+            <circle cx="28" cy="24" r="2.6" fill="#35251D"/>
+            <circle cx="36" cy="24" r="2.6" fill="#35251D"/>
+            <path d="M28 39 Q32 42 36 39" stroke="#35251D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </svg>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-section text-[15px] font-semibold text-deep-earth">Ask! biết phòng đang đông hay vắng</span>
+            <span class="text-[13px] leading-[18px] text-rich-soil">Đăng nhập để hỏi giờ ít người, giữ chỗ lớp và theo dõi tiến độ.</span>
           </div>
         </div>
       </div>
@@ -646,7 +662,7 @@ export const SCREENS = {
           <h2 class="font-display text-[24px] leading-[30px] text-deep-earth">Tạo thẻ thành viên Phù Sa</h2>
         </div>
 
-        <button type="button" id="reg-fill-demo" class="self-start min-h-[40px] px-3.5 rounded-full border border-light-outline bg-soft-sand/40 text-[12.5px] font-semibold text-deep-earth hover:bg-soft-sand/75">
+        <button type="button" id="reg-fill-demo" class="self-start min-h-[40px] px-1 text-[12.5px] font-semibold text-rich-soil underline decoration-alluvial-brown underline-offset-2">
           Điền nhanh thông tin mẫu
         </button>
 
@@ -1453,7 +1469,7 @@ export const SCREENS = {
         <!-- Assistant editorial response -->
         <div class="flex flex-col items-start gap-2.5 pr-2">
           <p id="qa-bot-msg" class="text-sm leading-relaxed text-light-on-surface">
-            Hiện tại đang khá đông (28 người đang tập). Cao điểm khoảng 18:00, từ 20:30 sẽ vắng hơn.
+            Hiện tại đang khá đông (17 người đang tập). Cao điểm khoảng 18:00, từ 20:30 sẽ vắng hơn.
           </p>
           <div id="qa-bot-action-wrap">
             <a id="qa-bot-action" href="../home-d5/HomeVariationD5.html" class="inline-flex items-center gap-1.5 min-h-9 px-3.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline text-xs font-semibold hover:bg-light-surface-container/50">
@@ -1522,7 +1538,7 @@ export const SCREENS = {
     
 
   </div>`,
-    script: "const qaMap = {\n      'Phòng đang đông không?': {\n        answer: 'Hiện tại đang khá đông (28 người đang tập). Cao điểm khoảng 18:00, từ 20:30 sẽ vắng hơn.',\n        cta: 'Xem mức đông',\n        href: '../home-d5/HomeVariationD5.html',\n      },\n      'Gói của tôi còn bao nhiêu ngày?': {\n        answer: 'Gói Premium của Hải còn 24 ngày, hết hạn ngày 19/01/2027.',\n        cta: 'Xem thẻ thành viên',\n        href: '../profile-tab/ProfileTab.html',\n      },\n      'Giờ nào vắng?': {\n        answer: 'Khung giờ vắng nhất hôm nay là trước 16:00 và sau 20:30 (giảm khoảng 40% so với 18:00).',\n        cta: 'Xem mức đông',\n        href: '../home-d5/HomeVariationD5.html',\n      },\n      'Tết phòng mở mấy giờ?': {\n        answer: 'Lịch mở cửa dịp Tết được lễ tân cập nhật tại quầy và mục Thông báo của phòng tập.',\n        cta: 'Xem thông báo',\n        href: '../notifications/Notifications.html',\n      },\n    };\n\n    function showAnswer(question) {\n      document.getElementById('qa-user-msg').textContent = question;\n      const hit = qaMap[question];\n      const botMsg = document.getElementById('qa-bot-msg');\n      const actionWrap = document.getElementById('qa-bot-action-wrap');\n      const actionLink = document.getElementById('qa-bot-action');\n\n      if (hit) {\n        botMsg.textContent = hit.answer;\n        actionLink.href = hit.href;\n        actionLink.querySelector('span').textContent = hit.cta;\n        actionWrap.hidden = false;\n      } else {\n        botMsg.textContent = 'Câu hỏi này nằm ngoài dữ liệu phòng tập và hồ sơ của bạn. Bạn vui lòng hỏi lễ tân để được hỗ trợ trực tiếp.';\n        actionWrap.hidden = true;\n      }\n\n      const thread = document.getElementById('assistant-thread');\n      thread.classList.remove('calm-rise');\n      void thread.offsetWidth;\n      thread.classList.add('calm-rise');\n    }\n\n    document.querySelectorAll('.qa-chip').forEach(btn => {\n      btn.addEventListener('click', () => {\n        const q = btn.dataset.q;\n        document.querySelectorAll('.qa-chip').forEach(b => {\n          const on = b.dataset.q === q;\n          b.className = on\n            ? 'qa-chip shrink-0 min-h-9 px-3.5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-medium'\n            : 'qa-chip shrink-0 min-h-9 px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/50';\n        });\n        showAnswer(q);\n      });\n    });\n\n    document.getElementById('assistant-form').addEventListener('submit', e => {\n      e.preventDefault();\n      const input = document.getElementById('assistant-input');\n      const val = input.value.trim();\n      if (!val) return;\n      showAnswer(val);\n      input.value = '';\n    });\n\n    document.getElementById('reset-chat-btn').addEventListener('click', () => {\n      showAnswer('Phòng đang đông không?');\n    });\n\n    document.getElementById('quick-attach-btn').addEventListener('click', () => {\n      document.getElementById('assistant-input').focus();\n    });"
+    script: "const qaMap = {\n      'Phòng đang đông không?': {\n        answer: 'Hiện tại đang khá đông (17 người đang tập). Cao điểm khoảng 18:00, từ 20:30 sẽ vắng hơn.',\n        cta: 'Xem mức đông',\n        href: '../home-d5/HomeVariationD5.html',\n      },\n      'Gói của tôi còn bao nhiêu ngày?': {\n        answer: 'Gói Premium của Hải còn 24 ngày, hết hạn ngày 19/01/2027.',\n        cta: 'Xem thẻ thành viên',\n        href: '../profile-tab/ProfileTab.html',\n      },\n      'Giờ nào vắng?': {\n        answer: 'Khung giờ vắng nhất hôm nay là trước 16:00 và sau 20:30 (giảm khoảng 40% so với 18:00).',\n        cta: 'Xem mức đông',\n        href: '../home-d5/HomeVariationD5.html',\n      },\n      'Tết phòng mở mấy giờ?': {\n        answer: 'Lịch mở cửa dịp Tết được lễ tân cập nhật tại quầy và mục Thông báo của phòng tập.',\n        cta: 'Xem thông báo',\n        href: '../notifications/Notifications.html',\n      },\n    };\n\n    function showAnswer(question) {\n      document.getElementById('qa-user-msg').textContent = question;\n      const hit = qaMap[question];\n      const botMsg = document.getElementById('qa-bot-msg');\n      const actionWrap = document.getElementById('qa-bot-action-wrap');\n      const actionLink = document.getElementById('qa-bot-action');\n\n      if (hit) {\n        botMsg.textContent = hit.answer;\n        actionLink.href = hit.href;\n        actionLink.querySelector('span').textContent = hit.cta;\n        actionWrap.hidden = false;\n      } else {\n        botMsg.textContent = 'Câu hỏi này nằm ngoài dữ liệu phòng tập và hồ sơ của bạn. Bạn vui lòng hỏi lễ tân để được hỗ trợ trực tiếp.';\n        actionWrap.hidden = true;\n      }\n\n      const thread = document.getElementById('assistant-thread');\n      thread.classList.remove('calm-rise');\n      void thread.offsetWidth;\n      thread.classList.add('calm-rise');\n    }\n\n    document.querySelectorAll('.qa-chip').forEach(btn => {\n      btn.addEventListener('click', () => {\n        const q = btn.dataset.q;\n        document.querySelectorAll('.qa-chip').forEach(b => {\n          const on = b.dataset.q === q;\n          b.className = on\n            ? 'qa-chip shrink-0 min-h-9 px-3.5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-medium'\n            : 'qa-chip shrink-0 min-h-9 px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/50';\n        });\n        showAnswer(q);\n      });\n    });\n\n    document.getElementById('assistant-form').addEventListener('submit', e => {\n      e.preventDefault();\n      const input = document.getElementById('assistant-input');\n      const val = input.value.trim();\n      if (!val) return;\n      showAnswer(val);\n      input.value = '';\n    });\n\n    document.getElementById('reset-chat-btn').addEventListener('click', () => {\n      showAnswer('Phòng đang đông không?');\n    });\n\n    document.getElementById('quick-attach-btn').addEventListener('click', () => {\n      document.getElementById('assistant-input').focus();\n    });"
   },
   "class-schedule": {
     ...{"id":"class-schedule","dir":"class-schedule","file":"ClassSchedule.html","label":"Lịch lớp","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/lich-lop"},
