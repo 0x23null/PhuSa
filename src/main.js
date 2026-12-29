@@ -251,22 +251,28 @@ function buildAppShell() {
     </div>
   `;
 
-  // Single delegated click handler for ALL links inside #screen-viewport
-  // Ensures dynamically updated hrefs (Notifications, AssistantHub, AdminMembers) always route cleanly.
+  // Single delegated click handler (capture phase) for ALL links inside #screen-viewport.
+  // Capture phase ensures links with inline onclick="event.stopPropagation()" (e.g. Home D5 "Hiện mã QR")
+  // and dynamically updated hrefs (Notifications, AssistantHub, AdminMembers) always route cleanly.
   const viewport = document.getElementById('screen-viewport');
-  viewport.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href]');
-    if (!a || !viewport.contains(a)) return;
-    const rawHref = a.getAttribute('href');
-    const target = resolveTarget(rawHref);
-    if (!target) return;
-    e.preventDefault();
-    if (target.back) {
-      goBack();
-    } else {
-      navigate(target.id, target.search);
-    }
-  });
+  viewport.addEventListener(
+    'click',
+    (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || !viewport.contains(a)) return;
+      const rawHref = a.getAttribute('href');
+      const target = resolveTarget(rawHref);
+      if (!target) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (target.back) {
+        goBack();
+      } else {
+        navigate(target.id, target.search);
+      }
+    },
+    true
+  );
 
   // Wire Screen Index buttons
   root.querySelectorAll('[data-index-screen]').forEach((btn) => {
@@ -387,7 +393,8 @@ function wireInlineOnclickNavs(viewport) {
       const target = resolveTarget(m[1]);
       if (target) {
         el.removeAttribute('onclick');
-        el.addEventListener('click', () => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('a, button')) return;
           if (target.back) goBack();
           else navigate(target.id, target.search);
         });
