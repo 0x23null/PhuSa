@@ -539,22 +539,7 @@ export const SCREENS = {
             <span class="text-[13px] text-soft-sand/90">Lớp tiếp theo: Yoga phục hồi 18:30 · còn 4 chỗ</span>
           </div>
         </div>
-        <div class="flex items-center gap-4 rounded-2xl border border-light-outline bg-light-surface p-4">
-          <svg viewBox="0 0 64 64" class="w-14 h-14 shrink-0" aria-hidden="true">
-            <rect x="6" y="20" width="9" height="24" rx="4" fill="#D49A73"/>
-            <rect x="49" y="20" width="9" height="24" rx="4" fill="#D49A73"/>
-            <rect x="14" y="14" width="8" height="36" rx="4" fill="#986446"/>
-            <rect x="42" y="14" width="8" height="36" rx="4" fill="#986446"/>
-            <rect x="20" y="28" width="24" height="8" rx="4" fill="#35251D"/>
-            <circle cx="28" cy="24" r="2.6" fill="#35251D"/>
-            <circle cx="36" cy="24" r="2.6" fill="#35251D"/>
-            <path d="M28 39 Q32 42 36 39" stroke="#35251D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-          </svg>
-          <div class="flex flex-col gap-0.5">
-            <span class="font-section text-[15px] font-semibold text-deep-earth">Ask! biết phòng đang đông hay vắng</span>
-            <span class="text-[13px] leading-[18px] text-rich-soil">Đăng nhập để hỏi giờ ít người, giữ chỗ lớp và theo dõi tiến độ.</span>
-          </div>
-        </div>
+        <img src="/auth-hero.webp" alt="Quả tạ Phù Sa trên lớp phù sa" class="w-full rounded-2xl border border-light-outline object-cover aspect-[2/1]">
       </div>
 
       <!-- Auth Choice Controls -->
