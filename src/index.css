@@ -484,12 +484,13 @@ body {
   position: absolute;
   top: 8px;
   left: 0;
+  width: 48px;
   height: 48px;
   border-radius: 9999px;
   background: #F8F5EF;
   pointer-events: none;
   z-index: 1;
-  will-change: transform, width, opacity;
+  will-change: transform, opacity;
 }
 
 .nav-tab-btn {

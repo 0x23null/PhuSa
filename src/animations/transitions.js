@@ -246,15 +246,15 @@ export function updateBottomNavPill(navEl, activeTabId, immediate = false) {
 
   const navRect = navEl.getBoundingClientRect();
   const btnRect = activeBtn.getBoundingClientRect();
-  const x = btnRect.left - navRect.left;
-  const width = btnRect.width;
+  const pillSize = 48;
+  const x = btnRect.left - navRect.left + (btnRect.width - pillSize) / 2;
 
   if (immediate || isReducedMotion()) {
-    gsap.set(pill, { x, width, opacity: 1, scale: 1 });
+    gsap.set(pill, { x, width: pillSize, opacity: 1, scale: 1 });
   } else {
     gsap.to(pill, {
       x,
-      width,
+      width: pillSize,
       opacity: 1,
       scale: 1,
       duration: 0.28,
