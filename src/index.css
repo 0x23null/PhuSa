@@ -461,8 +461,8 @@ body {
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  width: 94%;
-  max-width: 368px;
+  width: 84%;
+  max-width: 316px;
   z-index: 35;
   will-change: transform, opacity;
 }
@@ -546,7 +546,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: -18px;
+  margin-top: -16px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -554,8 +554,8 @@ body {
 }
 
 .nav-center-circle {
-  width: 62px;
-  height: 62px;
+  width: 58px;
+  height: 58px;
   border-radius: 9999px;
   background: #D49A73;
   border: none;
@@ -578,7 +578,7 @@ body {
 }
 
 .nav-center-label {
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
