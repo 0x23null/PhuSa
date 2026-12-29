@@ -70,7 +70,7 @@ export const SCREEN_LIST = [
     "label": "Trợ lý",
     "group": "Thành viên",
     "mode": "member",
-    "hasNav": true,
+    "hasNav": false,
     "navTab": "assistant-hub",
     "url": "phusa.vn/tro-ly"
   },
@@ -1107,13 +1107,13 @@ export const SCREENS = {
     script: "const STORAGE_KEY = 'phusa_demo_notif_read';\n    const rows = Array.from(document.querySelectorAll('.notif-row'));\n    const markAllBtn = document.getElementById('mark-all-btn');\n    const unreadCountEl = document.getElementById('unread-count');\n\n    const sheet = document.getElementById('notif-sheet');\n    const sheetTitle = document.getElementById('sheet-title');\n    const sheetTime = document.getElementById('sheet-time');\n    const sheetBody = document.getElementById('sheet-body');\n    const sheetCta = document.getElementById('sheet-cta');\n    const sheetToggleRead = document.getElementById('sheet-toggle-read');\n    const sheetClose = document.getElementById('sheet-close');\n\n    let activeRow = null;\n\n    function loadReadMap() {\n      try {\n        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');\n      } catch {\n        return {};\n      }\n    }\n\n    function saveReadMap(map) {\n      try {\n        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));\n      } catch {}\n    }\n\n    function applyRowState(row, isUnread) {\n      row.dataset.unread = isUnread ? 'true' : 'false';\n      const dot = row.querySelector('.unread-dot');\n      if (dot) dot.hidden = !isUnread;\n\n      if (row.dataset.notifId === 'gym-hours') {\n        row.classList.toggle('bg-light-surface-container/45', isUnread);\n        row.classList.toggle('bg-light-surface', !isUnread);\n      }\n    }\n\n    function refreshUnreadSummary() {\n      const count = rows.filter(r => r.dataset.unread === 'true').length;\n      unreadCountEl.textContent = count > 0 ? `${count} chưa đọc` : 'Đã đọc hết';\n      unreadCountEl.classList.toggle('text-light-primary', count > 0);\n      unreadCountEl.classList.toggle('text-light-on-surface-muted', count === 0);\n      markAllBtn.disabled = count === 0;\n    }\n\n    // Hydrate from localStorage\n    const saved = loadReadMap();\n    rows.forEach(row => {\n      const id = row.dataset.notifId;\n      const isUnread = id in saved ? !saved[id] : row.dataset.unread === 'true';\n      applyRowState(row, isUnread);\n    });\n    refreshUnreadSummary();\n\n    function setRead(row, isRead) {\n      applyRowState(row, !isRead);\n      const map = loadReadMap();\n      map[row.dataset.notifId] = isRead;\n      saveReadMap(map);\n      refreshUnreadSummary();\n    }\n\n    markAllBtn.addEventListener('click', () => {\n      const map = loadReadMap();\n      rows.forEach(row => {\n        applyRowState(row, false);\n        map[row.dataset.notifId] = true;\n      });\n      saveReadMap(map);\n      refreshUnreadSummary();\n    });\n\n    rows.forEach(row => {\n      row.addEventListener('click', () => {\n        activeRow = row;\n        setRead(row, true);\n        sheetTitle.textContent = row.dataset.title;\n        sheetTime.textContent = row.dataset.time;\n        sheetBody.textContent = row.dataset.body;\n\n        const href = row.dataset.ctaHref;\n        const label = row.dataset.ctaLabel || 'Đóng';\n        sheetCta.textContent = label;\n        if (href) {\n          sheetCta.setAttribute('href', href);\n          sheetCta.onclick = null;\n        } else {\n          sheetCta.setAttribute('href', '#');\n          sheetCta.onclick = e => {\n            e.preventDefault();\n            sheet.hidden = true;\n          };\n        }\n\n        sheetToggleRead.textContent = 'Đánh dấu chưa đọc';\n        sheet.hidden = false;\n      });\n    });\n\n    sheetToggleRead.addEventListener('click', () => {\n      if (!activeRow) return;\n      const currentlyUnread = activeRow.dataset.unread === 'true';\n      setRead(activeRow, currentlyUnread);\n      sheet.hidden = true;\n    });\n\n    sheetClose.addEventListener('click', () => {\n      sheet.hidden = true;\n    });\n\n    sheet.addEventListener('click', e => {\n      if (e.target === sheet) sheet.hidden = true;\n    });"
   },
   "assistant-hub": {
-    ...{"id":"assistant-hub","dir":"assistant-hub","file":"AssistantHub.html","label":"Trợ lý","group":"Thành viên","mode":"member","hasNav":true,"navTab":"assistant-hub","url":"phusa.vn/tro-ly"},
+    ...{"id":"assistant-hub","dir":"assistant-hub","file":"AssistantHub.html","label":"Trợ lý","group":"Thành viên","mode":"member","hasNav":false,"navTab":"assistant-hub","url":"phusa.vn/tro-ly"},
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <!-- Top Bar (inspired by clean reference: compact side actions + centered status pill) -->
     <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-2 flex items-center justify-between gap-2">
-      <a href="../home-d5/HomeVariationD5.html" aria-label="Về trang chủ" class="w-10 h-10 rounded-xl border border-light-outline bg-light-surface text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container/50">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+      <a href="javascript:history.back()" aria-label="Quay lại" class="w-10 h-10 rounded-full border border-light-outline bg-light-surface text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container/50">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
       </a>
 
       
@@ -1123,7 +1123,7 @@ export const SCREENS = {
       </button>
     </header>
 
-    <main class="app-main px-gutter-lg pt-2 pb-[192px] flex flex-col gap-5">
+    <main class="app-main px-gutter-lg pt-2 pb-[124px] flex flex-col gap-5">
 
       <!-- Centered Phù Sa Emblem & Greeting -->
       <section class="pt-2 pb-1 flex flex-col items-center text-center gap-2.5">
@@ -1212,7 +1212,7 @@ export const SCREENS = {
     </main>
 
     <!-- Bottom Two-Row Composer Card (above 5-tab nav, inspired by chatbox-ref) -->
-    <div class="absolute bottom-[88px] left-0 right-0 px-gutter-lg pt-1 pb-2 bg-gradient-to-t from-light-surface via-light-surface to-light-surface/0 z-10">
+    <div class="absolute bottom-0 left-0 right-0 px-gutter-lg pt-3 pb-4 bg-gradient-to-t from-light-surface via-light-surface to-light-surface/0 z-10">
       <form id="assistant-form" class="rounded-3xl bg-light-surface border border-light-outline px-4 pt-3 pb-2.5 shadow-sm flex flex-col gap-2">
         <input id="assistant-input" type="text" placeholder="Hỏi trợ lý…" aria-label="Hỏi trợ lý" class="w-full bg-transparent border-0 p-0 text-sm text-light-on-surface placeholder:text-light-on-surface-muted focus:ring-0">
         <div class="flex items-center justify-between gap-2 pt-0.5">

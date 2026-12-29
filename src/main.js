@@ -421,7 +421,9 @@ function buildAppShell() {
     btn.addEventListener('click', () => {
       const targetTab = btn.dataset.tab;
       if (targetTab && targetTab !== currentScreenId) {
-        navigate(targetTab, '', { navType: 'tab' });
+        navigate(targetTab, '', {
+          navType: targetTab === 'assistant-hub' ? 'forward' : 'tab',
+        });
       }
     });
   });
