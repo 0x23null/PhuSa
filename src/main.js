@@ -317,34 +317,30 @@ function buildAppShell() {
             <div id="persistent-bottom-nav" class="phusa-bottom-nav-wrap" hidden>
               <nav aria-label="Điều hướng chính" class="phusa-bottom-nav">
                 <div class="nav-sliding-pill" aria-hidden="true"></div>
-                <button type="button" data-tab="home-d5" class="nav-tab-btn">
-                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">home</span>
-                  <span class="font-label text-[10px] font-semibold leading-none whitespace-nowrap">Trang chủ</span>
+                <button type="button" data-tab="home-d5" class="nav-tab-btn" aria-label="Trang chủ" title="Trang chủ">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
                 </button>
-                <button type="button" data-tab="workout-tab" class="nav-tab-btn">
-                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">fitness_center</span>
-                  <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tập luyện</span>
+                <button type="button" data-tab="workout-tab" class="nav-tab-btn" aria-label="Tập luyện" title="Tập luyện">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fitness_center</span>
                 </button>
                 <div class="nav-center-wrap">
-                  <button type="button" data-tab="assistant-hub" class="nav-center-btn" aria-label="Trợ lý">
+                  <button type="button" data-tab="assistant-hub" class="nav-center-btn" aria-label="Trợ lý" title="Trợ lý">
                     <span class="nav-center-circle">
                       <span class="nav-center-label font-display">Trợ lý</span>
                     </span>
                   </button>
                 </div>
-                <button type="button" data-tab="progress-tab" class="nav-tab-btn">
+                <button type="button" data-tab="progress-tab" class="nav-tab-btn" aria-label="Tiến độ" title="Tiến độ">
                   <span class="nav-svg-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                       <rect class="bar-fill" x="3.5" y="13.5" width="4" height="7" rx="1.6"/>
                       <rect class="bar-fill" x="10" y="9" width="4" height="11.5" rx="1.6"/>
                       <rect class="bar-fill" x="16.5" y="4" width="4" height="16.5" rx="1.6"/>
                     </svg>
                   </span>
-                  <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Tiến độ</span>
                 </button>
-                <button type="button" data-tab="profile-tab" class="nav-tab-btn">
-                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person</span>
-                  <span class="font-label text-[10px] font-medium leading-none whitespace-nowrap">Cá nhân</span>
+                <button type="button" data-tab="profile-tab" class="nav-tab-btn" aria-label="Cá nhân" title="Cá nhân">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
                 </button>
               </nav>
             </div>
