@@ -1302,7 +1302,7 @@ export const SCREENS = {
       </section>
 
       <!-- Filter Chips -->
-      <section aria-label="Lọc bộ môn" class="flex gap-2 overflow-x-auto pb-0.5">
+      <section aria-label="Lọc bộ môn" class="shrink-0 flex gap-2 overflow-x-auto pb-0.5">
         <button type="button" data-cat="all" class="cs-cat-btn shrink-0 min-h-10 px-4 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-semibold">
           Tất cả
         </button>
@@ -1954,7 +1954,7 @@ export const SCREENS = {
           <h2 class="font-section text-d5-section text-light-on-surface">Giáo án đã lưu</h2>
           <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">3 giáo án</span>
         </div>
-        <div class="flex gap-2.5 overflow-x-auto pb-1">
+        <div class="shrink-0 flex gap-2.5 overflow-x-auto pb-1">
           <button type="button" data-routine="nguc" class="routine-pill shrink-0 min-h-[44px] px-4 rounded-full bg-light-surface-dark text-light-on-surface-dark text-[14px] font-semibold">Ngực &amp; tay sau</button>
           <button type="button" data-routine="lung" class="routine-pill shrink-0 min-h-[44px] px-4 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-[14px] font-medium">Lưng &amp; tay trước</button>
           <button type="button" data-routine="chan" class="routine-pill shrink-0 min-h-[44px] px-4 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-[14px] font-medium">Chân &amp; vai</button>
@@ -2501,7 +2501,7 @@ export const SCREENS = {
           <h2 class="font-section text-d5-section text-light-on-surface">Xu hướng sức mạnh</h2>
         </div>
 
-        <div class="flex gap-2 overflow-x-auto pb-1">
+        <div class="shrink-0 flex gap-2 overflow-x-auto pb-1">
           <button type="button" data-trend="bench" class="trend-btn shrink-0 min-h-[38px] px-3.5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-[13px] font-semibold">Đẩy tạ đòn</button>
           <button type="button" data-trend="squat" class="trend-btn shrink-0 min-h-[38px] px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-[13px] font-medium">Squat tạ đòn</button>
           <button type="button" data-trend="row" class="trend-btn shrink-0 min-h-[38px] px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-[13px] font-medium">Chèo tạ đòn</button>

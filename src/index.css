@@ -399,6 +399,7 @@ body {
 }
 
 .screen-viewport .overflow-x-auto {
+  flex-shrink: 0;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
