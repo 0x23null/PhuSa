@@ -78,43 +78,10 @@ let navVariant = resolveInitialNavVariant();
 
 function syncNavVariantUI() {
   const navWrap = document.getElementById('persistent-bottom-nav');
-  const atlasBtn = document.getElementById('nav-variant-atlas');
-  const pillBtn = document.getElementById('nav-variant-pill');
   const isAtlas = navVariant === 'atlas';
-
   if (navWrap) {
     navWrap.classList.toggle('is-atlas', isAtlas);
     navWrap.classList.toggle('is-pill', !isAtlas);
-  }
-  if (atlasBtn && pillBtn) {
-    atlasBtn.className = isAtlas
-      ? 'min-h-[28px] rounded-full text-[11px] font-semibold bg-light-surface-dark text-light-on-surface-dark transition-colors'
-      : 'min-h-[28px] rounded-full text-[11px] font-medium text-light-on-surface-muted hover:text-light-on-surface transition-colors';
-    pillBtn.className = !isAtlas
-      ? 'min-h-[28px] rounded-full text-[11px] font-semibold bg-light-surface-dark text-light-on-surface-dark transition-colors'
-      : 'min-h-[28px] rounded-full text-[11px] font-medium text-light-on-surface-muted hover:text-light-on-surface transition-colors';
-  }
-}
-
-function setNavVariant(next) {
-  if (next !== 'atlas' && next !== 'pill') return;
-  navVariant = next;
-  try {
-    localStorage.setItem('phusa_nav_variant', next);
-  } catch {
-    // ignore storage errors
-  }
-  syncNavVariantUI();
-  const meta = SCREENS[currentScreenId];
-  const navWrap = document.getElementById('persistent-bottom-nav');
-  if (meta && meta.hasNav && navWrap) {
-    requestAnimationFrame(() => {
-      if (navVariant === 'atlas') {
-        updateAtlasNav(navWrap.querySelector('#atlas-bottom-nav'), meta.navTab, true);
-      } else {
-        updateBottomNavPill(navWrap.querySelector('.phusa-bottom-nav'), meta.navTab, true);
-      }
-    });
   }
 }
 
@@ -285,12 +252,6 @@ function buildAppShell() {
             <button type="button" id="mode-btn-member" class="min-h-[34px] rounded-full text-[12px] font-semibold bg-light-surface-dark text-light-on-surface-dark transition-colors">Ứng dụng</button>
             <button type="button" id="mode-btn-admin" class="min-h-[34px] rounded-full text-[12px] font-medium text-light-on-surface-muted hover:text-light-on-surface transition-colors">Quản trị Web</button>
           </div>
-
-          <!-- A/B Nav Variant Switcher -->
-          <div class="grid grid-cols-2 gap-1 p-0.5 rounded-full bg-light-surface-container/40 border border-light-outline/80" aria-label="Biến thể thanh điều hướng">
-            <button type="button" id="nav-variant-atlas" class="min-h-[28px] rounded-full text-[11px] font-semibold bg-light-surface-dark text-light-on-surface-dark transition-colors">Nav A · Nổi</button>
-            <button type="button" id="nav-variant-pill" class="min-h-[28px] rounded-full text-[11px] font-medium text-light-on-surface-muted hover:text-light-on-surface transition-colors">Nav B · Viên nang</button>
-          </div>
         </div>
 
         <div class="phusa-index-scroll p-3 flex flex-col gap-3">
@@ -392,7 +353,7 @@ function buildAppShell() {
 
             <!-- Persistent Bottom Navigation (Variant A: Atlas Floating Pebbles | Variant B: Capsule Pill Fallback) -->
             <div id="persistent-bottom-nav" class="phusa-bottom-nav-wrap" hidden>
-              <!-- Variant A: Atlas-style Isolated Floating Pebbles + Far-Right Ask! Dumbbell Mascot -->
+              <!-- Variant A: Atlas-style Isolated Floating Pebbles + Far-Right Ask! Button -->
               <div id="atlas-bottom-nav" class="atlas-bottom-nav" role="navigation" aria-label="Điều hướng chính">
                 <div class="atlas-tab-group" role="tablist" aria-label="Chuyển màn hình">
                   <button type="button" data-atlas-tab="home-d5" class="atlas-tab-btn" aria-label="Trang chủ" title="Trang chủ">
@@ -428,20 +389,7 @@ function buildAppShell() {
                 </div>
 
                 <button type="button" id="atlas-ask-btn" class="atlas-ask-btn" aria-label="Hỏi trợ lý Phù Sa (Ask!)" title="Ask!">
-                  <svg viewBox="0 0 44 44" class="w-[42px] h-[42px]" aria-hidden="true">
-                    <g class="mascot-body">
-                      <rect x="4" y="13" width="6.5" height="18" rx="3" fill="#D49A73"/>
-                      <rect x="10.5" y="15.5" width="4.5" height="13" rx="2" fill="#986446"/>
-                      <rect x="33.5" y="13" width="6.5" height="18" rx="3" fill="#D49A73"/>
-                      <rect x="29" y="15.5" width="4.5" height="13" rx="2" fill="#986446"/>
-                      <rect x="14.5" y="15.8" width="15" height="12.4" rx="4.5" fill="#E9D8C5"/>
-                      <g class="mascot-eyes">
-                        <circle cx="19.3" cy="20.4" r="1.45" fill="#35251D"/>
-                        <circle cx="24.7" cy="20.4" r="1.45" fill="#35251D"/>
-                      </g>
-                      <path class="mascot-mouth" d="M19.5 24.4 Q22 26.2 24.5 24.4" fill="none" stroke="#35251D" stroke-width="1.5" stroke-linecap="round"/>
-                    </g>
-                  </svg>
+                  <span class="atlas-ask-label font-display">Ask!</span>
                 </button>
               </div>
 
@@ -588,10 +536,6 @@ function buildAppShell() {
     indexEl.classList.remove('is-collapsed');
     reopenBtn.hidden = true;
   });
-
-  // Wire A/B nav variant switchers
-  document.getElementById('nav-variant-atlas')?.addEventListener('click', () => setNavVariant('atlas'));
-  document.getElementById('nav-variant-pill')?.addEventListener('click', () => setNavVariant('pill'));
 
   // Wire Persistent Bottom Nav (both Variant A Atlas & Variant B Pill)
   const navWrap = document.getElementById('persistent-bottom-nav');
