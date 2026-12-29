@@ -345,8 +345,42 @@ function buildAppShell() {
                 </button>
               </nav>
             </div>
+
+            <!-- Mobile-only Admin Route Gate (< 768px) -->
+            <div id="mobile-admin-gate" class="mobile-admin-gate" hidden>
+              <div class="w-full max-w-[320px] rounded-2xl border border-light-outline bg-light-surface p-6 shadow-sm flex flex-col items-center text-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-light-surface-dark text-natural-clay inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">laptop_mac</span>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <h2 class="font-display text-[19px] leading-snug text-light-on-surface">Giao diện quản trị chỉ xem được trên máy tính</h2>
+                  <p class="text-[13px] leading-relaxed text-light-on-surface-muted">Mở Phù Sa trên màn hình máy tính để xem khu vực quản trị phòng tập.</p>
+                </div>
+                <button
+                  type="button"
+                  id="mobile-admin-gate-back"
+                  class="w-full min-h-[44px] px-5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-[13px] font-semibold hover:bg-light-surface-soil"
+                >
+                  Về ứng dụng thành viên
+                </button>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
+
+      <!-- Mobile-only Calm Notice Toast (< 768px) -->
+      <div id="mobile-admin-notice" class="mobile-admin-notice" role="status" aria-live="polite" hidden>
+        <span class="material-symbols-outlined text-[18px] text-natural-clay" aria-hidden="true">laptop_mac</span>
+        <span class="text-[12.5px] font-medium leading-snug">Giao diện quản trị chỉ xem được trên máy tính</span>
+        <button
+          type="button"
+          id="mobile-admin-notice-close"
+          aria-label="Đóng thông báo"
+          class="w-6 h-6 rounded-full inline-flex items-center justify-center text-soft-sand/85 hover:bg-white/10 shrink-0"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
       </div>
     </div>
   `;
@@ -456,6 +490,25 @@ function buildAppShell() {
     });
   }
 
+  // Wire mobile-only admin notice & gate actions
+  const gateBackBtn = document.getElementById('mobile-admin-gate-back');
+  if (gateBackBtn) {
+    gateBackBtn.addEventListener('click', () => {
+      navigate('home-d5', '', { navType: 'index' });
+    });
+  }
+  const noticeEl = document.getElementById('mobile-admin-notice');
+  const noticeCloseBtn = document.getElementById('mobile-admin-notice-close');
+  if (noticeCloseBtn) {
+    noticeCloseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissMobileAdminNotice();
+    });
+  }
+  if (noticeEl) {
+    noticeEl.addEventListener('click', () => dismissMobileAdminNotice());
+  }
+
   // Recalculate bottom nav pill on resize
   window.addEventListener('resize', () => {
     const meta = SCREENS[currentScreenId];
@@ -463,6 +516,85 @@ function buildAppShell() {
       updateBottomNavPill(navWrap.querySelector('.phusa-bottom-nav'), meta.navTab, true);
     }
   });
+}
+
+let mobileNoticeShowTimer = null;
+let mobileNoticeHideTimer = null;
+const mobileMql = window.matchMedia('(max-width: 767px)');
+
+function dismissMobileAdminNotice() {
+  if (mobileNoticeShowTimer) {
+    window.clearTimeout(mobileNoticeShowTimer);
+    mobileNoticeShowTimer = null;
+  }
+  if (mobileNoticeHideTimer) {
+    window.clearTimeout(mobileNoticeHideTimer);
+    mobileNoticeHideTimer = null;
+  }
+  const noticeEl = document.getElementById('mobile-admin-notice');
+  if (!noticeEl || noticeEl.hidden) return;
+  gsap.killTweensOf(noticeEl);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    noticeEl.hidden = true;
+    return;
+  }
+  gsap.to(noticeEl, {
+    y: -10,
+    opacity: 0,
+    duration: 0.24,
+    ease: 'power2.in',
+    onComplete: () => {
+      noticeEl.hidden = true;
+      gsap.set(noticeEl, { clearProps: 'transform,opacity' });
+    },
+  });
+}
+
+function syncMobileAdminGate(screen) {
+  const gate = document.getElementById('mobile-admin-gate');
+  if (!gate || !screen) return;
+  gate.hidden = !(screen.mode === 'admin' && mobileMql.matches);
+}
+
+function maybeShowMobileAdminNotice() {
+  if (!mobileMql.matches) {
+    dismissMobileAdminNotice();
+    return;
+  }
+  if (SCREENS[currentScreenId]?.mode === 'admin') {
+    dismissMobileAdminNotice();
+    return;
+  }
+  try {
+    if (sessionStorage.getItem('phusa_mobile_admin_notice_seen') === '1') return;
+    sessionStorage.setItem('phusa_mobile_admin_notice_seen', '1');
+  } catch {
+    // ignore storage errors
+  }
+
+  const noticeEl = document.getElementById('mobile-admin-notice');
+  if (!noticeEl) return;
+
+  if (mobileNoticeShowTimer) window.clearTimeout(mobileNoticeShowTimer);
+  mobileNoticeShowTimer = window.setTimeout(() => {
+    mobileNoticeShowTimer = null;
+    if (!mobileMql.matches || SCREENS[currentScreenId]?.mode === 'admin') return;
+    noticeEl.hidden = false;
+    gsap.killTweensOf(noticeEl);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.set(noticeEl, { opacity: 1, y: 0 });
+    } else {
+      gsap.fromTo(
+        noticeEl,
+        { y: -14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.32, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
+    }
+    mobileNoticeHideTimer = window.setTimeout(() => {
+      mobileNoticeHideTimer = null;
+      dismissMobileAdminNotice();
+    }, 4800);
+  }, 550);
 }
 
 function syncChromeUI(screen) {
@@ -475,6 +607,7 @@ function syncChromeUI(screen) {
 
   morphDeviceFrame(frameEl, isAdmin);
   frameEl.classList.toggle('is-dark-screen', screen.id === 'qr-pass');
+  syncMobileAdminGate(screen);
 
   if (urlLabel) {
     urlLabel.textContent = screen.url;
@@ -916,6 +1049,12 @@ function parseInitialHash() {
 buildAppShell();
 const initial = parseInitialHash();
 navigate(initial.id, initial.search, { pushHistory: false, updateHash: false, navType: 'forward' });
+maybeShowMobileAdminNotice();
+
+mobileMql.addEventListener('change', () => {
+  syncMobileAdminGate(SCREENS[currentScreenId]);
+  maybeShowMobileAdminNotice();
+});
 
 window.addEventListener('hashchange', () => {
   const next = parseInitialHash();

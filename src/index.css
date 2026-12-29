@@ -769,6 +769,48 @@ body {
 }
 
 /* ============================================================
+   MOBILE ADMIN NOTICE TOAST & ROUTE GATE (< 768px ONLY)
+   ============================================================ */
+.mobile-admin-notice,
+.mobile-admin-gate {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .mobile-admin-notice {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    width: fit-content;
+    max-width: calc(100vw - 24px);
+    margin-inline: auto;
+    z-index: 80;
+    padding: 10px 12px 10px 14px;
+    border-radius: 9999px;
+    background: rgba(53, 37, 29, 0.94);
+    border: 1px solid rgba(233, 216, 197, 0.18);
+    color: #F8F5EF;
+    box-shadow: 0 12px 28px -10px rgba(25, 24, 22, 0.38);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    will-change: transform, opacity;
+  }
+
+  .mobile-admin-gate {
+    position: absolute;
+    inset: 0;
+    z-index: 75;
+    background: #F8F5EF;
+    padding: 28px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* ============================================================
    PREFERS-REDUCED-MOTION
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
