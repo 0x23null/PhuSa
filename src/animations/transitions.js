@@ -303,12 +303,13 @@ export function updateAtlasNav(atlasEl, activeTabId, immediate = false) {
   const buttons = [...atlasEl.querySelectorAll('.atlas-tab-btn')];
   if (!buttons.length) return;
 
-  const isMobileTight = window.innerWidth <= 430;
-  const gap = isMobileTight ? 6 : 8;
-  const tabSize = isMobileTight ? 40 : 48;
-  const sidePad = isMobileTight ? 10 : 14;
+  const tabSize = buttons[0].getBoundingClientRect().height || 48;
+  const askBtn = atlasEl.querySelector('.atlas-ask-btn');
+  const askSize = askBtn ? askBtn.getBoundingClientRect().width : 58;
+  const gap = parseFloat(getComputedStyle(atlasEl).columnGap) || 8;
+  const sidePad = 14;
   const availWidth = Math.max(260, atlasEl.getBoundingClientRect().width || (window.innerWidth - sidePad * 2));
-  const askSpace = (isMobileTight ? 48 : 58) + gap; // Ask! button + breathing gap
+  const askSpace = askSize + gap; // Ask! button + breathing gap
   const inactiveSpace = tabSize * 3 + gap * 3;
   const maxActiveWidth = Math.max(104, Math.floor(availWidth - askSpace - inactiveSpace));
 
@@ -316,7 +317,12 @@ export function updateAtlasNav(atlasEl, activeTabId, immediate = false) {
     const label = btn.querySelector('.atlas-tab-label');
     const textW = label ? Math.ceil(label.scrollWidth || label.getBoundingClientRect().width || 52) : 0;
     // 14px left pad + 20px icon + 6px gap + label + 14px right pad
-    const desired = (isMobileTight ? 10 + 20 + 4 + textW + 10 : 14 + 20 + 6 + textW + 14);
+    const inner = btn.querySelector('.atlas-tab-inner');
+    const innerStyle = inner ? getComputedStyle(inner) : null;
+    const padL = innerStyle ? parseFloat(innerStyle.paddingLeft) : 14;
+    const padR = innerStyle ? parseFloat(innerStyle.paddingRight) : 14;
+    const innerGap = innerStyle ? parseFloat(innerStyle.columnGap) : 6;
+    const desired = padL + 20 + innerGap + textW + padR;
     return Math.min(maxActiveWidth, Math.max(106, desired));
   };
 

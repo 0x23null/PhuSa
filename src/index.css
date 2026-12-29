@@ -255,7 +255,7 @@ body {
   z-index: 50;
   pointer-events: none;
   color: #191816;
-  font-size: 13px;
+  font-size: clamp(11.5px, 3.4vw, 13px);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -790,7 +790,7 @@ body {
 }
 
 .nav-center-label {
-  font-size: 15px;
+  font-size: clamp(13px, 3.8vw, 15px);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -809,7 +809,7 @@ body {
   width: 100%;
   max-width: none;
   transform: none;
-  padding: 28px 14px 18px;
+  padding: 28px clamp(8px, 3.5vw, 14px) 18px;
   pointer-events: none;
   background: linear-gradient(
     180deg,
@@ -828,68 +828,31 @@ body {
 }
 
 .atlas-bottom-nav {
+  --nav-tab: clamp(40px, 11.5vw, 48px);
+  --nav-ask: clamp(48px, 13.5vw, 58px);
+  --nav-gap: clamp(4px, 1.8vw, 8px);
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--nav-gap);
   pointer-events: none;
 }
 
 .atlas-tab-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--nav-gap);
   min-width: 0;
   pointer-events: auto;
-}
-
-@media (max-width: 430px) {
-  .phusa-bottom-nav-wrap.is-atlas {
-    padding: 24px 8px 14px;
-  }
-
-  .atlas-bottom-nav {
-    gap: 4px;
-  }
-
-  .atlas-tab-group {
-    gap: 4px;
-  }
-
-  .atlas-tab-btn {
-    width: 40px;
-    min-width: 40px;
-    height: 40px;
-  }
-
-  .atlas-tab-btn .atlas-tab-inner {
-    padding-left: 10px;
-    padding-right: 10px;
-    gap: 4px;
-  }
-
-  .atlas-tab-label {
-    font-size: 11.5px;
-  }
-
-  .atlas-ask-btn {
-    flex-basis: 48px;
-    width: 48px;
-    height: 48px;
-  }
-
-  .atlas-ask-label {
-    font-size: 13px;
-  }
 }
 
 .atlas-tab-btn {
   position: relative;
   flex: 0 0 auto;
-  width: 48px;
-  min-width: 48px;
-  height: 48px;
+  width: var(--nav-tab);
+  min-width: var(--nav-tab);
+  height: var(--nav-tab);
   padding: 0;
   border: none;
   border-radius: 9999px;
@@ -913,9 +876,9 @@ body {
   height: 100%;
   display: inline-flex;
   align-items: center;
-  padding-left: 14px;
-  padding-right: 14px;
-  gap: 6px;
+  padding-left: clamp(10px, 3vw, 14px);
+  padding-right: clamp(10px, 3vw, 14px);
+  gap: clamp(4px, 1.5vw, 6px);
   white-space: nowrap;
 }
 
@@ -948,7 +911,7 @@ body {
 
 .atlas-tab-label {
   font-family: 'Inter', sans-serif;
-  font-size: 13px;
+  font-size: clamp(11.5px, 3.4vw, 13px);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.01em;
@@ -958,9 +921,9 @@ body {
 }
 
 .atlas-ask-btn {
-  flex: 0 0 58px;
-  width: 58px;
-  height: 58px;
+  flex: 0 0 var(--nav-ask);
+  width: var(--nav-ask);
+  height: var(--nav-ask);
   margin-left: auto;
   padding: 0;
   border-radius: 9999px;
@@ -987,7 +950,7 @@ body {
 }
 
 .atlas-ask-label {
-  font-size: 15px;
+  font-size: clamp(13px, 3.8vw, 15px);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
