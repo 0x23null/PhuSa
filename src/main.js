@@ -317,12 +317,8 @@ function buildAppShell() {
                 <div class="nav-center-wrap">
                   <button type="button" data-tab="assistant-hub" class="nav-center-btn" aria-label="Trợ lý">
                     <span class="nav-center-circle">
-                      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L4 20.5l1.4-4.2A8.5 8.5 0 1 1 21 11.5Z"/>
-                        <path d="M9.5 13.5c0-3 2.5-5 5.5-5-0.2 3-2.2 5-5.5 5Z"/>
-                      </svg>
+                      <span class="nav-center-label font-display">Trợ lý</span>
                     </span>
-                    <span class="font-label text-[10px] font-medium text-soft-sand leading-none whitespace-nowrap">Trợ lý</span>
                   </button>
                 </div>
                 <button type="button" data-tab="progress-tab" class="nav-tab-btn">

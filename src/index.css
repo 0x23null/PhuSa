@@ -339,7 +339,7 @@ body {
 
 /* Extra bottom clearance when persistent mini-workout pill is stacked above nav */
 .device-screen.has-minimized-workout .screen-viewport .app-main {
-  padding-bottom: 184px !important;
+  padding-bottom: 190px !important;
 }
 
 .screen-viewport .app-shell {
@@ -419,7 +419,7 @@ body {
 }
 
 .global-workout-pill-wrap.has-bottom-nav {
-  bottom: 108px;
+  bottom: 114px;
 }
 
 .global-workout-pill-wrap.has-assistant-composer {
@@ -493,20 +493,19 @@ body {
 
 .nav-center-wrap {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   flex-shrink: 0;
-  padding: 0 2px;
+  padding: 0 4px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .nav-center-btn {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-top: -16px;
+  justify-content: center;
+  margin-top: -18px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -514,23 +513,37 @@ body {
 }
 
 .nav-center-circle {
-  width: 44px;
-  height: 44px;
+  width: 62px;
+  height: 62px;
   border-radius: 9999px;
-  background: #35251D;
-  border: 2px solid #D49A73;
-  color: #E9D8C5;
+  background: #D49A73;
+  border: 3.5px solid #35251D;
+  color: #35251D;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 14px -4px rgba(25, 24, 22, 0.45);
-  transition: background-color 150ms ease, color 150ms ease;
+  box-shadow: 0 0 0 2px #F8F5EF, 0 8px 18px -5px rgba(53, 37, 29, 0.36);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.nav-center-btn:hover .nav-center-circle {
+  background: #C98B62;
 }
 
 .nav-center-btn.is-active .nav-center-circle {
-  background: #503626;
-  color: #F8F5EF;
-  box-shadow: 0 0 0 3px rgba(212, 154, 115, 0.28), 0 6px 16px -4px rgba(25, 24, 22, 0.5);
+  background: #F8F5EF;
+  color: #35251D;
+  border-color: #35251D;
+  box-shadow: 0 0 0 2.5px #D49A73, 0 8px 18px -5px rgba(53, 37, 29, 0.42);
+}
+
+.nav-center-label {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: inherit;
 }
 
 /* ============================================================
