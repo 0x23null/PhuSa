@@ -202,6 +202,16 @@ export const SCREEN_LIST = [
     "url": "phusa.vn/gia-han"
   },
   {
+    "id": "pt-packages",
+    "dir": "pt-packages",
+    "file": "PTPackages.html",
+    "label": "Gói PT",
+    "group": "Tài khoản & Thanh toán",
+    "mode": "member",
+    "hasNav": false,
+    "url": "phusa.vn/goi-pt"
+  },
+  {
     "id": "payment-failed",
     "dir": "payment-failed",
     "file": "PaymentFailed.html",
@@ -1785,11 +1795,14 @@ export const SCREENS = {
 
       <!-- Remaining PT Package Card -->
       <section class="rounded-lg bg-light-surface-dark text-light-on-surface-dark px-4 py-3 flex items-center justify-between gap-3">
-        <div class="flex flex-col gap-0.5">
+        <div class="flex flex-col gap-0.5 min-w-0">
           <span class="text-xs font-medium text-soft-sand">Gói tập cá nhân · Hải</span>
           <span id="pt-package-count" class="font-section text-base text-light-on-surface-dark tabular-nums">Còn 6/10 buổi PT</span>
+          <span class="text-[11px] font-medium text-soft-sand/85 tabular-nums">Hết hạn 19/01/2027</span>
         </div>
-        <span class="text-xs font-medium text-natural-clay tabular-nums">Hết hạn 19/01/2027</span>
+        <a href="../pt-packages/PTPackages.html" class="shrink-0 min-h-[38px] px-3.5 rounded-full bg-natural-clay text-deep-earth text-xs font-bold inline-flex items-center hover:bg-soft-sand">
+          Mua thêm
+        </a>
       </section>
 
       <!-- PT List -->
@@ -3035,85 +3048,167 @@ export const SCREENS = {
   },
   "renewal": {
     ...{"id":"renewal","dir":"renewal","file":"Renewal.html","label":"Gia hạn (VietQR)","group":"Tài khoản & Thanh toán","mode":"member","hasNav":false,"url":"phusa.vn/gia-han"},
-    html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
+    html: `<div class="app-shell paywall-shell flex flex-col max-w-md mx-auto relative overflow-hidden">
 
-    <!-- Header -->
-    <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+    <!-- Top Header: Centered Premium label + 44x44 Close -->
+    <header class="shrink-0 relative z-10 px-5 pt-3 pb-1 flex items-center justify-between">
+      <div class="w-11 h-11" aria-hidden="true"></div>
+      <span id="rn-header-label" class="text-[12px] font-semibold uppercase tracking-[0.14em] text-soft-sand">Premium</span>
       <button
         type="button"
         id="rn-back-btn"
-        aria-label="Quay lại"
-        class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline bg-light-surface text-light-on-surface hover:bg-light-surface-container transition-colors"
+        aria-label="Đóng"
+        class="w-11 h-11 rounded-full bg-[#443025] border border-soft-sand/20 text-warm-ivory inline-flex items-center justify-center hover:bg-[#503626]"
       >
-        <span class="material-symbols-outlined text-d5-workout" aria-hidden="true">arrow_back</span>
+        <span id="rn-back-icon" class="material-symbols-outlined text-[21px]" aria-hidden="true">close</span>
       </button>
-      <h1 class="font-section text-d5-section text-light-on-surface">Gia hạn gói tập</h1>
-      <div class="w-11 h-11" aria-hidden="true"></div>
     </header>
 
-    <main class="app-main px-gutter-lg pb-10 flex flex-col gap-gutter-xl">
+    <main class="app-main px-5 pb-[112px] flex flex-col gap-4">
 
-      <!-- STEP 1: Plan Selection -->
-      <section id="rn-step-select" class="flex flex-col gap-gutter-lg">
-        <div class="flex flex-col gap-1">
-          <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">Gói hiện tại: Premium · Hạn 19/01/2027</span>
-          <h2 class="font-section text-[22px] font-bold text-light-on-surface">Chọn thời hạn mới</h2>
+      <!-- STEP 1: Deep Earth Premium Paywall -->
+      <section id="rn-step-select" class="flex flex-col gap-4">
+
+        <!-- Signature Looping Natural Clay Sediment Line + Centered Phù Sa Badge -->
+        <div class="relative -mx-5 h-[94px] flex items-center justify-center overflow-hidden" aria-hidden="true">
+          <svg viewBox="0 0 390 94" class="absolute inset-0 w-full h-full" fill="none" preserveAspectRatio="xMidYMid slice">
+            <path class="paywall-stream-echo" d="M-8 62 C62 84, 124 20, 195 50 C266 80, 326 24, 398 48" stroke="#986446" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+            <path class="paywall-stream-main" d="M-8 50 C58 24, 118 82, 166 56 C182 47, 174 28, 195 28 C216 28, 208 47, 224 56 C272 82, 332 22, 398 48" stroke="#D49A73" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <div class="paywall-emblem-badge relative z-10 w-[52px] h-[52px] rounded-2xl bg-[#35251D] border-2 border-[#D49A73] flex items-center justify-center shadow-lg">
+            <svg viewBox="0 0 32 32" class="w-7 h-7" fill="none">
+              <path d="M5 11.5C8.5 8.5 12.5 8.5 16 11.5C19.5 14.5 23.5 14.5 27 11.5" stroke="#F8F5EF" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M5 17.5C8.5 14.5 12.5 14.5 16 17.5C19.5 20.5 23.5 20.5 27 17.5" stroke="#D49A73" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M8 23.2C10.8 21.2 13.4 21.2 16 23.2C18.6 25.2 21.2 25.2 24 23.2" stroke="#A8B99A" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
         </div>
 
-        <div id="plan-options" class="flex flex-col gap-3">
-          <button type="button" data-months="3" data-price="2.400.000đ" data-end="19/04/2027" data-ref="PHUSA PS0842 3M" class="plan-card p-gutter-md rounded-lg border-2 border-light-primary bg-light-surface-container/35 flex flex-col gap-1.5 text-left">
-            <div class="w-full flex items-center justify-between gap-2">
-              <span class="font-section text-d5-section text-light-on-surface">3 tháng</span>
-              <span class="font-display text-[18px] font-bold text-light-on-surface tabular-nums shrink-0">2.400.000đ</span>
+        <!-- Benefit Headline & Sub-line -->
+        <div class="flex flex-col items-center text-center gap-1.5 px-1">
+          <h1 class="font-display text-[26px] leading-[32px] tracking-[-0.025em] font-bold text-warm-ivory text-balance">Tập đều hơn, thấy rõ tiến bộ</h1>
+          <p class="font-body text-[14px] leading-[20px] text-soft-sand max-w-[320px]">Premium mở khóa đặt lớp ưu tiên, gói PT và trợ lý theo dõi tiến độ.</p>
+        </div>
+
+        <!-- Swipeable Benefit Slides (no auto-advance) -->
+        <div id="rn-benefit-stage" class="rounded-2xl bg-[#443025] border border-soft-sand/15 px-4 py-3.5 flex flex-col gap-3">
+          <div class="min-h-[44px] flex items-center justify-center">
+            <div class="pw-benefit-slide flex items-center gap-3 w-full" data-b-idx="0">
+              <span class="w-10 h-10 rounded-xl bg-[#D49A73]/18 text-[#D49A73] inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[21px]" aria-hidden="true">self_improvement</span>
+              </span>
+              <span class="font-section text-[14px] leading-snug text-warm-ivory">Ưu tiên giữ chỗ lớp Yoga giờ cao điểm</span>
             </div>
-            <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">800.000đ/tháng · Hạn mới 19/04/2027</span>
+            <div class="pw-benefit-slide flex items-center gap-3 w-full" data-b-idx="1" hidden>
+              <span class="w-10 h-10 rounded-xl bg-[#D49A73]/18 text-[#D49A73] inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[21px]" aria-hidden="true">fitness_center</span>
+              </span>
+              <span class="font-section text-[14px] leading-snug text-warm-ivory">2 buổi PT mỗi tháng</span>
+            </div>
+            <div class="pw-benefit-slide flex items-center gap-3 w-full" data-b-idx="2" hidden>
+              <span class="w-10 h-10 rounded-xl bg-[#D49A73]/18 text-[#D49A73] inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[21px]" aria-hidden="true">pause_circle</span>
+              </span>
+              <span class="font-section text-[14px] leading-snug text-warm-ivory">Bảo lưu tối đa 14 ngày</span>
+            </div>
+            <div class="pw-benefit-slide flex items-center gap-3 w-full" data-b-idx="3" hidden>
+              <span class="w-10 h-10 rounded-xl bg-[#D49A73]/18 text-[#D49A73] inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[21px]" aria-hidden="true">trending_up</span>
+              </span>
+              <span class="font-section text-[14px] leading-snug text-warm-ivory">Trợ lý nhắc lịch và gợi ý tăng tạ</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-1" role="tablist" aria-label="Quyền lợi Premium">
+            <button type="button" data-rn-bdot="0" aria-label="Quyền lợi 1" class="min-w-[36px] min-h-[28px] inline-flex items-center justify-center">
+              <span class="rn-bdot-bar block h-1.5 w-6 rounded-full bg-[#D49A73] transition-all"></span>
+            </button>
+            <button type="button" data-rn-bdot="1" aria-label="Quyền lợi 2" class="min-w-[36px] min-h-[28px] inline-flex items-center justify-center">
+              <span class="rn-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all"></span>
+            </button>
+            <button type="button" data-rn-bdot="2" aria-label="Quyền lợi 3" class="min-w-[36px] min-h-[28px] inline-flex items-center justify-center">
+              <span class="rn-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all"></span>
+            </button>
+            <button type="button" data-rn-bdot="3" aria-label="Quyền lợi 4" class="min-w-[36px] min-h-[28px] inline-flex items-center justify-center">
+              <span class="rn-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Three Pricing Cards in a Row (3 tháng pre-selected) -->
+        <div id="plan-options" class="paywall-plan-grid pt-2.5" role="radiogroup" aria-label="Chọn thời hạn Premium">
+          <button type="button" role="radio" aria-checked="false" data-months="1" data-price="890.000đ" data-per="890.000đ/th" data-end="19/02/2027" data-ref="PHUSA PS0842 1M" class="plan-card paywall-plan-card">
+            <span class="pw-check-wrap absolute top-2 right-2 w-[18px] h-[18px] rounded-full inline-flex items-center justify-center">
+              <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path class="pw-check-stroke" d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="font-display text-[36px] leading-[1] font-extrabold tabular-nums mt-1">1</span>
+            <span class="text-[11px] font-semibold">tháng</span>
+            <span class="font-body text-[12.5px] font-bold tabular-nums mt-2 whitespace-nowrap">890.000đ</span>
+            <span class="pw-muted text-[10.5px] font-medium tabular-nums whitespace-nowrap">890.000đ/th</span>
+            <span class="pw-neutral-pill mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold">Linh hoạt</span>
           </button>
 
-          <button type="button" data-months="1" data-price="900.000đ" data-end="19/02/2027" data-ref="PHUSA PS0842 1M" class="plan-card p-gutter-md rounded-lg border border-light-outline bg-light-surface flex flex-col gap-1.5 text-left hover:border-light-primary/60">
-            <div class="w-full flex items-center justify-between gap-2">
-              <span class="font-section text-d5-section text-light-on-surface">1 tháng</span>
-              <span class="font-display text-[18px] font-bold text-light-on-surface tabular-nums shrink-0">900.000đ</span>
-            </div>
-            <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">900.000đ/tháng · Hạn mới 19/02/2027</span>
+          <button type="button" role="radio" aria-checked="true" data-months="3" data-price="2.400.000đ" data-per="800.000đ/th" data-end="19/04/2027" data-ref="PHUSA PS0842 3M" class="plan-card paywall-plan-card is-selected">
+            <span class="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-warm-ivory text-deep-earth text-[10px] font-bold whitespace-nowrap shadow-sm">Phổ biến</span>
+            <span class="pw-check-wrap absolute top-2 right-2 w-[18px] h-[18px] rounded-full inline-flex items-center justify-center">
+              <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path class="pw-check-stroke" d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="font-display text-[36px] leading-[1] font-extrabold tabular-nums mt-1">3</span>
+            <span class="text-[11px] font-semibold">tháng</span>
+            <span class="font-body text-[12.5px] font-bold tabular-nums mt-2 whitespace-nowrap">2.400.000đ</span>
+            <span class="pw-muted text-[10.5px] font-medium tabular-nums whitespace-nowrap">800.000đ/th</span>
+            <span class="pw-save-pill mt-2 px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums">-10%</span>
           </button>
 
-          <button type="button" data-months="6" data-price="4.320.000đ" data-end="19/07/2027" data-ref="PHUSA PS0842 6M" class="plan-card p-gutter-md rounded-lg border border-light-outline bg-light-surface flex flex-col gap-1.5 text-left hover:border-light-primary/60">
-            <div class="w-full flex items-center justify-between gap-2">
-              <span class="font-section text-d5-section text-light-on-surface">6 tháng</span>
-              <span class="font-display text-[18px] font-bold text-light-on-surface tabular-nums shrink-0">4.320.000đ</span>
-            </div>
-            <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">720.000đ/tháng · Hạn mới 19/07/2027</span>
-          </button>
-
-          <button type="button" data-months="12" data-price="7.800.000đ" data-end="19/01/2028" data-ref="PHUSA PS0842 12M" class="plan-card p-gutter-md rounded-lg border border-light-outline bg-light-surface flex flex-col gap-1.5 text-left hover:border-light-primary/60">
-            <div class="w-full flex items-center justify-between gap-2">
-              <span class="font-section text-d5-section text-light-on-surface">12 tháng</span>
-              <span class="font-display text-[18px] font-bold text-light-on-surface tabular-nums shrink-0">7.800.000đ</span>
-            </div>
-            <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">650.000đ/tháng · Hạn mới 19/01/2028</span>
+          <button type="button" role="radio" aria-checked="false" data-months="6" data-price="4.200.000đ" data-per="700.000đ/th" data-end="19/07/2027" data-ref="PHUSA PS0842 6M" class="plan-card paywall-plan-card">
+            <span class="pw-check-wrap absolute top-2 right-2 w-[18px] h-[18px] rounded-full inline-flex items-center justify-center">
+              <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path class="pw-check-stroke" d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="font-display text-[36px] leading-[1] font-extrabold tabular-nums mt-1">6</span>
+            <span class="text-[11px] font-semibold">tháng</span>
+            <span class="font-body text-[12.5px] font-bold tabular-nums mt-2 whitespace-nowrap">4.200.000đ</span>
+            <span class="pw-muted text-[10.5px] font-medium tabular-nums whitespace-nowrap">700.000đ/th</span>
+            <span class="pw-save-pill mt-2 px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums">-21%</span>
           </button>
         </div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-light-outline/70 tabular-nums">
-          <span class="font-body text-d5-body text-light-on-surface-muted">Tổng thanh toán</span>
-          <span id="selected-total" class="font-display text-[20px] font-bold text-light-on-surface">2.400.000đ</span>
+        <!-- Included Perks List + Compare Link -->
+        <div class="rounded-2xl bg-[#443025]/85 border border-soft-sand/15 p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[12px] font-semibold text-soft-sand">Bao gồm trong gói đã chọn</span>
+            <button type="button" id="open-compare-btn" class="text-[12px] font-semibold text-[#D49A73] underline underline-offset-2 hover:text-warm-ivory">
+              So sánh gói
+            </button>
+          </div>
+          <ul id="rn-perks-list" class="flex flex-col gap-1.5 text-[13px] text-warm-ivory">
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-sage-green" aria-hidden="true">check_circle</span><span>Toàn quyền vào phòng không giới hạn</span></li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-sage-green" aria-hidden="true">check_circle</span><span>Ưu tiên giữ chỗ lớp Yoga &amp; Pilates</span></li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-sage-green" aria-hidden="true">check_circle</span><span id="rn-perk-dynamic">6 buổi PT trong kỳ + bảo lưu tối đa 14 ngày</span></li>
+          </ul>
         </div>
 
-        <button type="button" id="to-vietqr-btn" class="w-full min-h-[48px] rounded-full bg-light-surface-dark text-light-on-surface-dark font-label text-d5-button inline-flex items-center justify-center gap-2 hover:bg-light-surface-soil transition-colors">
-          <span>Thanh toán qua VietQR</span>
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
-        </button>
+        <!-- Fully Legible Legal Text (never faded) -->
+        <div class="flex flex-col items-center text-center gap-2 px-1">
+          <p id="rn-legal-summary" class="font-body text-[12px] leading-[18px] text-soft-sand tabular-nums">
+            Thanh toán 2.400.000đ một lần qua VietQR · Gia hạn đến 19/04/2027. Hủy hoặc bảo lưu bất kỳ lúc nào tại mục Cá nhân trước ngày hết hạn.
+          </p>
+          <button type="button" id="rn-restore-btn" class="min-h-[40px] px-3 text-[12px] font-semibold text-warm-ivory underline decoration-soft-sand/70 underline-offset-2 hover:text-[#D49A73]">
+            Khôi phục giao dịch
+          </button>
+          <p id="rn-restore-msg" hidden class="text-[12px] font-semibold text-sage-green">Thẻ Premium hiện đang đồng bộ đến 19/01/2027.</p>
+        </div>
+
       </section>
 
       <!-- STEP 2: Demo VietQR Payment -->
-      <section id="rn-step-vietqr" hidden class="flex flex-col gap-gutter-lg">
-        <div class="bg-light-surface-dark text-light-on-surface-dark rounded-lg p-gutter-xl flex flex-col items-center gap-gutter-md shadow-md">
+      <section id="rn-step-vietqr" hidden class="flex flex-col gap-5 pt-2">
+        <div class="bg-[#443025] border border-soft-sand/15 text-warm-ivory rounded-2xl p-5 flex flex-col items-center gap-4 shadow-lg">
           <div class="w-full flex items-center justify-between">
-            <span class="text-d5-support font-medium text-soft-sand">Mã VietQR mô phỏng</span>
-            <span id="qr-total" class="text-d5-support font-semibold text-natural-clay tabular-nums">2.400.000đ</span>
+            <span class="text-[13px] font-medium text-soft-sand">Mã VietQR mô phỏng</span>
+            <span id="qr-total" class="text-[14px] font-bold text-[#D49A73] tabular-nums">2.400.000đ</span>
           </div>
 
-          <div class="w-full bg-light-surface rounded-md p-gutter-lg flex flex-col items-center gap-3">
+          <div class="w-full bg-light-surface rounded-xl p-5 flex flex-col items-center gap-3">
             <div class="p-3 bg-white rounded-sm border border-light-outline/60">
               <svg viewBox="0 0 140 140" class="w-40 h-40 text-charcoal" fill="currentColor" aria-label="Mã VietQR mô phỏng">
                 <path d="M10 10h34v34H10V10zm6 6v22h22V16H16zm6 6h10v10H22V22z"/>
@@ -3127,21 +3222,21 @@ export const SCREENS = {
                 <rect x="54" y="114" width="16" height="8"/><rect x="82" y="114" width="8" height="12"/><rect x="102" y="114" width="16" height="8"/>
               </svg>
             </div>
-            <span class="text-[13px] font-medium text-light-on-surface-muted text-center">Giao dịch mô phỏng · Không phát sinh chuyển khoản thật</span>
+            <span class="text-[12.5px] font-medium text-rich-soil text-center">Giao dịch mô phỏng · Không phát sinh chuyển khoản thật</span>
           </div>
 
           <div class="w-full flex flex-col gap-2.5 text-[14px]">
             <div class="flex items-center justify-between">
               <span class="text-soft-sand font-medium">Ngân hàng</span>
-              <span class="font-semibold text-light-on-surface-dark">Techcombank (Demo)</span>
+              <span class="font-semibold text-warm-ivory">Techcombank (Demo)</span>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-soft-sand font-medium">Mã giao dịch</span>
-              <span class="font-semibold text-light-on-surface-dark tabular-nums">DEMO-0842</span>
+              <span class="font-semibold text-warm-ivory tabular-nums">DEMO-0842</span>
             </div>
             <div class="flex items-center justify-between gap-2">
               <span class="text-soft-sand font-medium">Nội dung CK</span>
-              <button type="button" id="copy-ref-btn" class="inline-flex items-center gap-1.5 font-semibold text-natural-clay hover:underline tabular-nums">
+              <button type="button" id="copy-ref-btn" class="inline-flex items-center gap-1.5 font-semibold text-[#D49A73] hover:underline tabular-nums">
                 <span id="ref-code">PHUSA PS0842 3M</span>
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
               </button>
@@ -3150,72 +3245,327 @@ export const SCREENS = {
           </div>
         </div>
 
-        <button type="button" id="to-pending-btn" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-d5-button inline-flex items-center justify-center hover:bg-light-surface-dark transition-colors">
+        <button type="button" id="to-pending-btn" class="paywall-cta w-full">
           Tôi đã chuyển khoản
         </button>
       </section>
 
-      <!-- STEP 3: Pending Confirmation -->
-      <section id="rn-step-pending" hidden class="bg-light-surface-container/40 border border-light-outline rounded-lg p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
-        <div class="w-14 h-14 rounded-full bg-soft-sand text-deep-earth flex items-center justify-center">
+      <!-- STEP 3: Pending Reconciliation -->
+      <section id="rn-step-pending" hidden class="bg-[#443025] border border-soft-sand/15 rounded-2xl p-6 flex flex-col items-center text-center gap-4 mt-4">
+        <div class="w-14 h-14 rounded-full bg-[#D49A73]/20 text-[#D49A73] flex items-center justify-center">
           <span class="material-symbols-outlined text-[30px]" aria-hidden="true">hourglass_top</span>
         </div>
         <div class="flex flex-col items-center gap-2 w-full">
-          <span class="px-3 py-1 rounded-full bg-soft-sand/80 text-deep-earth text-[12px] font-semibold">Đang đối soát VietQR…</span>
-          <h2 class="font-section text-[22px] font-bold text-light-on-surface">Đang xác nhận giao dịch</h2>
-          <p id="pending-desc" class="font-body text-d5-support font-medium text-light-on-surface-muted tabular-nums">Hệ thống đang đối soát khoản 2.400.000đ.</p>
+          <span class="px-3 py-1 rounded-full bg-soft-sand/15 text-soft-sand text-[12px] font-semibold">Đang đối soát VietQR…</span>
+          <h2 class="font-section text-[22px] font-bold text-warm-ivory">Đang xác nhận giao dịch</h2>
+          <p id="pending-desc" class="font-body text-[14px] font-medium text-soft-sand tabular-nums">Hệ thống đang đối soát khoản 2.400.000đ.</p>
           <div class="pending-silt-track mt-1" aria-hidden="true">
             <div class="pending-silt-bar"></div>
           </div>
         </div>
         <div class="w-full flex flex-col gap-2.5 pt-2">
-          <button type="button" id="confirm-success-btn" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-d5-button hover:bg-light-surface-dark transition-colors">
+          <button type="button" id="confirm-success-btn" class="paywall-cta w-full">
             Hoàn tất đối soát
           </button>
-          <button type="button" id="retry-qr-btn" class="w-full min-h-[48px] rounded-full border border-light-outline bg-light-surface text-light-on-surface font-label text-d5-button hover:bg-light-surface-container transition-colors">
+          <button type="button" id="retry-qr-btn" class="w-full min-h-[48px] rounded-full border border-soft-sand/30 text-warm-ivory text-[14px] font-semibold hover:bg-white/10">
             Thử lại mã VietQR
           </button>
-          <a href="../payment-failed/PaymentFailed.html" class="w-full min-h-[40px] rounded-full text-light-on-surface-muted text-[13px] font-medium inline-flex items-center justify-center hover:text-light-primary">Mô phỏng lỗi thanh toán</a>
+          <a href="../payment-failed/PaymentFailed.html" class="w-full min-h-[40px] rounded-full text-soft-sand text-[13px] font-medium inline-flex items-center justify-center hover:text-warm-ivory">Mô phỏng lỗi thanh toán</a>
         </div>
       </section>
 
-      <!-- STEP 4: Simulated Receipt Success -->
-      <section id="rn-step-success" hidden class="bg-light-surface-dark text-light-on-surface-dark rounded-lg p-gutter-xl flex flex-col items-center text-center gap-gutter-md shadow-md">
-        <div class="pop-once w-14 h-14 rounded-full bg-sage-green/20 text-sage-green flex items-center justify-center">
-          <span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+      <!-- STEP 4 fallback container (hidden; sediment reveal overlay handles success) -->
+      <section id="rn-step-success" hidden></section>
+
+    </main>
+
+    <!-- Sticky Bottom CTA (Step 1 only) -->
+    <div id="rn-sticky-footer" class="paywall-sticky-bar shrink-0 absolute bottom-0 left-0 right-0 z-20 px-5 pt-3.5 pb-4">
+      <button type="button" id="to-vietqr-btn" class="paywall-cta w-full">
+        <span>Tiếp tục thanh toán</span>
+      </button>
+    </div>
+
+    <!-- Compare Plans Bottom Sheet -->
+    <div id="compare-sheet" hidden class="sheet-scrim absolute inset-0 z-40 flex items-end justify-center bg-charcoal/55">
+      <div class="sheet-panel w-full max-w-md bg-light-surface text-deep-earth rounded-t-[28px] p-6 flex flex-col gap-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-[20px] font-bold">So sánh gói</h2>
+          <button type="button" id="close-compare-btn" aria-label="Đóng" class="w-11 h-11 rounded-full hover:bg-soft-sand/50 inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
         </div>
-        <div class="flex flex-col gap-1">
-          <span class="text-[13px] font-semibold text-sage-green">Gia hạn thành công</span>
-          <h2 id="success-title" class="font-section text-[24px] font-bold text-light-on-surface-dark">Đã gia hạn thêm 3 tháng</h2>
-          <p id="success-desc" class="font-body text-d5-support font-medium text-soft-sand tabular-nums">Thẻ Premium của Hải có hiệu lực đến 19/04/2027.</p>
+        <div class="divide-y divide-light-outline text-[13.5px]">
+          <div class="py-2.5 flex items-center justify-between gap-2 font-semibold text-rich-soil">
+            <span>Quyền lợi</span><span class="w-16 text-center">Cơ bản</span><span class="w-16 text-center text-deep-earth">Premium</span>
+          </div>
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <span>Vào phòng bằng QR</span><span class="w-16 text-center text-dark-olive font-bold">✓</span><span class="w-16 text-center text-dark-olive font-bold">✓</span>
+          </div>
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <span>Ưu tiên lớp Yoga</span><span class="w-16 text-center text-rich-soil">—</span><span class="w-16 text-center text-dark-olive font-bold">✓</span>
+          </div>
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <span>2 buổi PT / tháng</span><span class="w-16 text-center text-rich-soil">—</span><span class="w-16 text-center text-dark-olive font-bold">✓</span>
+          </div>
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <span>Bảo lưu tối đa</span><span class="w-16 text-center text-rich-soil">7 ngày</span><span class="w-16 text-center font-semibold">14 ngày</span>
+          </div>
         </div>
-        <a href="../profile-tab/ProfileTab.html" class="w-full min-h-[48px] mt-2 rounded-full bg-light-surface text-light-surface-dark font-label text-d5-button inline-flex items-center justify-center hover:bg-light-surface-container transition-colors">
-          Quay lại Cá nhân
-        </a>
+      </div>
+    </div>
+
+    <!-- Renewal Success Overlay Trigger (upgraded by main.js to GSAP Sediment Fluid Reveal) -->
+    <div id="silt-liquid-overlay" hidden class="silt-overlay" role="dialog" aria-modal="true" aria-labelledby="silt-title">
+      <div class="silt-content">
+        <h2 id="silt-title">Đã gia hạn thêm 3 tháng</h2>
+        <p id="silt-desc">Thẻ Premium của Hải có hiệu lực đến 19/04/2027.</p>
+      </div>
+    </div>
+
+  </div>`,
+    script: "const siltOverlay = document.getElementById('silt-liquid-overlay');\n    const siltTitle = document.getElementById('silt-title');\n    const siltDesc = document.getElementById('silt-desc');\n    const stickyFooter = document.getElementById('rn-sticky-footer');\n    const headerLabel = document.getElementById('rn-header-label');\n    const backIcon = document.getElementById('rn-back-icon');\n    const viewport = document.getElementById('screen-viewport') || document;\n    const steps = {\n      select: document.getElementById('rn-step-select'),\n      vietqr: document.getElementById('rn-step-vietqr'),\n      pending: document.getElementById('rn-step-pending'),\n      success: document.getElementById('rn-step-success'),\n    };\n    const perkText = { '1': '2 buổi PT trong kỳ + bảo lưu tối đa 7 ngày', '3': '6 buổi PT trong kỳ + bảo lưu tối đa 14 ngày', '6': '12 buổi PT trong kỳ + bảo lưu tối đa 14 ngày' };\n    let currentStep = 'select';\n    let selected = { months: '3', price: '2.400.000đ', end: '19/04/2027', ref: 'PHUSA PS0842 3M' };\n\n    function goStep(key) {\n      currentStep = key;\n      Object.entries(steps).forEach(([k, el]) => { el.hidden = k !== key; });\n      if (stickyFooter) stickyFooter.hidden = key !== 'select';\n      if (headerLabel) headerLabel.textContent = key === 'select' ? 'Premium' : (key === 'vietqr' ? 'Thanh toán VietQR' : 'Đối soát');\n      if (backIcon) backIcon.textContent = key === 'select' ? 'close' : 'arrow_back';\n    }\n\n    document.getElementById('rn-back-btn').addEventListener('click', () => {\n      if (currentStep === 'vietqr') goStep('select');\n      else if (currentStep === 'pending') goStep('vietqr');\n      else window.location.href = '../profile-tab/ProfileTab.html';\n    });\n\n    // Swipeable Benefit Slides (no auto-advance)\n    const bSlides = Array.from(document.querySelectorAll('.pw-benefit-slide'));\n    const bDots = Array.from(document.querySelectorAll('.rn-bdot-bar'));\n    let bIdx = 0;\n    function showBenefit(nextIdx) {\n      const dir = nextIdx >= bIdx ? 1 : -1;\n      bIdx = Math.max(0, Math.min(bSlides.length - 1, nextIdx));\n      bSlides.forEach((s, i) => { s.hidden = i !== bIdx; });\n      bDots.forEach((d, i) => {\n        const on = i === bIdx;\n        d.className = on\n          ? 'rn-bdot-bar block h-1.5 w-6 rounded-full bg-[#D49A73] transition-all'\n          : 'rn-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all';\n      });\n      viewport.dispatchEvent(new CustomEvent('phusa:paywall-benefit', { detail: { index: bIdx, direction: dir } }));\n    }\n    document.querySelectorAll('[data-rn-bdot]').forEach(btn => {\n      btn.addEventListener('click', () => showBenefit(Number(btn.dataset.rnBdot)));\n    });\n    let bsx = null;\n    const bStage = document.getElementById('rn-benefit-stage');\n    bStage.addEventListener('touchstart', (e) => { bsx = e.touches[0].clientX; }, { passive: true });\n    bStage.addEventListener('touchend', (e) => {\n      if (bsx === null) return;\n      const dx = e.changedTouches[0].clientX - bsx;\n      bsx = null;\n      if (Math.abs(dx) < 35) return;\n      if (dx < 0 && bIdx < bSlides.length - 1) showBenefit(bIdx + 1);\n      else if (dx > 0 && bIdx > 0) showBenefit(bIdx - 1);\n    }, { passive: true });\n\n    // Plan Cards\n    document.querySelectorAll('.plan-card').forEach(card => {\n      card.addEventListener('click', () => {\n        selected = {\n          months: card.dataset.months,\n          price: card.dataset.price,\n          end: card.dataset.end,\n          ref: card.dataset.ref,\n        };\n        document.querySelectorAll('.plan-card').forEach(c => {\n          const on = c === card;\n          c.classList.toggle('is-selected', on);\n          c.setAttribute('aria-checked', String(on));\n        });\n        document.getElementById('rn-perk-dynamic').textContent = perkText[selected.months] || perkText['3'];\n        document.getElementById('rn-legal-summary').textContent = `Thanh toán ${selected.price} một lần qua VietQR · Gia hạn đến ${selected.end}. Hủy hoặc bảo lưu bất kỳ lúc nào tại mục Cá nhân trước ngày hết hạn.`;\n        viewport.dispatchEvent(new CustomEvent('phusa:paywall-plan', { detail: { card } }));\n      });\n    });\n\n    // Compare sheet & restore purchase\n    const compareSheet = document.getElementById('compare-sheet');\n    document.getElementById('open-compare-btn').addEventListener('click', () => { compareSheet.hidden = false; });\n    document.getElementById('close-compare-btn').addEventListener('click', () => { compareSheet.hidden = true; });\n    document.getElementById('rn-restore-btn').addEventListener('click', () => {\n      document.getElementById('rn-restore-msg').hidden = false;\n    });\n\n    document.getElementById('to-vietqr-btn').addEventListener('click', () => {\n      document.getElementById('qr-total').textContent = selected.price;\n      document.getElementById('ref-code').textContent = selected.ref;\n      document.getElementById('copy-toast').hidden = true;\n      goStep('vietqr');\n    });\n\n    document.getElementById('copy-ref-btn').addEventListener('click', () => {\n      if (navigator.clipboard) navigator.clipboard.writeText(selected.ref).catch(() => {});\n      document.getElementById('copy-toast').hidden = false;\n    });\n\n    let pendingTimer = null;\n    function completeRenewalSuccess() {\n      clearTimeout(pendingTimer);\n      siltTitle.textContent = `Đã gia hạn thêm ${selected.months} tháng`;\n      siltDesc.textContent = `Thẻ Premium của Hải có hiệu lực đến ${selected.end}.`;\n      siltOverlay.hidden = false;\n    }\n\n    document.getElementById('to-pending-btn').addEventListener('click', () => {\n      clearTimeout(pendingTimer);\n      document.getElementById('pending-desc').textContent = `Hệ thống đang đối soát khoản ${selected.price}.`;\n      goStep('pending');\n      pendingTimer = setTimeout(() => {\n        if (currentStep === 'pending') completeRenewalSuccess();\n      }, 1900);\n    });\n\n    document.getElementById('retry-qr-btn').addEventListener('click', () => {\n      clearTimeout(pendingTimer);\n      goStep('vietqr');\n    });\n\n    document.getElementById('confirm-success-btn').addEventListener('click', completeRenewalSuccess);"
+  },
+  "pt-packages": {
+    ...{"id":"pt-packages","dir":"pt-packages","file":"PTPackages.html","label":"Gói PT","group":"Tài khoản & Thanh toán","mode":"member","hasNav":false,"url":"phusa.vn/goi-pt"},
+    html: `<div class="app-shell paywall-shell flex flex-col max-w-md mx-auto relative overflow-hidden">
+
+    <!-- Top Header: Centered Gói PT 1:1 label + 44x44 Close -->
+    <header class="shrink-0 relative z-10 px-5 pt-3 pb-1 flex items-center justify-between">
+      <div class="w-11 h-11" aria-hidden="true"></div>
+      <span id="ptp-header-label" class="text-[12px] font-semibold uppercase tracking-[0.14em] text-soft-sand">Gói PT 1:1</span>
+      <button
+        type="button"
+        id="ptp-back-btn"
+        aria-label="Đóng"
+        class="w-11 h-11 rounded-full bg-[#443025] border border-soft-sand/20 text-warm-ivory inline-flex items-center justify-center hover:bg-[#503626]"
+      >
+        <span id="ptp-back-icon" class="material-symbols-outlined text-[21px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <main class="app-main px-5 pb-[112px] flex flex-col gap-4">
+
+      <!-- STEP 1: Deep Earth PT Package Paywall -->
+      <section id="ptp-step-select" class="flex flex-col gap-4">
+
+        <!-- Signature Looping Natural Clay Sediment Line + Centered Phù Sa Badge -->
+        <div class="relative -mx-5 h-[94px] flex items-center justify-center overflow-hidden" aria-hidden="true">
+          <svg viewBox="0 0 390 94" class="absolute inset-0 w-full h-full" fill="none" preserveAspectRatio="xMidYMid slice">
+            <path class="paywall-stream-echo" d="M-8 62 C62 84, 124 20, 195 50 C266 80, 326 24, 398 48" stroke="#986446" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+            <path class="paywall-stream-main" d="M-8 50 C58 24, 118 82, 166 56 C182 47, 174 28, 195 28 C216 28, 208 47, 224 56 C272 82, 332 22, 398 48" stroke="#D49A73" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <div class="paywall-emblem-badge relative z-10 w-[52px] h-[52px] rounded-2xl bg-[#35251D] border-2 border-[#D49A73] flex items-center justify-center shadow-lg">
+            <svg viewBox="0 0 32 32" class="w-7 h-7" fill="none">
+              <path d="M5 11.5C8.5 8.5 12.5 8.5 16 11.5C19.5 14.5 23.5 14.5 27 11.5" stroke="#F8F5EF" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M5 17.5C8.5 14.5 12.5 14.5 16 17.5C19.5 20.5 23.5 20.5 27 17.5" stroke="#D49A73" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M8 23.2C10.8 21.2 13.4 21.2 16 23.2C18.6 25.2 21.2 25.2 24 23.2" stroke="#A8B99A" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Benefit Headline & Sub-line -->
+        <div class="flex flex-col items-center text-center gap-1.5 px-1">
+          <h1 class="font-display text-[26px] leading-[32px] tracking-[-0.025em] font-bold text-warm-ivory text-balance">Tập đúng kỹ thuật, tiến bộ bền vững</h1>
+          <p class="font-body text-[14px] leading-[20px] text-soft-sand max-w-[320px]">Đồng hành 1:1 cùng huấn luyện viên Phù Sa theo mục tiêu riêng của bạn.</p>
+        </div>
+
+        <!-- Swipeable Benefit Slides (no auto-advance) -->
+        <div id="ptp-benefit-stage" class="rounded-2xl bg-[#443025] border border-soft-sand/15 px-4 py-3.5 flex flex-col gap-3">
+          <div class="min-h-[44px] flex items-center justify-center">
+            <div class="pw-benefit-slide flex items-center gap-3 w-full" data-b-idx="0">
+              <span class="w-10 h-10 rounded-xl bg-[#D49A73]/18 text-[#D49A73] inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[21px]" aria-hidden="true">assignment</span>
+              </span>
+              <span class="font-section text-[14px] leading-snug text-warm-ivory">Đánh giá chỉ số cơ thể và giáo án cá nhân hóa</span>
+            </div>
+            <div class="pw-benefit-slide flex items-center gap-3 w-full" data-b-idx="1" hidden>
+              <span class="w-10 h-10 rounded-xl bg-[#D49A73]/18 text-[#D49A73] inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[21px]" aria-hidden="true">accessibility_new</span>
+              </span>
+              <span class="font-section text-[14px] leading-snug text-warm-ivory">Chỉnh tư thế Squat, Deadlift an toàn từng hiệp</span>
+            </div>
+            <div class="pw-benefit-slide flex items-center gap-3 w-full" data-b-idx="2" hidden>
+              <span class="w-10 h-10 rounded-xl bg-[#D49A73]/18 text-[#D49A73] inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[21px]" aria-hidden="true">event_available</span>
+              </span>
+              <span class="font-section text-[14px] leading-snug text-warm-ivory">Đặt lịch linh hoạt với huấn luyện viên yêu thích</span>
+            </div>
+            <div class="pw-benefit-slide flex items-center gap-3 w-full" data-b-idx="3" hidden>
+              <span class="w-10 h-10 rounded-xl bg-[#D49A73]/18 text-[#D49A73] inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[21px]" aria-hidden="true">pause_circle</span>
+              </span>
+              <span class="font-section text-[14px] leading-snug text-warm-ivory">Bảo lưu buổi tập tối đa 30 ngày khi bận</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-1" role="tablist" aria-label="Quyền lợi gói PT">
+            <button type="button" data-ptp-bdot="0" aria-label="Quyền lợi 1" class="min-w-[36px] min-h-[28px] inline-flex items-center justify-center">
+              <span class="ptp-bdot-bar block h-1.5 w-6 rounded-full bg-[#D49A73] transition-all"></span>
+            </button>
+            <button type="button" data-ptp-bdot="1" aria-label="Quyền lợi 2" class="min-w-[36px] min-h-[28px] inline-flex items-center justify-center">
+              <span class="ptp-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all"></span>
+            </button>
+            <button type="button" data-ptp-bdot="2" aria-label="Quyền lợi 3" class="min-w-[36px] min-h-[28px] inline-flex items-center justify-center">
+              <span class="ptp-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all"></span>
+            </button>
+            <button type="button" data-ptp-bdot="3" aria-label="Quyền lợi 4" class="min-w-[36px] min-h-[28px] inline-flex items-center justify-center">
+              <span class="ptp-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Three PT Session Packages (10 buổi pre-selected) -->
+        <div id="ptp-plan-options" class="paywall-plan-grid pt-2.5" role="radiogroup" aria-label="Chọn số buổi PT">
+          <button type="button" role="radio" aria-checked="false" data-sessions="5" data-price="3.250.000đ" data-exp="30 ngày" data-ref="PHUSA PT0842 5B" class="ptp-plan-card paywall-plan-card">
+            <span class="pw-check-wrap absolute top-2 right-2 w-[18px] h-[18px] rounded-full inline-flex items-center justify-center">
+              <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path class="pw-check-stroke" d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="font-display text-[36px] leading-[1] font-extrabold tabular-nums mt-1">5</span>
+            <span class="text-[11px] font-semibold">buổi</span>
+            <span class="font-body text-[12px] font-bold tabular-nums mt-2 whitespace-nowrap">3.250.000đ</span>
+            <span class="pw-muted text-[10px] font-medium tabular-nums whitespace-nowrap">650.000đ/b</span>
+            <span class="pw-neutral-pill mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold">Làm quen</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="true" data-sessions="10" data-price="5.900.000đ" data-exp="60 ngày" data-ref="PHUSA PT0842 10B" class="ptp-plan-card paywall-plan-card is-selected">
+            <span class="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-warm-ivory text-deep-earth text-[10px] font-bold whitespace-nowrap shadow-sm">Phổ biến</span>
+            <span class="pw-check-wrap absolute top-2 right-2 w-[18px] h-[18px] rounded-full inline-flex items-center justify-center">
+              <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path class="pw-check-stroke" d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="font-display text-[36px] leading-[1] font-extrabold tabular-nums mt-1">10</span>
+            <span class="text-[11px] font-semibold">buổi</span>
+            <span class="font-body text-[12px] font-bold tabular-nums mt-2 whitespace-nowrap">5.900.000đ</span>
+            <span class="pw-muted text-[10px] font-medium tabular-nums whitespace-nowrap">590.000đ/b</span>
+            <span class="pw-save-pill mt-2 px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums">-9%</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" data-sessions="20" data-price="10.800.000đ" data-exp="120 ngày" data-ref="PHUSA PT0842 20B" class="ptp-plan-card paywall-plan-card">
+            <span class="pw-check-wrap absolute top-2 right-2 w-[18px] h-[18px] rounded-full inline-flex items-center justify-center">
+              <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path class="pw-check-stroke" d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="font-display text-[36px] leading-[1] font-extrabold tabular-nums mt-1">20</span>
+            <span class="text-[11px] font-semibold">buổi</span>
+            <span class="font-body text-[11.5px] font-bold tabular-nums mt-2 whitespace-nowrap">10.800.000đ</span>
+            <span class="pw-muted text-[10px] font-medium tabular-nums whitespace-nowrap">540.000đ/b</span>
+            <span class="pw-save-pill mt-2 px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums">-17%</span>
+          </button>
+        </div>
+
+        <!-- Included Perks -->
+        <div class="rounded-2xl bg-[#443025]/85 border border-soft-sand/15 p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[12px] font-semibold text-soft-sand">Bao gồm trong gói PT</span>
+            <button type="button" id="ptp-open-compare" class="text-[12px] font-semibold text-[#D49A73] underline underline-offset-2 hover:text-warm-ivory">
+              So sánh gói
+            </button>
+          </div>
+          <ul class="flex flex-col gap-1.5 text-[13px] text-warm-ivory">
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-sage-green" aria-hidden="true">check_circle</span><span>Mỗi buổi 60 phút kèm trực tiếp 1:1</span></li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-sage-green" aria-hidden="true">check_circle</span><span>Đổi lịch miễn phí trước giờ tập 2 tiếng</span></li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-sage-green" aria-hidden="true">check_circle</span><span id="ptp-perk-dynamic">Hạn sử dụng 60 ngày · Bảo lưu tối đa 30 ngày</span></li>
+          </ul>
+        </div>
+
+        <!-- Legible Legal Text -->
+        <div class="flex flex-col items-center text-center gap-2 px-1">
+          <p id="ptp-legal-summary" class="font-body text-[12px] leading-[18px] text-soft-sand tabular-nums">
+            Thanh toán 5.900.000đ một lần qua VietQR cho 10 buổi PT 1:1 · Thời hạn sử dụng 60 ngày. Liên hệ lễ tân để đổi huấn luyện viên hoặc bảo lưu.
+          </p>
+          <button type="button" id="ptp-restore-btn" class="min-h-[40px] px-3 text-[12px] font-semibold text-warm-ivory underline decoration-soft-sand/70 underline-offset-2 hover:text-[#D49A73]">
+            Khôi phục giao dịch
+          </button>
+          <p id="ptp-restore-msg" hidden class="text-[12px] font-semibold text-sage-green">Đang còn 6/10 buổi PT trong tài khoản.</p>
+        </div>
+
+      </section>
+
+      <!-- STEP 2: VietQR -->
+      <section id="ptp-step-vietqr" hidden class="flex flex-col gap-5 pt-2">
+        <div class="bg-[#443025] border border-soft-sand/15 text-warm-ivory rounded-2xl p-5 flex flex-col items-center gap-4 shadow-lg">
+          <div class="w-full flex items-center justify-between">
+            <span class="text-[13px] font-medium text-soft-sand">Mã VietQR mô phỏng</span>
+            <span id="ptp-qr-total" class="text-[14px] font-bold text-[#D49A73] tabular-nums">5.900.000đ</span>
+          </div>
+          <div class="w-full bg-light-surface rounded-xl p-5 flex flex-col items-center gap-3">
+            <div class="p-3 bg-white rounded-sm border border-light-outline/60">
+              <svg viewBox="0 0 140 140" class="w-40 h-40 text-charcoal" fill="currentColor" aria-label="Mã VietQR mô phỏng">
+                <path d="M10 10h34v34H10V10zm6 6v22h22V16H16zm6 6h10v10H22V22z"/>
+                <path d="M96 10h34v34H96V10zm6 6v22h22V16h-22zm6 6h10v10h-10V22z"/>
+                <path d="M10 96h34v34H10V96zm6 6v22h22v-22H16zm6 6h10v10H22v-10z"/>
+                <rect x="52" y="14" width="8" height="8"/><rect x="68" y="14" width="12" height="8"/>
+                <rect x="56" y="28" width="16" height="8"/><rect x="80" y="28" width="8" height="8"/>
+                <rect x="14" y="54" width="12" height="8"/><rect x="34" y="54" width="16" height="8"/><rect x="60" y="54" width="8" height="8"/><rect x="76" y="54" width="16" height="8"/><rect x="104" y="54" width="12" height="8"/>
+                <rect x="20" y="72" width="16" height="8"/><rect x="46" y="72" width="12" height="8"/><rect x="70" y="72" width="16" height="8"/><rect x="96" y="72" width="12" height="8"/><rect x="116" y="72" width="12" height="8"/>
+                <rect x="54" y="96" width="12" height="8"/><rect x="74" y="96" width="12" height="8"/><rect x="98" y="96" width="16" height="8"/>
+                <rect x="54" y="114" width="16" height="8"/><rect x="82" y="114" width="8" height="12"/><rect x="102" y="114" width="16" height="8"/>
+              </svg>
+            </div>
+            <span class="text-[12.5px] font-medium text-rich-soil text-center">Giao dịch mô phỏng · Không phát sinh chuyển khoản thật</span>
+          </div>
+          <div class="w-full flex flex-col gap-2.5 text-[14px]">
+            <div class="flex items-center justify-between"><span class="text-soft-sand font-medium">Ngân hàng</span><span class="font-semibold text-warm-ivory">Techcombank (Demo)</span></div>
+            <div class="flex items-center justify-between"><span class="text-soft-sand font-medium">Nội dung CK</span><button type="button" id="ptp-copy-ref" class="inline-flex items-center gap-1.5 font-semibold text-[#D49A73] hover:underline tabular-nums"><span id="ptp-ref-code">PHUSA PT0842 10B</span><span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button></div>
+            <p id="ptp-copy-toast" hidden class="text-[12px] font-medium text-sage-green text-right">Đã sao chép mã tham chiếu</p>
+          </div>
+        </div>
+        <button type="button" id="ptp-to-pending-btn" class="paywall-cta w-full">Tôi đã chuyển khoản</button>
+      </section>
+
+      <!-- STEP 3: Pending -->
+      <section id="ptp-step-pending" hidden class="bg-[#443025] border border-soft-sand/15 rounded-2xl p-6 flex flex-col items-center text-center gap-4 mt-4">
+        <div class="w-14 h-14 rounded-full bg-[#D49A73]/20 text-[#D49A73] flex items-center justify-center">
+          <span class="material-symbols-outlined text-[30px]" aria-hidden="true">hourglass_top</span>
+        </div>
+        <div class="flex flex-col items-center gap-2 w-full">
+          <span class="px-3 py-1 rounded-full bg-soft-sand/15 text-soft-sand text-[12px] font-semibold">Đang đối soát VietQR…</span>
+          <h2 class="font-section text-[22px] font-bold text-warm-ivory">Đang xác nhận giao dịch</h2>
+          <p id="ptp-pending-desc" class="font-body text-[14px] font-medium text-soft-sand tabular-nums">Hệ thống đang đối soát khoản 5.900.000đ.</p>
+          <div class="pending-silt-track mt-1" aria-hidden="true"><div class="pending-silt-bar"></div></div>
+        </div>
+        <div class="w-full flex flex-col gap-2.5 pt-2">
+          <button type="button" id="ptp-confirm-btn" class="paywall-cta w-full">Hoàn tất đối soát</button>
+          <button type="button" id="ptp-retry-btn" class="w-full min-h-[48px] rounded-full border border-soft-sand/30 text-warm-ivory text-[14px] font-semibold hover:bg-white/10">Thử lại mã VietQR</button>
+        </div>
       </section>
 
     </main>
 
-    <!-- Renewal Success Overlay -->
-    <div id="silt-liquid-overlay" hidden class="silt-overlay" role="dialog" aria-modal="true" aria-labelledby="silt-title">
-      <div class="silt-content relative z-10 w-full max-w-xs px-6 flex flex-col items-center text-center gap-5">
-        <div class="w-16 h-16 rounded-full bg-sage-green/20 text-sage-green flex items-center justify-center">
-          <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path class="silt-check-path" d="M5 12.5l4.5 4.5L19 7.5"/>
-          </svg>
+    <!-- Sticky CTA -->
+    <div id="ptp-sticky-footer" class="paywall-sticky-bar shrink-0 absolute bottom-0 left-0 right-0 z-20 px-5 pt-3.5 pb-4">
+      <button type="button" id="ptp-to-vietqr-btn" class="paywall-cta w-full">
+        <span>Tiếp tục thanh toán</span>
+      </button>
+    </div>
+
+    <!-- Compare Sheet -->
+    <div id="ptp-compare-sheet" hidden class="sheet-scrim absolute inset-0 z-40 flex items-end justify-center bg-charcoal/55">
+      <div class="sheet-panel w-full max-w-md bg-light-surface text-deep-earth rounded-t-[28px] p-6 flex flex-col gap-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-[20px] font-bold">So sánh gói PT</h2>
+          <button type="button" id="ptp-close-compare" aria-label="Đóng" class="w-11 h-11 rounded-full hover:bg-soft-sand/50 inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
         </div>
-        <div class="flex flex-col gap-1.5">
-          <span class="text-[13px] font-semibold text-sage-green">Gia hạn thành công</span>
-          <h2 id="silt-title" class="font-section text-[26px] leading-tight font-bold text-light-on-surface-dark">Đã gia hạn thêm 3 tháng</h2>
-          <p id="silt-desc" class="font-body text-d5-support font-medium text-soft-sand tabular-nums">Thẻ Premium của Hải có hiệu lực đến 19/04/2027.</p>
+        <div class="divide-y divide-light-outline text-[13.5px]">
+          <div class="py-2.5 flex items-center justify-between font-semibold text-rich-soil"><span>Gói</span><span class="w-24 text-right">Đơn giá/buổi</span><span class="w-16 text-right">Hạn</span></div>
+          <div class="py-2.5 flex items-center justify-between tabular-nums"><span>5 buổi</span><span class="w-24 text-right">650.000đ</span><span class="w-16 text-right">30 ngày</span></div>
+          <div class="py-2.5 flex items-center justify-between tabular-nums font-semibold"><span>10 buổi · Phổ biến</span><span class="w-24 text-right text-dark-olive">590.000đ</span><span class="w-16 text-right">60 ngày</span></div>
+          <div class="py-2.5 flex items-center justify-between tabular-nums"><span>20 buổi</span><span class="w-24 text-right text-dark-olive">540.000đ</span><span class="w-16 text-right">120 ngày</span></div>
         </div>
-        <a href="../profile-tab/ProfileTab.html" class="w-full min-h-[48px] mt-1 rounded-full bg-light-surface text-light-surface-dark font-label text-d5-button inline-flex items-center justify-center hover:bg-light-surface-container">
-          Quay lại Cá nhân
-        </a>
       </div>
     </div>
+
+    <!-- Sediment Success Overlay Trigger -->
+    <div id="silt-liquid-overlay" hidden class="silt-overlay" role="dialog" aria-modal="true" aria-labelledby="silt-title">
+      <div class="silt-content">
+        <h2 id="silt-title">Đã cộng 10 buổi PT 1:1</h2>
+        <p id="silt-desc">Gói PT của Hải đã sẵn sàng đặt lịch tại Phù Sa.</p>
+      </div>
+    </div>
+
   </div>`,
-    script: "const appShell = document.querySelector('.app-shell');\n    const siltOverlay = document.getElementById('silt-liquid-overlay');\n    const siltTitle = document.getElementById('silt-title');\n    const siltDesc = document.getElementById('silt-desc');\n    const steps = {\n      select: document.getElementById('rn-step-select'),\n      vietqr: document.getElementById('rn-step-vietqr'),\n      pending: document.getElementById('rn-step-pending'),\n      success: document.getElementById('rn-step-success'),\n    };\n    let currentStep = 'select';\n    let selected = { months: '3', price: '2.400.000đ', end: '19/04/2027', ref: 'PHUSA PS0842 3M' };\n\n    function goStep(key) {\n      currentStep = key;\n      Object.entries(steps).forEach(([k, el]) => { el.hidden = k !== key; });\n    }\n\n    document.getElementById('rn-back-btn').addEventListener('click', () => {\n      if (currentStep === 'vietqr') goStep('select');\n      else if (currentStep === 'pending') goStep('vietqr');\n      else window.location.href = '../profile-tab/ProfileTab.html';\n    });\n\n    document.querySelectorAll('.plan-card').forEach(card => {\n      card.addEventListener('click', () => {\n        selected = {\n          months: card.dataset.months,\n          price: card.dataset.price,\n          end: card.dataset.end,\n          ref: card.dataset.ref,\n        };\n        document.querySelectorAll('.plan-card').forEach(c => {\n          const on = c === card;\n          c.classList.toggle('border-2', on);\n          c.classList.toggle('border-light-primary', on);\n          c.classList.toggle('bg-light-surface-container/35', on);\n          c.classList.toggle('border', !on);\n          c.classList.toggle('border-light-outline', !on);\n          c.classList.toggle('bg-light-surface', !on);\n        });\n        document.getElementById('selected-total').textContent = selected.price;\n      });\n    });\n\n    document.getElementById('to-vietqr-btn').addEventListener('click', () => {\n      document.getElementById('qr-total').textContent = selected.price;\n      document.getElementById('ref-code').textContent = selected.ref;\n      document.getElementById('copy-toast').hidden = true;\n      goStep('vietqr');\n    });\n\n    document.getElementById('copy-ref-btn').addEventListener('click', () => {\n      if (navigator.clipboard) navigator.clipboard.writeText(selected.ref).catch(() => {});\n      document.getElementById('copy-toast').hidden = false;\n    });\n\n    let pendingTimer = null;\n\n    function completeRenewalSuccess(originEl) {\n      clearTimeout(pendingTimer);\n      const btn = originEl && originEl.getBoundingClientRect ? originEl : document.getElementById('confirm-success-btn');\n      const shellRect = appShell.getBoundingClientRect();\n      const btnRect = btn.getBoundingClientRect();\n      const ox = btnRect.width ? (btnRect.left + btnRect.width / 2) - shellRect.left : shellRect.width / 2;\n      const oy = btnRect.height ? (btnRect.top + btnRect.height / 2) - shellRect.top : shellRect.height * 0.6;\n      siltOverlay.style.setProperty('--silt-x', ox + 'px');\n      siltOverlay.style.setProperty('--silt-y', oy + 'px');\n\n      siltTitle.textContent = `Đã gia hạn thêm ${selected.months} tháng`;\n      siltDesc.textContent = `Thẻ Premium của Hải có hiệu lực đến ${selected.end}.`;\n\n      siltOverlay.hidden = false;\n      siltOverlay.classList.remove('is-active');\n      void siltOverlay.offsetWidth;\n      siltOverlay.classList.add('is-active');\n    }\n\n    document.getElementById('to-pending-btn').addEventListener('click', () => {\n      clearTimeout(pendingTimer);\n      document.getElementById('pending-desc').textContent = `Hệ thống đang đối soát khoản ${selected.price}.`;\n      goStep('pending');\n      pendingTimer = setTimeout(() => {\n        if (currentStep === 'pending') completeRenewalSuccess(document.getElementById('confirm-success-btn'));\n      }, 1900);\n    });\n\n    document.getElementById('retry-qr-btn').addEventListener('click', () => {\n      clearTimeout(pendingTimer);\n      goStep('vietqr');\n    });\n\n    document.getElementById('confirm-success-btn').addEventListener('click', (e) => {\n      completeRenewalSuccess(e.currentTarget);\n    });"
+    script: "const siltOverlay = document.getElementById('silt-liquid-overlay');\n    const siltTitle = document.getElementById('silt-title');\n    const siltDesc = document.getElementById('silt-desc');\n    const stickyFooter = document.getElementById('ptp-sticky-footer');\n    const headerLabel = document.getElementById('ptp-header-label');\n    const backIcon = document.getElementById('ptp-back-icon');\n    const viewport = document.getElementById('screen-viewport') || document;\n    const steps = {\n      select: document.getElementById('ptp-step-select'),\n      vietqr: document.getElementById('ptp-step-vietqr'),\n      pending: document.getElementById('ptp-step-pending'),\n    };\n    let currentStep = 'select';\n    let selected = { sessions: '10', price: '5.900.000đ', exp: '60 ngày', ref: 'PHUSA PT0842 10B' };\n\n    function goStep(key) {\n      currentStep = key;\n      Object.entries(steps).forEach(([k, el]) => { el.hidden = k !== key; });\n      if (stickyFooter) stickyFooter.hidden = key !== 'select';\n      if (headerLabel) headerLabel.textContent = key === 'select' ? 'Gói PT 1:1' : (key === 'vietqr' ? 'Thanh toán VietQR' : 'Đối soát');\n      if (backIcon) backIcon.textContent = key === 'select' ? 'close' : 'arrow_back';\n    }\n\n    document.getElementById('ptp-back-btn').addEventListener('click', () => {\n      if (currentStep === 'vietqr') goStep('select');\n      else if (currentStep === 'pending') goStep('vietqr');\n      else window.location.href = '../pt-booking/PTBooking.html';\n    });\n\n    const bSlides = Array.from(document.querySelectorAll('.pw-benefit-slide'));\n    const bDots = Array.from(document.querySelectorAll('.ptp-bdot-bar'));\n    let bIdx = 0;\n    function showBenefit(nextIdx) {\n      const dir = nextIdx >= bIdx ? 1 : -1;\n      bIdx = Math.max(0, Math.min(bSlides.length - 1, nextIdx));\n      bSlides.forEach((s, i) => { s.hidden = i !== bIdx; });\n      bDots.forEach((d, i) => {\n        const on = i === bIdx;\n        d.className = on\n          ? 'ptp-bdot-bar block h-1.5 w-6 rounded-full bg-[#D49A73] transition-all'\n          : 'ptp-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all';\n      });\n      viewport.dispatchEvent(new CustomEvent('phusa:paywall-benefit', { detail: { index: bIdx, direction: dir } }));\n    }\n    document.querySelectorAll('[data-ptp-bdot]').forEach(btn => {\n      btn.addEventListener('click', () => showBenefit(Number(btn.dataset.ptpBdot)));\n    });\n    let bsx = null;\n    const bStage = document.getElementById('ptp-benefit-stage');\n    bStage.addEventListener('touchstart', (e) => { bsx = e.touches[0].clientX; }, { passive: true });\n    bStage.addEventListener('touchend', (e) => {\n      if (bsx === null) return;\n      const dx = e.changedTouches[0].clientX - bsx;\n      bsx = null;\n      if (Math.abs(dx) < 35) return;\n      if (dx < 0 && bIdx < bSlides.length - 1) showBenefit(bIdx + 1);\n      else if (dx > 0 && bIdx > 0) showBenefit(bIdx - 1);\n    }, { passive: true });\n\n    document.querySelectorAll('.ptp-plan-card').forEach(card => {\n      card.addEventListener('click', () => {\n        selected = {\n          sessions: card.dataset.sessions,\n          price: card.dataset.price,\n          exp: card.dataset.exp,\n          ref: card.dataset.ref,\n        };\n        document.querySelectorAll('.ptp-plan-card').forEach(c => {\n          const on = c === card;\n          c.classList.toggle('is-selected', on);\n          c.setAttribute('aria-checked', String(on));\n        });\n        document.getElementById('ptp-perk-dynamic').textContent = `Hạn sử dụng ${selected.exp} · Bảo lưu tối đa 30 ngày`;\n        document.getElementById('ptp-legal-summary').textContent = `Thanh toán ${selected.price} một lần qua VietQR cho ${selected.sessions} buổi PT 1:1 · Thời hạn sử dụng ${selected.exp}. Liên hệ lễ tân để đổi huấn luyện viên hoặc bảo lưu.`;\n        viewport.dispatchEvent(new CustomEvent('phusa:paywall-plan', { detail: { card } }));\n      });\n    });\n\n    const compareSheet = document.getElementById('ptp-compare-sheet');\n    document.getElementById('ptp-open-compare').addEventListener('click', () => { compareSheet.hidden = false; });\n    document.getElementById('ptp-close-compare').addEventListener('click', () => { compareSheet.hidden = true; });\n    document.getElementById('ptp-restore-btn').addEventListener('click', () => { document.getElementById('ptp-restore-msg').hidden = false; });\n\n    document.getElementById('ptp-to-vietqr-btn').addEventListener('click', () => {\n      document.getElementById('ptp-qr-total').textContent = selected.price;\n      document.getElementById('ptp-ref-code').textContent = selected.ref;\n      document.getElementById('ptp-copy-toast').hidden = true;\n      goStep('vietqr');\n    });\n\n    document.getElementById('ptp-copy-ref').addEventListener('click', () => {\n      if (navigator.clipboard) navigator.clipboard.writeText(selected.ref).catch(() => {});\n      document.getElementById('ptp-copy-toast').hidden = false;\n    });\n\n    let pendingTimer = null;\n    function completeSuccess() {\n      clearTimeout(pendingTimer);\n      siltTitle.textContent = `Đã cộng ${selected.sessions} buổi PT 1:1`;\n      siltDesc.textContent = `Gói PT của Hải đã sẵn sàng đặt lịch (${selected.exp}).`;\n      siltOverlay.hidden = false;\n    }\n    document.getElementById('ptp-to-pending-btn').addEventListener('click', () => {\n      clearTimeout(pendingTimer);\n      document.getElementById('ptp-pending-desc').textContent = `Hệ thống đang đối soát khoản ${selected.price}.`;\n      goStep('pending');\n      pendingTimer = setTimeout(() => { if (currentStep === 'pending') completeSuccess(); }, 1900);\n    });\n    document.getElementById('ptp-retry-btn').addEventListener('click', () => { clearTimeout(pendingTimer); goStep('vietqr'); });\n    document.getElementById('ptp-confirm-btn').addEventListener('click', completeSuccess);"
   },
   "payment-failed": {
     ...{"id":"payment-failed","dir":"payment-failed","file":"PaymentFailed.html","label":"Thanh toán thất bại","group":"Tài khoản & Thanh toán","mode":"member","hasNav":false,"url":"phusa.vn/thanh-toan-that-bai"},

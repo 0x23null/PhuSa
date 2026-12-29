@@ -465,6 +465,128 @@ body {
   opacity: 0.24;
 }
 
+/* Deep Earth Paywall screens (Gia hạn Premium & Gói PT 1:1 only) */
+.device-frame.is-paywall-screen .device-screen,
+.device-frame.is-paywall-screen .screen-viewport,
+.paywall-shell {
+  background-color: #35251D;
+  color: #F8F5EF;
+}
+
+@media (min-width: 768px) {
+  .device-frame.is-paywall-screen .screen-viewport .app-shell {
+    padding-top: 44px;
+  }
+
+  .device-frame.is-paywall-screen .screen-viewport .app-scroll-area > header {
+    padding-top: 8px;
+  }
+}
+
+.paywall-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 359px) {
+  .paywall-plan-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.paywall-plan-card {
+  position: relative;
+  background: #443025;
+  color: #F8F5EF;
+  border: 1.5px solid rgba(233, 216, 197, 0.2);
+  border-radius: 18px;
+  padding: 14px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  will-change: transform;
+}
+
+.paywall-plan-card .pw-check-wrap {
+  border: 1.5px solid rgba(233, 216, 197, 0.4);
+  background: transparent;
+  color: transparent;
+}
+
+.paywall-plan-card .pw-muted {
+  color: #E9D8C5;
+}
+
+.paywall-plan-card .pw-save-pill {
+  background: rgba(168, 185, 154, 0.22);
+  color: #DCE8D2;
+}
+
+.paywall-plan-card .pw-neutral-pill {
+  background: rgba(233, 216, 197, 0.14);
+  color: #E9D8C5;
+}
+
+.paywall-plan-card.is-selected {
+  background: #D49A73;
+  color: #35251D;
+  border: 2px solid #F8F5EF;
+  box-shadow: 0 14px 28px -12px rgba(10, 6, 4, 0.55);
+}
+
+.paywall-plan-card.is-selected .pw-check-wrap {
+  border-color: #35251D;
+  background: #35251D;
+  color: #F8F5EF;
+}
+
+.paywall-plan-card.is-selected .pw-muted {
+  color: #35251D;
+}
+
+.paywall-plan-card.is-selected .pw-save-pill {
+  background: #506044;
+  color: #F8F5EF;
+}
+
+.paywall-plan-card.is-selected .pw-neutral-pill {
+  background: rgba(53, 37, 29, 0.14);
+  color: #35251D;
+}
+
+.paywall-sticky-bar {
+  background: #35251D;
+  border-top: 1px solid rgba(233, 216, 197, 0.14);
+}
+
+.paywall-cta {
+  min-height: 52px;
+  background: #F8F5EF;
+  color: #35251D;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 10px 24px -10px rgba(10, 6, 4, 0.45);
+  transition: background-color 150ms ease, transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.paywall-cta:hover {
+  background: #E9D8C5;
+}
+
+.paywall-cta:active {
+  transform: scale(0.98);
+}
+
 .device-frame.is-admin section[aria-label="Chỉ số chính"] .font-display.text-2xl {
   font-size: clamp(1.1rem, 1.42vw, 1.5rem);
   line-height: 1.2;

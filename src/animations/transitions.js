@@ -824,3 +824,136 @@ export function bindAuthWaveMotion(viewport) {
     gsap.killTweensOf(wave);
   };
 }
+
+/**
+ * GSAP motion controller for Deep Earth paywall screens (Gia hạn Premium & Gói PT 1:1):
+ * - Looping Natural Clay sediment stream draws on across the header, emblem badge settles softly
+ * - Benefit slides crossfade/slide on swipe or dot tap
+ * - Selected pricing card lifts with a soft spring & draws its checkmark stroke
+ * - Sticky CTA tactile press scale 0.98
+ * Returns cleanup function.
+ */
+export function bindPaywallMotion(viewport) {
+  const mainStream = viewport.querySelector('.paywall-stream-main');
+  const echoStream = viewport.querySelector('.paywall-stream-echo');
+  const badge = viewport.querySelector('.paywall-emblem-badge');
+  const cards = [...viewport.querySelectorAll('.paywall-plan-card')];
+  const cta = viewport.querySelector('.paywall-cta');
+  const cleanups = [];
+
+  // 1. Header sediment stream draw-on
+  if (mainStream && !isReducedMotion()) {
+    const len = mainStream.getTotalLength ? mainStream.getTotalLength() : 520;
+    gsap.set(mainStream, { strokeDasharray: len, strokeDashoffset: len });
+    gsap.to(mainStream, { strokeDashoffset: 0, duration: 0.78, ease: 'power3.out' });
+  }
+  if (echoStream && !isReducedMotion()) {
+    const len = echoStream.getTotalLength ? echoStream.getTotalLength() : 460;
+    gsap.set(echoStream, { strokeDasharray: len, strokeDashoffset: len });
+    gsap.to(echoStream, { strokeDashoffset: 0, duration: 0.72, delay: 0.08, ease: 'power3.out' });
+  }
+  if (badge) {
+    if (isReducedMotion()) {
+      gsap.set(badge, { opacity: 1, scale: 1 });
+    } else {
+      gsap.fromTo(
+        badge,
+        { opacity: 0, scale: 0.84 },
+        { opacity: 1, scale: 1, duration: 0.36, delay: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
+    }
+  }
+
+  // 2. Benefit slide crossfade / slide
+  const onBenefit = (e) => {
+    const slides = [...viewport.querySelectorAll('.pw-benefit-slide')];
+    const idx = typeof e.detail?.index === 'number' ? e.detail.index : 0;
+    const dir = typeof e.detail?.direction === 'number' ? e.detail.direction : 1;
+    const target = slides[idx];
+    if (!target) return;
+    gsap.killTweensOf(target);
+    if (isReducedMotion()) {
+      gsap.fromTo(target, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: 'power1.out', clearProps: 'opacity' });
+      return;
+    }
+    gsap.fromTo(
+      target,
+      { x: dir * 16, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.26, ease: 'power3.out', clearProps: 'transform,opacity' }
+    );
+  };
+  viewport.addEventListener('phusa:paywall-benefit', onBenefit);
+  cleanups.push(() => viewport.removeEventListener('phusa:paywall-benefit', onBenefit));
+
+  // 3. Pricing card spring lift & checkmark stroke draw
+  const applyPlanMotion = (selectedCard, initial = false) => {
+    cards.forEach((card) => {
+      const on = card === selectedCard;
+      const stroke = card.querySelector('.pw-check-stroke');
+      gsap.killTweensOf(card);
+      if (isReducedMotion()) {
+        gsap.set(card, { scale: on ? 1.02 : 1 });
+        if (stroke) {
+          const len = stroke.getTotalLength ? stroke.getTotalLength() : 20;
+          gsap.set(stroke, { strokeDasharray: len, strokeDashoffset: on ? 0 : len });
+        }
+        return;
+      }
+      gsap.to(card, {
+        scale: on ? 1.03 : 1,
+        duration: on ? (initial ? 0.34 : 0.28) : 0.22,
+        ease: on ? 'back.out(1.4)' : 'power2.out',
+      });
+      if (stroke) {
+        const len = stroke.getTotalLength ? stroke.getTotalLength() : 20;
+        gsap.killTweensOf(stroke);
+        if (on) {
+          gsap.fromTo(
+            stroke,
+            { strokeDasharray: len, strokeDashoffset: len },
+            { strokeDashoffset: 0, duration: 0.26, delay: initial ? 0.22 : 0.04, ease: 'power2.out' }
+          );
+        } else {
+          gsap.set(stroke, { strokeDasharray: len, strokeDashoffset: len });
+        }
+      }
+    });
+  };
+
+  const initialSelected = viewport.querySelector('.paywall-plan-card.is-selected') || cards[1] || cards[0];
+  if (initialSelected) applyPlanMotion(initialSelected, true);
+
+  const onPlan = (e) => {
+    const card = e.detail?.card;
+    if (card) applyPlanMotion(card, false);
+  };
+  viewport.addEventListener('phusa:paywall-plan', onPlan);
+  cleanups.push(() => viewport.removeEventListener('phusa:paywall-plan', onPlan));
+
+  // 4. Sticky CTA press feedback
+  if (cta) {
+    const down = () => {
+      if (!isReducedMotion()) gsap.to(cta, { scale: 0.98, duration: 0.1, ease: 'power2.out' });
+    };
+    const up = () => {
+      if (!isReducedMotion()) gsap.to(cta, { scale: 1, duration: 0.18, ease: 'power2.out' });
+    };
+    cta.addEventListener('pointerdown', down);
+    cta.addEventListener('pointerup', up);
+    cta.addEventListener('pointerleave', up);
+    cleanups.push(() => {
+      cta.removeEventListener('pointerdown', down);
+      cta.removeEventListener('pointerup', up);
+      cta.removeEventListener('pointerleave', up);
+      gsap.killTweensOf(cta);
+    });
+  }
+
+  return () => {
+    if (mainStream) gsap.killTweensOf(mainStream);
+    if (echoStream) gsap.killTweensOf(echoStream);
+    if (badge) gsap.killTweensOf(badge);
+    cards.forEach((c) => gsap.killTweensOf(c));
+    cleanups.forEach((fn) => fn());
+  };
+}

@@ -11,6 +11,7 @@ import {
   bindQrTicketAnimation,
   bindOnboardingMotion,
   bindAuthWaveMotion,
+  bindPaywallMotion,
   morphDeviceFrame,
 } from './animations/transitions.js';
 import { playSedimentReveal } from './animations/sedimentReveal.js';
@@ -620,7 +621,9 @@ function syncChromeUI(screen) {
   const adminBtn = document.getElementById('mode-btn-admin');
 
   morphDeviceFrame(frameEl, isAdmin);
-  frameEl.classList.toggle('is-dark-screen', screen.id === 'qr-pass');
+  const isPaywall = screen.id === 'renewal' || screen.id === 'pt-packages';
+  frameEl.classList.toggle('is-dark-screen', screen.id === 'qr-pass' || isPaywall);
+  frameEl.classList.toggle('is-paywall-screen', isPaywall);
   syncMobileAdminGate(screen);
 
   if (urlLabel) {
@@ -750,6 +753,12 @@ function wireScreenPolishHooks(screen, viewport) {
   // Auth Choice: low sediment wave rises softly when login form sheet opens
   if (screen.id === 'auth') {
     const dispose = bindAuthWaveMotion(viewport);
+    activeCleanups.push(dispose);
+  }
+
+  // Deep Earth paywalls: sediment line draw-on, benefit slide crossfade, plan spring & checkmark stroke
+  if (screen.id === 'renewal' || screen.id === 'pt-packages') {
+    const dispose = bindPaywallMotion(viewport);
     activeCleanups.push(dispose);
   }
 
@@ -973,22 +982,27 @@ function executeScreenScript(screen, viewport) {
     }
   }
 
-  if (screen.id === 'renewal') {
+  if (screen.id === 'renewal' || screen.id === 'pt-packages') {
     const oldOverlay = viewport.querySelector('#silt-liquid-overlay');
     if (oldOverlay) {
       const observer = new MutationObserver(() => {
         if (!oldOverlay.hidden) {
           oldOverlay.hidden = true;
-          const title = viewport.querySelector('#silt-title')?.textContent || 'Đã gia hạn thêm 3 tháng';
+          const isPt = screen.id === 'pt-packages';
+          const title =
+            viewport.querySelector('#silt-title')?.textContent ||
+            (isPt ? 'Đã cộng 10 buổi PT 1:1' : 'Đã gia hạn thêm 3 tháng');
           const desc =
             viewport.querySelector('#silt-desc')?.textContent ||
-            `Thẻ Premium của ${activeMember.name} có hiệu lực đến 19/04/2027.`;
+            (isPt
+              ? `Gói PT của ${activeMember.name} đã sẵn sàng đặt lịch tại Phù Sa.`
+              : `Thẻ Premium của ${activeMember.name} có hiệu lực đến 19/04/2027.`);
           const dispose = playSedimentReveal(deviceScreen, {
-            badge: 'Gia hạn thành công',
+            badge: isPt ? 'Mua gói PT thành công' : 'Gia hạn thành công',
             title,
             description: desc,
-            ctaLabel: 'Quay lại Cá nhân',
-            onCta: () => navigate('profile-tab', '', { navType: 'tab' }),
+            ctaLabel: 'Xem thẻ QR thành viên',
+            onCta: () => navigate('qr-pass', '', { navType: 'forward' }),
           });
           activeCleanups.push(dispose);
         }
