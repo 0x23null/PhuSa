@@ -303,19 +303,20 @@ export function updateAtlasNav(atlasEl, activeTabId, immediate = false) {
   const buttons = [...atlasEl.querySelectorAll('.atlas-tab-btn')];
   if (!buttons.length) return;
 
-  const isMobileTight = window.innerWidth < 360;
+  const isMobileTight = window.innerWidth <= 430;
   const gap = isMobileTight ? 6 : 8;
+  const tabSize = isMobileTight ? 44 : 48;
   const sidePad = isMobileTight ? 10 : 14;
   const availWidth = Math.max(260, atlasEl.getBoundingClientRect().width || (window.innerWidth - sidePad * 2));
-  const askSpace = 58 + 10; // Ask! button + breathing gap
-  const inactiveSpace = 48 * 3 + gap * 3;
+  const askSpace = (isMobileTight ? 52 : 58) + gap; // Ask! button + breathing gap
+  const inactiveSpace = tabSize * 3 + gap * 3;
   const maxActiveWidth = Math.max(104, Math.floor(availWidth - askSpace - inactiveSpace));
 
   const getExpandedWidth = (btn) => {
     const label = btn.querySelector('.atlas-tab-label');
     const textW = label ? Math.ceil(label.scrollWidth || label.getBoundingClientRect().width || 52) : 0;
     // 14px left pad + 20px icon + 6px gap + label + 14px right pad
-    const desired = 14 + 20 + 6 + textW + 14;
+    const desired = (isMobileTight ? 11 + 20 + 5 + textW + 11 : 14 + 20 + 6 + textW + 14);
     return Math.min(maxActiveWidth, Math.max(106, desired));
   };
 
@@ -328,7 +329,7 @@ export function updateAtlasNav(atlasEl, activeTabId, immediate = false) {
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-current', active ? 'page' : 'false');
       gsap.set(btn, {
-        width: active ? getExpandedWidth(btn) : 48,
+        width: active ? getExpandedWidth(btn) : tabSize,
         backgroundColor: active ? '#D49A73' : '#35251D',
         color: active ? '#35251D' : '#F8F5EF',
       });
@@ -392,7 +393,7 @@ export function updateAtlasNav(atlasEl, activeTabId, immediate = false) {
       tl.to(
         btn,
         {
-          width: 48,
+          width: tabSize,
           backgroundColor: '#35251D',
           color: '#F8F5EF',
           duration: 0.5,
