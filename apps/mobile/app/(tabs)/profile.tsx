@@ -18,6 +18,8 @@ export default function ProfileTabScreen() {
   const { activeWorkout, completedThisWeek, weeklyGoal, member, unreadCount, prefs, updateMember, updatePrefs, setIsSignedIn, showToast } =
     useAppState();
 
+  const membershipActive = member.daysLeft > 0;
+
   const [metricsOpen, setMetricsOpen] = useState(false);
   const [visitsOpen, setVisitsOpen] = useState(false);
   const [receipt, setReceipt] = useState<(typeof PAYMENT_RECEIPTS)[number] | null>(null);
@@ -92,9 +94,18 @@ export default function ProfileTabScreen() {
             <Path d="M-16 146C80 118 164 182 254 142C302 120 330 132 350 124" stroke="#986446" strokeWidth="1.25" />
           </Svg>
           <View style={styles.memberTop}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <PhusaLogo width={80} color={colors.warmIvory} />
+            <PhusaLogo width={80} color={colors.warmIvory} />
+            <View style={styles.memberMeta}>
               <Text style={styles.memberPlan}>Gói {member.planName}</Text>
+              <View style={styles.memberStatus}>
+                <View
+                  accessible={false}
+                  style={[styles.memberStatusDot, !membershipActive && styles.memberStatusDotExpired]}
+                />
+                <Text style={[styles.memberStatusText, !membershipActive && styles.memberStatusExpired]}>
+                  {membershipActive ? 'Còn hiệu lực' : 'Hết hạn'}
+                </Text>
+              </View>
             </View>
           </View>
 
@@ -401,11 +412,37 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
+  memberMeta: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'flex-end',
+    gap: 4,
+  },
   memberPlan: {
     fontFamily: fonts.bodySemiBold,
-    fontSize: 12.5,
+    fontSize: 13,
+    textAlign: 'right',
     color: colors.naturalClay,
   },
+  memberStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 5,
+  },
+  memberStatusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.sageGreen,
+  },
+  memberStatusText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: 10.5,
+    color: colors.softSand,
+  },
+  memberStatusDotExpired: { backgroundColor: colors.naturalClay },
+  memberStatusExpired: { color: colors.naturalClay },
   daysRow: {
     flexDirection: 'row',
     alignItems: 'center',
