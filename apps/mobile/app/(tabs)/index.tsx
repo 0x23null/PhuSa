@@ -24,6 +24,8 @@ export default function HomeScreen() {
   const router = useRouter();
   const {
     member,
+    hydrated,
+    splashVisible,
     weeklyGoal,
     completedThisWeek,
     todayPlan,
@@ -34,6 +36,7 @@ export default function HomeScreen() {
     startWorkout,
   } = useAppState();
 
+  const entranceReady = hydrated && !splashVisible;
   const [selectedOccIdx, setSelectedOccIdx] = useState(3); // 18:00 default
 
   const selectedOcc = OCCUPANCY_DATA[selectedOccIdx] || OCCUPANCY_DATA[3];
@@ -43,7 +46,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       {/* Header */}
-      <View style={styles.header}>
+      <FadeSlideIn ready={entranceReady} offsetY={6} style={styles.header}>
         <Text style={styles.greeting}>Chào {member.name}.</Text>
         <View style={styles.headerActions}>
           <PressableScale
@@ -62,14 +65,14 @@ export default function HomeScreen() {
             <LazyMedia source={AVATAR_IMG} style={styles.avatarImg} eager />
           </PressableScale>
         </View>
-      </View>
+      </FadeSlideIn>
 
         <ScrollView
           contentContainerStyle={[styles.scrollContent,activeWorkout?.minimized && {paddingBottom:208}]}
           showsVerticalScrollIndicator={false}
         >
           {/* 02 — Signature Overlapping Hero */}
-          <FadeSlideIn delay={0} style={styles.heroSection}>
+          <FadeSlideIn ready={entranceReady} delay={55} offsetY={18} style={styles.heroSection}>
             <View style={styles.heroPhotoWrap}>
               <LazyMedia source={HERO_IMG} style={styles.heroPhoto} eager />
             </View>
@@ -135,7 +138,7 @@ export default function HomeScreen() {
           </FadeSlideIn>
 
           {/* 03 — Today's Workout */}
-          <FadeSlideIn delay={60} style={styles.todayRow}>
+          <FadeSlideIn ready={entranceReady} delay={115} style={styles.todayRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.todayTitle}>{todayPlan.title}</Text>
               <Text style={[styles.todayMeta, tabularNums]}>
@@ -159,9 +162,10 @@ export default function HomeScreen() {
           </FadeSlideIn>
 
           {/* 03C — Live Gym Occupancy Skia Bar Chart */}
-          <FadeSlideIn delay={140} style={styles.occCard}>
+          <FadeSlideIn ready={entranceReady} delay={180} style={styles.occCard}>
             <Text style={styles.occTitle}>Mật độ phòng</Text>
             <SkiaBarChart
+              animateWhen={entranceReady}
               height={64}
               gap={8}
               topRadius={4}
@@ -205,7 +209,7 @@ export default function HomeScreen() {
           </FadeSlideIn>
 
           {/* 04 — Recent Activity */}
-          <FadeSlideIn delay={180} style={styles.recentSection}>
+          <FadeSlideIn ready={entranceReady} delay={240} style={styles.recentSection}>
             <Text style={styles.sectionTitle}>Gần đây</Text>
             <View style={styles.recentList}>
               {history.slice(0, 2).map((item, idx) => (

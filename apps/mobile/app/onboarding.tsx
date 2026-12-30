@@ -62,7 +62,7 @@ export default function OnboardingScreen() {
     if(!withFluid||reduced||!nextBtnRef.current){router.replace('/auth');return;}
     nextBtnRef.current.measureInWindow((x,y,w,h)=>{
       if(w<=0||h<=0){router.replace('/auth');return;}
-      triggerFluidReveal({x,y,width:w,height:h,onComplete:()=>router.replace('/auth')});
+      triggerFluidReveal({x,y,width:w,height:h,onComplete:()=>router.replace({pathname:'/auth',params:{fluid:'1'}})});
     });
   };
   const slide=SLIDES[page.index];

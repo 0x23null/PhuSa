@@ -9,10 +9,12 @@ import {
   ViewStyle,
 } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -69,11 +71,13 @@ export function FadeSlideIn({
   children,
   delay = 0,
   offsetY = 14,
+  ready = true,
   style,
 }: {
   children: React.ReactNode;
   delay?: number;
   offsetY?: number;
+  ready?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const reduced = useReducedMotion();
@@ -84,14 +88,17 @@ export function FadeSlideIn({
       progress.value = 1;
       return;
     }
-    const timer = setTimeout(() => {
-      progress.value = withTiming(1, {
-        duration: 340,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
-      });
-    }, delay);
-    return () => clearTimeout(timer);
-  }, [delay, reduced, progress]);
+    if (!ready) {
+      cancelAnimation(progress);
+      progress.value = 0;
+      return;
+    }
+    progress.value = withDelay(delay, withTiming(1, {
+      duration: 340,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+    }));
+    return () => cancelAnimation(progress);
+  }, [delay, ready, reduced, progress]);
 
   const animStyle = useAnimatedStyle(() => ({
     opacity: progress.value,

@@ -11,7 +11,7 @@ import { useFonts } from 'expo-font';
 import { Stack, useRouter, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -42,12 +42,18 @@ function LaunchRoute() {
   useEffect(() => {
     if (!hydrated || splashVisible || notified.current) return;
     notified.current = true;
-    if (!pathname.startsWith('/admin')) showToast('Giao diện quản trị chỉ xem được trên máy tính');
+    if (pathname.startsWith('/admin')) return;
+    // Preserve the brief mobile-admin notice, but never cover the launch reveal.
+    // If the user navigates before it appears, don't follow them with a stale toast.
+    const timer = setTimeout(() => {
+      showToast('Giao diện quản trị chỉ xem được trên máy tính');
+    }, 900);
+    return () => clearTimeout(timer);
   }, [hydrated, splashVisible, showToast, pathname]);
   return null;
 }
 
-function AppShell() {
+function AppShell({ nativeReady }: { nativeReady: boolean }) {
   return (
     <>
       <StatusBar style="dark" />
@@ -60,7 +66,11 @@ function AppShell() {
       >
         <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
-        <Stack.Screen name="auth" options={{ animation: 'fade' }} />
+        <Stack.Screen name="auth" options={({ route }) => ({
+          // The onboarding fluid already owns the whole transition. Skip the
+          // concurrent stack fade only for that arrival, not direct login routes.
+          animation: (route.params as { fluid?: string } | undefined)?.fluid === '1' ? 'none' : 'fade',
+        })} />
         {/* QR owns its ticket entrance. Avoid animating the entire route at the same time. */}
         <Stack.Screen name="qr-pass" options={{ animation: 'none', contentStyle: { backgroundColor: colors.deepEarthDarker } }} />
         <Stack.Screen name="renewal" options={{ contentStyle: { backgroundColor: colors.deepEarth } }} />
@@ -73,7 +83,7 @@ function AppShell() {
       <AskRippleOverlay />
       <FluidRevealOverlay />
       <SedimentRevealOverlay />
-      <AppSplashOverlay />
+      <AppSplashOverlay nativeReady={nativeReady} />
       <ToastBanner />
     </>
   );
@@ -94,21 +104,37 @@ export default function RootLayout() {
     PhuSaSymbolsFilled: require('../assets/fonts/phusa-symbols-filled.ttf'),
   });
 
+  const [nativeReady, setNativeReady] = useState(false);
+  const hideStarted = useRef(false);
+  const mounted = useRef(true);
   useEffect(() => {
-    if (fontsLoaded || fontError) {
-      SplashScreen.hideAsync().catch(() => {});
-    }
-  }, [fontsLoaded, fontError]);
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const handoffNativeSplash = useCallback(() => {
+    if (hideStarted.current) return;
+    hideStarted.current = true;
+    // The JS brand layer is already laid out before hiding the OS splash.
+    // Starting its clock afterward avoids a cropped or skipped first beat.
+    SplashScreen.hideAsync().catch(() => {}).finally(() => {
+      if (mounted.current) setNativeReady(true);
+    });
+  }, []);
+  useEffect(() => {
+    if (!fontsLoaded && !fontError) return;
+    const fallback = setTimeout(handoffNativeSplash, 1200);
+    return () => clearTimeout(fallback);
+  }, [fontsLoaded, fontError, handoffNativeSplash]);
 
   if (!fontsLoaded && !fontError) {
     return null;
   }
 
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <GestureHandlerRootView onLayout={handoffNativeSplash} style={styles.root}>
       <SafeAreaProvider>
         <AppStateProvider>
-          <AppShell />
+          <AppShell nativeReady={nativeReady} />
         </AppStateProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
