@@ -271,52 +271,11 @@
 .ob-assistant .assistant-dot, .assistant-portrait .assistant-dot, .auth-companion .assistant-dot, .fluid-dot .assistant-dot {
   filter: drop-shadow(0 8px 7px #93461a27);
 }
-.auth-companion {
-  position: absolute;
-  pointer-events: none;
-  width: min(40%, 21dvh, 175px);
-  left: 50%;
-  top: max(40%, 225px);
-  transform: translate(-50%, -50%);
-  z-index: 1;
-}
 .screen-viewport[inert] .auth-companion .assistant-dot { visibility: hidden; }
-.auth-companion::after {
-  content: '';
-  position: absolute;
-  inset: 105% 12% -16%;
-  background: radial-gradient(ellipse,#8938054a,transparent 70%);
-}
-.assistant-hub {
-  background: radial-gradient(ellipse 95% 280px at 50% 18%,#f9d8b8,transparent 84%),#f8f5ef;
-}
-.assistant-portrait {
-  width: clamp(122px, 22dvh, 190px);
-  aspect-ratio: 1;
-  position: relative;
-}
-.assistant-portrait .assistant-dot { position: absolute; width: 80%; inset: 8% 10% auto; }
-.assistant-portrait .ob-glint { left: 2%; top: 22%; }
-.assistant-portrait .ob-glint.small { left: 88%; top: 68%; }
-.assistant-portrait .copper { right: 0; top: 32%; }
-.assistant-portrait .sage { left: 6%; top: 78%; }
-.assistant-hub #assistant-form { box-shadow: 0 6px 20px -8px #54220433; background-color: #fffcf7; }
-.assistant-hub .app-scroll-area { scroll-padding-bottom: 124px; }
-.assistant-composer { background: linear-gradient(transparent, #f8f5ef 16px); }
-.assistant-hub button.qa-chip {
-  min-height: 42px;
-  transition-property: transform;
-  background: #f8f5ef;
-}
-.assistant-hub .qa-chip[aria-pressed="true"] {
-  background: #35251d;
-  color: #fffbf4;
-  border-color: transparent;
-}
-.assistant-hub #qa-user-msg { background: #f4dfca; border-color: #92501b17; }
-@media (max-height: 520px), (min-width: 768px) and (max-height: 600px) {
-  .auth-companion { display: none; }
-}
+[data-play] { touch-action: manipulation; }
+[data-reaction="0"] .dot-eyes, [data-reaction="2"] .dot-eyes { animation: none; transform: scaleY(.14); }
+[data-reaction="2"] .dot-smile { fill: #7f301e; }
+.dot-spark { position:absolute; top:30%; pointer-events:none; font:700 23px/1 sans-serif; color:#d65a24; }
 @media (prefers-reduced-motion: no-preference) {
   .assistant-dot .dot-eyes { animation: dot-blink 5.3s ease-in-out infinite; }
   .assistant-portrait .assistant-dot, .screen-viewport:not([inert]) .auth-companion .assistant-dot {

@@ -52,7 +52,7 @@ const slides = [
   {
     title: 'Chọn giờ tập<br>cùng <em>trợ lý</em>',
     description: 'Hỏi nhanh giờ ít người, hạn thẻ và gợi ý buổi tập hôm nay.',
-    art: `<div class="ob-assistant">${assistantDot('intro')}</div>`,
+    art: `<button type="button" data-play class="ob-assistant" aria-label="Chơi cùng trợ lý">${assistantDot('intro')}</button>`,
   },
 ];
 
@@ -65,7 +65,7 @@ export const onboarding = `
     <main id="ob-stage" aria-live="polite">
       ${slides.map(({ title, description, art }, index) => `
         <article class="ob-slide" data-ob-index="${index}" ${index ? 'hidden' : ''}>
-          <div class="ob-hero" aria-hidden="true">
+          <div class="ob-hero" aria-hidden="${index !== 2}">
             <div class="ob-orbit"></div>
             <div class="ob-float">${art}</div>
             <i class="ob-grain copper"></i><i class="ob-grain sage"></i><i class="ob-grain sand"></i>

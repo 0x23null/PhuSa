@@ -1,4 +1,4 @@
-import { assistantDot } from './screens/assistantDot.js';
+import { assistantDot, makeCompanionPlayful } from './screens/assistantDot.js';
 import { prepareFluidReveal } from './animations/fluidReveal.js';
 import './index.css';
 import { brand } from './brand/index.js';
@@ -12,11 +12,11 @@ import {
   updateAtlasNav,
   bindAtlasMascot,
   playAskRipple,
+  prepareWorkoutMotion,
   bindActiveWorkoutDropdown,
   bindGsapSheets,
   bindQrTicketAnimation,
   bindOnboardingMotion,
-  bindAuthWaveMotion,
   bindPaywallMotion,
   morphDeviceFrame,
 } from './animations/transitions.js';
@@ -591,25 +591,9 @@ function buildAppShell() {
   const pillBtn = document.getElementById('global-workout-pill-btn');
   if (pillWrap && pillBtn) {
     pillBtn.addEventListener('click', () => {
-      stopWorkoutPillTimer();
-      gsap.killTweensOf(pillWrap);
-      const goExpand = () => {
-        pillWrap.hidden = true;
-        gsap.set(pillWrap, { clearProps: 'transform,opacity' });
-        navigate('active-workout', '', { navType: 'expand-workout' });
-      };
-      if (motionMql.matches) {
-        goExpand();
-      } else {
-        gsap.to(pillWrap, {
-          y: -14,
-          scale: 1.02,
-          opacity: 0,
-          duration: 0.16,
-          ease: 'power2.in',
-          onComplete: goExpand,
-        });
-      }
+      navigate('active-workout', '', {
+        navType: 'fluid', reveal: prepareWorkoutMotion(viewport, true),
+      });
     });
   }
 
@@ -769,13 +753,17 @@ function wireScreenPolishHooks(screen, viewport) {
   const navWrap = document.getElementById('persistent-bottom-nav');
   const pillWrap = document.getElementById('global-workout-pill');
 
-  if (screen.mount) screen.mount(viewport);
+  if (screen.mount) {
+    const cleanup = screen.mount(viewport, { navigate, search: currentSearch, member: activeMember });
+    if (cleanup) activeCleanups.push(cleanup);
+  }
 
   // While a workout is minimized, ensure "Bắt đầu" links resume cleanly instead of resetting with ?fresh=1
   if (minimizedWorkout && (screen.id === 'home-d5' || screen.id === 'workout-tab')) {
     const startBtn = viewport.querySelector('#d5-start-btn, #wt-start-btn');
     if (startBtn) {
       startBtn.setAttribute('href', '../active-workout/ActiveWorkout.html');
+      startBtn.firstElementChild.textContent = 'Tiếp tục';
     }
   }
 
@@ -794,28 +782,9 @@ function wireScreenPolishHooks(screen, viewport) {
     activeCleanups.push(dispose);
   }
 
-  if (screen.id === 'assistant-hub') {
-    const thread = viewport.querySelector('#assistant-thread');
-    const dot = viewport.querySelector('.assistant-dot');
-    thread.addEventListener('phusa:answer', () => {
-      if (!motionMql.matches) {
-        dot.getAnimations().filter(a => a.id === 'nod').forEach(a => a.cancel());
-        dot.animate([
-          { transform: 'none' }, { transform: 'translateY(4px) rotate(6deg) scale(.96)' },
-          { transform: 'translateY(-5px) rotate(-5deg)' }, { transform: 'none' },
-        ], { id: 'nod', duration: 520, easing: 'ease-in-out' });
-        thread.animate([{ opacity: .35, translate: '0 7px' }, { opacity: 1, translate: '0 0' }],
-          { duration: 300, easing: 'ease-out' });
-      }
-      thread.scrollIntoView({ block: 'nearest', behavior: motionMql.matches ? 'instant' : 'smooth' });
-    });
-  }
-
-  // Auth Choice: low sediment wave rises softly when login form sheet opens
-  if (screen.id === 'auth') {
-    const dispose = bindAuthWaveMotion(viewport);
-    activeCleanups.push(dispose);
-  }
+  viewport.querySelectorAll('[data-play]').forEach(button => {
+    activeCleanups.push(makeCompanionPlayful(button));
+  });
 
   // Deep Earth paywalls: sediment line draw-on, benefit slide crossfade, plan spring & checkmark stroke
   if (screen.id === 'renewal' || screen.id === 'pt-packages') {
@@ -836,14 +805,9 @@ function wireScreenPolishHooks(screen, viewport) {
           break;
         }
       }
-      navigate(dest, '', { pushHistory: false, navType: 'back' });
-      if (pillWrap && !pillWrap.hidden && !motionMql.matches) {
-        gsap.fromTo(
-          pillWrap,
-          { y: 18, scale: 0.96, opacity: 0 },
-          { y: 0, scale: 1, opacity: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' }
-        );
-      }
+      navigate(dest, '', {
+        pushHistory: false, navType: 'fluid', reveal: prepareWorkoutMotion(viewport, false),
+      });
     });
     activeCleanups.push(dispose);
 
@@ -927,32 +891,6 @@ function wireScreenPolishHooks(screen, viewport) {
       obs.observe(trendBars, { childList: true });
       activeCleanups.push(() => obs.disconnect());
     }
-  }
-
-  // PT Booking: keep trailing chevron/expand_more synced and smoothly lift slot panel on trainer switch
-  if (screen.id === 'pt-booking') {
-    const ptCards = [...viewport.querySelectorAll('.pt-card')];
-    const slotPanel = viewport.querySelector('section[aria-label="Chọn khung giờ PT"]');
-    ptCards.forEach((card) => {
-      card.addEventListener('click', () => {
-        ptCards.forEach((c) => {
-          const on = c === card;
-          const icon = c.querySelector('.material-symbols-outlined');
-          if (icon) {
-            icon.textContent = on ? 'expand_more' : 'chevron_right';
-            icon.classList.toggle('text-light-primary', on);
-            icon.classList.toggle('text-light-on-surface-muted', !on);
-          }
-        });
-        if (slotPanel && !motionMql.matches) {
-          gsap.fromTo(
-            slotPanel,
-            { opacity: 0.65, y: 6 },
-            { opacity: 1, y: 0, duration: 0.24, ease: 'power3.out', clearProps: 'transform,opacity' }
-          );
-        }
-      });
-    });
   }
 
   // Upgrade ALL bottom sheets across all screens to GSAP fade + slide and bottom-nav / pill coordination

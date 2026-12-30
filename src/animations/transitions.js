@@ -57,12 +57,11 @@ export function animateScreenEnter(container, { isAdmin, navType, direction, isF
   const root = container.querySelector('.app-shell') || container.firstElementChild;
   if (!root) return;
   const tab = navType === 'tab';
-  const expand = navType === 'expand-workout';
   const x = isAdmin || isFirstLoad ? 0 : tab ? direction * 25 : navType === 'back' ? -20 : 0;
-  const y = x ? 0 : expand ? 48 : 13;
+  const y = x ? 0 : 13;
   const easing = 'cubic-bezier(.2,.8,.2,1)';
   root.animate([
-    { opacity: .45, transform: `translate(${x}px, ${y}px) scale(${expand ? .96 : 1})` },
+    { opacity: .45, transform: `translate(${x}px, ${y}px)` },
     { opacity: 1, transform: 'none' },
   ], { duration: tab ? 285 : 345, easing });
 
@@ -72,7 +71,7 @@ export function animateScreenEnter(container, { isAdmin, navType, direction, isF
         duration: 380, delay: Math.min(index * 30, 150), easing, fill: 'backwards',
       });
     });
-  } else if (!tab && !expand) {
+  } else if (!tab) {
     const cards = root.querySelectorAll('main > section, main > div > section, [data-gsap-card]');
     [...cards].slice(0, 4).forEach((card, i) => {
       card.animate([{ opacity: .55, translate: '0 12px' }, { opacity: 1, translate: '0 0' }],
@@ -237,99 +236,77 @@ export function playAskRipple(deviceScreen, originBtn, onMidpoint) {
   tl.to(overlay, { opacity: 0, duration: 0.22, ease: 'power2.out' }, 0.3);
 }
 
-/**
- * Dedicated 60fps GSAP timeline for Active Workout minimize/expand & rest banner.
- * Minimizing smoothly slides #active-surface down and hands off to the persistent
- * floating mini-workout pill over the live app (no blank dock screen).
- * Returns a cleanup function.
- */
+// Capture the outgoing screen before the route changes. The live pill can sit
+// above either navigation style, the chat composer, or the bottom safe area.
+export function prepareWorkoutMotion(viewport, expanding) {
+  if (isReducedMotion()) return;
+  const pill = document.getElementById('global-workout-pill');
+  const nav = document.getElementById('persistent-bottom-nav');
+  const old = viewport.querySelector('.app-shell');
+  if (!old || !pill) return;
+  const scrollers = [...old.querySelectorAll('.app-main, .app-scroll-area')]
+    .map(el => [el, el.scrollTop]);
+  const copies = expanding ? [pill, nav].filter(el => el && !el.hidden).map(el => el.cloneNode(true)) : [];
+  const origin = expanding && pill.getBoundingClientRect();
+
+  return signal => {
+    const bounds = viewport.getBoundingClientRect();
+    const rect = origin || pill.getBoundingClientRect();
+    if (!rect.height) return;
+    const layer = document.createElement('div');
+    layer.className = 'screen-viewport workout-transition';
+    layer.style.cssText = 'position:absolute;inset:0;z-index:40';
+    layer.inert = true;
+    layer.append(old, ...copies);
+    layer.querySelectorAll('[id]:not(svg *)').forEach(el => el.removeAttribute('id'));
+    viewport.after(layer);
+    for (const [el, top] of scrollers) el.scrollTop = top;
+
+    const surface = expanding ? viewport : layer;
+    const behind = expanding ? layer : viewport;
+    const content = surface.firstElementChild;
+    const edges = [rect.top - bounds.top, bounds.right - rect.right, bounds.bottom - rect.bottom, rect.left - bounds.left];
+    const compact = 'inset(' + edges.map(n => n + 'px').join(' ') + ' round ' + rect.height / 2 + 'px)';
+    const full = 'inset(0px 0px 0px 0px round 0px)';
+    const timeline = gsap.timeline({ onComplete: dispose });
+    function dispose() {
+      signal.removeEventListener('abort', dispose);
+      timeline.revert();
+      layer.remove();
+    }
+    signal.addEventListener('abort', dispose, { once:true });
+    timeline.set(surface, { zIndex:41, backgroundColor:'#35251d' });
+    // A rounded aperture and a small shift of the contents avoid stretching text.
+    timeline.fromTo(surface, { clipPath:expanding ? compact : full }, {
+      clipPath:expanding ? full : compact, duration:.52, ease:'power2.inOut',
+    }, 0);
+    timeline.fromTo(content, { yPercent:expanding ? 12 : 0, opacity:expanding ? 0 : 1 }, {
+      yPercent:expanding ? 0 : 12, opacity:expanding ? 1 : 0, duration:.35,
+      ease:expanding ? 'power2.out' : 'power2.in',
+    }, expanding ? .16 : 0);
+    timeline.fromTo(behind.firstElementChild, { scale:expanding ? 1 : .96 }, {
+      scale:expanding ? .96 : 1, duration:.52, ease:'power2.inOut',
+    }, 0);
+    timeline.fromTo(surface, { opacity:expanding ? 0 : 1 }, {
+      opacity:expanding ? 1 : 0, duration:.12, ease:'sine.inOut',
+    }, expanding ? 0 : .39);
+  };
+}
+
 export function bindActiveWorkoutDropdown(viewport, onMinimize) {
-  const activeSurface = viewport.querySelector('#active-surface');
-  const oldMinBtn = viewport.querySelector('#minimize-btn');
+  const minBtn = viewport.querySelector('#minimize-btn');
   const restBanner = viewport.querySelector('#rest-banner');
-
   const cleanups = [];
-
-  if (activeSurface && oldMinBtn) {
-    const minBtn = oldMinBtn.cloneNode(true);
-    oldMinBtn.replaceWith(minBtn);
-
-    gsap.set(activeSurface, { position: 'relative', zIndex: 35, transformOrigin: 'center bottom' });
-
-    let currentTl = null;
-
-    const killActive = () => {
-      if (currentTl) {
-        currentTl.kill();
-        currentTl = null;
-      }
-      gsap.killTweensOf(activeSurface);
-    };
-
-    const readLiveSnapshot = () => {
-      const title = (viewport.querySelector('#session-title')?.textContent || 'Ngực & tay sau').trim();
-      const exName = (viewport.querySelector('#cur-ex-name')?.textContent || '').trim();
-      const exProg = (viewport.querySelector('#ex-progress-label')?.textContent || 'Bài 1 / 6')
-        .trim()
-        .replace(/\s*\/\s*/g, '/');
-      const timerTxt = (viewport.querySelector('#elapsed-timer')?.textContent || '00:00').trim();
-      const parts = timerTxt.split(':').map((n) => parseInt(n, 10));
-      const elapsedSec =
-        parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])
-          ? parts[0] * 60 + parts[1]
-          : 0;
-
-      // Sync exact elapsedSec into localStorage so resuming picks up live time seamlessly
-      try {
-        const existing = JSON.parse(localStorage.getItem('phusa_demo_active_session') || 'null') || {};
-        localStorage.setItem(
-          'phusa_demo_active_session',
-          JSON.stringify({
-            ...existing,
-            title,
-            elapsedSec,
-            startedAt: existing.startedAt || Date.now(),
-          })
-        );
-      } catch {
-        // ignore storage errors
-      }
-
-      return {
-        title,
-        sub: exName ? `${exName} · ${exProg}` : exProg,
-        elapsedSec,
-      };
-    };
-
-    minBtn.addEventListener('click', () => {
-      killActive();
-      const snapshot = readLiveSnapshot();
-
-      if (isReducedMotion() || typeof onMinimize !== 'function') {
-        if (typeof onMinimize === 'function') onMinimize(snapshot);
-        return;
-      }
-
-      currentTl = gsap.timeline({
-        onComplete: () => {
-          currentTl = null;
-          onMinimize(snapshot);
-        },
-      });
-
-      currentTl.to(activeSurface, {
-        y: 64,
-        scale: 0.93,
-        opacity: 0,
-        transformOrigin: 'center bottom',
-        duration: 0.28,
-        ease: 'power3.inOut',
-      });
+  const read = id => viewport.querySelector(id).textContent.trim();
+  minBtn.addEventListener('click', () => {
+    const [minutes, seconds] = read('#elapsed-timer').split(':').map(Number);
+    const progress = read('#ex-progress-label').replace(/\s*\/\s*/g, '/');
+    onMinimize({
+      title: read('#session-title'),
+      sub: [read('#cur-ex-name'), progress].filter(Boolean).join(' · '),
+      elapsedSec: minutes * 60 + seconds,
     });
-
-    cleanups.push(killActive);
-  }
+  });
 
   // Smoothly animate rest countdown banner when shown after completing a set
   if (restBanner) {
@@ -678,7 +655,8 @@ export function bindOnboardingMotion(viewport, onFinish) {
   stage.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId, slide: slides[current], offset: 0 };
-    stage.setPointerCapture(e.pointerId);
+    // Capture on the mascot itself so tapping it still delivers its click.
+    (e.target.closest('[data-play]') || stage).setPointerCapture(e.pointerId);
   }, { signal });
   stage.addEventListener('pointermove', e => {
     if (drag?.id !== e.pointerId || isReducedMotion()) return;
@@ -716,39 +694,6 @@ export function bindOnboardingMotion(viewport, onFinish) {
     cancelAnimationFrame(frame);
     abort.abort();
     stop();
-  };
-}
-
-/**
- * Raises the low sediment wave band slightly when the Auth login form sheet opens,
- * tying loading, auth choice, form sheet, and Home into one continuous surface.
- */
-export function bindAuthWaveMotion(viewport) {
-  const wave = viewport.querySelector('#auth-sediment-wave');
-  const sheet = viewport.querySelector('#login-sheet');
-  if (!wave || !sheet) return () => {};
-
-  const syncWave = () => {
-    const open = !sheet.hidden;
-    gsap.killTweensOf(wave);
-    if (isReducedMotion()) {
-      gsap.set(wave, { y: open ? -16 : 0 });
-      return;
-    }
-    gsap.to(wave, {
-      y: open ? -18 : 0,
-      duration: open ? 0.34 : 0.28,
-      ease: open ? 'power3.out' : 'power2.out',
-    });
-  };
-
-  const obs = new MutationObserver(syncWave);
-  obs.observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
-  syncWave();
-
-  return () => {
-    obs.disconnect();
-    gsap.killTweensOf(wave);
   };
 }
 

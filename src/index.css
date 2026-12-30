@@ -389,10 +389,6 @@ body {
   padding-top: 34px;
 }
 
-.device-frame:not(.is-admin) .screen-viewport #minimized-dock {
-  padding-top: 52px;
-}
-
 /* Extra bottom clearance when persistent mini-workout pill is stacked above nav */
 .device-screen.has-minimized-workout .screen-viewport .app-main {
   padding-bottom: 190px !important;
@@ -1123,7 +1119,6 @@ body {
     line-height: 1.4;
     pointer-events: none;
   }
-  .device-screen:has(.auth-companion) #admin-notice { top: max(168px, 20dvh); }
   #admin-notice [role="status"], #mobile-admin-gate h2 { text-wrap: balance; }
   #admin-notice > .material-symbols-outlined { font-size: 21px; color: #ffc18e; }
   #admin-notice button {
@@ -1186,31 +1181,6 @@ body {
   width: 100%;
   bottom: calc(100% - 1px);
   height: 16%;
-}
-
-.auth-sediment-wave {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 196px;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.auth-error-box {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #F3E7DD;
-  border: 1px solid #986446;
-  color: #35251D;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
 }
 
 @keyframes phusaSpin {

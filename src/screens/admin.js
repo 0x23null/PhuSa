@@ -1,3 +1,4 @@
+import { reception, mountReception } from './reception.js';
 import { schedule, mountSchedule } from './adminSchedule.js';
 import { brand } from '../brand/index.js';
 
@@ -39,7 +40,7 @@ export const screens = {
       </div>
 
       <div class="pt-6 border-t border-light-surface-soil flex flex-col gap-1 text-xs text-soft-sand/80">
-        <span class="font-semibold text-light-on-surface-dark">Cơ sở Thảo Điền</span>
+        <span class="font-semibold text-light-on-surface-dark">Phù Sa Riverside</span>
         <span class="tabular-nums">05:30 – 22:00</span>
         <span>Ca chiều</span>
       </div>
@@ -78,8 +79,8 @@ export const screens = {
           <!-- Top-left floating pill -->
           <div class="absolute top-4 left-4">
             <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface-dark/90 text-light-on-surface-dark text-xs font-semibold">
-              <img src="./images/member_avatar_hai.webp" alt="Cơ sở Thảo Điền" class="w-5 h-5 rounded-full object-cover">
-              <span>Cơ sở Thảo Điền</span>
+              <img src="./images/member_avatar_hai.webp" alt="Phù Sa Riverside" class="w-5 h-5 rounded-full object-cover">
+              <span>Phù Sa Riverside</span>
             </span>
           </div>
 
@@ -312,7 +313,7 @@ export const screens = {
       </div>
 
       <div class="pt-6 border-t border-light-surface-soil flex flex-col gap-1 text-xs text-soft-sand/80">
-        <span class="font-semibold text-light-on-surface-dark">Cơ sở Thảo Điền</span>
+        <span class="font-semibold text-light-on-surface-dark">Phù Sa Riverside</span>
         <span class="tabular-nums">05:30 – 22:00</span>
         <span>Ca chiều</span>
       </div>
@@ -403,7 +404,7 @@ export const screens = {
       </div>
 
       <div class="pt-6 border-t border-light-surface-soil flex flex-col gap-1 text-xs text-soft-sand/80">
-        <span class="font-semibold text-light-on-surface-dark">Cơ sở Thảo Điền</span>
+        <span class="font-semibold text-light-on-surface-dark">Phù Sa Riverside</span>
         <span class="tabular-nums">05:30 – 22:00</span>
         <span>Ca chiều</span>
       </div>
@@ -581,7 +582,7 @@ export const screens = {
       </div>
 
       <div class="pt-6 border-t border-light-surface-soil flex flex-col gap-1 text-xs text-soft-sand/80">
-        <span class="font-semibold text-light-on-surface-dark">Cơ sở Thảo Điền</span>
+        <span class="font-semibold text-light-on-surface-dark">Phù Sa Riverside</span>
         <span class="tabular-nums">05:30 – 22:00</span>
         <span>Ca chiều</span>
       </div>
@@ -593,103 +594,7 @@ export const screens = {
   },
   "admin-qr-scanner": {
     ...{"id":"admin-qr-scanner","dir":"admin-qr-scanner","file":"AdminQRScanner.html","label":"Lễ tân quét QR","group":"Quản trị (Web)","mode":"admin","hasNav":false,"url":"admin.phusa.vn/quet-qr"},
-    html: `<div class="min-h-full flex flex-col bg-light-surface">
-
-    <!-- Tablet / Kiosk Top Header -->
-    <header class="px-8 py-5 border-b border-light-outline flex items-center justify-between gap-4 bg-light-surface">
-      <div class="flex items-center gap-4">
-        <a href="../admin-dashboard/AdminDashboard.html" class="min-h-10 px-4 rounded-full border border-light-outline bg-light-surface text-sm font-semibold text-light-on-surface hover:bg-light-surface-container/40 inline-flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
-          <span>Tổng quan</span>
-        </a>
-        <div class="flex items-baseline gap-2.5">
-          ${brand}
-          <span class="text-sm font-medium text-light-on-surface-muted">Lễ tân quét QR · Cơ sở Thảo Điền</span>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-4 text-sm tabular-nums">
-        <span class="text-light-on-surface-muted">Lượt vào hôm nay <strong class="text-light-on-surface">142</strong></span>
-        <span class="px-3 py-1 rounded-full bg-sage-green/25 text-dark-olive text-xs font-semibold">Máy quét sẵn sàng</span>
-      </div>
-    </header>
-
-    <!-- Tablet 2-Column Scanner Workspace -->
-    <main class="flex-1 px-8 py-8 flex items-center justify-center">
-      <div class="w-full max-w-6xl grid grid-cols-12 gap-8 items-stretch">
-
-        <!-- Left: Large QR Scan Area -->
-        <section class="col-span-6 rounded-2xl bg-light-surface-dark text-light-on-surface-dark p-8 flex flex-col justify-between gap-6">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-semibold text-natural-clay">Quét mã thành viên</span>
-            <span class="text-xs text-soft-sand tabular-nums">Camera trước · Tự động nhận diện</span>
-          </div>
-
-          <!-- Scan Viewfinder -->
-          <div class="flex-1 min-h-72 rounded-xl bg-light-surface-soil/60 border border-natural-clay/35 flex flex-col items-center justify-center gap-4 p-6 relative">
-            <div class="w-52 h-52 rounded-xl bg-light-surface p-4 flex items-center justify-center relative">
-              <svg viewBox="0 0 140 140" class="w-40 h-40 text-charcoal" fill="currentColor" aria-label="Mã QR thành viên đang quét">
-                <path d="M10 10h34v34H10V10zm6 6v22h22V16H16zm6 6h10v10H22V22z"></path>
-                <path d="M96 10h34v34H96V10zm6 6v22h22V16h-22zm6 6h10v10h-10V22z"></path>
-                <path d="M10 96h34v34H10V96zm6 6v22h22v-22H16zm6 6h10v10H22v-10z"></path>
-                <rect x="52" y="14" width="8" height="8"></rect><rect x="68" y="14" width="12" height="8"></rect>
-                <rect x="56" y="28" width="16" height="8"></rect><rect x="80" y="28" width="8" height="8"></rect>
-                <rect x="14" y="54" width="12" height="8"></rect><rect x="34" y="54" width="16" height="8"></rect><rect x="60" y="54" width="8" height="8"></rect><rect x="76" y="54" width="16" height="8"></rect><rect x="104" y="54" width="12" height="8"></rect>
-                <rect x="20" y="72" width="16" height="8"></rect><rect x="46" y="72" width="12" height="8"></rect><rect x="70" y="72" width="16" height="8"></rect><rect x="96" y="72" width="12" height="8"></rect><rect x="116" y="72" width="12" height="8"></rect>
-                <rect x="54" y="96" width="12" height="8"></rect><rect x="74" y="96" width="12" height="8"></rect><rect x="98" y="96" width="16" height="8"></rect>
-                <rect x="54" y="114" width="16" height="8"></rect><rect x="82" y="114" width="8" height="12"></rect><rect x="102" y="114" width="16" height="8"></rect>
-              </svg>
-            </div>
-            <span class="text-sm text-soft-sand text-center">Đặt mã QR vào giữa khung</span>
-          </div>
-
-          <!-- Quick State Switcher for Reception Demo -->
-          <div class="flex flex-col gap-2">
-            <span class="text-xs font-medium text-soft-sand/80">Mô phỏng</span>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-scan="allowed" class="scan-demo-btn min-h-11 px-3 rounded-lg bg-light-surface text-light-surface-dark text-xs font-semibold">Được vào (Hải)</button>
-              <button type="button" data-scan="expired" class="scan-demo-btn min-h-11 px-3 rounded-lg bg-light-surface-soil text-soft-sand text-xs font-medium hover:bg-light-surface-soil/80">Hết hạn</button>
-              <button type="button" data-scan="frozen" class="scan-demo-btn min-h-11 px-3 rounded-lg bg-light-surface-soil text-soft-sand text-xs font-medium hover:bg-light-surface-soil/80">Đang bảo lưu</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- Right: Big Result State Panel -->
-        <section id="result-panel" class="col-span-6 rounded-2xl border-2 border-sage-green bg-light-surface p-8 flex flex-col justify-between gap-6">
-          <div class="flex flex-col gap-6">
-            <!-- Big Status Pill -->
-            <div id="result-banner" class="rounded-xl bg-sage-green/25 px-6 py-5 flex items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <span id="result-icon" class="material-symbols-outlined text-4xl text-dark-olive" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
-                <div class="flex flex-col">
-                  <span id="result-state-title" class="font-display text-3xl text-dark-olive">ĐƯỢC VÀO</span>
-                  <span id="result-state-sub" class="text-sm font-medium text-dark-olive">Thẻ hợp lệ · Đã ghi nhận check-in lúc 18:02</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Member Name & Plan in Large Type -->
-            <div class="flex flex-col gap-2 pt-2">
-              <span id="result-member-id" class="text-sm font-semibold text-light-on-surface-muted tabular-nums">ID: PS-2026-0842</span>
-              <h1 id="result-member-name" class="font-display text-5xl text-light-on-surface">Hải</h1>
-              <p id="result-plan" class="font-section text-2xl text-light-primary">Gói Premium · Còn 24 ngày</p>
-              <p id="result-expiry" class="text-base text-light-on-surface-muted tabular-nums">Hạn thẻ: 19/01/2027 · Tuần này: 3/5 buổi</p>
-            </div>
-          </div>
-
-          <div class="pt-6 border-t border-light-outline flex items-center justify-between gap-4">
-            <a href="../admin-member-detail/AdminMemberDetail.html" class="min-h-12 px-6 rounded-full border border-light-outline bg-light-surface text-sm font-semibold text-light-on-surface inline-flex items-center hover:bg-light-surface-container/40">
-              Xem hồ sơ hội viên
-            </a>
-            <button type="button" id="result-primary-btn" class="min-h-12 px-7 rounded-full bg-light-surface-dark text-light-on-surface-dark text-sm font-semibold hover:bg-light-surface-soil">
-              Xác nhận mở cổng
-            </button>
-          </div>
-        </section>
-
-      </div>
-    </main>
-  </div>`,
-    script: "const STATES = {\n      allowed: {\n        border: 'border-sage-green',\n        bannerBg: 'bg-sage-green/25',\n        icon: 'check_circle',\n        iconColor: 'text-dark-olive',\n        title: 'ĐƯỢC VÀO',\n        sub: 'Thẻ hợp lệ · Đã ghi nhận check-in lúc 18:02',\n        id: 'ID: PS-2026-0842',\n        name: 'Hải',\n        plan: 'Gói Premium · Còn 24 ngày',\n        planColor: 'text-light-primary',\n        expiry: 'Hạn thẻ: 19/01/2027 · Tuần này: 3/5 buổi',\n        cta: 'Xác nhận mở cổng',\n      },\n      expired: {\n        border: 'border-light-surface-dark',\n        bannerBg: 'bg-light-surface-dark',\n        icon: 'cancel',\n        iconColor: 'text-natural-clay',\n        title: 'HẾT HẠN',\n        sub: 'Thẻ đã quá hạn sử dụng · Cần gia hạn trước khi vào',\n        id: 'ID: PS-2026-0675',\n        name: 'Võ Minh Anh',\n        plan: 'Gói Tiêu chuẩn · Hết hạn',\n        planColor: 'text-rich-soil',\n        expiry: 'Đã hết hạn ngày 20/12/2026',\n        cta: 'Gia hạn tại quầy',\n      },\n      frozen: {\n        border: 'border-light-primary',\n        bannerBg: 'bg-light-surface-container',\n        icon: 'pause_circle',\n        iconColor: 'text-rich-soil',\n        title: 'ĐANG BẢO LƯU',\n        sub: 'Thẻ đang tạm ngưng theo yêu cầu hội viên',\n        id: 'ID: PS-2026-0308',\n        name: 'Phạm Quốc Bảo',\n        plan: 'Gói Premium · Đang bảo lưu',\n        planColor: 'text-rich-soil',\n        expiry: 'Bảo lưu đến 15/01/2027 · Còn 36 ngày',\n        cta: 'Mở lại thẻ ngay',\n      },\n    };\n\n    function applyState(key) {\n      const s = STATES[key];\n      const panel = document.getElementById('result-panel');\n      panel.className = `col-span-6 rounded-2xl border-2 ${s.border} bg-light-surface p-8 flex flex-col justify-between gap-6`;\n      const banner = document.getElementById('result-banner');\n      banner.className = `rounded-xl ${s.bannerBg} px-6 py-5 flex items-center justify-between gap-4`;\n      const icon = document.getElementById('result-icon');\n      icon.textContent = s.icon;\n      icon.className = `material-symbols-outlined text-4xl ${s.iconColor}`;\n      const title = document.getElementById('result-state-title');\n      title.textContent = s.title;\n      title.className = `font-display text-3xl ${key === 'expired' ? 'text-light-on-surface-dark' : s.iconColor}`;\n      const sub = document.getElementById('result-state-sub');\n      sub.textContent = s.sub;\n      sub.className = `text-sm font-medium ${key === 'expired' ? 'text-soft-sand' : s.iconColor}`;\n\n      document.getElementById('result-member-id').textContent = s.id;\n      document.getElementById('result-member-name').textContent = s.name;\n      const planEl = document.getElementById('result-plan');\n      planEl.textContent = s.plan;\n      planEl.className = `font-section text-2xl ${s.planColor}`;\n      document.getElementById('result-expiry').textContent = s.expiry;\n      document.getElementById('result-primary-btn').textContent = s.cta;\n    }\n\n    document.querySelectorAll('.scan-demo-btn').forEach(btn => {\n      btn.addEventListener('click', () => {\n        document.querySelectorAll('.scan-demo-btn').forEach(b => {\n          const on = b === btn;\n          b.className = on\n            ? 'scan-demo-btn min-h-11 px-3 rounded-lg bg-light-surface text-light-surface-dark text-xs font-semibold'\n            : 'scan-demo-btn min-h-11 px-3 rounded-lg bg-light-surface-soil text-soft-sand text-xs font-medium hover:bg-light-surface-soil/80';\n        });\n        applyState(btn.dataset.scan);\n      });\n    });"
-  }
+    html: reception,
+    mount: mountReception,
+  },
 };

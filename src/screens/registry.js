@@ -1,4 +1,4 @@
-import { assistantDot } from './assistantDot.js';
+import { auth, register, recovery, mountAccount } from './account.js';
 import { brand } from '../brand/index.js';
 import { onboarding } from './onboarding.js';
 
@@ -323,270 +323,18 @@ const initialScreens = {
   },
   "auth": {
     ...{"id":"auth","dir":"auth","file":"Auth.html","label":"Đăng nhập","group":"Xác thực","mode":"member","hasNav":false,"url":"phusa.vn/dang-nhap"},
-    html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative overflow-hidden">
-    <div class="auth-companion" aria-hidden="true">${assistantDot('auth')}</div>
-    <img src="./images/auth.webp" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none">
-
-    <!-- Top Brand Header -->
-    <header class="shrink-0 relative z-10 px-gutter-lg pt-gutter-lg pb-2 flex items-center justify-between gap-2">
-      ${brand}
-      <a href="../onboarding/Onboarding.html" class="min-h-[48px] px-3 -mr-2 rounded-full inline-flex items-center text-[13px] font-semibold text-rich-soil hover:bg-soft-sand/45">
-        Giới thiệu
-      </a>
-    </header>
-
-    <!-- Editorial Hero & Calm Strata Card -->
-    <main class="app-main relative z-10 px-gutter-lg pt-3 pb-4 flex flex-col justify-between gap-5">
-      <div class="flex flex-col gap-5">
-        <div class="flex flex-col gap-2">
-          <h1 class="font-display text-[30px] leading-[36px] tracking-[-0.025em] font-bold text-deep-earth text-balance">Chào mừng đến Phù Sa.</h1>
-        </div>
-
-      </div>
-
-      <!-- Auth Choice Controls -->
-      <div class="flex flex-col gap-2.5 pt-1 pb-2">
-        <!-- Side-by-side Pills: Đăng nhập / Đăng ký -->
-        <div class="grid grid-cols-2 gap-3">
-          <button type="button" id="open-login-sheet-btn" class="w-full min-h-[48px] rounded-full bg-deep-earth text-warm-ivory font-label text-[15px] font-semibold inline-flex items-center justify-center hover:bg-rich-soil">
-            Đăng nhập
-          </button>
-          <a href="../register/Register.html" class="w-full min-h-[48px] rounded-full border border-deep-earth/30 bg-light-surface text-deep-earth font-label text-[15px] font-semibold inline-flex items-center justify-center hover:bg-soft-sand/45">
-            Đăng ký
-          </a>
-        </div>
-
-        <!-- Full-width Quiet Buttons -->
-        <button type="button" id="google-auth-btn" class="w-full min-h-[48px] px-4 rounded-full border border-light-outline bg-light-surface text-deep-earth font-label text-[14px] font-semibold inline-flex items-center justify-center gap-2.5 hover:bg-soft-sand/45">
-          <span id="google-auth-icon" class="inline-flex items-center justify-center" aria-hidden="true">
-            <svg viewBox="0 0 18 18" class="w-[18px] h-[18px]">
-              <path fill="#35251D" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 01-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z"/>
-              <path fill="#986446" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.83.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.96v2.33A9 9 0 009 18z"/>
-              <path fill="#D49A73" d="M3.95 10.7A5.4 5.4 0 013.67 9c0-.59.1-1.17.28-1.7V4.97H.96A9 9 0 000 9c0 1.45.35 2.82.96 4.03l2.99-2.33z"/>
-              <path fill="#503626" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 00.96 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z"/>
-            </svg>
-          </span>
-          <span id="google-auth-label">Tiếp tục với Google</span>
-        </button>
-
-
-        <a href="../home-d5/HomeVariationD5.html" id="guest-entry-link" class="w-full min-h-[48px] rounded-full text-[13px] font-semibold text-rich-soil inline-flex items-center justify-center hover:underline">
-          Đăng nhập demo
-        </a>
-      </div>
-    </main>
-
-    <!-- Continuous Low Sediment Wave Band (rises softly when form sheet opens) -->
-    <svg id="auth-sediment-wave" class="auth-sediment-wave" viewBox="0 0 390 196" fill="none" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 72C94 42 192 100 288 68C334 52 366 60 390 54V196H0V72Z" fill="#E9D8C5" fill-opacity="0.72"/>
-      <path d="M0 104C108 78 212 128 312 96C346 86 372 90 390 88V196H0V104Z" fill="#D49A73" fill-opacity="0.34"/>
-    </svg>
-
-    <!-- Login Form Bottom Sheet -->
-    <div id="login-sheet" hidden class="sheet-scrim absolute inset-0 z-40 flex items-end justify-center bg-charcoal/45">
-      <div class="sheet-panel w-full max-w-md bg-light-surface rounded-t-[28px] p-gutter-xl pb-7 flex flex-col gap-4 shadow-xl">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="font-display text-[22px] font-bold text-deep-earth">Đăng nhập</h2>
-          <button type="button" id="close-login-sheet-btn" aria-label="Đóng" class="w-12 h-12 -mr-2 rounded-full hover:bg-soft-sand/50 flex items-center justify-center text-deep-earth">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
-          </button>
-        </div>
-
-        <button type="button" id="login-fill-demo" class="self-start min-h-[40px] px-3.5 rounded-full border border-light-outline bg-soft-sand/40 text-[12.5px] font-semibold text-deep-earth hover:bg-soft-sand/75">
-          Điền nhanh tài khoản mẫu
-        </button>
-
-        <form id="auth-form" novalidate class="flex flex-col gap-3.5">
-          <div class="flex flex-col gap-1.5">
-            <label for="auth-phone" class="text-[13px] font-semibold text-deep-earth">Số điện thoại</label>
-            <input id="auth-phone" type="tel" inputmode="numeric" placeholder="0908 123 412" class="w-full min-h-[48px] px-4 rounded-xl border border-light-outline bg-light-surface text-deep-earth text-[15px] tabular-nums focus:border-alluvial-brown focus:ring-0">
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <div class="flex items-center justify-between">
-              <label for="auth-password" class="text-[13px] font-semibold text-deep-earth">Mật khẩu</label>
-              <a href="../forgot-pin/ForgotPin.html" class="min-h-[44px] inline-flex items-center text-[13px] font-semibold text-deep-earth underline decoration-alluvial-brown underline-offset-2 hover:text-rich-soil">Quên mật khẩu?</a>
-            </div>
-            <div class="relative flex items-center">
-              <input id="auth-password" type="password" placeholder="Nhập mật khẩu" class="w-full min-h-[48px] pl-4 pr-12 rounded-xl border border-light-outline bg-light-surface text-deep-earth text-[15px] focus:border-alluvial-brown focus:ring-0">
-              <button type="button" id="auth-pw-toggle" aria-label="Hiện mật khẩu" class="absolute right-1 w-11 h-11 rounded-full inline-flex items-center justify-center text-rich-soil hover:bg-soft-sand/45">
-                <span id="auth-pw-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="auth-error" hidden role="alert" class="auth-error-box">
-            <span class="material-symbols-outlined text-[18px] text-alluvial-brown mt-0.5" aria-hidden="true">error_outline</span>
-            <span id="auth-error-text"></span>
-          </div>
-
-          <button id="auth-submit-btn" type="submit" class="w-full min-h-[48px] mt-1 rounded-full bg-deep-earth text-warm-ivory font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-rich-soil disabled:opacity-75">
-            <span id="auth-submit-spinner" hidden class="phusa-spinner" aria-hidden="true"></span>
-            <span id="auth-submit-label">Đăng nhập</span>
-          </button>
-        </form>
-      </div>
-    </div>
-
-  </div>`,
-    script: "const loginSheet = document.getElementById('login-sheet');\n    const phoneInput = document.getElementById('auth-phone');\n    const pwInput = document.getElementById('auth-password');\n    const errBox = document.getElementById('auth-error');\n    const errText = document.getElementById('auth-error-text');\n    const submitBtn = document.getElementById('auth-submit-btn');\n    const submitSpinner = document.getElementById('auth-submit-spinner');\n    const submitLabel = document.getElementById('auth-submit-label');\n\n    function showErr(msg) {\n      errText.textContent = msg;\n      errBox.hidden = false;\n    }\n    function clearErr() {\n      errBox.hidden = true;\n      errText.textContent = '';\n    }\n    function openLogin(focusPhone) {\n      clearErr();\n      loginSheet.hidden = false;\n      if (focusPhone) setTimeout(() => phoneInput.focus(), 180);\n    }\n\n    document.getElementById('open-login-sheet-btn').addEventListener('click', () => openLogin(false));\n    document.getElementById('close-login-sheet-btn').addEventListener('click', () => { loginSheet.hidden = true; });\n\n    document.getElementById('login-fill-demo').addEventListener('click', () => {\n      phoneInput.value = '0908123412';\n      pwInput.value = 'phusa2026';\n      clearErr();\n    });\n\n    document.getElementById('auth-pw-toggle').addEventListener('click', () => {\n      const showing = pwInput.type === 'text';\n      pwInput.type = showing ? 'password' : 'text';\n      document.getElementById('auth-pw-icon').textContent = showing ? 'visibility' : 'visibility_off';\n    });\n\n    document.getElementById('google-auth-btn').addEventListener('click', (e) => {\n      const btn = e.currentTarget;\n      const icon = document.getElementById('google-auth-icon');\n      const label = document.getElementById('google-auth-label');\n      btn.disabled = true;\n      icon.innerHTML = '<span class=\"phusa-spinner\" aria-hidden=\"true\"></span>';\n      label.textContent = 'Đang kết nối Google…';\n      setTimeout(() => {\n        try {\n          localStorage.setItem('phusa_demo_onboarded_v2', '1');\n          localStorage.setItem('phusa_demo_signed_in', '1');\n        } catch {}\n        window.location.href = '../home-d5/HomeVariationD5.html';\n      }, 550);\n    });\n\n    document.getElementById('guest-entry-link').addEventListener('click', () => {\n      try { localStorage.setItem('phusa_demo_onboarded_v2', '1'); } catch {}\n    });\n\n    document.getElementById('auth-form').addEventListener('submit', (e) => {\n      e.preventDefault();\n      clearErr();\n      const phone = phoneInput.value.replace(/\\s+/g, '');\n      const password = pwInput.value.trim();\n\n      if (!phone && !password) {\n        showErr('Vui lòng nhập số điện thoại và mật khẩu để tiếp tục.');\n        return;\n      }\n      if (!/^0\\d{8,10}$/.test(phone)) {\n        showErr('Số điện thoại cần bắt đầu bằng 0 và gồm 9–11 chữ số.');\n        return;\n      }\n      if (password.length < 6) {\n        showErr('Mật khẩu cần tối thiểu 6 ký tự.');\n        return;\n      }\n      if (password === '000000') {\n        showErr('Số điện thoại hoặc mật khẩu chưa đúng. Vui lòng thử lại.');\n        return;\n      }\n\n      submitBtn.disabled = true;\n      submitSpinner.hidden = false;\n      submitLabel.textContent = 'Đang đăng nhập…';\n      setTimeout(() => {\n        try {\n          localStorage.setItem('phusa_demo_onboarded_v2', '1');\n          localStorage.setItem('phusa_demo_signed_in', '1');\n        } catch {}\n        window.location.href = '../home-d5/HomeVariationD5.html';\n      }, 550);\n    });"
+    html: auth,
+    mount: mountAccount,
   },
   "register": {
     ...{"id":"register","dir":"register","file":"Register.html","label":"Đăng ký","group":"Xác thực","mode":"member","hasNav":false,"url":"phusa.vn/dang-ky"},
-    html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative overflow-hidden">
-
-    <header class="shrink-0 relative z-10 px-gutter-lg pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <a href="../auth/Auth.html" aria-label="Quay lại" class="inline-flex items-center justify-center w-12 h-12 rounded-full border border-light-outline bg-light-surface text-deep-earth hover:bg-soft-sand/45">
-        <span class="material-symbols-outlined text-d5-workout" aria-hidden="true">arrow_back</span>
-      </a>
-      <h1 class="font-section text-d5-section text-deep-earth">Đăng ký</h1>
-      <div class="w-12 h-12" aria-hidden="true"></div>
-    </header>
-
-    <main class="app-main relative z-10 px-gutter-lg pb-8 flex flex-col justify-between gap-gutter-lg">
-      <div class="flex flex-col gap-4">
-        <button type="button" id="reg-fill-demo" class="self-start min-h-[40px] px-1 text-[12.5px] font-semibold text-rich-soil underline decoration-alluvial-brown underline-offset-2">
-          Dùng thông tin mẫu
-        </button>
-
-        <form id="register-form" novalidate class="flex flex-col gap-3.5">
-          <div class="flex flex-col gap-1.5">
-            <label for="reg-phone" class="text-[13px] font-semibold text-deep-earth">Số điện thoại</label>
-            <input id="reg-phone" type="tel" inputmode="numeric" placeholder="0908 123 412" class="w-full min-h-[48px] px-4 rounded-xl border border-light-outline bg-light-surface text-deep-earth text-[15px] tabular-nums focus:border-alluvial-brown focus:ring-0">
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <label for="reg-name" class="text-[13px] font-semibold text-deep-earth">Họ và tên</label>
-            <input id="reg-name" type="text" placeholder="Nguyễn Minh Hải" class="w-full min-h-[48px] px-4 rounded-xl border border-light-outline bg-light-surface text-deep-earth text-[15px] focus:border-alluvial-brown focus:ring-0">
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <label for="reg-password" class="text-[13px] font-semibold text-deep-earth">Mật khẩu</label>
-            <input id="reg-password" type="password" placeholder="Tối thiểu 6 ký tự" class="w-full min-h-[48px] px-4 rounded-xl border border-light-outline bg-light-surface text-deep-earth text-[15px] focus:border-alluvial-brown focus:ring-0">
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <label for="reg-password-confirm" class="text-[13px] font-semibold text-deep-earth">Xác nhận mật khẩu</label>
-            <input id="reg-password-confirm" type="password" placeholder="Nhập lại mật khẩu" class="w-full min-h-[48px] px-4 rounded-xl border border-light-outline bg-light-surface text-deep-earth text-[15px] focus:border-alluvial-brown focus:ring-0">
-          </div>
-
-          <div id="reg-error" hidden role="alert" class="auth-error-box">
-            <span class="material-symbols-outlined text-[18px] text-alluvial-brown mt-0.5" aria-hidden="true">error_outline</span>
-            <span id="reg-error-text"></span>
-          </div>
-
-          <div id="reg-success" hidden role="status" class="flex items-center gap-2 p-3 rounded-xl bg-sage-green/25 border border-sage-green/60 text-deep-earth text-[13px] font-semibold">
-            <span class="material-symbols-outlined text-[18px] text-dark-olive" aria-hidden="true">check_circle</span>
-            <span>Đã tạo tài khoản thành công.</span>
-          </div>
-
-          <button id="reg-submit-btn" type="submit" class="w-full min-h-[48px] mt-1 rounded-full bg-deep-earth text-warm-ivory font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-rich-soil disabled:opacity-75">
-            <span id="reg-submit-spinner" hidden class="phusa-spinner" aria-hidden="true"></span>
-            <span id="reg-submit-label">Tạo tài khoản</span>
-          </button>
-          <a id="reg-continue-link" hidden href="../home-d5/HomeVariationD5.html" class="w-full min-h-[48px] rounded-full bg-deep-earth text-warm-ivory font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-rich-soil">
-            <span>Vào Trang chủ</span>
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
-          </a>
-        </form>
-        <div class="flex items-center gap-3" aria-hidden="true"><span class="h-px flex-1 bg-deep-earth/12"></span><span class="text-[12px] font-medium text-rich-soil">hoặc</span><span class="h-px flex-1 bg-deep-earth/12"></span></div>
-        <button type="button" id="reg-google-btn" class="w-full min-h-[48px] px-4 rounded-full border border-light-outline bg-light-surface text-deep-earth font-label text-[14px] font-semibold inline-flex items-center justify-center gap-2.5 hover:bg-soft-sand/45">
-          <svg viewBox="0 0 48 48" class="w-[20px] h-[20px]" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg><span id="reg-google-label">Tiếp tục với Google</span>
-        </button>
-      </div>
-
-      <div class="pt-4 border-t border-deep-earth/12 flex items-center justify-center gap-1.5 text-[14px]">
-        <span class="text-rich-soil">Đã có thẻ Phù Sa?</span>
-        <a href="../auth/Auth.html" class="min-h-[48px] px-1 inline-flex items-center font-semibold text-deep-earth underline decoration-alluvial-brown underline-offset-2">Đăng nhập</a>
-      </div>
-    </main>
-
-    <!-- Subtle Low Sediment Wave Band -->
-    <svg class="auth-sediment-wave" style="height: 112px; opacity: 0.72;" viewBox="0 0 390 112" fill="none" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 44C108 20 218 68 390 36V112H0V44Z" fill="#E9D8C5" fill-opacity="0.7"/>
-      <path d="M0 72C120 52 232 88 390 62V112H0V72Z" fill="#D49A73" fill-opacity="0.28"/>
-    </svg>
-
-  </div>`,
-    script: "    const errBox = document.getElementById('reg-error');\n    const errText = document.getElementById('reg-error-text');\n    const okBox = document.getElementById('reg-success');\n    const submitBtn = document.getElementById('reg-submit-btn');\n    const spinner = document.getElementById('reg-submit-spinner');\n    const label = document.getElementById('reg-submit-label');\n\n    document.getElementById('reg-fill-demo').addEventListener('click', () => {\n      document.getElementById('reg-phone').value = '0908123412';\n      document.getElementById('reg-name').value = 'Nguyễn Minh Hải';\n      document.getElementById('reg-password').value = 'phusa2026';\n      document.getElementById('reg-password-confirm').value = 'phusa2026';\n      errBox.hidden = true;\n    });\n\n    document.getElementById('reg-google-btn').addEventListener('click', function () { const b=this; b.disabled=true; document.getElementById('reg-google-label').textContent='Đang kết nối Google…'; setTimeout(() => { try { localStorage.setItem('phusa_demo_onboarded_v2', '1'); localStorage.setItem('phusa_demo_signed_in', '1'); } catch {} window.location.href = '../home-d5/HomeVariationD5.html'; }, 550); });\n\n    document.getElementById('register-form').addEventListener('submit', function (e) {\n      e.preventDefault();\n      const name = document.getElementById('reg-name').value.trim();\n      const phone = document.getElementById('reg-phone').value.replace(/\\s+/g, '');\n      const pw = document.getElementById('reg-password').value;\n      const pw2 = document.getElementById('reg-password-confirm').value;\n      errBox.hidden = true;\n      okBox.hidden = true;\n\n      if (!phone && !name && !pw) {\n        errText.textContent = 'Vui lòng nhập đầy đủ số điện thoại, họ tên và mật khẩu.';\n        errBox.hidden = false;\n        return;\n      }\n      if (!/^0\\d{8,10}$/.test(phone)) {\n        errText.textContent = 'Số điện thoại cần bắt đầu bằng 0 và gồm 9–11 chữ số.';\n        errBox.hidden = false;\n        return;\n      }\n      if (name.length < 2) {\n        errText.textContent = 'Vui lòng nhập họ và tên.';\n        errBox.hidden = false;\n        return;\n      }\n      if (pw.length < 6) {\n        errText.textContent = 'Mật khẩu cần tối thiểu 6 ký tự.';\n        errBox.hidden = false;\n        return;\n      }\n      if (pw !== pw2) {\n        errText.textContent = 'Mật khẩu xác nhận không khớp.';\n        errBox.hidden = false;\n        return;\n      }\n\n      submitBtn.disabled = true;\n      spinner.hidden = false;\n      label.textContent = 'Đang tạo tài khoản…';\n      setTimeout(() => {\n        try {\n          localStorage.setItem('phusa_demo_onboarded_v2', '1');\n          localStorage.setItem('phusa_demo_signed_in', '1');\n        } catch {}\n        okBox.hidden = false;\n        submitBtn.hidden = true;\n        document.getElementById('reg-continue-link').hidden = false;\n      }, 550);\n    });"
+    html: register,
+    mount: mountAccount,
   },
   "forgot-pin": {
     ...{"id":"forgot-pin","dir":"forgot-pin","file":"ForgotPin.html","label":"Quên mật khẩu","group":"Xác thực","mode":"member","hasNav":false,"url":"phusa.vn/quen-mat-khau"},
-    html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative overflow-hidden">
-
-    <header class="shrink-0 relative z-10 px-gutter-lg pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <a href="../auth/Auth.html" aria-label="Quay lại" class="inline-flex items-center justify-center w-12 h-12 rounded-full border border-light-outline bg-light-surface text-deep-earth hover:bg-soft-sand/45">
-        <span class="material-symbols-outlined text-d5-workout" aria-hidden="true">arrow_back</span>
-      </a>
-      <h1 class="font-section text-d5-section text-deep-earth">Đặt lại mật khẩu</h1>
-      <div class="w-12 h-12" aria-hidden="true"></div>
-    </header>
-
-    <main class="app-main relative z-10 px-gutter-lg pb-8 flex flex-col justify-between gap-gutter-lg">
-      <div class="flex flex-col gap-4">
-        <form id="forgot-password-form" novalidate class="flex flex-col gap-3.5">
-          <div class="flex flex-col gap-1.5">
-            <label for="fp-phone" class="text-[13px] font-semibold text-deep-earth">Số điện thoại đã đăng ký</label>
-            <div class="flex gap-2">
-              <input id="fp-phone" type="tel" inputmode="numeric" placeholder="0908 123 412" value="0908123412" class="flex-1 min-w-0 min-h-[48px] px-4 rounded-xl border border-light-outline bg-light-surface text-deep-earth text-[15px] tabular-nums focus:border-alluvial-brown focus:ring-0">
-              <button type="button" id="fp-send-otp" class="shrink-0 min-h-[48px] px-4 rounded-xl border border-deep-earth/25 bg-soft-sand/45 text-[13px] font-semibold text-deep-earth inline-flex items-center gap-1.5 hover:bg-soft-sand/80 disabled:opacity-65">
-                <span id="fp-otp-spinner" hidden class="phusa-spinner" aria-hidden="true"></span>
-                <span id="fp-send-label">Gửi OTP</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-1">
-              <label for="fp-otp" class="text-[13px] font-semibold text-deep-earth">Mã xác nhận (OTP)</label>
-              <span id="fp-otp-hint" class="text-[12px] font-medium text-rich-soil tabular-nums">6 chữ số · Mã thử: 482910</span>
-            </div>
-            <input id="fp-otp" type="text" inputmode="numeric" maxlength="6" placeholder="000000" class="w-full min-h-[48px] px-4 rounded-xl border border-light-outline bg-light-surface text-deep-earth text-[16px] tabular-nums tracking-[0.2em] focus:border-alluvial-brown focus:ring-0">
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <label for="fp-new-password" class="text-[13px] font-semibold text-deep-earth">Mật khẩu mới</label>
-            <input id="fp-new-password" type="password" placeholder="Tối thiểu 6 ký tự" class="w-full min-h-[48px] px-4 rounded-xl border border-light-outline bg-light-surface text-deep-earth text-[15px] focus:border-alluvial-brown focus:ring-0">
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <label for="fp-confirm-password" class="text-[13px] font-semibold text-deep-earth">Xác nhận mật khẩu mới</label>
-            <input id="fp-confirm-password" type="password" placeholder="Nhập lại mật khẩu mới" class="w-full min-h-[48px] px-4 rounded-xl border border-light-outline bg-light-surface text-deep-earth text-[15px] focus:border-alluvial-brown focus:ring-0">
-          </div>
-
-          <div id="fp-error" hidden role="alert" class="auth-error-box">
-            <span class="material-symbols-outlined text-[18px] text-alluvial-brown mt-0.5" aria-hidden="true">error_outline</span>
-            <span id="fp-error-text"></span>
-          </div>
-
-          <div id="fp-success" hidden role="status" class="flex items-center gap-2 p-3 rounded-xl bg-sage-green/25 border border-sage-green/60 text-deep-earth text-[13px] font-semibold">
-            <span class="material-symbols-outlined text-[18px] text-dark-olive" aria-hidden="true">check_circle</span>
-            <span>Đã cập nhật mật khẩu mới.</span>
-          </div>
-
-          <button id="fp-submit-btn" type="submit" class="w-full min-h-[48px] mt-1 rounded-full bg-deep-earth text-warm-ivory font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-rich-soil disabled:opacity-75">
-            <span id="fp-submit-spinner" hidden class="phusa-spinner" aria-hidden="true"></span>
-            <span id="fp-submit-label">Cập nhật mật khẩu</span>
-          </button>
-          <a id="fp-back-link" hidden href="../auth/Auth.html" class="w-full min-h-[48px] mt-1 rounded-full bg-deep-earth text-warm-ivory font-label text-[15px] font-semibold inline-flex items-center justify-center hover:bg-rich-soil">
-            Quay lại Đăng nhập
-          </a>
-        </form>
-      </div>
-
-      <p class="text-[13px] text-rich-soil text-center pt-2">
-        Cần hỗ trợ trực tiếp? Liên hệ quầy lễ tân Phù Sa.
-      </p>
-    </main>
-
-    <!-- Subtle Low Sediment Wave Band -->
-    <svg class="auth-sediment-wave" style="height: 112px; opacity: 0.72;" viewBox="0 0 390 112" fill="none" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 44C108 20 218 68 390 36V112H0V44Z" fill="#E9D8C5" fill-opacity="0.7"/>
-      <path d="M0 72C120 52 232 88 390 62V112H0V72Z" fill="#D49A73" fill-opacity="0.28"/>
-    </svg>
-
-  </div>`,
-    script: "const sendBtn = document.getElementById('fp-send-otp');\n    const otpSpin = document.getElementById('fp-otp-spinner');\n    const sendLabel = document.getElementById('fp-send-label');\n    const hint = document.getElementById('fp-otp-hint');\n    const errBox = document.getElementById('fp-error');\n    const errText = document.getElementById('fp-error-text');\n    const okBox = document.getElementById('fp-success');\n    const submitBtn = document.getElementById('fp-submit-btn');\n    const submitSpin = document.getElementById('fp-submit-spinner');\n    const submitLabel = document.getElementById('fp-submit-label');\n    let resendTimer = null;\n\n    sendBtn.addEventListener('click', function () {\n      const phone = document.getElementById('fp-phone').value.replace(/\\s+/g, '');\n      errBox.hidden = true;\n      if (!/^0\\d{8,10}$/.test(phone)) {\n        errText.textContent = 'Vui lòng nhập số điện thoại hợp lệ trước khi gửi OTP.';\n        errBox.hidden = false;\n        return;\n      }\n      sendBtn.disabled = true;\n      otpSpin.hidden = false;\n      sendLabel.textContent = 'Đang gửi…';\n      setTimeout(() => {\n        otpSpin.hidden = true;\n        hint.textContent = 'Đã gửi mã 6 chữ số (mã thử: 482910)';\n        hint.className = 'text-[12px] font-semibold text-dark-olive tabular-nums';\n        let left = 60;\n        sendLabel.textContent = left + 's';\n        clearInterval(resendTimer);\n        resendTimer = setInterval(() => {\n          left -= 1;\n          if (left <= 0) {\n            clearInterval(resendTimer);\n            sendBtn.disabled = false;\n            sendLabel.textContent = 'Gửi lại';\n          } else {\n            sendLabel.textContent = left + 's';\n          }\n        }, 1000);\n      }, 450);\n    });\n\n    document.getElementById('forgot-password-form').addEventListener('submit', function (e) {\n      e.preventDefault();\n      const phone = document.getElementById('fp-phone').value.replace(/\\s+/g, '');\n      const otp = document.getElementById('fp-otp').value.trim();\n      const pw = document.getElementById('fp-new-password').value;\n      const pw2 = document.getElementById('fp-confirm-password').value;\n      errBox.hidden = true;\n      okBox.hidden = true;\n\n      if (!otp && !pw && !pw2) {\n        errText.textContent = 'Vui lòng nhập mã OTP 6 chữ số và mật khẩu mới.';\n        errBox.hidden = false;\n        return;\n      }\n      if (!/^0\\d{8,10}$/.test(phone)) {\n        errText.textContent = 'Số điện thoại không hợp lệ.';\n        errBox.hidden = false;\n        return;\n      }\n      if (!/^\\d{6}$/.test(otp)) {\n        errText.textContent = 'Mã OTP cần đúng 6 chữ số.';\n        errBox.hidden = false;\n        return;\n      }\n      if (pw.length < 6) {\n        errText.textContent = 'Mật khẩu mới cần tối thiểu 6 ký tự.';\n        errBox.hidden = false;\n        return;\n      }\n      if (pw !== pw2) {\n        errText.textContent = 'Mật khẩu xác nhận không khớp.';\n        errBox.hidden = false;\n        return;\n      }\n\n      submitBtn.disabled = true;\n      submitSpin.hidden = false;\n      submitLabel.textContent = 'Đang cập nhật…';\n      setTimeout(() => {\n        okBox.hidden = false;\n        submitBtn.hidden = true;\n        document.getElementById('fp-back-link').hidden = false;\n      }, 550);\n    });"
+    html: recovery,
+    mount: mountAccount,
   },
   "home-d5": {
     ...{"id":"home-d5","dir":"home-d5","file":"HomeVariationD5.html","label":"Trang chủ (D5)","group":"Thành viên","mode":"member","hasNav":true,"navTab":"home-d5","url":"phusa.vn"},
@@ -742,13 +490,7 @@ const initialScreens = {
       
       <!-- 03C — Live Gym Occupancy Module (Aligned with Stitch AssistantHub & WorkoutTab data) -->
       <section aria-label="Mức đông tại phòng" data-gsap-card class="rounded-lg border border-light-outline bg-light-surface p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-light-primary shrink-0"></span>
-            <h3 class="font-section text-[15px] text-light-on-surface">Mức đông</h3>
-          </div>
-          <span id="occ-badge" class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-rich-soil text-[12px] font-semibold tabular-nums">Khá đông · 28 người</span>
-        </div>
+        <h3 class="font-section text-[15px] text-light-on-surface">Mức đông</h3>
         <div id="occ-bars" class="grid grid-cols-5 gap-2 items-end h-16 pt-1" aria-label="Lượt vào theo giờ">
           <button type="button" data-occ-hour="06:00" data-occ-count="18" data-occ-note="Vắng" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer">
             <div class="w-full rounded-t-[4px] bg-light-surface-container transition-colors" data-bar-grow style="height: 43%;"></div>
