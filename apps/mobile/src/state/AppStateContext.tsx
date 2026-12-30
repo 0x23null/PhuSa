@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookingItem,
   ClassItem,
@@ -136,7 +136,7 @@ const DEFAULT_PERSISTED: PersistedState = {
   prefs: DEFAULT_PREFS,
 };
 
-interface AppStateContextValue {
+interface AppStateContextValue extends RevealActions {
   hydrated: boolean;
   member: MemberProfile;
   hasOnboarded: boolean;
@@ -157,9 +157,6 @@ interface AppStateContextValue {
   activeWorkout: ActiveWorkoutState | null;
   toastMessage: string | null;
   splashVisible: boolean;
-  sedimentReveal: SedimentRevealConfig | null;
-  askRipple: RippleOrigin | null;
-  fluidReveal: FluidOrigin | null;
   // Actions
   updateMember: (patch: Partial<MemberProfile>) => void;
   setHasOnboarded: (v: boolean) => void;
@@ -190,27 +187,115 @@ interface AppStateContextValue {
   showToast: (msg: string) => void;
   replaySplash: () => void;
   dismissSplash: () => void;
+  resetDemoState: () => void;
+}
+
+// These transitions are ephemeral UI state, not part of the membership/workout
+// model. Mounting or dismissing an overlay shouldn't wake every screen.
+interface RevealActions {
   showSedimentReveal: (config: SedimentRevealConfig) => void;
   dismissSedimentReveal: (runCta?: boolean) => void;
   triggerAskRipple: (cx: number, cy: number, onMidpoint: () => void) => void;
   clearAskRipple: () => void;
   triggerFluidReveal: (origin: FluidOrigin) => void;
   clearFluidReveal: () => void;
-  resetDemoState: () => void;
+}
+
+interface RevealSnapshot {
+  sedimentReveal: SedimentRevealConfig | null;
+  askRipple: RippleOrigin | null;
+  fluidReveal: FluidOrigin | null;
+}
+
+const RevealActionsContext = createContext<RevealActions | null>(null);
+const RevealStateContext = createContext<(RevealSnapshot & RevealActions) | null>(null);
+
+function RevealProvider({ children }: { children: React.ReactNode }) {
+  const [snapshot, setSnapshot] = useState<RevealSnapshot>({
+    sedimentReveal: null, askRipple: null, fluidReveal: null,
+  });
+  const current = useRef(snapshot);
+  const update = useCallback((patch: Partial<RevealSnapshot>) => {
+    current.current = { ...current.current, ...patch };
+    setSnapshot(current.current);
+  }, []);
+  const actions = useMemo<RevealActions>(() => ({
+    showSedimentReveal(config) {
+      if (current.current.sedimentReveal) return;
+      update({ sedimentReveal: config });
+    },
+    dismissSedimentReveal(runCta = false) {
+      const config = current.current.sedimentReveal;
+      if (!config) return;
+      // Clear synchronously so repeated button presses or completion callbacks
+      // can't run the CTA twice before the next React commit.
+      update({ sedimentReveal: null });
+      if (runCta) config.onCta?.();
+    },
+    triggerAskRipple(cx, cy, onMidpoint) {
+      if (current.current.askRipple) return;
+      let called = false;
+      const ripple: RippleOrigin = {
+        cx, cy,
+        onMidpoint: () => {
+          if (called || current.current.askRipple !== ripple) return;
+          called = true;
+          onMidpoint();
+        },
+      };
+      update({ askRipple: ripple });
+    },
+    clearAskRipple() {
+      if (current.current.askRipple) update({ askRipple: null });
+    },
+    triggerFluidReveal(origin) {
+      if (current.current.fluidReveal) return;
+      let called = false;
+      const reveal: FluidOrigin = {
+        ...origin,
+        onComplete: () => {
+          if (called || current.current.fluidReveal !== reveal) return;
+          called = true;
+          origin.onComplete?.();
+        },
+      };
+      update({ fluidReveal: reveal });
+    },
+    clearFluidReveal() {
+      if (current.current.fluidReveal) update({ fluidReveal: null });
+    },
+  }), [update]);
+  const value = useMemo(() => ({ ...snapshot, ...actions }), [snapshot, actions]);
+  return (
+    <RevealActionsContext.Provider value={actions}>
+      <RevealStateContext.Provider value={value}>
+        {children}
+      </RevealStateContext.Provider>
+    </RevealActionsContext.Provider>
+  );
+}
+
+/** Only reveal overlay components need to subscribe to these transient values. */
+export function useRevealState(): RevealSnapshot & RevealActions {
+  const ctx = useContext(RevealStateContext);
+  if (!ctx) throw new Error('useRevealState must be used inside AppStateProvider');
+  return ctx;
 }
 
 const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
+  return <RevealProvider><PersistedAppStateProvider>{children}</PersistedAppStateProvider></RevealProvider>;
+}
+
+function PersistedAppStateProvider({ children }: { children: React.ReactNode }) {
+  const revealActions = useContext(RevealActionsContext)!;
   const [hydrated, setHydrated] = useState(false);
   const [state, setState] = useState<PersistedState>(DEFAULT_PERSISTED);
   const [mascotMood, setMascotMood] = useState<MascotMood>('idle');
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkoutState | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [splashVisible, setSplashVisible] = useState(true);
-  const [sedimentReveal, setSedimentReveal] = useState<SedimentRevealConfig | null>(null);
-  const [askRipple, setAskRipple] = useState<RippleOrigin | null>(null);
-  const [fluidReveal, setFluidReveal] = useState<FluidOrigin | null>(null);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -577,31 +662,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const replaySplash = useCallback(() => setSplashVisible(true), []);
   const dismissSplash = useCallback(() => setSplashVisible(false), []);
 
-  const showSedimentReveal = useCallback((config: SedimentRevealConfig) => {
-    setSedimentReveal(config);
-  }, []);
-
-  const dismissSedimentReveal = useCallback(
-    (runCta = false) => {
-      const cb = runCta ? sedimentReveal?.onCta : undefined;
-      setSedimentReveal(null);
-      if (cb) cb();
-    },
-    [sedimentReveal]
-  );
-
-  const triggerAskRipple = useCallback((cx: number, cy: number, onMidpoint: () => void) => {
-    setAskRipple({ cx, cy, onMidpoint });
-  }, []);
-
-  const clearAskRipple = useCallback(() => setAskRipple(null), []);
-
-  const triggerFluidReveal = useCallback((origin: FluidOrigin) => {
-    setFluidReveal(origin);
-  }, []);
-
-  const clearFluidReveal = useCallback(() => setFluidReveal(null), []);
-
   const resetDemoState = useCallback(() => {
     setState(DEFAULT_PERSISTED);
     setActiveWorkout(null);
@@ -633,9 +693,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         activeWorkout,
         toastMessage,
         splashVisible,
-        sedimentReveal,
-        askRipple,
-        fluidReveal,
         updateMember,
         setHasOnboarded,
         setIsSignedIn,
@@ -663,12 +720,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         showToast,
         replaySplash,
         dismissSplash,
-        showSedimentReveal,
-        dismissSedimentReveal,
-        triggerAskRipple,
-        clearAskRipple,
-        triggerFluidReveal,
-        clearFluidReveal,
+        ...revealActions,
         resetDemoState,
       }}
     >

@@ -1112,12 +1112,7 @@ export const screens = {
 
         <div class="relative flex items-center justify-between gap-3">
           <span class="shrink-0 text-warm-ivory [&_.phusa-brand]:w-20">${brand}</span>
-          <div class="min-w-0 flex flex-col items-end text-right gap-1">
-            <span class="text-[13px] font-semibold text-natural-clay">Gói Premium</span>
-            <span class="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-soft-sand">
-              <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-sage-green"></span>Còn hiệu lực
-            </span>
-          </div>
+          <span class="min-w-0 text-right text-[13px] font-semibold text-natural-clay">Premium</span>
         </div>
 
         <div class="relative flex items-center gap-3 tabular-nums">

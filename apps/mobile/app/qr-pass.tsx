@@ -1,4 +1,7 @@
-import { Canvas, Circle as SkiaCircle, Group as SkiaGroup, Path as SkiaPath, Skia } from '@shopify/react-native-skia';
+import {
+  Canvas, Circle as SkiaCircle, Group as SkiaGroup, Image as SkiaImage,
+  Path as SkiaPath, RadialGradient, Rect, Skia, useImage, vec,
+} from '@shopify/react-native-skia';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -9,7 +12,6 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  type SharedValue,
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
@@ -24,22 +26,46 @@ import { colors, fonts, radius, shadows, tabularNums } from '@/theme/tokens';
 const PASS_MS = 24_000;
 const QR_SIZE = 226;
 const PAPER = '#FFFAF0';
-const BAND_COUNT = 15;
-const STAGGER_MS = 340;
-const FADE_MS = 220;
-const REVEAL_MS = STAGGER_MS + FADE_MS;
-const bands = Array.from({ length: BAND_COUNT }, (_, i) => i);
+const QR_ASSET = require('../assets/qr/member-demo.png');
+const VEIL_CENTER = vec(QR_SIZE / 2, QR_SIZE / 2);
+const VEIL_COLORS = ['rgba(255,250,240,0)', 'rgba(255,250,240,0)', 'rgba(255,250,240,0.55)', PAPER];
+const VEIL_STOPS = [0, 0.68, 0.86, 1];
+// At the end, even the furthest corner lies inside the completely clear stop.
+const FINAL_RADIUS = Math.hypot(QR_SIZE / 2, QR_SIZE / 2) / VEIL_STOPS[1] + 2;
 
-// The original web ticket revealed the middle modules first. Fade paper strips
-// off one unchanged bitmap; never reassemble, warp or recolor its encoded cells.
-const RevealBand = React.memo(function RevealBand({ index, clock }: { index: number; clock: SharedValue<number> }) {
-  const middle = (BAND_COUNT - 1) / 2;
-  const delay = Math.abs(index - middle) / middle * STAGGER_MS;
-  const style = useAnimatedStyle(() => {
-    const t = Math.max(0, Math.min(1, (clock.value - delay) / FADE_MS));
-    return { opacity: (1 - t) * (1 - t) };
-  });
-  return <Animated.View style={[styles.band, style]} />;
+const StaticQr = React.memo(function StaticQr() {
+  return <Image source={QR_ASSET} style={styles.qrImage} resizeMode="contain" fadeDuration={0} accessible={false} />;
+});
+
+/**
+ * One GPU gradient over the authentic, stationary bitmap. The quiet zone,
+ * finders and all encoded modules stay in their original positions; only
+ * the ivory veil recedes outward from the emblem. No per-cell native views.
+ */
+const QrReveal = React.memo(function QrReveal() {
+  const [loadFailed, setLoadFailed] = useState(false);
+  const image = useImage(QR_ASSET, () => setLoadFailed(true));
+  const veilRadius = useSharedValue(0.5);
+
+  useEffect(() => {
+    if (!image) return;
+    veilRadius.value = withDelay(100, withTiming(FINAL_RADIUS, {
+      duration: 540,
+      easing: Easing.out(Easing.cubic),
+    }));
+    return () => cancelAnimation(veilRadius);
+  }, [image, veilRadius]);
+
+  // Preserve the pass even if Skia cannot decode the local raster on a device.
+  if (loadFailed) return <StaticQr />;
+  return (
+    <Canvas style={styles.qrImage} colorSpace="srgb" android={{ surfaceType: 'TextureView' }}>
+      <SkiaImage image={image} x={0} y={0} width={QR_SIZE} height={QR_SIZE} fit="contain" />
+      <Rect x={0} y={0} width={QR_SIZE} height={QR_SIZE}>
+        <RadialGradient c={VEIL_CENTER} r={veilRadius} colors={VEIL_COLORS} positions={VEIL_STOPS} />
+      </Rect>
+    </Canvas>
+  );
 });
 
 export default function QrPassScreen() {
@@ -51,23 +77,12 @@ export default function QrPassScreen() {
   const expired = deadline === 0;
   const ticketP = useSharedValue(reduced ? 1 : 0);
   const ringProgress = useSharedValue(1);
-  const qrClock = useSharedValue(reduced ? REVEAL_MS : 0);
   const ringPath = useMemo(() => Skia.PathBuilder.Make().addCircle(20, 20, 16).detach(), []);
 
   useEffect(() => {
     ticketP.value = reduced ? 1 : withTiming(1, { duration: 500, easing: Easing.out(Easing.cubic) });
     return () => cancelAnimation(ticketP);
   }, [reduced, ticketP]);
-
-  useEffect(() => {
-    if (!deadline || reduced) {
-      qrClock.value = REVEAL_MS;
-      return;
-    }
-    qrClock.value = 0;
-    qrClock.value = withDelay(160, withTiming(REVEAL_MS, { duration: REVEAL_MS, easing: Easing.linear }));
-    return () => cancelAnimation(qrClock);
-  }, [deadline, reduced, qrClock]);
 
   useEffect(() => {
     if (!deadline) {
@@ -205,13 +220,10 @@ export default function QrPassScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Chạm mã để thử check-in"
                 >
-                  <View style={styles.qrImage}>
-                    {!expired && <>
-                      <Image source={require('../assets/qr/member-demo.png')} style={styles.qrImage} resizeMode="contain" fadeDuration={0} accessible={false} />
-                      {!reduced && <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-                        {bands.map(i => <RevealBand key={i} index={i} clock={qrClock} />)}
-                      </View>}
-                    </>}
+                  <View style={styles.qrPaper}>
+                    <View style={styles.qrImage}>
+                      {!expired && (reduced ? <StaticQr /> : <QrReveal key={deadline} />)}
+                    </View>
                   </View>
                 </PressableScale>
 
@@ -340,12 +352,18 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   qrImage: { width: QR_SIZE, height: QR_SIZE },
-  band: { flex: 1, backgroundColor: PAPER },
   qrBox: {
-    padding: 4,
     borderRadius: 20,
     backgroundColor: PAPER,
     ...shadows.card,
+  },
+  // The press surface owns the shadow, while the inner paper clips both the
+  // native image and reveal canvas to the same rounded silhouette.
+  qrPaper: {
+    padding: 4,
+    borderRadius: 20,
+    backgroundColor: PAPER,
+    overflow: 'hidden',
   },
   expiredCard: {
     position: 'absolute',
