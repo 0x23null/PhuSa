@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -40,38 +40,64 @@ function Orbit() {
   return <Animated.View style={[s.ring, s.outer, motion]} />;
 }
 
-type Props = { price: string; reference: string; onBack: () => void; onConfirm: () => void };
+type Props = { planLabel: string; price: string; reference: string; onBack: () => void; onConfirm: () => void };
+type Phase = 'ready' | 'pending' | 'settled' | 'leaving';
 
-export function Payment({ price, reference, onBack, onConfirm }: Props) {
+export function Payment({ planLabel, price, reference, onBack, onConfirm }: Props) {
   const router = useRouter();
-  const [pending, setPending] = useState(false);
-  const settled = useRef(false);
+  const [phase, setPhase] = useState<Phase>('ready');
+  // The ref changes synchronously: two taps in one React frame are still one purchase.
+  const phaseRef = useRef<Phase>('ready');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const confirm = () => {
-    if (timer.current || pending || settled.current) return;
-    setPending(true);
-    // Only the demo transfer is simulated. Native upgrades use the existing EAS runtime.
-    timer.current = setTimeout(() => { timer.current = null; settled.current = true; onConfirm(); }, 1100);
-  };
-  const back = () => {
-    if (settled.current) return true;
-    if (timer.current) {
-      clearTimeout(timer.current);
-      timer.current = null;
-      setPending(false);
-    } else onBack();
+  const onBackRef = useRef(onBack);
+  useEffect(() => { onBackRef.current = onBack; }, [onBack]);
+  const clearPending = useCallback(() => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+
+  const back = useCallback(() => {
+    if (phaseRef.current === 'pending') {
+      clearPending();
+      phaseRef.current = 'ready';
+      setPhase('ready');
+    } else if (phaseRef.current === 'ready') {
+      phaseRef.current = 'leaving';
+      onBackRef.current();
+    }
     return true;
-  };
-  useEffect(() => {
+  }, [clearPending]);
+
+  useFocusEffect(useCallback(() => {
+    if (phaseRef.current !== 'settled') {
+      phaseRef.current = 'ready';
+      setPhase('ready');
+    }
     const sub = BackHandler.addEventListener('hardwareBackPress', back);
-    return () => sub.remove();
-  });
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    []
-  );
+    return () => {
+      sub.remove();
+      clearPending();
+      if (phaseRef.current !== 'settled') phaseRef.current = 'leaving';
+    };
+  }, [back, clearPending]));
+
+  const confirm = () => {
+    if (phaseRef.current !== 'ready') return;
+    phaseRef.current = 'pending';
+    setPhase('pending');
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      if (phaseRef.current !== 'pending') return;
+      phaseRef.current = 'settled';
+      setPhase('settled');
+      onConfirm();
+    }, 1100);
+  };
+  const simulateFailure = () => {
+    if (phaseRef.current !== 'ready') return;
+    phaseRef.current = 'leaving';
+    router.push({ pathname: '/payment-failed', params: { planLabel, price } });
+  };
   return (
     <SafeAreaView style={s.safe}>
       <View style={s.header}>
@@ -80,10 +106,10 @@ export function Payment({ price, reference, onBack, onConfirm }: Props) {
           <Icon name="arrow_back" size={20} color={colors.warmIvory} />
         </PressableScale>
       </View>
-      {pending ? (
+      {phase === 'pending' || phase === 'settled' ? (
         <View accessibilityLiveRegion="polite" style={s.wait}>
           <View style={s.halo}>
-            <Orbit />
+            {phase === 'pending' && <Orbit />}
             <LinearGradient
               style={s.coin}
               colors={['#ffe9bb', '#ffaa6a', '#d96232']}
@@ -101,7 +127,7 @@ export function Payment({ price, reference, onBack, onConfirm }: Props) {
           <View style={s.card}>
             <View style={s.row}>
               <Text style={s.label}>Thanh toán một lần</Text>
-              <Text style={s.value}>{price}</Text>
+              <Text style={[s.value, s.total, tabularNums]}>{price}</Text>
             </View>
             <View style={s.qr}>
               <DemoQr />
@@ -125,7 +151,7 @@ export function Payment({ price, reference, onBack, onConfirm }: Props) {
           <PressableScale onPress={confirm} style={s.cta}>
             <Text style={s.ctaLabel}>Xác nhận thanh toán thử</Text>
           </PressableScale>
-          <PressableScale onPress={() => router.push('/payment-failed')} style={s.link}>
+          <PressableScale onPress={simulateFailure} style={s.link}>
             <Text style={s.label}>Thử tình huống thanh toán lỗi</Text>
           </PressableScale>
         </ScrollView>
@@ -181,6 +207,7 @@ const s = StyleSheet.create({
     flexWrap: 'wrap',
   },
   label: { color: colors.softSand, fontFamily: fonts.bodyMedium, fontSize: 14 },
+  total: { color: colors.naturalClay },
   value: { color: colors.warmIvory, fontFamily: fonts.bodySemiBold },
   qr: {
     backgroundColor: colors.warmIvory,

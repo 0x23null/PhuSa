@@ -41,6 +41,7 @@ export interface ActiveWorkoutState {
 }
 
 export interface SedimentRevealConfig {
+  motion?: 'compact';
   badge: string;
   title: string;
   description: string;
@@ -99,6 +100,18 @@ const DEFAULT_MEMBER: MemberProfile = {
   weightKg: 68,
   goal: 'Tăng cơ',
 };
+
+// Demo membership dates are calendar dates, independent of the device's timezone.
+export function renewalPeriod(expiryDate: string, months: number): { expiry: string; days: number } {
+  const [day, month, year] = expiryDate.split('/').map(Number);
+  const start = new Date(Date.UTC(year, month - 1, day));
+  if (!Number.isFinite(start.getTime()) || start.getUTCDate() !== day || start.getUTCMonth() !== month - 1)
+    return renewalPeriod(DEFAULT_MEMBER.expiryDate, months);
+  const end = new Date(Date.UTC(year, month + months, 0));
+  end.setUTCDate(Math.min(day, end.getUTCDate()));
+  const expiry = [String(end.getUTCDate()).padStart(2, '0'), String(end.getUTCMonth() + 1).padStart(2, '0'), end.getUTCFullYear()].join('/');
+  return { expiry, days: (end.getTime() - start.getTime()) / 86400000 };
+}
 
 const DEFAULT_PREFS: NotificationPrefs = {
   workoutReminder: true,
@@ -162,7 +175,7 @@ interface AppStateContextValue {
   markAllNotificationsRead: () => void;
   updatePrefs: (patch: Partial<NotificationPrefs>) => void;
   setMascotMood: (mood: MascotMood) => void;
-  extendMembership: (months: number, newExpiry: string) => void;
+  extendMembership: (months: number) => void;
   addPtSessions: (sessions: number) => void;
   // Workout session controls
   startWorkout: (forceFresh?: boolean) => void;
@@ -426,15 +439,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, prefs: { ...prev.prefs, ...patch } }));
   }, []);
 
-  const extendMembership = useCallback((months: number, newExpiry: string) => {
-    setState((prev) => ({
-      ...prev,
-      member: {
-        ...prev.member,
-        daysLeft: prev.member.daysLeft + months * 30,
-        expiryDate: newExpiry,
-      },
-    }));
+  const extendMembership = useCallback((months: number) => {
+    setState((prev) => {
+      const period = renewalPeriod(prev.member.expiryDate, months);
+      return {
+        ...prev,
+        member: { ...prev.member, daysLeft: prev.member.daysLeft + period.days, expiryDate: period.expiry },
+        ptRemaining: prev.ptRemaining + 2 * months,
+      };
+    });
   }, []);
 
   const addPtSessions = useCallback((sessions: number) => {

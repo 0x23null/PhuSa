@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { LinearTransition } from 'react-native-reanimated';
+import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
 
 import { PressableScale } from '@/components/MotionPrimitives';
 import { useAppState } from '@/state/AppStateContext';
@@ -8,6 +8,7 @@ import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 
 export default function BookedPanel() {
   const { activeWorkout, bookings, cancelBooking, showToast } = useAppState();
+  const reduced = useReducedMotion();
   const upcoming = bookings.filter((b) => b.isUpcoming);
   const past = bookings.filter((b) => !b.isUpcoming);
 
@@ -22,7 +23,7 @@ export default function BookedPanel() {
         </View>
       ) : (
         upcoming.map((b) => (
-          <Animated.View layout={LinearTransition.duration(260)} key={b.id} style={styles.card}>
+          <Animated.View layout={reduced ? undefined : LinearTransition.duration(260)} key={b.id} style={styles.card}>
             <View style={styles.topRow}>
               <Text style={[styles.time, tabularNums]}>{b.timeLabel}</Text>
             </View>
@@ -31,6 +32,8 @@ export default function BookedPanel() {
             <View style={styles.cardFoot}>
               <Text style={styles.freeText}>{b.statusLabel}</Text>
               <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={`Huỷ lịch ${b.title}, ${b.timeLabel}`}
                 onPress={() => {
                   cancelBooking(b.id);
                   showToast(`Đã huỷ ${b.title}`);
@@ -102,6 +105,8 @@ const styles = StyleSheet.create({
   },
   freeText: { fontFamily: fonts.bodyRegular, fontSize: 12, color: colors.mutedText },
   cancelBtn: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: radius.full,

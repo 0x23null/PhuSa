@@ -110,7 +110,12 @@ export default function ProfileTabScreen() {
             <PressableScale onPress={() => router.push('/renewal')} style={styles.renewBtn}>
               <Text style={styles.renewBtnText}>Gia hạn</Text>
             </PressableScale>
-            <PressableScale onPress={() => router.push('/qr-pass')} style={styles.qrBtn}>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel="Hiện mã QR"
+              onPress={() => router.push('/qr-pass')}
+              style={styles.qrBtn}
+            >
               <Icon name="qr_code_2" size={18} color={colors.deepEarth} />
               <Text style={styles.qrBtnText}>Hiện mã QR</Text>
             </PressableScale>

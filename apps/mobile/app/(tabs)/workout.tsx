@@ -87,6 +87,8 @@ export default function WorkoutTabScreen() {
               startWorkout(false);
               router.push(activeWorkout ? { pathname:'/active-workout', params:{ origin:'/workout' } } : '/active-workout');
             }}
+            accessibilityRole="button"
+            accessibilityLabel={activeWorkout ? 'Tiếp tục buổi tập' : 'Bắt đầu buổi tập'}
             style={styles.heroCta}
           >
             <Text style={styles.heroCtaText}>{activeWorkout ? 'Tiếp tục' : 'Bắt đầu'}</Text>

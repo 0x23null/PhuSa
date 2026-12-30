@@ -1,11 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
-  FadeInRight,
-  FadeInLeft,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -66,7 +64,8 @@ export default function Booking() {
   const router = useRouter();
   const { section } = useLocalSearchParams<{ section?: string }>();
   const selected = section === '1' ? 1 : section === '2' ? 2 : 0;
-  const [previous, setPrevious] = useState(selected);
+  const previous = useRef(selected);
+  const slide = useSharedValue(0);
   const [day, setDay] = useState(3);
   const [category, setCategory] = useState(0);
   const { classes, activeWorkout } = useAppState();
@@ -74,8 +73,21 @@ export default function Booking() {
   const items = classes.filter(
     (c) => c.dayIndex === day && (!category || c.category === sports[category])
   );
-  const enter = selected < previous ? FadeInLeft : FadeInRight;
   const reduced = useReducedMotion();
+  useLayoutEffect(() => {
+    const direction = Math.sign(selected - previous.current);
+    previous.current = selected;
+    if (reduced || !direction) {
+      slide.value = 0;
+      return;
+    }
+    slide.value = direction * 16;
+    slide.value = withTiming(0, { duration: 240, easing: curve });
+  }, [selected, reduced, slide]);
+  const panelTransition = useAnimatedStyle(() => ({
+    opacity: 1 - (Math.abs(slide.value) / 16) * 0.55,
+    transform: [{ translateX: slide.value }],
+  }));
   return (
     <SafeAreaView edges={['top']} style={styles.page}>
       <View style={styles.header}>
@@ -89,11 +101,7 @@ export default function Booking() {
                 style={styles.tab}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: i === selected }}
-                onPress={() => {
-                  if (selected === i) return;
-                  setPrevious(selected);
-                  router.setParams({ section: String(i) });
-                }}
+                onPress={() => router.setParams({ section: String(i) })}
               >
                 <Text
                   numberOfLines={1}
@@ -107,22 +115,8 @@ export default function Booking() {
           </View>
         </View>
       </View>
-      <Animated.View
-        key={selected}
-        style={{ flex: 1 }}
-        entering={reduced ? undefined : enter
-          .duration(240)
-          .easing(curve)
-          .withInitialValues({
-            opacity: 0.45,
-            transform: [{ translateX: selected < previous ? -16 : 16 }],
-          })}
-      >
-        {selected === 2 ? (
-          <BookedPanel />
-        ) : selected === 1 ? (
-          <TrainerPanel />
-        ) : (
+      <Animated.View style={[styles.panels, panelTransition]}>
+        <BookingPane active={selected === 0}>
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
@@ -248,12 +242,35 @@ export default function Booking() {
               })}
             </View>
           </ScrollView>
-        )}
+        </BookingPane>
+        <BookingPane active={selected === 1}>
+          <TrainerPanel active={selected === 1} />
+        </BookingPane>
+        <BookingPane active={selected === 2}>
+          <BookedPanel />
+        </BookingPane>
       </Animated.View>
     </SafeAreaView>
   );
 }
+// Keep the native scroll views laid out so switching sections doesn't discard
+// scroll position or the partially selected PT slot. Only one pane is interactive.
+function BookingPane({ active, children }: { active: boolean; children: React.ReactNode }) {
+  return (
+    <View
+      style={[StyleSheet.absoluteFill, !active && styles.hidden]}
+      pointerEvents={active ? 'auto' : 'none'}
+      accessibilityElementsHidden={!active}
+      importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
+    >
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  panels: { flex: 1, overflow: 'hidden' },
+  hidden: { opacity: 0 },
   page: { flex: 1, backgroundColor: '#f9f6f0' },
   header: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 18, gap: 20 },
   heading: {

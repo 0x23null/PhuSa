@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import React, { ComponentRef, useEffect, useRef, useState } from 'react';
+import React, { ComponentRef, memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -22,6 +22,7 @@ import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 
 interface ChatTurn {
   id: string;
+  topic: number;
   question: string;
   answer: string;
   pending: boolean;
@@ -37,7 +38,7 @@ function ThinkingIndicator() {
     return () => cancelAnimation(phase);
   }, [phase, reduced]);
   return (
-    <View accessibilityRole="text" accessibilityLabel="Đang suy nghĩ" accessibilityLiveRegion="polite" style={styles.thinking}>
+    <View style={styles.thinking}>
       <Text style={styles.thinkingText}>Đang suy nghĩ</Text>
       {[0, 1, 2].map(i => <ThinkingDot key={i} index={i} phase={phase} reduced={reduced} />)}
     </View>
@@ -51,6 +52,40 @@ function ThinkingDot({ index, phase, reduced }: { index: number; phase: { value:
   });
   return <Animated.View style={[styles.thinkingDot, motion]} />;
 }
+
+const ChatReply = memo(function ChatReply({ turn, latest }: { turn: ChatTurn; latest: boolean }) {
+  const router = useRouter();
+  return (
+    <FadeSlideIn style={styles.turn}>
+      <View style={styles.askBubble}>
+        <Text style={styles.askText}>{turn.question}</Text>
+      </View>
+      <View style={styles.replyRow}>
+        <AssistantDot size={38} playful awake={latest} mood={turn.pending ? 'thinking' : 'idle'} instanceId={turn.id} />
+        <View style={{ flex: 1, gap: 6 }}>
+          <View
+            accessible
+            accessibilityRole="text"
+            accessibilityLiveRegion="polite"
+            accessibilityLabel={turn.pending ? 'Đang suy nghĩ' : turn.answer}
+          >
+            {turn.pending ? <ThinkingIndicator /> : <Text style={styles.replyText}>{turn.answer}</Text>}
+          </View>
+          {!turn.pending && turn.ctaLabel && turn.ctaRoute ? (
+            <PressableScale
+              accessibilityRole="link"
+              onPress={() => router.push(turn.ctaRoute as never)}
+              style={styles.replyLink}
+            >
+              <Text style={styles.replyLinkText}>{turn.ctaLabel}</Text>
+              <Icon name="arrow_forward" size={15} color="#99431E" />
+            </PressableScale>
+          ) : null}
+        </View>
+      </View>
+    </FadeSlideIn>
+  );
+});
 
 const TOPIC_PATTERNS = [
   /tap gi|bai tap|buoi tap|giao an/,
@@ -80,15 +115,19 @@ export default function AssistantHubScreen() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const nextTurn = useRef(0);
-  const clearTimers = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current.clear();
-  };
-  useEffect(() => () => {
+  const reduced = useReducedMotion();
+  const clearTimers = useCallback(() => {
     timers.current.forEach(clearTimeout);
     timers.current.clear();
   }, []);
-  const resetChat = () => { clearTimers(); setTurns([]); };
+  useEffect(() => clearTimers, [clearTimers]);
+  const resetChat = () => {
+    clearTimers();
+    setTurns([]);
+    setInput('');
+    setSheetOpen(false);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  };
 
   const estMin = Math.max(20, todayPlan.exercises.length * 7 + 3);
 
@@ -100,7 +139,7 @@ export default function AssistantHubScreen() {
     },
     {
       text: 'Sau 20:30 phòng thường vắng hơn, khoảng 15 lượt so với 42 lượt lúc 18:00.',
-      ctaLabel: 'Xem lượng người theo giờ',
+      ctaLabel: 'Xem mật độ phòng',
       ctaRoute: '/',
     },
     {
@@ -115,7 +154,7 @@ export default function AssistantHubScreen() {
     },
     {
       text: '18:00 là giờ cao điểm. Bạn có thể tập sau 20:30 để đỡ phải chờ máy.',
-      ctaLabel: 'Xem lượng người theo giờ',
+      ctaLabel: 'Xem mật độ phòng',
       ctaRoute: '/',
     },
     {
@@ -148,6 +187,7 @@ export default function AssistantHubScreen() {
       ...prev,
       {
         id,
+        topic: idx,
         pending: true,
         question: trimmed,
         answer:
@@ -172,11 +212,11 @@ export default function AssistantHubScreen() {
     >
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
-          <PressableScale onPress={() => router.back()} style={styles.iconCircle}>
+          <PressableScale accessibilityRole="button" accessibilityLabel="Quay lại" onPress={() => router.back()} style={styles.iconCircle}>
             <Icon name="arrow_back" size={20} color="#39261D" />
           </PressableScale>
           <Text style={styles.headerTitle}>Trợ lý Phù Sa</Text>
-          <PressableScale onPress={resetChat} style={styles.iconCircle}>
+          <PressableScale accessibilityRole="button" accessibilityLabel="Cuộc trò chuyện mới" onPress={resetChat} style={styles.iconCircle}>
             <Icon name="edit_square" size={20} color="#39261D" />
           </PressableScale>
         </View>
@@ -187,7 +227,7 @@ export default function AssistantHubScreen() {
         >
           <ScrollView
             ref={scrollRef}
-            onContentSizeChange={() => { if (turns.length) scrollRef.current?.scrollToEnd({ animated: true }); }}
+            onContentSizeChange={() => { if (turns.length) scrollRef.current?.scrollToEnd({ animated: !reduced && turns.length > 1 }); }}
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -245,27 +285,8 @@ export default function AssistantHubScreen() {
               </FadeSlideIn>
             ) : (
               <View style={styles.thread}>
-                {turns.map((turn) => (
-                  <FadeSlideIn key={turn.id} style={styles.turn}>
-                    <View style={styles.askBubble}>
-                      <Text style={styles.askText}>{turn.question}</Text>
-                    </View>
-                    <View style={styles.replyRow}>
-                      <AssistantDot size={38} playful instanceId={turn.id} />
-                      <View style={{ flex: 1, gap: 6 }}>
-                        {turn.pending ? <ThinkingIndicator /> : <Text style={styles.replyText}>{turn.answer}</Text>}
-                        {!turn.pending && turn.ctaLabel && turn.ctaRoute ? (
-                          <PressableScale
-                            onPress={() => router.push(turn.ctaRoute as never)}
-                            style={styles.replyLink}
-                          >
-                            <Text style={styles.replyLinkText}>{turn.ctaLabel}</Text>
-                            <Icon name="arrow_forward" size={15} color="#99431E" />
-                          </PressableScale>
-                        ) : null}
-                      </View>
-                    </View>
-                  </FadeSlideIn>
+                {turns.map((turn, i) => (
+                  <ChatReply key={turn.id} turn={turn} latest={i === turns.length - 1} />
                 ))}
               </View>
             )}
@@ -278,7 +299,7 @@ export default function AssistantHubScreen() {
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.followUps}
               >
-                {[0, 1, 4, 2, 5].slice(0, 3).map((qi) => (
+                {[0, 1, 4, 2, 5].filter(i => i !== turns[turns.length - 1].topic).slice(0, 3).map((qi) => (
                   <PressableScale
                     key={qi}
                     onPress={() => askQuestion(ASSISTANT_QUESTIONS[qi].text, qi)}
@@ -291,12 +312,13 @@ export default function AssistantHubScreen() {
             ) : null}
 
             <View style={styles.formBar}>
-              <PressableScale onPress={() => setSheetOpen(true)} style={styles.attachBtn}>
+              <PressableScale accessibilityRole="button" accessibilityLabel="Gợi ý câu hỏi" onPress={() => setSheetOpen(true)} style={styles.attachBtn}>
                 <Icon name="add" size={22} color="#39261D" />
               </PressableScale>
               <TextInput
                 value={input}
                 onChangeText={setInput}
+                accessibilityLabel="Hỏi Phù Sa"
                 placeholder="Hỏi Phù Sa…"
                 placeholderTextColor="#928479"
                 maxLength={400}
@@ -304,7 +326,7 @@ export default function AssistantHubScreen() {
                 onSubmitEditing={() => askQuestion(input)}
                 style={styles.input}
               />
-              <PressableScale onPress={() => askQuestion(input)} style={styles.sendBtn}>
+              <PressableScale accessibilityRole="button" accessibilityLabel="Gửi câu hỏi" onPress={() => askQuestion(input)} style={styles.sendBtn}>
                 <Icon name="arrow_upward" size={20} color={colors.white} />
               </PressableScale>
             </View>
@@ -314,7 +336,7 @@ export default function AssistantHubScreen() {
         <BottomSheetModal visible={sheetOpen} onClose={() => setSheetOpen(false)}>
           <View style={styles.sheetHead}>
             <Text style={styles.sheetTitle}>Hỏi nhanh</Text>
-            <PressableScale onPress={() => setSheetOpen(false)} style={styles.iconCircle}>
+            <PressableScale accessibilityRole="button" accessibilityLabel="Đóng" onPress={() => setSheetOpen(false)} style={styles.iconCircle}>
               <Icon name="close" size={20} color="#39261D" />
             </PressableScale>
           </View>

@@ -1,464 +1,119 @@
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-  cancelAnimation,
-} from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React, { ComponentRef, useEffect, useRef, useState } from 'react';
-import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { AssistantDot } from '@/components/AssistantDot';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { OnboardingArtwork, IntroSlide } from '@/components/OnboardingArtwork';
+import { onboardingLayout } from '@/components/onboardingLayout';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/MotionPrimitives';
 import { PhusaLogo } from '@/components/PhusaLogo';
 import { useAppState } from '@/state/AppStateContext';
-import { colors, fonts, radius, shadows } from '@/theme/tokens';
+import { fonts } from '@/theme/tokens';
 
-const SLIDES = [
-  {
-    key: 'qr',
-    titleLead: 'Thẻ hội viên\ntrên ',
-    titleEm: 'điện thoại',
-    description: 'Đến phòng tập, nhấn “Hiện mã QR” để lễ tân quét.',
-  },
-  {
-    key: 'book',
-    titleLead: 'Đặt lịch tập\nchỉ với ',
-    titleEm: 'vài chạm',
-    description: 'Chọn giờ phù hợp, giữ chỗ lớp Yoga hoặc đặt lịch tập riêng với PT.',
-  },
-  {
-    key: 'ai',
-    titleLead: 'Chọn giờ tập\ncùng ',
-    titleEm: 'trợ lý',
-    description: 'Hỏi nhanh giờ ít người, hạn thẻ và gợi ý buổi tập hôm nay.',
-  },
+const SLIDES: { key: IntroSlide; titleLead: string; titleEm: string; description: string }[] = [
+  { key:'qr', titleLead:'Thẻ hội viên\ntrên ', titleEm:'điện thoại', description:'Đến phòng tập, nhấn “Hiện\u00a0mã\u00a0QR” để lễ tân quét.' },
+  { key:'book', titleLead:'Đặt lịch tập\nchỉ với ', titleEm:'vài chạm', description:'Chọn giờ phù hợp, giữ chỗ lớp Yoga hoặc đặt lịch tập riêng với PT.' },
+  { key:'ai', titleLead:'Chọn giờ tập\ncùng ', titleEm:'trợ lý', description:'Hỏi nhanh giờ ít người, hạn thẻ và gợi ý buổi tập hôm nay.' }
 ];
+const clamp=(min:number,x:number,max:number)=>Math.max(min,Math.min(x,max));
+const ease=Easing.bezier(.19,.85,.23,1);
 
-function DecorativeQr() {
-  return (
-    <Svg width={92} height={92} viewBox="0 0 25 25" fill={colors.deepEarth}>
-      <G fill="none" stroke={colors.deepEarth} strokeWidth={1.5}>
-        <Rect x={1} y={1} width={5.5} height={5.5} rx={1.1} />
-        <Rect x={18.5} y={1} width={5.5} height={5.5} rx={1.1} />
-        <Rect x={1} y={18.5} width={5.5} height={5.5} rx={1.1} />
-      </G>
-      <Path d="M2.6 2.6H5V5H2.6zM20 2.6h2.4V5H20zM2.6 20H5v2.4H2.6zM8.5 0h2v3h2v2h-4zM12 0h4v2h-4zM14 3h2v5h-2V6h-1V4h1zM9 6h2v2H9zM0 8.5h2V11H0zM3.5 8.5h4V10H6v1.5H3.5zM9 9h4v2h-2v3H9zM12.5 12h3v-1.5H14V9h4v4.5h-5.5zM19 8.5h2V11h-2zM22 9h3v2h-1v2h-2zM19.5 12H21v3h4v2h-5.5zM0 12h2v2h2v2H0zM5 13h2.5v3H6v-1H5zM9 15h5v2h-2v2H9zM16 15h2v2h-2zM8.5 20h2v2h2v3h-4zM12 20h2v-2h2v4h-4zM14 23h4v2h-4zM17.5 18.5h4V22h-4zM23 18h2v3h-2zM20 23h3v-1h2v3h-5z" />
-    </Svg>
-  );
+function StepDot({ selected }: { selected:boolean }) {
+  const reduced=useReducedMotion();
+  const style=useAnimatedStyle(()=>{
+    const width=selected?26:8, backgroundColor=selected?'#bd5d32':'#dac9ba';
+    return reduced?{width,backgroundColor}:{width:withTiming(width,{duration:350,easing:Easing.bezier(.22,1,.36,1)}),backgroundColor:withTiming(backgroundColor,{duration:200})};
+  });
+  return <Animated.View style={[styles.dot,style]}/>;
 }
-
-function StepDot({ selected }: { selected: boolean }) {
-  const style = useAnimatedStyle(() => ({
-    width: withTiming(selected ? 26 : 8, {
-      duration: 310,
-      easing: Easing.bezier(0.2, 0.82, 0.22, 1),
-    }),
-    backgroundColor: withTiming(selected ? '#c35b2b' : '#d9c8b8', { duration: 200 }),
-  }));
-  return <Animated.View style={[styles.dot, style]} />;
+function IntroCopy({children,direction,order}:{children:React.ReactNode;direction:number;order:number}) {
+  const reduced=useReducedMotion(),p=useSharedValue(reduced?1:0);
+  useEffect(()=>{p.value=reduced?1:withDelay(65+order*50,withTiming(1,{duration:360,easing:ease}));return ()=>cancelAnimation(p)},[p,reduced,order]);
+  const motion=useAnimatedStyle(()=>({opacity:p.value,transform:[{translateX:direction*22*(1-p.value)},{translateY:12*(1-p.value)}]}));
+  return <Animated.View style={motion}>{children}</Animated.View>;
 }
-
 export default function OnboardingScreen() {
-  const router = useRouter();
-  const { width, height } = useWindowDimensions();
-  const reduced = useReducedMotion();
-  const drift = useSharedValue(0);
-  useEffect(() => {
-    if (!reduced)
-      drift.value = withRepeat(
-        withTiming(-7, { duration: 2450, easing: Easing.inOut(Easing.sin) }),
-        -1,
-        true
-      );
-    return () => cancelAnimation(drift);
-  }, [drift, reduced]);
-  const float = useAnimatedStyle(() => ({ transform: [{ translateY: drift.value }] }));
-  const small = height < 700;
-  const scale = Math.min(1, Math.max(0.52, (height - 394) / 335), width / 360);
-  const { setHasOnboarded, triggerFluidReveal } = useAppState();
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const nextBtnRef = useRef<ComponentRef<typeof View>>(null);
-  const [index, setIndex] = useState(0);
-  const currentIndex = useRef(0);
-  const finishing = useRef(false);
-  useEffect(() => { scrollRef.current?.scrollTo({ x: currentIndex.current * width, animated: false }); }, [width]);
-
-  const onMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const nextIdx = Math.round(e.nativeEvent.contentOffset.x / Math.max(1, width));
-    currentIndex.current = Math.max(0, Math.min(SLIDES.length - 1, nextIdx));
-    setIndex(currentIndex.current);
+  const router=useRouter(), {width,height}=useWindowDimensions(), insets=useSafeAreaInsets();
+  const {available,compact,titleSize,descriptionSize,descGap,artSize,CTAHeight,footerGap}=onboardingLayout(width,height,insets.top,insets.bottom);
+  const reduced=useReducedMotion();
+  const [page,setPage]=useState({index:0,direction:0});
+  const indexRef=useRef(0), finishing=useRef(false), nextBtnRef=useRef<ComponentRef<typeof View>>(null);
+  const {splashVisible,setHasOnboarded,triggerFluidReveal}=useAppState();
+  const drag=useSharedValue(0);
+  const select=(next:number)=>{
+    if(finishing.current||next<0||next>=SLIDES.length||next===indexRef.current) return;
+    const direction=Math.sign(next-indexRef.current);
+    indexRef.current=next; drag.value=0;setPage({index:next,direction});
   };
-
-  const finishOnboarding = (withFluid: boolean) => {
-    if (finishing.current) return;
-    finishing.current = true;
-    setHasOnboarded(true);
-    if (!withFluid || reduced || !nextBtnRef.current) {
-      router.replace('/auth');
-      return;
-    }
-    nextBtnRef.current?.measureInWindow((x, y, w, h) => {
-      if (w <= 0 || h <= 0) { router.replace('/auth'); return; }
-      triggerFluidReveal({
-        x,
-        y,
-        width: w,
-        height: h,
-        onComplete: () => router.replace('/auth'),
-      });
+  const gesture=Gesture.Pan().activeOffsetX([-12,12]).failOffsetY([-20,20])
+    .onUpdate(e=>{if(!reduced){const permitted=page.index-Math.sign(e.translationX)>=0&&page.index-Math.sign(e.translationX)<SLIDES.length;drag.value=Math.max(-80,Math.min(80,e.translationX*(permitted ? .35 : .1)));}})
+    .onEnd(e=>{if(Math.abs(e.translationX)>Math.max(40,Math.abs(e.translationY)))runOnJS(select)(page.index-Math.sign(e.translationX));})
+    .onFinalize(()=>{drag.value=reduced?0:withTiming(0,{duration:240,easing:ease})});
+  // Let a real vertical scroll win once the horizontal gesture fails its Y threshold.
+  const verticalScroll=Gesture.Native().requireExternalGestureToFail(gesture);
+  const dragStyle=useAnimatedStyle(()=>({transform:[{translateX:drag.value}]}));
+  const finish=(withFluid:boolean)=>{
+    if(finishing.current)return;
+    finishing.current=true;setHasOnboarded(true);
+    if(!withFluid||reduced||!nextBtnRef.current){router.replace('/auth');return;}
+    nextBtnRef.current.measureInWindow((x,y,w,h)=>{
+      if(w<=0||h<=0){router.replace('/auth');return;}
+      triggerFluidReveal({x,y,width:w,height:h,onComplete:()=>router.replace('/auth')});
     });
   };
-
-  const goSlide = (idx: number) => {
-    scrollRef.current?.scrollTo({ x: idx * width, animated: !reduced });
-    currentIndex.current = idx;
-    setIndex(idx);
-  };
-
-  return (
-    <SafeAreaView style={styles.safe}>
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Defs><RadialGradient id="warmGlow" cx="50%" cy="36%" rx="45%" ry="32%">
-          <Stop offset="0" stopColor="#f4d1b1" stopOpacity={1} />
-          <Stop offset="1" stopColor="#f4d1b1" stopOpacity={0} />
-        </RadialGradient></Defs>
-        <Rect x={0} y={0} width="100%" height="100%" fill="url(#warmGlow)" />
-      </Svg>
-      <View style={styles.header}>
-        <PhusaLogo width={104} color={colors.deepEarth} />
-        <PressableScale onPress={() => finishOnboarding(false)} style={styles.skipBtn}>
-          <Text style={styles.skipText}>Bỏ qua</Text>
+  const slide=SLIDES[page.index];
+  return <SafeAreaView style={styles.safe}>
+    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs><RadialGradient id="glow" cx="50%" cy="36%" rx="86%" ry="44%"><Stop offset="0" stopColor="#f4d1b1"/><Stop offset=".92" stopColor="#f4d1b1" stopOpacity={0}/></RadialGradient></Defs>
+      <Rect width="100%" height="100%" fill="url(#glow)"/>
+    </Svg>
+    <View style={[styles.header,{paddingHorizontal:width*.065,paddingTop:clamp(4,available*.017,16)}]}>
+      <PhusaLogo width={117} color="#35251d"/>
+      <PressableScale accessibilityRole="button" onPress={()=>finish(false)} style={styles.skip}><Text style={styles.skipText}>Bỏ qua</Text></PressableScale>
+    </View>
+    <View style={styles.stage}>
+      {!splashVisible && <GestureDetector key={slide.key} gesture={verticalScroll}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent} bounces={false} directionalLockEnabled>
+        <GestureDetector gesture={gesture}>
+          <Animated.View style={[styles.slide,{paddingVertical:available*.01,gap:compact?10:0},dragStyle]}>
+          <OnboardingArtwork slide={slide.key} size={artSize} direction={page.direction}/>
+          <View style={{alignItems:'center',paddingHorizontal:width*.06}}>
+            <IntroCopy direction={page.direction} order={0}><Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[styles.title,{fontSize:titleSize,lineHeight:titleSize*1.15,letterSpacing:-titleSize*.045}]}>{slide.titleLead}<Text style={{color:'#b45228'}}>{slide.titleEm}</Text></Text></IntroCopy>
+            <IntroCopy direction={page.direction} order={1}><Text textBreakStrategy="balanced" style={[styles.description,{fontSize:descriptionSize,lineHeight:descriptionSize*1.55,marginTop:descGap,maxWidth:descriptionSize*17}]}>{slide.description}</Text></IntroCopy>
+          </View>
+          </Animated.View>
+        </GestureDetector>
+        </ScrollView>
+      </GestureDetector>}
+    </View>
+    <View style={[styles.footer,{paddingHorizontal:width*.065,paddingBottom:clamp(14,available*.04,34),gap:footerGap}]}>
+      <View style={{flexDirection:'row'}}>{SLIDES.map((s,i)=><PressableScale key={s.key} accessibilityRole="button" accessibilityLabel={'Trang '+(i+1)} accessibilityState={{selected:i===page.index}} style={styles.dotButton} onPress={()=>select(i)}><StepDot selected={i===page.index}/></PressableScale>)}</View>
+      <View ref={nextBtnRef} collapsable={false} style={{width:'100%'}}>
+        <PressableScale accessibilityRole="button" scaleTo={.98} onPress={()=>page.index===SLIDES.length-1?finish(true):select(page.index+1)} style={[styles.next,{minHeight:CTAHeight}]}>
+          <LinearGradient colors={['#503425','#301d15']} start={{x:0,y:0}} end={{x:1,y:.7}} style={[StyleSheet.absoluteFill,{borderRadius:40}]} />
+          <Text style={styles.nextText}>{page.index===SLIDES.length-1?'Bắt đầu':'Tiếp tục'}</Text><Icon name="arrow_forward" size={22} color="#fffaf0"/>
         </PressableScale>
       </View>
-
-      <ScrollView
-        ref={scrollRef}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={onMomentumScrollEnd}
-        style={{ flex: 1 }}
-      >
-        {SLIDES.map((s, slideIndex) => (
-          <View key={s.key} style={[styles.slide, { width }]}>
-            <View style={[styles.heroStage, { transform: [{ scale }] }]}>
-              <Animated.View style={[styles.art, slideIndex === index && float]}>
-                {[273, 315, 350].map((d) => (
-                  <View
-                    key={d}
-                    style={[styles.orbitRing, { width: d, height: d, borderRadius: d / 2 }]}
-                  />
-                ))}
-                <View style={[styles.grain, { top: -105, left: -130, backgroundColor: '#D49A73' }]} />
-                <View style={[styles.grain, { bottom: -105, right: -125, backgroundColor: '#99BFB1', width: 9, height: 9 }]} />
-                {s.key === 'qr' ? (
-                  <View style={styles.passStack}>
-                    <LinearGradient colors={['#a57350','#543425','#2e1b13']} style={styles.passBack} />
-                    <LinearGradient
-                      colors={['#ffe6bd', '#f4a46c', '#ce6839']}
-                      style={styles.passFace}
-                    >
-                      <PhusaLogo width={84} color={colors.deepEarth} />
-                      <View style={{ padding: 11, borderRadius: 18, backgroundColor: '#fffbef' }}>
-                        <DecorativeQr />
-                      </View>
-                      <Text style={styles.passCaption}>THẺ HỘI VIÊN</Text>
-                    </LinearGradient>
-                    <View style={styles.badgeCheck}>
-                      <Icon name="check" size={28} color="#FFFDF2" />
-                    </View>
-                  </View>
-                ) : null}
-
-                {s.key === 'book' ? (
-                  <View style={styles.calendarStack}>
-                    <View style={styles.calCard}>
-                      <Text style={styles.calMonth}>Tháng 6</Text>
-                      <View style={styles.calGrid}>
-                        {Array.from({ length: 14 }, (_, i) => (
-                          <View key={i} style={[styles.calCell, i === 6 && styles.calCellActive]}>
-                            <Text style={[styles.calNum, i === 6 && { color: colors.warmIvory }]}>
-                              {8 + i}
-                            </Text>
-                          </View>
-                        ))}
-                      </View>
-                    </View>
-                    <View style={styles.studioPill}>
-                      <View style={styles.studioIcon}>
-                        <Icon name="self_improvement" size={20} color={colors.darkOlive} />
-                      </View>
-                      <View>
-                        <Text style={styles.studioName}>Yoga phục hồi</Text>
-                        <Text style={styles.studioMeta}>18:30 · Studio 1</Text>
-                      </View>
-                    </View>
-                    <View style={[styles.badgeCheck, { right: -4, bottom: 2 }]}>
-                      <Icon name="check" size={28} color="#FFFDF2" />
-                    </View>
-                  </View>
-                ) : null}
-
-                {s.key === 'ai' ? <AssistantDot size={190} playful instanceId="ob-dot" /> : null}
-              </Animated.View>
-            </View>
-            <View style={styles.copyBlock}>
-              <Text style={[styles.headline, small && { fontSize: 29, lineHeight: 35 }]}>
-                {s.titleLead}
-                <Text style={styles.headlineEm}>{s.titleEm}</Text>
-              </Text>
-              <Text style={styles.desc}>{s.description}</Text>
-            </View>
-          </View>
-        ))}
-      </ScrollView>
-
-      <View style={styles.footer}>
-        <View style={styles.dots}>
-          {SLIDES.map((s, i) => (
-            <PressableScale
-              key={s.key}
-              accessibilityLabel={'Trang ' + (i + 1)}
-              accessibilityState={{ selected: i === index }}
-              style={{ width: 36, height: 44, alignItems: 'center', justifyContent: 'center' }}
-              onPress={() => goSlide(i)}
-            >
-              <StepDot selected={i === index} />
-            </PressableScale>
-          ))}
-        </View>
-        <View style={{ width: '100%' }} ref={nextBtnRef} collapsable={false}>
-          <PressableScale
-            onPress={() => {
-              if (index === SLIDES.length - 1) finishOnboarding(true);
-              else goSlide(index + 1);
-            }}
-            style={styles.nextBtn}
-          >
-            <Text style={styles.nextText}>
-              {index === SLIDES.length - 1 ? 'Bắt đầu' : 'Tiếp tục'}
-            </Text>
-            <Icon name="arrow_forward" size={22} color={colors.warmIvory} />
-          </PressableScale>
-        </View>
-      </View>
-    </SafeAreaView>
-  );
+    </View>
+  </SafeAreaView>;
 }
-
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#fffbf4' },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingTop: 14,
-    paddingBottom: 6,
-  },
-  skipBtn: {
-    paddingHorizontal: 14,
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingVertical: 8,
-    borderRadius: radius.full,
-  },
-  skipText: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 14,
-    color: colors.mutedText,
-  },
-  slide: {
-    overflow: 'hidden',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingVertical: 8,
-  },
-  heroStage: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  art: { alignItems: 'center', justifyContent: 'center' },
-  orbitRing: {
-    position: 'absolute',
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    borderWidth: 1,
-    borderColor: 'rgba(255,253,245,0.8)',
-  },
-  grain: { position: 'absolute', width: 6, height: 6, borderRadius: 8 },
-  passStack: {
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  passBack: {
-    position: 'absolute',
-    width: 186,
-    height: 234,
-    borderRadius: 24,
-    backgroundColor: colors.deepEarth,
-    transform: [{ rotate: '12deg' }, { translateX: 24 }, { translateY: 6 }],
-  },
-  passFace: {
-    width: 186,
-    height: 234,
-    borderRadius: 24,
-    backgroundColor: colors.warmPaper,
-    borderWidth: 1,
-    borderColor: colors.outline,
-    padding: 18,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    transform: [{ rotate: '-10deg' }],
-    ...shadows.elevated,
-  },
-  passCaption: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    letterSpacing: 1.5,
-    color: colors.deepEarth,
-  },
-  badgeCheck: {
-    position: 'absolute',
-    right: -28,
-    bottom: 8,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: colors.copperDeep,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: colors.warmIvory,
-  },
-  calendarStack: {
-    position: 'relative',
-    width: 244,
-    alignItems: 'center',
-    gap: 12,
-  },
-  calCard: {
-    width: 228,
-    borderRadius: 22,
-    backgroundColor: colors.warmPaper,
-    borderWidth: 1,
-    borderColor: colors.outline,
-    padding: 14,
-    gap: 10,
-    ...shadows.card,
-  },
-  calMonth: {
-    fontFamily: fonts.displayBold,
-    fontSize: 14,
-    color: colors.deepEarth,
-  },
-  calGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  calCell: {
-    width: 23,
-    height: 23,
-    borderRadius: 7,
-    backgroundColor: colors.softSand,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  calCellActive: {
-    backgroundColor: colors.alluvialBrown,
-  },
-  calNum: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 10.5,
-    color: colors.charcoal,
-  },
-  studioPill: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderRadius: 18,
-    backgroundColor: colors.oliveSoft,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.sageGreen,
-    ...shadows.card,
-  },
-  studioIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.warmPaper,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  studioName: {
-    fontFamily: fonts.displayBold,
-    fontSize: 14,
-    color: colors.deepEarth,
-  },
-  studioMeta: {
-    fontFamily: fonts.bodyRegular,
-    fontSize: 12,
-    color: colors.darkOlive,
-  },
-  copyBlock: { alignItems: 'center', gap: 12, paddingBottom: 12 },
-  headline: {
-    textAlign: 'center',
-    fontFamily: fonts.displayExtra,
-    fontSize: 34,
-    lineHeight: 40,
-    letterSpacing: -1,
-    color: colors.deepEarth,
-  },
-  headlineEm: {
-    color: '#bf5026',
-  },
-  desc: {
-    textAlign: 'center',
-    maxWidth: 276,
-    fontFamily: fonts.bodyRegular,
-    fontSize: 15.5,
-    lineHeight: 23,
-    color: colors.mutedText,
-  },
-  footer: { alignItems: 'center', paddingHorizontal: 24, paddingBottom: 18, gap: 10 },
-  dots: { flexDirection: 'row' },
-  dot: { height: 8, borderRadius: 4 },
-  nextBtn: {
-    minHeight: 56,
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    borderRadius: radius.full,
-    backgroundColor: colors.deepEarth,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    ...shadows.card,
-  },
-  nextText: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 15,
-    color: colors.warmIvory,
-  },
+const styles=StyleSheet.create({
+  safe:{flex:1,backgroundColor:'#fffbf4'},
+  header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
+  skip:{minHeight:44,paddingHorizontal:10,marginRight:-10,borderRadius:24,justifyContent:'center'},
+  skipText:{fontFamily:fonts.bodyMedium,fontSize:14,color:'#6d5546'},
+  stage:{flex:1,overflow:'hidden'},
+  scrollContent:{flexGrow:1},
+  slide:{flexGrow:1,alignItems:'center',justifyContent:'space-evenly'},
+  title:{textAlign:'center',fontFamily:fonts.displayExtra,color:'#35251d'},
+  description:{fontFamily:fonts.bodyRegular,color:'#766457',textAlign:'center'},
+  footer:{alignItems:'center'},
+  dotButton:{width:36,minHeight:44,alignItems:'center',justifyContent:'center'},
+  dot:{height:8,borderRadius:4},
+  next:{width:'100%',borderRadius:40,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12,backgroundColor:'#301d15',boxShadow:'0px 8px 18px -10px #582a0cc4'},
+  nextText:{fontFamily:fonts.bodySemiBold,fontSize:16,color:'#fffaf0'},
 });

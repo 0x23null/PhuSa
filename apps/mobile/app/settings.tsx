@@ -80,7 +80,7 @@ export default function SettingsScreen() {
         <View style={styles.card}>
           {[
             { key: 'workoutReminder' as const, label: 'Nhắc lịch tập', sub: 'Trước giờ tập 30 phút' },
-            { key: 'crowdAlerts' as const, label: 'Lượng người theo giờ', sub: 'Báo giờ vắng' },
+            { key: 'crowdAlerts' as const, label: 'Mật độ phòng', sub: 'Báo giờ vắng' },
             { key: 'renewalReminder' as const, label: 'Gia hạn & hóa đơn', sub: 'Trước hạn 7 ngày' },
           ].map((item, i) => (
             <View key={item.key} style={[styles.row, i > 0 && styles.divider]}>
