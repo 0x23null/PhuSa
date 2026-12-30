@@ -46,6 +46,8 @@ jobs:
 
       - name: Build Android APK with EAS
         id: eas_build
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           set -euo pipefail
           eas build --platform android --profile "${{ inputs.profile || 'preview' }}" --non-interactive --json --wait | tee eas-build.json
