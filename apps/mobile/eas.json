@@ -12,6 +12,9 @@
     "preview": {
       "distribution": "internal",
       "channel": "preview",
+      "env": {
+        "CMAKE_BUILD_PARALLEL_LEVEL": "2"
+      },
       "android": {
         "buildType": "apk"
       }
@@ -19,6 +22,9 @@
     "production": {
       "channel": "production",
       "autoIncrement": true,
+      "env": {
+        "CMAKE_BUILD_PARALLEL_LEVEL": "2"
+      },
       "android": {
         "buildType": "app-bundle"
       }
