@@ -1,5 +1,7 @@
+import { assistantDot } from './screens/assistantDot.js';
+import { prepareFluidReveal } from './animations/fluidReveal.js';
 import './index.css';
-import { brand } from './screens/onboarding.js';
+import { brand } from './brand/index.js';
 import gsap from 'gsap';
 import { SCREENS, SCREEN_LIST, loadScreenGroup } from './screens/registry.js';
 import {
@@ -34,9 +36,17 @@ const HASH_TAB_MAP = {
   '#pt': 'pt-booking',
 };
 
+const ADMIN_DESKTOP_MESSAGE = 'Giao diện quản trị chỉ xem được trên máy tính';
+
 const MEMBER_PROFILES = [
   { name: 'Minh', fullName: 'Nguyễn Quang Minh' },
   { name: 'Hà', fullName: 'Nguyễn Thu Hà' },
+  { name: 'An', fullName: 'Lê Hoài An' },
+  { name: 'Khánh', fullName: 'Trần Gia Khánh' },
+  { name: 'Trang', fullName: 'Phạm Thùy Trang' },
+  { name: 'Khoa', fullName: 'Đỗ Anh Khoa' },
+  { name: 'Nhi', fullName: 'Võ Yến Nhi' },
+  { name: 'Đức', fullName: 'Phan Thành Đức' },
 ];
 const activeMember = MEMBER_PROFILES[Math.floor(Math.random() * MEMBER_PROFILES.length)];
 
@@ -231,9 +241,9 @@ function buildAppShell() {
         <div class="shrink-0 p-4 border-b border-light-outline flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg bg-light-surface-dark text-light-on-surface-dark flex items-center justify-center font-display text-[13px]">PS</div>
+              <img src="./favicon.svg" width="32" height="32" alt="">
               <div class="flex flex-col">
-                <span class="font-display text-[16px] leading-tight text-light-on-surface">Phù Sa</span>
+                <span class="index-brand">${brand}</span>
                 <span class="text-[11px] text-light-on-surface-muted tabular-nums">${SCREEN_LIST.length} màn hình tương tác</span>
               </div>
             </div>
@@ -389,22 +399,8 @@ function buildAppShell() {
                   </button>
                 </div>
 
-                <button type="button" id="atlas-ask-btn" class="atlas-ask-btn" aria-label="Hỏi trợ lý Phù Sa (Ask!)" title="Ask!">
-                  <svg viewBox="0 0 44 44" width="43" height="43" aria-hidden="true">
-                    <g class="mascot-body">
-                      <rect x="8" y="14" width="28" height="17" rx="8" fill="#ffc790"/>
-                      <g fill="#e58650">
-                        <rect x="4" y="16" width="7" height="13" rx="3.5"/>
-                        <rect x="33" y="16" width="7" height="13" rx="3.5"/>
-                      </g>
-                      <g class="mascot-eyes" fill="#382116">
-                        <ellipse cx="16.5" cy="21.5" rx="1.6" ry="2.1"/>
-                        <ellipse cx="27.5" cy="21.5" rx="1.6" ry="2.1"/>
-                      </g>
-                      <path class="mascot-mouth" fill="none" stroke="#382116" stroke-linecap="round" stroke-width="1.5" d="M19.5 24.4Q22 26.2 24.5 24.4"/>
-                    </g>
-                    <path fill="#fff2bf" d="M32 3q.7 4.3 5 5-4.3.7-5 5-.7-4.3-5-5 4.3-.7 5-5"/>
-                  </svg>
+                <button type="button" id="atlas-ask-btn" class="atlas-ask-btn" aria-label="Hỏi trợ lý Phù Sa" title="Trợ lý Phù Sa">
+                  ${assistantDot('atlas')}
                 </button>
               </div>
 
@@ -420,7 +416,7 @@ function buildAppShell() {
                 <div class="nav-center-wrap">
                   <button type="button" data-tab="assistant-hub" class="nav-center-btn" aria-label="Trợ lý" title="Trợ lý">
                     <span class="nav-center-circle">
-                      <span class="nav-center-label font-display">Ask!</span>
+                      ${assistantDot('pill')}
                     </span>
                   </button>
                 </div>
@@ -446,15 +442,15 @@ function buildAppShell() {
                   <span class="material-symbols-outlined text-[24px]" aria-hidden="true">laptop_mac</span>
                 </div>
                 <div class="flex flex-col gap-1.5">
-                  <h2 class="font-display text-[19px] leading-snug text-light-on-surface">Giao diện quản trị chỉ xem được trên máy tính</h2>
-                  <p class="text-[13px] leading-relaxed text-light-on-surface-muted">Mở Phù Sa trên màn hình máy tính để xem khu vực quản trị phòng tập.</p>
+                  <h2 class="font-display text-[19px] leading-snug text-light-on-surface">${ADMIN_DESKTOP_MESSAGE}</h2>
+                  <p class="text-[13px] leading-relaxed text-light-on-surface-muted">Chọn Danh mục → Quản trị Web.</p>
                 </div>
                 <button
                   type="button"
                   id="mobile-admin-gate-back"
                   class="w-full min-h-[44px] px-5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-[13px] font-semibold hover:bg-light-surface-soil"
                 >
-                  Về ứng dụng thành viên
+                  Về trang chủ
                 </button>
               </div>
             </div>
@@ -644,7 +640,12 @@ function syncMascotVisibility() {
 function syncMobileAdminGate(screen) {
   const gate = document.getElementById('mobile-admin-gate');
   if (!gate || !screen) return;
-  gate.hidden = !(screen.mode === 'admin' && mobileMql.matches);
+  const blocked = screen.mode === 'admin' && mobileMql.matches;
+  gate.hidden = !blocked;
+  if (blocked || !mobileMql.matches) document.getElementById('admin-notice')?.remove();
+  const viewport = document.getElementById('screen-viewport');
+  if (blocked) viewport.querySelector('dialog[open]')?.close();
+  viewport.inert = blocked;
 }
 
 function syncChromeUI(screen) {
@@ -768,6 +769,8 @@ function wireScreenPolishHooks(screen, viewport) {
   const navWrap = document.getElementById('persistent-bottom-nav');
   const pillWrap = document.getElementById('global-workout-pill');
 
+  if (screen.mount) screen.mount(viewport);
+
   // While a workout is minimized, ensure "Bắt đầu" links resume cleanly instead of resetting with ?fresh=1
   if (minimizedWorkout && (screen.id === 'home-d5' || screen.id === 'workout-tab')) {
     const startBtn = viewport.querySelector('#d5-start-btn, #wt-start-btn');
@@ -784,8 +787,28 @@ function wireScreenPolishHooks(screen, viewport) {
 
   // Onboarding gestures and illustration choreography
   if (screen.id === 'onboarding') {
-    const dispose = bindOnboardingMotion(viewport, () => navigate('auth'));
+    const dispose = bindOnboardingMotion(viewport, button => {
+      const reveal = button && !motionMql.matches && prepareFluidReveal(viewport, button);
+      navigate('auth', '', { navType: reveal ? 'fluid' : 'forward', reveal });
+    });
     activeCleanups.push(dispose);
+  }
+
+  if (screen.id === 'assistant-hub') {
+    const thread = viewport.querySelector('#assistant-thread');
+    const dot = viewport.querySelector('.assistant-dot');
+    thread.addEventListener('phusa:answer', () => {
+      if (!motionMql.matches) {
+        dot.getAnimations().filter(a => a.id === 'nod').forEach(a => a.cancel());
+        dot.animate([
+          { transform: 'none' }, { transform: 'translateY(4px) rotate(6deg) scale(.96)' },
+          { transform: 'translateY(-5px) rotate(-5deg)' }, { transform: 'none' },
+        ], { id: 'nod', duration: 520, easing: 'ease-in-out' });
+        thread.animate([{ opacity: .35, translate: '0 7px' }, { opacity: 1, translate: '0 0' }],
+          { duration: 300, easing: 'ease-out' });
+      }
+      thread.scrollIntoView({ block: 'nearest', behavior: motionMql.matches ? 'instant' : 'smooth' });
+    });
   }
 
   // Auth Choice: low sediment wave rises softly when login form sheet opens
@@ -1144,6 +1167,11 @@ async function navigate(screenId, search = '', options = {}) {
     isFirstLoad: isFirstRender,
   }), viewport);
   activeCleanups.push(() => entrance.kill());
+  if (options.reveal) {
+    const abort = new AbortController();
+    options.reveal(abort.signal);
+    activeCleanups.push(() => abort.abort());
+  }
   isFirstRender = false;
 }
 
@@ -1167,6 +1195,33 @@ function parseInitialHash() {
   return { id: resolveDefaultLanding(), search: '', isBareOpen: true };
 }
 
+// The notice belongs to the app launch, not to any one route.
+function showMobileAdminNotice() {
+  if (!mobileMql.matches || SCREENS[currentScreenId]?.mode === 'admin') return;
+  const notice = document.createElement('div');
+  notice.id = 'admin-notice';
+  notice.innerHTML = `
+    <span class="material-symbols-outlined" aria-hidden="true">laptop_mac</span>
+    <span role="status" aria-atomic="true"></span>
+    <button type="button" aria-label="Đóng thông báo quản trị">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>`;
+  document.getElementById('device-screen').append(notice);
+  notice.querySelector('[role="status"]').textContent = ADMIN_DESKTOP_MESSAGE;
+  const timer = window.setTimeout(dismiss, 4000);
+  function dismiss() {
+    clearTimeout(timer);
+    if (!notice.isConnected || motionMql.matches) {
+      notice.remove();
+      return;
+    }
+    const exit = notice.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-8px)' }],
+      { duration: 160, easing: 'ease-in', fill: 'forwards' });
+    exit.onfinish = () => notice.remove();
+  }
+  notice.querySelector('button').addEventListener('click', dismiss, { once: true });
+}
+
 // Boot
 buildAppShell();
 motionMql.addEventListener('change', syncMascotVisibility);
@@ -1180,6 +1235,12 @@ navigate(initial.id, initial.search, { pushHistory: false, updateHash: false, na
 if (initial.isBareOpen) {
   const deviceScreen = document.getElementById('device-screen');
   activeCleanups.push(playAppOpenSplash(deviceScreen));
+}
+
+if (mobileMql.matches && SCREENS[initial.id]?.mode !== 'admin') {
+  const splash = document.querySelector('.app-splash-overlay');
+  if (splash) splash.addEventListener('reveal', showMobileAdminNotice, { once: true });
+  else showMobileAdminNotice();
 }
 
 mobileMql.addEventListener('change', () => {

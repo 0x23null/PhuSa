@@ -53,7 +53,7 @@ export function animateBars(scope) {
 // Use the compositor for page motion. Keep live numbers intact (timers, prices,
 // ratios and values with nested labels must never be rewritten during navigation).
 export function animateScreenEnter(container, { isAdmin, navType, direction, isFirstLoad }) {
-  if (isReducedMotion() || navType === 'qr-custom' || container.querySelector('#ob-stage')) return;
+  if (isReducedMotion() || navType === 'qr-custom' || navType === 'fluid' || container.querySelector('#ob-stage')) return;
   const root = container.querySelector('.app-shell') || container.firstElementChild;
   if (!root) return;
   const tab = navType === 'tab';
@@ -167,109 +167,24 @@ export function updateAtlasNav(nav, activeTabId) {
   });
 }
 
-/**
- * Anthropomorphized Phù Sa dumbbell mascot inside the far-right Ask! button:
- * - Gentle breathing float (2-3px) and calm blinking every few seconds
- * - States: 'idle', 'thinking' (eyes up + head tilt), 'success' (wider smile), 'crowded' (wide eyes)
- * - Respects prefers-reduced-motion
- */
+// Only the active navigation variant gets a persistent animation.
 export function bindAtlasMascot(askBtn) {
-  if (!askBtn) {
-    return { setState: () => {}, dispose: () => {} };
-  }
-  const body = askBtn.querySelector('.mascot-body');
-  const eyes = askBtn.querySelector('.mascot-eyes');
-  const mouth = askBtn.querySelector('.mascot-mouth');
-
-  let currentState = 'idle';
-  let blinkTimer = null;
-  let breathTween = null;
-  let visible = false;
-
-  const MOUTHS = {
-    idle: 'M19.5 24.4 Q22 26.2 24.5 24.4',
-    thinking: 'M19.8 25.0 Q22 24.8 24.2 25.0',
-    success: 'M18.2 23.8 Q22 27.6 25.8 23.8',
-    crowded: 'M20.4 25.2 Q22 23.8 23.6 25.2',
+  const dot = askBtn?.querySelector('.assistant-dot');
+  if (!dot) return { setState() {} };
+  const smile = dot.querySelector('.dot-smile');
+  const expressions = {
+    idle: 'M112 150Q125 166 139 150',
+    thinking: 'M115 154Q125 150 135 154',
+    success: 'M109 149Q125 174 142 149',
+    crowded: 'M113 152Q125 163 138 152',
   };
-
-  const scheduleBlink = () => {
-    if (blinkTimer) {
-      window.clearTimeout(blinkTimer);
-      blinkTimer = null;
-    }
-    if (!visible || isReducedMotion() || !eyes) return;
-    const delay = 3600 + Math.random() * 1600;
-    blinkTimer = window.setTimeout(() => {
-      if (currentState !== 'crowded' && eyes) {
-        gsap
-          .timeline()
-          .to(eyes, { scaleY: 0.12, duration: 0.075, transformOrigin: 'center center', ease: 'power1.in' })
-          .to(eyes, { scaleY: 1, duration: 0.1, transformOrigin: 'center center', ease: 'power1.out' });
-      }
-      scheduleBlink();
-    }, delay);
-  };
-
-  function setVisible(next) {
-    const enabled = next && !isReducedMotion();
-    if (enabled === visible) return;
-    visible = enabled;
-    if (visible && body && !breathTween) {
-      breathTween = gsap.to(body, {
-        y: -2, duration: 2.1, repeat: -1, yoyo: true, ease: 'sine.inOut',
-      });
-    }
-    breathTween?.paused(!visible);
-    scheduleBlink();
-  }
-
-  const setState = (state) => {
-    const next = MOUTHS[state] ? state : 'idle';
-    currentState = next;
-    if (mouth) mouth.setAttribute('d', MOUTHS[next]);
-
-    if (!body || !eyes || !visible) return;
-    gsap.killTweensOf(eyes);
-
-    gsap.to(body, {
-      rotation: next === 'thinking' ? -7 : next === 'success' ? 3 : 0,
-      transformOrigin: 'center center',
-      duration: 0.28,
-      ease: 'power3.out',
-    });
-    gsap.to(eyes, {
-      y: next === 'thinking' ? -1.4 : next === 'success' ? -0.5 : next === 'crowded' ? -0.3 : 0,
-      scale: next === 'crowded' ? 1.38 : next === 'success' ? 1.05 : 1,
-      scaleY: next === 'crowded' ? 1.38 : 1,
-      transformOrigin: 'center center',
-      duration: 0.24,
-      ease: 'power3.out',
-    });
-  };
-
-  const down = () => {
-    if (!isReducedMotion()) gsap.to(askBtn, { scale: 0.98, duration: 0.1, ease: 'power2.out' });
-  };
-  const up = () => {
-    if (!isReducedMotion()) gsap.to(askBtn, { scale: 1, duration: 0.18, ease: 'power2.out' });
-  };
-  askBtn.addEventListener('pointerdown', down);
-  askBtn.addEventListener('pointerup', up);
-  askBtn.addEventListener('pointerleave', up);
-
   return {
-    setState,
-    setVisible,
-    dispose: () => {
-      if (blinkTimer) window.clearTimeout(blinkTimer);
-      if (breathTween) breathTween.kill();
-      askBtn.removeEventListener('pointerdown', down);
-      askBtn.removeEventListener('pointerup', up);
-      askBtn.removeEventListener('pointerleave', up);
-      if (body) gsap.killTweensOf(body);
-      if (eyes) gsap.killTweensOf(eyes);
-      gsap.killTweensOf(askBtn);
+    setVisible(visible) {
+      dot.classList.toggle('is-awake', visible && !isReducedMotion());
+    },
+    setState(state) {
+      smile.setAttribute('d', expressions[state] || expressions.idle);
+      dot.dataset.mood = state;
     },
   };
 }
@@ -690,9 +605,9 @@ export function bindOnboardingMotion(viewport, onFinish) {
   let drag = null;
   let animations = [];
 
-  function finish() {
+  function finish(button) {
     try { localStorage.setItem('phusa_demo_onboarded_v2', '1'); } catch {}
-    onFinish();
+    onFinish(button);
   }
 
   function stop() {
@@ -715,19 +630,24 @@ export function bindOnboardingMotion(viewport, onFinish) {
         { transform: 'none', opacity: 1 },
       ], 570, i * 55);
     });
-    animate(slide.querySelector('.ob-badge'), [
+    const badge = slide.querySelector('.ob-badge');
+    if (badge) animate(badge, [
       { transform: 'scale(0) rotate(-25deg)' }, { transform: 'none' },
     ], 420, 205, 'cubic-bezier(.25,1.6,.45,1)');
     const tick = slide.querySelector('.ob-badge path');
     if (tick) animate(tick, [
       { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDasharray: 1, strokeDashoffset: 0 },
     ], 290, 375);
-    slide.querySelectorAll('.chart-columns i').forEach((bar, i) => {
-      animate(bar, [
-        { transform: 'scaleY(0)', transformOrigin: 'bottom' },
-        { transform: 'scaleY(1)', transformOrigin: 'bottom' },
-      ], 390, 180 + i * 26);
-    });
+    const companion = slide.querySelector('.ob-assistant');
+    if (companion) {
+      animate(companion, [
+        { opacity: 0, transform: `translate(${direction * 50}px, 30px) rotate(14deg) scale(.6)` },
+        { opacity: 1, transform: 'none' },
+      ], 640, 0, 'cubic-bezier(.2,1.36,.36,1)');
+      // Start decoding the next background while the last slide is in view.
+      const backdrop = new Image();
+      backdrop.src = './images/auth.webp';
+    }
     slide.querySelectorAll('.ob-copy > *').forEach((el, i) => {
       animate(el, [
         { opacity: 0, transform: `translate(${direction * 22}px, 12px)` },
@@ -749,9 +669,9 @@ export function bindOnboardingMotion(viewport, onFinish) {
     enter(direction);
   }
 
-  viewport.querySelector('#ob-skip-btn').addEventListener('click', finish, { signal });
-  viewport.querySelector('#ob-next-btn').addEventListener('click', () => {
-    if (current === slides.length - 1) finish();
+  viewport.querySelector('#ob-skip-btn').addEventListener('click', () => finish(), { signal });
+  viewport.querySelector('#ob-next-btn').addEventListener('click', event => {
+    if (current === slides.length - 1) finish(event.currentTarget);
     else select(current + 1);
   }, { signal });
   dots.forEach((dot, i) => dot.addEventListener('click', () => select(i), { signal }));

@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { brand } from '../screens/onboarding.js';
+import { stackedBrand } from '../brand/index.js';
 
 // Each ridge is painted once. Translate the layers independently instead of
 // clearing and redrawing a device-resolution canvas on every frame.
@@ -11,7 +11,7 @@ export function playAppOpenSplash(host) {
   overlay.setAttribute('role', 'status');
   overlay.setAttribute('aria-label', 'Đang mở Phù Sa');
   overlay.innerHTML = `
-    ${brand}
+    ${stackedBrand}
     ${['#f3c9a1', '#da7b49', '#4a2c1e'].map(color => `
       <div class="splash-ridge" style="color:${color}" aria-hidden="true">
         <svg viewBox="0 0 800 80" preserveAspectRatio="none" fill="currentColor">

@@ -1,0 +1,200 @@
+.schedule {
+  position: relative;
+  --line: #e5ddd1;
+  --muted: #726458;
+  flex: 1;
+  min-width: 0;
+  padding: 26px 28px;
+  color: #30221a;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.schedule header, .agenda-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.schedule header { margin-bottom: 22px; }
+.schedule h1 { font-size: 29px; line-height: 1.25; }
+.schedule h2 { font-size: 18px; letter-spacing: -.035em; }
+.schedule-week {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13px;
+}
+.schedule-week span { font-size: 19px; }
+.schedule-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(338px, 36%);
+  gap: 20px;
+  align-items: start;
+}
+.agenda, .pt-agenda {
+  background: #fffdf9;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.agenda-tools, .pt-agenda h2 {
+  min-height: 70px;
+  padding-inline: 20px;
+}
+.agenda-tools > div {
+  display: inline-flex;
+  padding: 3px;
+  background: #f3eee7;
+  border-radius: 30px;
+}
+.agenda-tools button {
+  padding: 0 13px;
+  min-height: 32px;
+  color: #67564b;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 26px;
+}
+.agenda-tools [aria-pressed="true"] { background: #38271e; color: white; }
+.agenda-day {
+  display: grid;
+  grid-template-columns: 93px minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+  align-items: start;
+}
+.agenda-day h3 {
+  margin: 10px auto;
+  padding: 9px 0;
+  width: 72px;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.agenda-day h3 span { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 3px; }
+.agenda-day h3[aria-current] { background: #f9e2ce; color: #843c1d; border-radius: 14px; }
+.agenda-day h3[aria-current] span { color: inherit; font-weight: 600; }
+.agenda-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 96px 1fr 95px 16px;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 12px 18px 12px 10px;
+  min-height: 67px;
+}
+.agenda-row + .agenda-row { border-top: 1px solid #f1ebe4; }
+.agenda-row:hover, .agenda-tools button[aria-pressed="false"]:hover { background: #f9f2e9; }
+.agenda-row:focus-visible { outline-offset: -3px; }
+.agenda-row .material-symbols-outlined { font-size: 18px; color: #97867a; }
+.agenda-row strong, .pt-appointment strong { font-weight: 600; line-height: 1.35; }
+.agenda-row small, .pt-appointment small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.agenda-time, .pt-appointment time { font-size: 13px; font-weight: 600; }
+.agenda-time { white-space: nowrap; }
+.agenda-time span { color: #9e8e80; }
+.agenda-capacity {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 2px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.agenda-capacity i {
+  width: 100%;
+  height: 5px;
+  border-radius: 8px;
+  background: linear-gradient(to right, #82966d var(--booked), #eeeae1 var(--booked));
+}
+[data-status="wait"] .agenda-capacity i { background: #ca7549; }
+.agenda-capacity > span + span, .cancelled-label { color: #a04d26; font-size: 12px; }
+[data-status="cancelled"] .agenda-title strong { text-decoration: line-through; }
+.pt-agenda h2 {
+  display: flex;
+  align-items: center;
+  background: #493123;
+  color: #fff3de;
+  position: relative;
+  overflow: hidden;
+}
+.pt-agenda h2::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 35%;
+  background: repeating-radial-gradient(ellipse 110% 180% at 106% 186%,transparent 0 6px,#f0b7876b 7px,transparent 8px);
+  mask-image: linear-gradient(105deg,transparent,#000);
+}
+.pt-appointment {
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin: 0 17px;
+  min-height: 76px;
+}
+.pt-appointment + .pt-appointment { border-top: 1px solid var(--line); }
+.pt-appointment time { color: #8a4f30; }
+.pt-appointment strong { font-size: 13px; }
+.pt-state {
+  font-size: 11px;
+  font-weight: 600;
+  color: #405732;
+  background: #e9efdf;
+  border-radius: 20px;
+  padding: 5px 9px;
+}
+.pt-state[data-pending="true"] { background: #f6e8d9; color: #7c4527; }
+#admin-notify-toast:not(:empty) {
+  position: fixed;
+  inset: auto 50% 36px auto;
+  transform: translateX(50%);
+  width: max-content;
+  border-radius: 32px;
+  padding: 12px 22px;
+  background: #35251d;
+  color: #fffdf9;
+  pointer-events: none;
+}
+.agenda-empty { padding: 16px 20px; font-size: 13px; color: #506044; }
+.class-dialog {
+  margin: auto;
+  color: #35251d;
+  width: 360px;
+  padding: 26px;
+  border-radius: 24px;
+  background: #fffdf9;
+}
+.class-dialog::backdrop { background: #22191166; }
+.class-dialog h2 { font-size: 23px; margin-bottom: 14px; }
+.class-dialog p { color: var(--muted); line-height: 1.85; }
+.dismiss-class { float: right; width: 40px; height: 40px; margin: -6px; }
+#admin-cancel-class-btn {
+  width: 100%;
+  margin-top: 22px;
+  color: white;
+  background: #853f22;
+  border-radius: 30px;
+  min-height: 46px;
+  font-weight: 600;
+}
+@container (width < 978px) {
+  .schedule-columns { grid-template-columns: 1fr; }
+  .pt-appointment { min-height: 62px; }
+  .pt-agenda h2 { min-height: 52px; }
+}
+@media (max-height: 842px) {
+  .schedule .agenda-row { min-height: 60px; padding-block: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .class-dialog[open] { animation: calmRiseIn .22s ease-out; }
+}

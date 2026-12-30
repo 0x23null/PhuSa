@@ -1,3 +1,5 @@
+import { assistantDot } from './assistantDot.js';
+
 export const screens = {
   "notifications": {
     ...{"id":"notifications","dir":"notifications","file":"Notifications.html","label":"Thông báo","group":"Thành viên","mode":"member","hasNav":false,"url":"phusa.vn/thong-bao"},
@@ -62,7 +64,7 @@ export const screens = {
             type="button"
             data-notif-id="gym-hours"
             data-unread="true"
-            data-title="Giờ mở cửa Phù Sa hôm nay"
+            data-title="Giờ mở cửa hôm nay"
             data-time="06:00 · Hôm nay"
             data-body="Phòng tập mở cửa từ 05:30 đến 22:00. Dịp Tết Dương lịch (01/01/2027) mở cửa 07:00 – 19:00."
             data-cta-label="Hiện mã QR vào cửa"
@@ -170,54 +172,46 @@ export const screens = {
   },
   "assistant-hub": {
     ...{"id":"assistant-hub","dir":"assistant-hub","file":"AssistantHub.html","label":"Trợ lý","group":"Thành viên","mode":"member","hasNav":false,"navTab":"assistant-hub","url":"phusa.vn/tro-ly"},
-    html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
-
-    <!-- Top Bar (inspired by clean reference: compact side actions + centered status pill) -->
-    <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-2 flex items-center justify-between gap-2">
-      <a href="javascript:history.back()" aria-label="Quay lại" class="w-10 h-10 rounded-full border border-light-outline bg-light-surface text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container/50">
+    html: `<div class="app-shell assistant-hub flex flex-col relative">
+    <header class="shrink-0 px-gutter-lg pt-gutter-lg pb-2 flex items-center justify-between gap-2">
+      <a href="javascript:history.back()" aria-label="Quay lại" class="w-11 h-11 rounded-full border border-light-outline inline-flex items-center justify-center hover:bg-light-surface-container/50">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
       </a>
-
-
-
-      <button type="button" id="reset-chat-btn" aria-label="Cuộc trò chuyện mới" class="w-10 h-10 rounded-xl border border-light-outline bg-light-surface text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container/50">
+      <span class="font-section text-[16px] text-deep-earth">Trợ lý Phù Sa</span>
+      <button type="button" id="reset-chat-btn" aria-label="Cuộc trò chuyện mới" class="w-11 h-11 rounded-full border border-light-outline inline-flex items-center justify-center hover:bg-light-surface-container/50">
         <span class="material-symbols-outlined text-[19px]" aria-hidden="true">edit_square</span>
       </button>
     </header>
 
     <main class="app-main px-gutter-lg pt-2 pb-[124px] flex flex-col gap-5">
-
-      <!-- Centered Phù Sa Emblem & Greeting -->
-      <section class="pt-2 pb-1 flex flex-col items-center text-center gap-2.5">
-        <div class="w-11 h-11 rounded-2xl bg-light-surface-dark text-natural-clay inline-flex items-center justify-center shadow-sm" aria-hidden="true">
-          <!-- Phù Sa Alluvial Emblem: layered river flow & fertile silt strata -->
-          <svg viewBox="0 0 32 32" class="w-6 h-6" fill="none">
-            <path d="M5 11.5C8.5 8.5 12.5 8.5 16 11.5C19.5 14.5 23.5 14.5 27 11.5" stroke="#F8F5EF" stroke-width="2.4" stroke-linecap="round"></path>
-            <path d="M5 17.5C8.5 14.5 12.5 14.5 16 17.5C19.5 20.5 23.5 20.5 27 17.5" stroke="#D49A73" stroke-width="2.4" stroke-linecap="round"></path>
-            <path d="M8 23.2C10.8 21.2 13.4 21.2 16 23.2C18.6 25.2 21.2 25.2 24 23.2" stroke="#A8B99A" stroke-width="2.2" stroke-linecap="round"></path>
-          </svg>
+      <section class="assistant-hello flex flex-col items-center text-center gap-2">
+        <div class="assistant-portrait" aria-hidden="true">
+          <div class="ob-orbit"></div>
+          ${assistantDot('chat')}
+          <i class="ob-grain sage"></i><i class="ob-grain copper"></i>
+          <i class="ob-glint"></i><i class="ob-glint small"></i>
         </div>
-        <h1 class="font-display text-2xl text-light-on-surface">Chào Hải.</h1>
+        <h1 class="font-display text-[26px] text-deep-earth">Chào Hải.</h1>
       </section>
 
       <!-- Quick-Ask Chips -->
       <section aria-label="Câu hỏi nhanh" class="shrink-0 flex gap-2 overflow-x-auto pb-0.5">
-        <button type="button" data-q="Phòng đang đông không?" class="qa-chip shrink-0 min-h-9 px-3.5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-medium">
+        <button type="button" data-q="Phòng đang đông không?" aria-pressed="true" class="qa-chip shrink-0 px-3.5 rounded-full border border-light-outline text-xs font-medium">
           Phòng đang đông không?
         </button>
-        <button type="button" data-q="Gói của tôi còn bao nhiêu ngày?" class="qa-chip shrink-0 min-h-9 px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/50">
+        <button type="button" data-q="Gói của tôi còn bao nhiêu ngày?" aria-pressed="false" class="qa-chip shrink-0 px-3.5 rounded-full border border-light-outline text-xs font-medium">
           Gói của tôi còn bao nhiêu ngày?
         </button>
-        <button type="button" data-q="Giờ nào vắng?" class="qa-chip shrink-0 min-h-9 px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/50">
+        <button type="button" data-q="Giờ nào vắng?" aria-pressed="false" class="qa-chip shrink-0 px-3.5 rounded-full border border-light-outline text-xs font-medium">
           Giờ nào vắng?
         </button>
-        <button type="button" data-q="Tết phòng mở mấy giờ?" class="qa-chip shrink-0 min-h-9 px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/50">
+        <button type="button" data-q="Tết phòng mở mấy giờ?" aria-pressed="false" class="qa-chip shrink-0 px-3.5 rounded-full border border-light-outline text-xs font-medium">
           Tết phòng mở mấy giờ?
         </button>
       </section>
 
       <!-- Editorial Chat Thread (User pill + Unboxed Assistant response) -->
-      <section id="assistant-thread" aria-label="Hội thoại trợ lý" class="flex flex-col gap-3.5">
+      <section id="assistant-thread" aria-live="polite" aria-label="Hội thoại trợ lý" class="flex flex-col gap-3.5">
         <!-- User bubble -->
         <div class="flex justify-end">
           <div id="qa-user-msg" class="max-w-[82%] rounded-2xl rounded-br-sm bg-light-surface-container/80 border border-light-outline/60 text-light-on-surface px-3.5 py-2.5 text-sm leading-snug">
@@ -273,8 +267,7 @@ export const screens = {
 
     </main>
 
-    <!-- Bottom Two-Row Composer Card (above 5-tab nav, inspired by chatbox-ref) -->
-    <div class="absolute bottom-0 left-0 right-0 px-gutter-lg pt-3 pb-4 bg-gradient-to-t from-light-surface via-light-surface to-light-surface/0 z-10">
+    <div class="assistant-composer absolute bottom-0 left-0 right-0 px-gutter-lg pt-4 pb-4 z-10">
       <form id="assistant-form" class="rounded-3xl bg-light-surface border border-light-outline px-4 pt-3 pb-2.5 shadow-sm flex flex-col gap-2">
         <input id="assistant-input" type="text" placeholder="Hỏi trợ lý…" aria-label="Hỏi trợ lý" class="w-full bg-transparent border-0 p-0 text-sm text-light-on-surface placeholder:text-light-on-surface-muted focus:ring-0">
         <div class="flex items-center justify-between gap-2 pt-0.5">
@@ -297,7 +290,7 @@ export const screens = {
 
 
   </div>`,
-    script: "const qaMap = {\n      'Phòng đang đông không?': {\n        answer: 'Hiện tại đang khá đông (17 người đang tập). Cao điểm khoảng 18:00, từ 20:30 sẽ vắng hơn.',\n        cta: 'Xem mức đông',\n        href: '../home-d5/HomeVariationD5.html',\n      },\n      'Gói của tôi còn bao nhiêu ngày?': {\n        answer: 'Gói Premium của Hải còn 24 ngày, hết hạn ngày 19/01/2027.',\n        cta: 'Xem thẻ thành viên',\n        href: '../profile-tab/ProfileTab.html',\n      },\n      'Giờ nào vắng?': {\n        answer: 'Khung giờ vắng nhất hôm nay là trước 16:00 và sau 20:30 (giảm khoảng 40% so với 18:00).',\n        cta: 'Xem mức đông',\n        href: '../home-d5/HomeVariationD5.html',\n      },\n      'Tết phòng mở mấy giờ?': {\n        answer: 'Lịch mở cửa dịp Tết được lễ tân cập nhật tại quầy và mục Thông báo của phòng tập.',\n        cta: 'Xem thông báo',\n        href: '../notifications/Notifications.html',\n      },\n    };\n\n    function showAnswer(question) {\n      document.getElementById('qa-user-msg').textContent = question;\n      const hit = qaMap[question];\n      const botMsg = document.getElementById('qa-bot-msg');\n      const actionWrap = document.getElementById('qa-bot-action-wrap');\n      const actionLink = document.getElementById('qa-bot-action');\n\n      if (hit) {\n        botMsg.textContent = hit.answer;\n        actionLink.href = hit.href;\n        actionLink.querySelector('span').textContent = hit.cta;\n        actionWrap.hidden = false;\n      } else {\n        botMsg.textContent = 'Câu hỏi này nằm ngoài dữ liệu phòng tập và hồ sơ của bạn. Bạn vui lòng hỏi lễ tân để được hỗ trợ trực tiếp.';\n        actionWrap.hidden = true;\n      }\n\n      const thread = document.getElementById('assistant-thread');\n      thread.classList.remove('calm-rise');\n      void thread.offsetWidth;\n      thread.classList.add('calm-rise');\n    }\n\n    document.querySelectorAll('.qa-chip').forEach(btn => {\n      btn.addEventListener('click', () => {\n        const q = btn.dataset.q;\n        document.querySelectorAll('.qa-chip').forEach(b => {\n          const on = b.dataset.q === q;\n          b.className = on\n            ? 'qa-chip shrink-0 min-h-9 px-3.5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-medium'\n            : 'qa-chip shrink-0 min-h-9 px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/50';\n        });\n        showAnswer(q);\n      });\n    });\n\n    document.getElementById('assistant-form').addEventListener('submit', e => {\n      e.preventDefault();\n      const input = document.getElementById('assistant-input');\n      const val = input.value.trim();\n      if (!val) return;\n      showAnswer(val);\n      input.value = '';\n    });\n\n    document.getElementById('reset-chat-btn').addEventListener('click', () => {\n      showAnswer('Phòng đang đông không?');\n    });\n\n    document.getElementById('quick-attach-btn').addEventListener('click', () => {\n      document.getElementById('assistant-input').focus();\n    });"
+    script: "const qaMap = {\n      'Phòng đang đông không?': {\n        answer: 'Hiện tại đang khá đông (17 người đang tập). Cao điểm khoảng 18:00, từ 20:30 sẽ vắng hơn.',\n        cta: 'Xem mức đông',\n        href: '../home-d5/HomeVariationD5.html',\n      },\n      'Gói của tôi còn bao nhiêu ngày?': {\n        answer: 'Gói Premium của Hải còn 24 ngày, hết hạn ngày 19/01/2027.',\n        cta: 'Xem thẻ thành viên',\n        href: '../profile-tab/ProfileTab.html',\n      },\n      'Giờ nào vắng?': {\n        answer: 'Khung giờ vắng nhất hôm nay là trước 16:00 và sau 20:30 (giảm khoảng 40% so với 18:00).',\n        cta: 'Xem mức đông',\n        href: '../home-d5/HomeVariationD5.html',\n      },\n      'Tết phòng mở mấy giờ?': {\n        answer: 'Lịch mở cửa dịp Tết được lễ tân cập nhật tại quầy và mục Thông báo của phòng tập.',\n        cta: 'Xem thông báo',\n        href: '../notifications/Notifications.html',\n      },\n    };\n\n    function showAnswer(question) {\n      document.querySelectorAll('.qa-chip').forEach(btn => {\n        const active = btn.dataset.q === question;\n        btn.setAttribute('aria-pressed', String(active));\n        if (active) btn.parentElement.scrollTo({ left: btn.offsetLeft - btn.parentElement.offsetLeft - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });\n      });\n      document.getElementById('qa-user-msg').textContent = question;\n      const hit = qaMap[question];\n      const botMsg = document.getElementById('qa-bot-msg');\n      const actionWrap = document.getElementById('qa-bot-action-wrap');\n      const actionLink = document.getElementById('qa-bot-action');\n\n      if (hit) {\n        botMsg.textContent = hit.answer;\n        actionLink.href = hit.href;\n        actionLink.querySelector('span').textContent = hit.cta;\n        actionWrap.hidden = false;\n      } else {\n        botMsg.textContent = 'Câu hỏi này nằm ngoài dữ liệu phòng tập và hồ sơ của bạn. Bạn vui lòng hỏi lễ tân để được hỗ trợ trực tiếp.';\n        actionWrap.hidden = true;\n      }\n\n      const thread = document.getElementById('assistant-thread');\n      thread.dispatchEvent(new Event('phusa:answer'));\n    }\n\n    document.querySelectorAll('.qa-chip').forEach(btn => {\n      btn.addEventListener('click', () => {\n        showAnswer(btn.dataset.q);\n      });\n    });\n\n    document.getElementById('assistant-form').addEventListener('submit', e => {\n      e.preventDefault();\n      const input = document.getElementById('assistant-input');\n      const val = input.value.trim();\n      if (!val) return;\n      showAnswer(val);\n      input.value = '';\n    });\n\n    document.getElementById('reset-chat-btn').addEventListener('click', () => {\n      showAnswer('Phòng đang đông không?');\n    });\n\n    document.getElementById('quick-attach-btn').addEventListener('click', () => {\n      document.getElementById('assistant-input').focus();\n    });"
   },
   "class-schedule": {
     ...{"id":"class-schedule","dir":"class-schedule","file":"ClassSchedule.html","label":"Lịch lớp","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/lich-lop"},
@@ -389,7 +382,7 @@ export const screens = {
               <span class="px-2 py-0.5 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold tabular-nums">Còn 5/12 chỗ</span>
             </div>
             <h2 class="font-section text-base text-light-on-surface">Yoga sáng</h2>
-            <p class="text-xs text-light-on-surface-muted">HLV Minh Anh · Studio 1</p>
+            <p class="text-xs text-light-on-surface-muted">Minh Anh · Studio 1</p>
           </div>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
         </a>
@@ -403,7 +396,7 @@ export const screens = {
                 <span id="waitlist-badge" class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface text-[11px] font-semibold">Đã đầy</span>
               </div>
               <h2 class="font-section text-base text-light-on-surface">Pilates thảm</h2>
-              <p class="text-xs text-light-on-surface-muted">HLV Thảo Vy · Studio 2 · 12/12 chỗ</p>
+              <p class="text-xs text-light-on-surface-muted">Thảo Vy · Studio 2</p>
             </div>
           </div>
           <button type="button" id="waitlist-btn" class="w-full min-h-10 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-semibold hover:bg-light-surface-container/50">
@@ -419,7 +412,7 @@ export const screens = {
               <span class="px-2 py-0.5 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold tabular-nums">Còn 4/12 chỗ</span>
             </div>
             <h2 class="font-section text-base text-light-on-surface">Yoga phục hồi</h2>
-            <p class="text-xs text-light-on-surface-muted">HLV Minh Anh · Studio 1</p>
+            <p class="text-xs text-light-on-surface-muted">Minh Anh · Studio 1</p>
           </div>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
         </a>
@@ -432,7 +425,7 @@ export const screens = {
               <span class="px-2 py-0.5 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold tabular-nums">Còn 6/16 chỗ</span>
             </div>
             <h2 class="font-section text-base text-light-on-surface">Zumba</h2>
-            <p class="text-xs text-light-on-surface-muted">HLV Bảo Ngọc · Studio 2</p>
+            <p class="text-xs text-light-on-surface-muted">Bảo Ngọc · Studio 2</p>
           </div>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
         </a>
@@ -480,7 +473,6 @@ export const screens = {
           <span class="material-symbols-outlined text-[20px] text-dark-olive shrink-0" aria-hidden="true">check_circle</span>
           <div class="flex flex-col">
             <span class="text-sm font-semibold text-dark-olive">Đã đặt chỗ</span>
-            <span class="text-xs text-light-on-surface">Đã thêm vào Lịch của tôi · Hải</span>
           </div>
         </div>
         <button type="button" id="cd-cancel-btn" class="shrink-0 min-h-9 px-3 rounded-full border border-light-outline bg-light-surface text-xs font-semibold text-light-on-surface hover:bg-light-surface-container/50">
@@ -492,19 +484,15 @@ export const screens = {
       <section class="rounded-lg border border-light-outline bg-light-surface divide-y divide-light-outline/70">
         <div class="px-4 py-3 flex items-center justify-between gap-3">
           <span class="text-xs text-light-on-surface-muted">Huấn luyện viên</span>
-          <span class="text-sm font-semibold text-light-on-surface">HLV Minh Anh</span>
+          <span class="text-sm font-semibold text-light-on-surface">Minh Anh</span>
         </div>
         <div class="px-4 py-3 flex items-center justify-between gap-3">
           <span class="text-xs text-light-on-surface-muted">Phòng tập</span>
-          <span class="text-sm font-semibold text-light-on-surface">Phòng Studio 1</span>
+          <span class="text-sm font-semibold text-light-on-surface">Studio 1</span>
         </div>
         <div class="px-4 py-3 flex items-center justify-between gap-3">
           <span class="text-xs text-light-on-surface-muted">Trình độ</span>
           <span class="text-sm font-semibold text-light-on-surface">Mọi cấp độ</span>
-        </div>
-        <div class="px-4 py-3 flex items-center justify-between gap-3">
-          <span class="text-xs text-light-on-surface-muted">Chỗ trống</span>
-          <span id="cd-spots-text" class="text-sm font-semibold text-dark-olive tabular-nums">Còn 4/12 chỗ</span>
         </div>
       </section>
 
@@ -512,11 +500,11 @@ export const screens = {
       <section class="rounded-lg border border-light-outline bg-light-surface-container/30 p-4 flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <span class="text-xs font-semibold text-light-surface-soil">Chuẩn bị khi đến lớp</span>
-          <p class="text-xs leading-snug text-light-on-surface">Thảm tập cá nhân hoặc dùng thảm có sẵn tại phòng, khăn thấm mồ hôi và bình nước cá nhân.</p>
+          <p class="text-xs leading-snug text-light-on-surface">Mang khăn và bình nước. Phòng có sẵn thảm tập.</p>
         </div>
         <div class="pt-2 border-t border-light-outline/70 flex items-center gap-2">
           <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted" aria-hidden="true">info</span>
-          <span class="text-xs font-medium text-light-on-surface">Huỷ miễn phí trước 2 giờ so với giờ bắt đầu.</span>
+          <span class="text-xs font-medium text-light-on-surface">Huỷ miễn phí trước giờ học ít nhất 2 tiếng.</span>
         </div>
       </section>
 
@@ -535,7 +523,7 @@ export const screens = {
 
 
   </div>`,
-    script: "const bookBtn = document.getElementById('cd-book-btn');\n    const cancelBtn = document.getElementById('cd-cancel-btn');\n    const confirmedBanner = document.getElementById('cd-confirmed-banner');\n    const myBookingsLink = document.getElementById('cd-my-bookings-link');\n    const spotsBadge = document.getElementById('cd-spots-badge');\n    const spotsText = document.getElementById('cd-spots-text');\n\n    function setBooked(isBooked) {\n      confirmedBanner.hidden = !isBooked;\n      myBookingsLink.hidden = !isBooked;\n      bookBtn.hidden = isBooked;\n      spotsBadge.textContent = isBooked ? 'Đã đặt · Còn 3/12 chỗ' : 'Còn 4/12 chỗ';\n      spotsText.textContent = isBooked ? 'Còn 3/12 chỗ' : 'Còn 4/12 chỗ';\n    }\n\n    bookBtn.addEventListener('click', () => setBooked(true));\n    cancelBtn.addEventListener('click', () => setBooked(false));"
+    script: "const bookBtn = document.getElementById('cd-book-btn');\n    const cancelBtn = document.getElementById('cd-cancel-btn');\n    const confirmedBanner = document.getElementById('cd-confirmed-banner');\n    const myBookingsLink = document.getElementById('cd-my-bookings-link');\n    const spotsBadge = document.getElementById('cd-spots-badge');\n\n    function setBooked(isBooked) {\n      confirmedBanner.hidden = !isBooked;\n      myBookingsLink.hidden = !isBooked;\n      bookBtn.hidden = isBooked;\n      spotsBadge.textContent = isBooked ? 'Còn 3/12 chỗ' : 'Còn 4/12 chỗ';\n    }\n\n    bookBtn.addEventListener('click', () => setBooked(true));\n    cancelBtn.addEventListener('click', () => setBooked(false));"
   },
   "pt-booking": {
     ...{"id":"pt-booking","dir":"pt-booking","file":"PTBooking.html","label":"PT 1:1","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/pt"},
@@ -572,7 +560,6 @@ export const screens = {
       <!-- Remaining PT Package Card -->
       <section class="rounded-lg bg-light-surface-dark text-light-on-surface-dark px-4 py-3 flex items-center justify-between gap-3">
         <div class="flex flex-col gap-0.5 min-w-0">
-          <span class="text-xs font-medium text-soft-sand">Gói tập cá nhân · Hải</span>
           <span id="pt-package-count" class="font-section text-base text-light-on-surface-dark tabular-nums">Còn 6/10 buổi PT</span>
           <span class="text-[11px] font-medium text-soft-sand/85 tabular-nums">Hết hạn 19/01/2027</span>
         </div>
@@ -705,7 +692,7 @@ export const screens = {
             <div class="flex flex-col gap-1 min-w-0">
               <span class="text-xs font-semibold text-light-primary tabular-nums">Thứ 5 · 18:30 – 19:30</span>
               <h3 class="font-section text-base text-light-on-surface">Yoga phục hồi</h3>
-              <p class="text-xs text-light-on-surface-muted">Phòng Studio 1 · HLV Minh Anh</p>
+              <p class="text-xs text-light-on-surface-muted">Studio 1 · HLV Minh Anh</p>
             </div>
             <span class="mb-status px-2.5 py-1 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold shrink-0">Đã đặt chỗ</span>
           </div>
@@ -817,7 +804,7 @@ export const screens = {
             </span>
             <div class="flex flex-col gap-0.5 min-w-0">
               <span class="font-section text-sm text-light-on-surface">Đặt lịch</span>
-              <span class="font-body text-xs text-light-on-surface-muted truncate">Lớp nhóm &amp; PT 1:1 · Còn 6/10 buổi</span>
+              <span class="font-body text-xs text-light-on-surface-muted truncate">Lớp nhóm · PT còn 6/10 buổi</span>
             </div>
           </div>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
@@ -827,7 +814,7 @@ export const screens = {
       <!-- Exercises List -->
       <section class="shrink-0 flex flex-col gap-gutter-sm">
         <div class="flex items-center justify-between">
-          <h3 class="font-section text-d5-section text-light-on-surface">Danh sách bài tập</h3>
+          <h3 class="font-section text-d5-section text-light-on-surface">Bài tập</h3>
           <a href="../workout-plan/WorkoutPlan.html" class="text-d5-support font-semibold text-light-primary hover:underline">Chỉnh giáo án</a>
         </div>
 
@@ -1029,8 +1016,7 @@ export const screens = {
       <!-- Weekly Goal Selector -->
       <section class="flex items-center justify-between py-3 border-y border-light-outline/70">
         <div class="flex flex-col">
-          <span class="font-body text-d5-body text-light-on-surface">Mục tiêu mỗi tuần</span>
-          <span class="text-d5-support font-medium text-light-on-surface-muted">Hiển thị trên thẻ trang chủ</span>
+          <span class="font-body text-d5-body text-light-on-surface">Số buổi mỗi tuần</span>
         </div>
         <div class="inline-flex items-center gap-2">
           <button type="button" id="goal-minus" aria-label="Giảm mục tiêu" class="w-10 h-10 rounded-full border border-light-outline flex items-center justify-center font-semibold hover:bg-light-surface-container">−</button>
@@ -1420,7 +1406,7 @@ export const screens = {
 
       <!-- Exercise Breakdown with Previous Comparison -->
       <section class="flex flex-col gap-gutter-sm">
-        <h3 class="font-section text-d5-section text-light-on-surface">Chi tiết từng bài</h3>
+        <h3 class="font-section text-d5-section text-light-on-surface">Từng bài tập</h3>
         <div id="wd-exercises" class="flex flex-col divide-y divide-light-outline/80"></div>
       </section>
 
@@ -1432,7 +1418,7 @@ export const screens = {
         Lưu vào lịch sử
       </button>
       <a href="../active-workout/ActiveWorkout.html?fresh=1" class="flex-1 min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-d5-button inline-flex items-center justify-center gap-1.5 hover:bg-light-surface-dark">
-        <span>Tập lại buổi này</span>
+        <span>Tập lại</span>
         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">replay</span>
       </a>
     </div>
@@ -1456,7 +1442,7 @@ export const screens = {
       <section class="bg-light-surface-dark text-light-on-surface-dark rounded-lg p-gutter-lg flex flex-col gap-gutter-md shadow-md">
         <div class="flex items-end justify-between gap-gutter-md">
           <div class="flex flex-col gap-1">
-            <span class="text-d5-support font-medium text-soft-sand">Số buổi tháng này</span>
+            <span class="text-d5-support font-medium text-soft-sand">Tháng này</span>
             <div class="flex items-baseline gap-2 tabular-nums">
               <span class="font-display text-d5-hero text-light-on-surface-dark">16</span>
               <span class="text-d5-support font-medium text-natural-clay">buổi</span>
@@ -1517,7 +1503,6 @@ export const screens = {
       <section class="flex flex-col gap-gutter-md">
         <div class="flex items-center justify-between">
           <h2 class="font-section text-d5-section text-light-on-surface">Khối lượng tạ theo tuần</h2>
-          <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">Đơn vị: tấn</span>
         </div>
 
         <div class="p-gutter-lg rounded-lg border border-light-outline bg-light-surface flex flex-col gap-gutter-md">
@@ -1647,7 +1632,7 @@ export const screens = {
       <section class="shrink-0 flex items-center justify-between gap-gutter-md">
         <div class="flex items-center gap-gutter-md">
           <img
-            src="./images/member_avatar_hai.jpg"
+            src="./images/member_avatar_hai.webp"
             alt="Ảnh đại diện Hải"
             class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0"
           >
@@ -1728,8 +1713,15 @@ export const screens = {
 
       <!-- Account Actions -->
       <section class="shrink-0 flex flex-col divide-y divide-light-outline/70 border-t border-light-outline/70">
+        <div class="md:hidden min-h-[52px] flex items-center justify-between gap-2">
+          <span class="text-d5-body">Quản trị</span>
+          <span class="flex items-center gap-1.5 text-d5-support text-light-on-surface-muted">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">laptop_mac</span>
+            Chỉ trên máy tính
+          </span>
+        </div>
         <button type="button" id="open-visits-btn" class="w-full min-h-[52px] py-3 flex items-center justify-between text-left hover:bg-light-surface-container/30">
-          <span class="font-body text-d5-body text-light-on-surface">Lịch sử ra vào phòng tập</span>
+          <span class="font-body text-d5-body text-light-on-surface">Lịch sử ra vào</span>
           <span class="material-symbols-outlined text-light-on-surface-muted" aria-hidden="true">chevron_right</span>
         </button>
         <button type="button" id="open-notif-btn" class="w-full min-h-[52px] py-3 flex items-center justify-between text-left hover:bg-light-surface-container/30">
@@ -1737,7 +1729,7 @@ export const screens = {
           <span class="material-symbols-outlined text-light-on-surface-muted" aria-hidden="true">chevron_right</span>
         </button>
         <div class="min-h-[52px] py-3 flex items-center justify-between">
-          <span class="font-body text-d5-body text-light-on-surface">Giờ mở cửa Phù Sa</span>
+          <span class="font-body text-d5-body text-light-on-surface">Giờ mở cửa</span>
           <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">05:30 – 22:00</span>
         </div>
         <a href="../auth/Auth.html" class="min-h-[52px] py-3 flex items-center justify-between text-light-primary font-semibold hover:bg-light-surface-container/30">
@@ -1862,8 +1854,7 @@ export const screens = {
 
         <!-- Benefit Headline & Sub-line -->
         <div class="flex flex-col items-center text-center gap-1.5 px-1">
-          <h1 class="font-display text-[26px] leading-[32px] tracking-[-0.025em] font-bold text-warm-ivory text-balance">Tập đều hơn, thấy rõ tiến bộ</h1>
-          <p class="font-body text-[14px] leading-[20px] text-soft-sand max-w-[320px]">Premium mở khóa đặt lớp ưu tiên, gói PT và trợ lý theo dõi tiến độ.</p>
+          <h1 class="font-display text-[26px] leading-[32px] tracking-[-0.025em] font-bold text-warm-ivory text-balance">Gia hạn Premium</h1>
         </div>
 
         <!-- Swipeable Benefit Slides (no auto-advance) -->
@@ -2142,8 +2133,7 @@ export const screens = {
 
         <!-- Benefit Headline & Sub-line -->
         <div class="flex flex-col items-center text-center gap-1.5 px-1">
-          <h1 class="font-display text-[26px] leading-[32px] tracking-[-0.025em] font-bold text-warm-ivory text-balance">Tập đúng kỹ thuật, tiến bộ bền vững</h1>
-          <p class="font-body text-[14px] leading-[20px] text-soft-sand max-w-[320px]">Đồng hành 1:1 cùng huấn luyện viên Phù Sa theo mục tiêu riêng của bạn.</p>
+          <h1 class="font-display text-[26px] leading-[32px] tracking-[-0.025em] font-bold text-warm-ivory text-balance">Tập cùng huấn luyện viên</h1>
         </div>
 
         <!-- Swipeable Benefit Slides (no auto-advance) -->
@@ -2363,7 +2353,7 @@ export const screens = {
 
         <div class="flex flex-col gap-2">
           <h2 class="font-display text-[28px] leading-[34px] text-light-on-surface">Thanh toán chưa hoàn tất</h2>
-          <p class="font-body text-d5-body text-light-on-surface-muted">Giao dịch VietQR đã hết thời gian xác nhận hoặc bị ngắt kết nối ngân hàng. Tài khoản của bạn chưa bị trừ tiền.</p>
+          <p class="font-body text-d5-body text-light-on-surface-muted">Tài khoản chưa bị trừ tiền.</p>
         </div>
 
         <section class="rounded-lg bg-light-surface-container/25 border border-light-outline p-gutter-lg flex flex-col gap-2.5 text-[14px] tabular-nums">
@@ -2419,7 +2409,7 @@ export const screens = {
           <div class="py-3.5 flex items-center justify-between gap-3">
             <div class="flex flex-col gap-0.5">
               <span class="font-body text-d5-body text-light-on-surface">Nhắc lịch tập</span>
-              <span class="text-[13px] text-light-on-surface-muted">Nhắc trước giờ tập quen thuộc 30 phút</span>
+              <span class="text-[13px] text-light-on-surface-muted">Trước giờ tập 30 phút</span>
             </div>
             <button type="button" role="switch" aria-checked="true" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
               <span class="w-5 h-5 rounded-full bg-light-surface"></span>
@@ -2428,7 +2418,7 @@ export const screens = {
           <div class="py-3.5 flex items-center justify-between gap-3">
             <div class="flex flex-col gap-0.5">
               <span class="font-body text-d5-body text-light-on-surface">Mức đông phòng tập</span>
-              <span class="text-[13px] text-light-on-surface-muted">Báo khung giờ vắng hơn trong ngày</span>
+              <span class="text-[13px] text-light-on-surface-muted">Báo giờ vắng</span>
             </div>
             <button type="button" role="switch" aria-checked="true" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
               <span class="w-5 h-5 rounded-full bg-light-surface"></span>
@@ -2437,7 +2427,7 @@ export const screens = {
           <div class="py-3.5 flex items-center justify-between gap-3">
             <div class="flex flex-col gap-0.5">
               <span class="font-body text-d5-body text-light-on-surface">Gia hạn &amp; hóa đơn</span>
-              <span class="text-[13px] text-light-on-surface-muted">Nhắc trước khi gói tập hết hạn 7 ngày</span>
+              <span class="text-[13px] text-light-on-surface-muted">Trước hạn 7 ngày</span>
             </div>
             <button type="button" role="switch" aria-checked="true" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
               <span class="w-5 h-5 rounded-full bg-light-surface"></span>
@@ -2492,7 +2482,7 @@ export const screens = {
     <main class="app-main px-gutter-lg pb-8 flex flex-col justify-between gap-gutter-xl">
       <form id="edit-profile-form" class="flex flex-col gap-gutter-md">
         <div class="flex items-center gap-4 pb-2">
-          <img src="./images/member_avatar_hai.jpg" alt="Ảnh đại diện Hải" class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0">
+          <img src="./images/member_avatar_hai.webp" alt="Ảnh đại diện Hải" class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0">
           <div class="flex flex-col">
             <span class="font-section text-[16px] text-light-on-surface">Hải</span>
             <span class="text-[13px] text-light-on-surface-muted tabular-nums">ID: PS-2026-0842 · Premium</span>
@@ -2566,7 +2556,7 @@ export const screens = {
           class="w-11 h-11 rounded-full overflow-hidden border border-light-outline shrink-0"
         >
           <img
-            src="./images/member_avatar_hai.jpg"
+            src="./images/member_avatar_hai.webp"
             alt="Ảnh đại diện thành viên"
             class="w-full h-full object-cover"
           >
@@ -2580,7 +2570,7 @@ export const screens = {
       <section class="relative flex flex-col">
         <div class="gym-photo rounded-lg overflow-hidden h-60">
           <img
-            src="./images/abcgym_strength_workout.jpg"
+            src="./images/abcgym_strength_workout.webp"
             alt="Không gian tập tạ tại Phù Sa"
             class="w-full h-full object-cover"
           >
@@ -2765,8 +2755,7 @@ export const screens = {
         <span class="text-[12px] font-semibold text-light-on-surface-muted uppercase tracking-wide">Chưa có dữ liệu</span>
         <div class="rounded-lg border border-light-outline bg-light-surface p-gutter-lg flex flex-col items-start gap-2.5">
           <span class="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">event_note</span>
-          <h2 class="font-section text-[16px] text-light-on-surface">Chưa có buổi tập nào</h2>
-          <p class="text-[13px] leading-[19px] text-light-on-surface-muted">Khi bạn hoàn thành buổi tập đầu tiên trong tuần, lịch sử và tổng khối lượng sẽ hiển thị tại đây.</p>
+          <h2 class="font-section text-[16px] text-light-on-surface">Tuần này chưa có buổi tập</h2>
           <a href="../workout-tab/WorkoutTab.html" class="mt-1 min-h-[40px] px-4 rounded-full bg-light-surface-dark text-light-on-surface-dark text-[13px] font-semibold inline-flex items-center">
             Chọn buổi tập
           </a>

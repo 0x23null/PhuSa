@@ -1,12 +1,5 @@
-// The three ridges are shared by the presentation stage, passes and welcome screens.
-export const brand = `
-  <span class="phusa-brand">
-    <svg viewBox="0 0 40 34" fill="currentColor" aria-hidden="true">
-      <path d="M1 10Q9-2 19 4T39 4Q33 16 20 10T1 10"/>
-      <path d="M1 19Q9 7 19 13T39 13Q33 25 20 19T1 19M1 28Q9 16 19 22T39 22Q33 34 20 28T1 28"/>
-    </svg>
-    Phù Sa
-  </span>`;
+import { assistantDot } from './assistantDot.js';
+import { brand } from '../brand/index.js';
 
 // Decorative QR illustration only. The member's live pass has its own screen.
 const qr = `
@@ -59,15 +52,7 @@ const slides = [
   {
     title: 'Chọn giờ tập<br>cùng <em>trợ lý</em>',
     description: 'Hỏi nhanh giờ ít người, hạn thẻ và gợi ý buổi tập hôm nay.',
-    art: `
-      <div class="ob-layer assistant-question">Phòng đang đông không?</div>
-      <div class="ob-layer studio-chart">
-        ${brand}
-        <b>17 người đang tập</b>
-        <small>Vắng hơn từ 20:30</small>
-        <div class="chart-columns">${[38,62,45,84,100,64,36].map(height => `<i style="height:${height}%"></i>`).join('')}</div>
-      </div>
-      <div class="ob-badge"><span class="material-symbols-outlined">auto_awesome</span></div>`,
+    art: `<div class="ob-assistant">${assistantDot('intro')}</div>`,
   },
 ];
 
