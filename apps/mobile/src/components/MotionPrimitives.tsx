@@ -1,0 +1,191 @@
+import React, { useEffect } from 'react';
+import {
+  Modal,
+  Pressable,
+  PressableProps,
+  StyleProp,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, radius } from '@/theme/tokens';
+
+/**
+ * Tactile press wrapper animating strictly transform (scale).
+ */
+interface PressableScaleProps extends PressableProps {
+  children: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+  scaleTo?: number;
+}
+
+export function PressableScale({
+  children,
+  style,
+  scaleTo = 0.97,
+  onPressIn,
+  onPressOut,
+  ...rest
+}: PressableScaleProps) {
+  const reduced = useReducedMotion();
+  const scale = useSharedValue(1);
+
+  const animStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  return (
+    <Pressable
+      onPressIn={(e) => {
+        if (!reduced) scale.value = withTiming(scaleTo, { duration: 100, easing: Easing.out(Easing.quad) });
+        onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        if (!reduced) scale.value = withSpring(1, { damping: 18, stiffness: 280 });
+        onPressOut?.(e);
+      }}
+      {...rest}
+    >
+      <Animated.View style={[style, animStyle]}>{children}</Animated.View>
+    </Pressable>
+  );
+}
+
+/**
+ * Calm entrance container animating strictly opacity + translateY.
+ */
+export function FadeSlideIn({
+  children,
+  delay = 0,
+  offsetY = 14,
+  style,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  offsetY?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const reduced = useReducedMotion();
+  const progress = useSharedValue(reduced ? 1 : 0);
+
+  useEffect(() => {
+    if (reduced) {
+      progress.value = 1;
+      return;
+    }
+    const timer = setTimeout(() => {
+      progress.value = withTiming(1, {
+        duration: 340,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+      });
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [delay, reduced, progress]);
+
+  const animStyle = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ translateY: (1 - progress.value) * offsetY }],
+  }));
+
+  return <Animated.View style={[style, animStyle]}>{children}</Animated.View>;
+}
+
+/**
+ * Bottom sheet modal animating strictly scrim opacity + panel translateY.
+ */
+export function BottomSheetModal({
+  visible,
+  onClose,
+  children,
+  dark = false,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+  dark?: boolean;
+}) {
+  const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    if (visible) {
+      progress.value = reduced
+        ? 1
+        : withTiming(1, { duration: 260, easing: Easing.bezier(0.2, 0.85, 0.25, 1) });
+    } else {
+      progress.value = 0;
+    }
+  }, [visible, reduced, progress]);
+
+  const scrimStyle = useAnimatedStyle(() => ({
+    opacity: progress.value,
+  }));
+
+  const panelStyle = useAnimatedStyle(() => ({
+    opacity: 0.92 + progress.value * 0.08,
+    transform: [{ translateY: (1 - progress.value) * 320 }],
+  }));
+
+  return (
+    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      <View style={styles.sheetRoot}>
+        <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, scrimStyle]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Đóng" />
+        </Animated.View>
+        <Animated.View
+          style={[
+            styles.panel,
+            dark && styles.panelDark,
+            { paddingBottom: Math.max(20, insets.bottom + 12) },
+            panelStyle,
+          ]}
+        >
+          <View style={[styles.handle, dark && styles.handleDark]} />
+          {children}
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  sheetRoot: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  scrim: {
+    backgroundColor: 'rgba(25, 24, 22, 0.45)',
+  },
+  panel: {
+    backgroundColor: colors.warmPaper,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    paddingHorizontal: 22,
+    paddingTop: 10,
+    maxHeight: '88%',
+  },
+  panelDark: {
+    backgroundColor: colors.deepEarth,
+  },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: 99,
+    backgroundColor: colors.outline,
+    marginBottom: 14,
+  },
+  handleDark: {
+    backgroundColor: colors.richSoil,
+  },
+});

@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "Phù Sa",
+    "slug": "phusa",
+    "owner": "0x23null",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "phusa",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F8F5EF",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "vn.phusa.app"
+    },
+    "android": {
+      "package": "vn.phusa.app",
+      "backgroundColor": "#F8F5EF",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#35251D"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#35251D",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180
+        }
+      ],
+      "expo-font",
+      "expo-status-bar",
+      "expo-asset",
+      "expo-image"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/52c2a736-247c-409e-8bff-6026f526dc65"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "52c2a736-247c-409e-8bff-6026f526dc65"
+      }
+    }
+  }
+}
