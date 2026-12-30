@@ -68,7 +68,7 @@ function resolveInitialNavVariant() {
       return param;
     }
     const saved = localStorage.getItem('phusa_nav_variant');
-    if (saved === 'pill' || saved === 'atlas') return saved;
+    if (saved === 'atlas') return saved;
   } catch {
     // ignore storage errors
   }
