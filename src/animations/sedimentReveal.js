@@ -87,6 +87,11 @@ export function playSedimentReveal(hostContainer, options = {}) {
 
   // Wire CTA
   ctaBtn.addEventListener('click', () => {
+    if (REDUCED_MOTION()) {
+      overlay.remove();
+      onCta();
+      return;
+    }
     gsap.to(overlay, {
       opacity: 0,
       duration: 0.22,
@@ -104,7 +109,10 @@ export function playSedimentReveal(hostContainer, options = {}) {
     overlay.style.backgroundColor = '#35251D';
     if (discWave) discWave.setAttribute('d', 'M 0 -4 L 64 -4 L 64 68 L 0 68 Z');
     gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: 'power2.out' });
-    return () => overlay.remove();
+    return () => {
+      gsap.killTweensOf(overlay);
+      overlay.remove();
+    };
   }
 
   // Size canvas sharply for DPR
@@ -175,9 +183,6 @@ export function playSedimentReveal(hostContainer, options = {}) {
     discWave.setAttribute('d', buildDiscWavePath(baseY, amp, p * 5.2));
   }
 
-  // Ensure exact wall-clock timing even on low-FPS software renderers
-  gsap.ticker.lagSmoothing(0);
-
   const tl = gsap.timeline();
 
   // 1.48s layered sediment rise
@@ -229,6 +234,7 @@ export function playSedimentReveal(hostContainer, options = {}) {
 
   return () => {
     tl.kill();
+    gsap.killTweensOf(overlay);
     overlay.remove();
   };
 }

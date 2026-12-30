@@ -1,8 +1,5 @@
 import gsap from 'gsap';
 
-// Ensure animations stay crisp and never stretch/stall on software/headless renderers
-gsap.ticker.lagSmoothing(0);
-
 const isReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia &&
@@ -26,7 +23,7 @@ export function animateBars(scope) {
         scaleY: 1,
         opacity: 1,
         duration: 0.44,
-        stagger: 0.035,
+        stagger: { amount: Math.min(.24, vBars.length * .035) },
         delay: 0.06,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
@@ -53,172 +50,36 @@ export function animateBars(scope) {
   }
 }
 
-/**
- * Parses Vietnamese integer / decimal / currency strings for smooth count-ups.
- * Skips small single-digit metrics (< 10) to avoid awkward 1->2->3 flicker (e.g. 3/5).
- */
-function animateHeroNumbers(container, isAdmin) {
-  if (isReducedMotion()) return;
+// Use the compositor for page motion. Keep live numbers intact (timers, prices,
+// ratios and values with nested labels must never be rewritten during navigation).
+export function animateScreenEnter(container, { isAdmin, navType, direction, isFirstLoad }) {
+  if (isReducedMotion() || navType === 'qr-custom' || container.querySelector('#ob-stage')) return;
+  const root = container.querySelector('.app-shell') || container.firstElementChild;
+  if (!root) return;
+  const tab = navType === 'tab';
+  const expand = navType === 'expand-workout';
+  const x = isAdmin || isFirstLoad ? 0 : tab ? direction * 25 : navType === 'back' ? -20 : 0;
+  const y = x ? 0 : expand ? 48 : 13;
+  const easing = 'cubic-bezier(.2,.8,.2,1)';
+  root.animate([
+    { opacity: .45, transform: `translate(${x}px, ${y}px) scale(${expand ? .96 : 1})` },
+    { opacity: 1, transform: 'none' },
+  ], { duration: tab ? 285 : 345, easing });
 
-  const numTargets = container.querySelectorAll(
-    '[data-component-id="typography-hero-d5"], .font-display.tabular-nums, [data-countup], #card-days-left, #trend-current'
-  );
-
-  numTargets.forEach((el) => {
-    const raw = (el.textContent || '').trim();
-    // Match Vietnamese formatted number: e.g. "14.400.000đ", "14,8 tấn", "80 kg", "24"
-    const match = raw.match(/^(\d[\d.]*)(?:,(\d+))?(.*)$/);
-    if (!match) return;
-
-    const intPart = match[1];
-    const decPart = match[2]; // undefined if integer
-    const suffix = match[3] || '';
-    const hasDots = intPart.includes('.');
-    const decimals = decPart ? decPart.length : 0;
-    const numericStr = intPart.replace(/\./g, '') + (decPart ? '.' + decPart : '');
-    const targetVal = parseFloat(numericStr);
-
-    if (!Number.isFinite(targetVal) || targetVal < 10) return;
-
-    gsap.killTweensOf(el);
-    const proxy = { val: targetVal * 0.4 };
-    gsap.to(proxy, {
-      val: targetVal,
-      duration: isAdmin ? 0.5 : 0.42,
-      delay: 0.05,
-      ease: 'power2.out',
-      onUpdate: () => {
-        if (decimals > 0) {
-          el.textContent = proxy.val.toFixed(decimals).replace('.', ',') + suffix;
-        } else {
-          const rounded = Math.round(proxy.val);
-          el.textContent = (hasDots ? rounded.toLocaleString('vi-VN') : String(rounded)) + suffix;
-        }
-      },
-      onComplete: () => {
-        el.textContent = raw;
-      },
+  if (isAdmin) {
+    root.querySelectorAll('.tile-card').forEach((card, index) => {
+      card.animate([{ translate: '0 13px' }, { translate: '0 0' }], {
+        duration: 380, delay: Math.min(index * 30, 150), easing, fill: 'backwards',
+      });
     });
-  });
-}
-
-/**
- * Calm Wise-style screen entrance:
- * - Kills previous tweens so rapid navigation never flickers or stalls.
- * - Tab switches slide directionally without heavy double-fading cards.
- * - Forward/index transitions rise smoothly 12px and lightly stagger cards.
- * - Back transitions gently slide from the left.
- */
-export function animateScreenEnter(container, opts = {}) {
-  if (!container) return;
-
-  const { isAdmin = false, navType = 'forward', direction = 1, isFirstLoad = false } =
-    typeof opts === 'boolean' ? { isAdmin: opts } : opts;
-
-  gsap.killTweensOf(container);
-  const root = container.querySelector('.app-shell') || container.firstElementChild || container;
-  gsap.killTweensOf(root);
-
-  if (navType === 'qr-custom') {
-    gsap.set(root, { clearProps: 'transform,opacity' });
-    return;
+  } else if (!tab && !expand) {
+    const cards = root.querySelectorAll('main > section, main > div > section, [data-gsap-card]');
+    [...cards].slice(0, 4).forEach((card, i) => {
+      card.animate([{ opacity: .55, translate: '0 12px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 365, delay: 28 * i, easing, fill: 'backwards' });
+    });
   }
-
-  const cards = container.querySelectorAll('main > section, main > div > section, [data-gsap-card]');
-  if (cards.length) gsap.killTweensOf(cards);
-
-  if (isReducedMotion()) {
-    gsap.fromTo(
-      root,
-      { opacity: 0 },
-      { opacity: 1, duration: 0.16, ease: 'power1.out', clearProps: 'opacity' }
-    );
-    return;
-  }
-
-  if (navType === 'expand-workout') {
-    gsap.fromTo(
-      root,
-      { opacity: 0, y: 44, scale: 0.96, transformOrigin: 'center bottom' },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.34,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      }
-    );
-  } else if (navType === 'tab') {
-    gsap.fromTo(
-      root,
-      { opacity: 0, x: direction * 14 },
-      {
-        opacity: 1,
-        x: 0,
-        duration: 0.25,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      }
-    );
-    if (isFirstLoad && cards.length > 0 && cards.length <= 10) {
-      gsap.fromTo(
-        cards,
-        { opacity: 0.01, y: 8 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.26,
-          stagger: 0.035,
-          delay: 0.03,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        }
-      );
-    }
-  } else if (navType === 'back') {
-    gsap.fromTo(
-      root,
-      { opacity: 0, x: -12 },
-      {
-        opacity: 1,
-        x: 0,
-        duration: 0.24,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      }
-    );
-  } else {
-    gsap.fromTo(
-      root,
-      { opacity: 0, y: 12 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.28,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      }
-    );
-    if (cards.length > 0 && cards.length <= 12) {
-      gsap.fromTo(
-        cards,
-        { opacity: 0.01, y: 8 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.26,
-          stagger: 0.035,
-          delay: 0.03,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        }
-      );
-    }
-  }
-
   animateBars(container);
-  animateHeroNumbers(container, isAdmin);
 }
 
 /**
@@ -238,6 +99,7 @@ export function updateBottomNavPill(navEl, activeTabId, immediate = false) {
   }
 
   if (!pill) return;
+  gsap.killTweensOf(pill);
 
   const activeBtn = navEl.querySelector(`.nav-tab-btn[data-tab="${activeTabId}"]`);
   if (!activeBtn) {
@@ -291,123 +153,17 @@ export function bindCenterAssistantPress(centerBtn) {
   centerBtn.addEventListener('pointerleave', pressUp);
 }
 
-/**
- * Atlas-style isolated floating pebble nav morph (Variant A):
- * - Inactive tabs: 48px Deep Earth circles, Warm Ivory icon only
- * - Active tab: expands to Natural Clay pill with Deep Earth icon + Vietnamese label
- * - Synchronized 500ms power3.inOut width morph; label fades/slides in at 150ms
- * - Ask! button anchored at right edge never moves or resizes during morphs
- */
-export function updateAtlasNav(atlasEl, activeTabId, immediate = false) {
-  if (!atlasEl) return;
-  const buttons = [...atlasEl.querySelectorAll('.atlas-tab-btn')];
-  if (!buttons.length) return;
-
-  const tabSize = buttons[0].getBoundingClientRect().height || 48;
-  const askBtn = atlasEl.querySelector('.atlas-ask-btn');
-  const askSize = askBtn ? askBtn.getBoundingClientRect().width : 58;
-  const gap = parseFloat(getComputedStyle(atlasEl).columnGap) || 8;
-  const sidePad = 14;
-  const availWidth = Math.max(260, atlasEl.getBoundingClientRect().width || (window.innerWidth - sidePad * 2));
-  const askSpace = askSize + gap; // Ask! button + breathing gap
-  const inactiveSpace = tabSize * 3 + gap * 3;
-  const maxActiveWidth = Math.max(104, Math.floor(availWidth - askSpace - inactiveSpace));
-
-  const getExpandedWidth = (btn) => {
-    const label = btn.querySelector('.atlas-tab-label');
-    const textW = label ? Math.ceil(label.scrollWidth || label.getBoundingClientRect().width || 52) : 0;
-    // 14px left pad + 20px icon + 6px gap + label + 14px right pad
-    const inner = btn.querySelector('.atlas-tab-inner');
-    const innerStyle = inner ? getComputedStyle(inner) : null;
-    const padL = innerStyle ? parseFloat(innerStyle.paddingLeft) : 14;
-    const padR = innerStyle ? parseFloat(innerStyle.paddingRight) : 14;
-    const innerGap = innerStyle ? parseFloat(innerStyle.columnGap) : 6;
-    const desired = padL + 20 + innerGap + textW + padR;
-    return Math.min(maxActiveWidth, Math.max(106, desired));
-  };
-
-  if (immediate || isReducedMotion()) {
-    buttons.forEach((btn) => {
-      const active = btn.dataset.atlasTab === activeTabId;
-      const label = btn.querySelector('.atlas-tab-label');
-      gsap.killTweensOf(btn);
-      if (label) gsap.killTweensOf(label);
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-current', active ? 'page' : 'false');
-      gsap.set(btn, {
-        width: active ? getExpandedWidth(btn) : tabSize,
-        backgroundColor: active ? '#D49A73' : '#35251D',
-        color: active ? '#35251D' : '#F8F5EF',
-      });
-      if (label) {
-        gsap.set(label, { opacity: active ? 1 : 0, x: active ? 0 : -8 });
-      }
-    });
-    return;
-  }
-
-  const tl = gsap.timeline();
-
-  buttons.forEach((btn) => {
-    const active = btn.dataset.atlasTab === activeTabId;
-    const label = btn.querySelector('.atlas-tab-label');
-    gsap.killTweensOf(btn);
-    if (label) gsap.killTweensOf(label);
-
-    btn.classList.toggle('is-active', active);
-    btn.setAttribute('aria-current', active ? 'page' : 'false');
-
-    if (active) {
-      const targetW = getExpandedWidth(btn);
-      tl.to(
-        btn,
-        {
-          width: targetW,
-          backgroundColor: '#D49A73',
-          color: '#35251D',
-          duration: 0.5,
-          ease: 'power3.inOut',
-        },
-        0
-      );
-      if (label) {
-        tl.fromTo(
-          label,
-          { opacity: 0, x: -8 },
-          {
-            opacity: 1,
-            x: 0,
-            duration: 0.24,
-            ease: 'power3.out',
-          },
-          0.15
-        );
-      }
-    } else {
-      if (label) {
-        tl.to(
-          label,
-          {
-            opacity: 0,
-            x: -6,
-            duration: 0.14,
-            ease: 'power2.in',
-          },
-          0
-        );
-      }
-      tl.to(
-        btn,
-        {
-          width: tabSize,
-          backgroundColor: '#35251D',
-          color: '#F8F5EF',
-          duration: 0.5,
-          ease: 'power3.inOut',
-        },
-        0
-      );
-    }
+// CSS positions the indicator and sibling tabs from the container width.
+// No button measurements or per-frame flex layout are needed.
+export function updateAtlasNav(nav, activeTabId) {
+  if (!nav) return;
+  const buttons = [...nav.querySelectorAll('[data-atlas-tab]')];
+  const index = buttons.findIndex(btn => btn.dataset.atlasTab === activeTabId);
+  nav.style.setProperty('--tab-index', Math.max(0, index));
+  nav.classList.toggle('no-selection', index < 0);
+  buttons.forEach((btn, i) => {
+    btn.classList.toggle('is-active', i === index);
+    btn.setAttribute('aria-current', i === index ? 'page' : 'false');
   });
 }
 
@@ -428,6 +184,7 @@ export function bindAtlasMascot(askBtn) {
   let currentState = 'idle';
   let blinkTimer = null;
   let breathTween = null;
+  let visible = false;
 
   const MOUTHS = {
     idle: 'M19.5 24.4 Q22 26.2 24.5 24.4',
@@ -441,7 +198,7 @@ export function bindAtlasMascot(askBtn) {
       window.clearTimeout(blinkTimer);
       blinkTimer = null;
     }
-    if (isReducedMotion() || !eyes) return;
+    if (!visible || isReducedMotion() || !eyes) return;
     const delay = 3600 + Math.random() * 1600;
     blinkTimer = window.setTimeout(() => {
       if (currentState !== 'crowded' && eyes) {
@@ -454,34 +211,26 @@ export function bindAtlasMascot(askBtn) {
     }, delay);
   };
 
-  if (body && !isReducedMotion()) {
-    breathTween = gsap.to(body, {
-      y: -2.5,
-      duration: 2.1,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-    });
+  function setVisible(next) {
+    const enabled = next && !isReducedMotion();
+    if (enabled === visible) return;
+    visible = enabled;
+    if (visible && body && !breathTween) {
+      breathTween = gsap.to(body, {
+        y: -2, duration: 2.1, repeat: -1, yoyo: true, ease: 'sine.inOut',
+      });
+    }
+    breathTween?.paused(!visible);
+    scheduleBlink();
   }
-  scheduleBlink();
 
   const setState = (state) => {
     const next = MOUTHS[state] ? state : 'idle';
     currentState = next;
     if (mouth) mouth.setAttribute('d', MOUTHS[next]);
 
-    if (!body || !eyes) return;
+    if (!body || !eyes || !visible) return;
     gsap.killTweensOf(eyes);
-
-    if (isReducedMotion()) {
-      gsap.set(body, { rotation: next === 'thinking' ? -7 : next === 'success' ? 3 : 0 });
-      gsap.set(eyes, {
-        y: next === 'thinking' ? -1.4 : next === 'success' ? -0.5 : next === 'crowded' ? -0.3 : 0,
-        scale: next === 'crowded' ? 1.38 : next === 'success' ? 1.05 : 1,
-        scaleY: 1,
-      });
-      return;
-    }
 
     gsap.to(body, {
       rotation: next === 'thinking' ? -7 : next === 'success' ? 3 : 0,
@@ -511,6 +260,7 @@ export function bindAtlasMascot(askBtn) {
 
   return {
     setState,
+    setVisible,
     dispose: () => {
       if (blinkTimer) window.clearTimeout(blinkTimer);
       if (breathTween) breathTween.kill();
@@ -566,7 +316,9 @@ export function playAskRipple(deviceScreen, originBtn, onMidpoint) {
     { scale: targetScale, opacity: 1, duration: 0.36, ease: 'power3.inOut' },
     0
   );
-  tl.call(() => onMidpoint(), [], 0.21);
+  tl.call(() => {
+    if (overlay.isConnected) onMidpoint();
+  }, [], 0.21);
   tl.to(overlay, { opacity: 0, duration: 0.22, ease: 'power2.out' }, 0.3);
 }
 
@@ -696,61 +448,36 @@ export function bindGsapSheets(viewport, navWrap, screenHasNav, workoutPillWrap,
   const scrims = [...viewport.querySelectorAll('.sheet-scrim')];
   if (!scrims.length) return () => {};
 
-  const syncFloaters = () => {
-    const anyOpen = scrims.some((s) => !s.hidden);
+  function syncFloaters() {
+    const open = scrims.some(scrim => !scrim.hidden);
+    const floaters = [
+      screenHasNav && navWrap,
+      shouldShowPill?.() && workoutPillWrap,
+    ].filter(Boolean);
 
-    if (navWrap && screenHasNav) {
+    floaters.forEach(el => {
+      gsap.killTweensOf(el);
+      el.inert = open;
       if (isReducedMotion()) {
-        navWrap.hidden = anyOpen;
-      } else if (anyOpen) {
-        gsap.to(navWrap, {
-          opacity: 0,
-          y: 10,
-          duration: 0.16,
-          ease: 'power2.in',
-          onComplete: () => {
-            if (scrims.some((s) => !s.hidden)) {
-              navWrap.hidden = true;
-              gsap.set(navWrap, { clearProps: 'transform,opacity' });
-            }
-          },
-        });
-      } else if (navWrap.hidden) {
-        navWrap.hidden = false;
-        gsap.fromTo(
-          navWrap,
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.22, ease: 'power3.out', clearProps: 'transform,opacity' }
-        );
+        el.hidden = open;
+        gsap.set(el, { clearProps: 'transform,opacity' });
+        return;
       }
-    }
-
-    if (workoutPillWrap && shouldShowPill && shouldShowPill()) {
-      if (isReducedMotion()) {
-        workoutPillWrap.hidden = anyOpen;
-      } else if (anyOpen) {
-        gsap.to(workoutPillWrap, {
-          opacity: 0,
-          y: 10,
-          duration: 0.16,
-          ease: 'power2.in',
-          onComplete: () => {
-            if (scrims.some((s) => !s.hidden)) {
-              workoutPillWrap.hidden = true;
-              gsap.set(workoutPillWrap, { clearProps: 'transform,opacity' });
-            }
-          },
-        });
-      } else if (workoutPillWrap.hidden) {
-        workoutPillWrap.hidden = false;
-        gsap.fromTo(
-          workoutPillWrap,
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.22, ease: 'power3.out', clearProps: 'transform,opacity' }
-        );
+      if (el.hidden && !open) {
+        el.hidden = false;
+        gsap.set(el, { opacity: 0, y: 12 });
       }
-    }
-  };
+      gsap.to(el, {
+        opacity: open ? 0 : 1, y: open ? 12 : 0,
+        duration: open ? .16 : .26,
+        ease: open ? 'power2.in' : 'power3.out',
+        onComplete() {
+          el.hidden = open;
+          gsap.set(el, { clearProps: 'transform,opacity' });
+        },
+      });
+    });
+  }
 
   const observers = [];
   const backdropHandlers = [];
@@ -761,25 +488,27 @@ export function bindGsapSheets(viewport, navWrap, screenHasNav, workoutPillWrap,
 
     const obs = new MutationObserver(() => {
       const nowHidden = scrim.hidden;
-      if (wasHidden && !nowHidden) {
-        if (!isReducedMotion()) {
-          gsap.killTweensOf(scrim);
-          if (panel) gsap.killTweensOf(panel);
-          gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power2.out' });
-          if (panel) {
-            gsap.fromTo(
-              panel,
-              { y: 44, opacity: 0.85 },
-              {
-                y: 0,
-                opacity: 1,
-                duration: 0.28,
-                ease: 'power3.out',
-                clearProps: 'transform,opacity',
-              }
-            );
-          }
+      if (wasHidden === nowHidden) return;
+      scrim.getAnimations({ subtree: true }).forEach(animation => {
+        if (animation.id === 'sheet') animation.cancel();
+      });
+      scrim.classList.remove('closing');
+      if (!isReducedMotion()) {
+        // Honor hidden immediately for the controller while the inert sheet exits.
+        scrim.classList.toggle('closing', nowHidden);
+        scrim.inert = nowHidden;
+        const timing = {
+          id: 'sheet',
+          duration: nowHidden ? 190 : 355,
+          easing: nowHidden ? 'cubic-bezier(.45,0,.75,.35)' : 'cubic-bezier(.18,.88,.23,1)',
+        };
+        const fade = scrim.animate({ opacity: nowHidden ? [1, 0] : [0, 1] }, timing);
+        if (panel) {
+          panel.animate({ translate: nowHidden ? ['0 0', '0 25%'] : ['0 24%', '0 0'] }, timing);
         }
+        fade.onfinish = () => scrim.classList.remove('closing');
+      } else {
+        scrim.inert = false;
       }
       wasHidden = nowHidden;
       syncFloaters();
@@ -797,6 +526,11 @@ export function bindGsapSheets(viewport, navWrap, screenHasNav, workoutPillWrap,
   });
 
   return () => {
+    [navWrap, workoutPillWrap].filter(Boolean).forEach(el => {
+      gsap.killTweensOf(el);
+      el.inert = false;
+      gsap.set(el, { clearProps: 'transform,opacity' });
+    });
     observers.forEach((o) => o.disconnect());
     backdropHandlers.forEach(([el, fn]) => el.removeEventListener('click', fn));
   };
@@ -933,141 +667,135 @@ export function bindQrTicketAnimation(viewport) {
   return () => cleanups.forEach((fn) => fn());
 }
 
-/**
- * Morphs desktop frame smoothly between iPhone mockup and wide Admin browser window
- * by measuring start & target rect/radius and interpolating with GSAP.
- */
+// Set the new layout once. Animating width here used to reflow the whole dashboard every frame.
 export function morphDeviceFrame(frameEl, toAdmin) {
-  if (!frameEl) return;
-  const wasAdmin = frameEl.classList.contains('is-admin');
-  if (wasAdmin === toAdmin) return;
-
-  if (isReducedMotion() || window.innerWidth < 768) {
-    frameEl.classList.toggle('is-admin', toAdmin);
-    return;
-  }
-
-  gsap.killTweensOf(frameEl);
-
-  const startRect = frameEl.getBoundingClientRect();
-  const startRadius = getComputedStyle(frameEl).borderRadius;
-
+  if (frameEl.classList.contains('is-admin') === toAdmin) return;
   frameEl.classList.toggle('is-admin', toAdmin);
-
-  const targetRect = frameEl.getBoundingClientRect();
-  const targetRadius = getComputedStyle(frameEl).borderRadius;
-
-  gsap.fromTo(
-    frameEl,
-    {
-      width: startRect.width,
-      height: startRect.height,
-      borderRadius: startRadius,
-    },
-    {
-      width: targetRect.width,
-      height: targetRect.height,
-      borderRadius: targetRadius,
-      duration: 0.38,
-      ease: 'power3.inOut',
-      clearProps: 'width,height,borderRadius',
-    }
-  );
+  frameEl.getAnimations().forEach(animation => animation.cancel());
+  if (isReducedMotion() || window.innerWidth < 768) return;
+  frameEl.animate([
+    { transform: 'translateY(8px) scale(.955)', opacity: .68 },
+    { transform: 'none', opacity: 1 },
+  ], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 
-/**
- * GSAP motion controller for the 3-screen Onboarding flow:
- * - Progress bar grows smoothly via scaleX
- * - Active slide fades + rises 12px (280ms power3.out)
- * - Hero strata gently float/settle and sediment grains drift downward
- * Returns cleanup function.
- */
-export function bindOnboardingMotion(viewport) {
-  const progressFill = viewport.querySelector('#ob-progress-fill');
-  const slides = [...viewport.querySelectorAll('.ob-slide')];
-  const cleanups = [];
+export function bindOnboardingMotion(viewport, onFinish) {
+  const stage = viewport.querySelector('#ob-stage');
+  const slides = [...stage.querySelectorAll('.ob-slide')];
+  const dots = [...viewport.querySelectorAll('[data-ob-dot]')];
+  const nextLabel = viewport.querySelector('#ob-next-label');
+  const abort = new AbortController();
+  const { signal } = abort;
+  let current = 0;
+  let drag = null;
+  let animations = [];
 
-  const animateSlide = (index) => {
-    const ratio = Math.max(0, Math.min(1, (index + 1) / Math.max(1, slides.length)));
-    if (progressFill) {
-      gsap.killTweensOf(progressFill);
-      if (isReducedMotion()) {
-        gsap.set(progressFill, { scaleX: ratio });
-      } else {
-        gsap.to(progressFill, {
-          scaleX: ratio,
-          duration: 0.34,
-          ease: 'power3.out',
-        });
-      }
+  function finish() {
+    try { localStorage.setItem('phusa_demo_onboarded_v2', '1'); } catch {}
+    onFinish();
+  }
+
+  function stop() {
+    animations.forEach(animation => animation.cancel());
+    animations = [];
+  }
+
+  function animate(el, frames, duration, delay = 0, easing = 'cubic-bezier(.19,.85,.23,1)') {
+    const animation = el.animate(frames, { duration, delay, easing, fill: 'backwards' });
+    animations.push(animation);
+    animation.onfinish = () => { animations = animations.filter(a => a !== animation); };
+  }
+
+  function enter(direction = 0) {
+    if (isReducedMotion()) return;
+    const slide = slides[current];
+    slide.querySelectorAll('.ob-layer').forEach((el, i) => {
+      animate(el, [
+        { transform: `translate(${direction * (42 + i*14)}px, 26px) rotate(${i ? 9 : -9}deg) scale(.82)`, opacity: 0 },
+        { transform: 'none', opacity: 1 },
+      ], 570, i * 55);
+    });
+    animate(slide.querySelector('.ob-badge'), [
+      { transform: 'scale(0) rotate(-25deg)' }, { transform: 'none' },
+    ], 420, 205, 'cubic-bezier(.25,1.6,.45,1)');
+    const tick = slide.querySelector('.ob-badge path');
+    if (tick) animate(tick, [
+      { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDasharray: 1, strokeDashoffset: 0 },
+    ], 290, 375);
+    slide.querySelectorAll('.chart-columns i').forEach((bar, i) => {
+      animate(bar, [
+        { transform: 'scaleY(0)', transformOrigin: 'bottom' },
+        { transform: 'scaleY(1)', transformOrigin: 'bottom' },
+      ], 390, 180 + i * 26);
+    });
+    slide.querySelectorAll('.ob-copy > *').forEach((el, i) => {
+      animate(el, [
+        { opacity: 0, transform: `translate(${direction * 22}px, 12px)` },
+        { opacity: 1, transform: 'none' },
+      ], 360, 65 + i * 50);
+    });
+  }
+
+  function select(index) {
+    const direction = Math.sign(index - current);
+    if (!direction || !slides[index]) return;
+    stop();
+    slides[current].hidden = true;
+    current = index;
+    slides[index].hidden = false;
+    stage.scrollTop = 0;
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', i === current ? 'step' : 'false'));
+    nextLabel.textContent = index === slides.length - 1 ? 'Bắt đầu' : 'Tiếp tục';
+    enter(direction);
+  }
+
+  viewport.querySelector('#ob-skip-btn').addEventListener('click', finish, { signal });
+  viewport.querySelector('#ob-next-btn').addEventListener('click', () => {
+    if (current === slides.length - 1) finish();
+    else select(current + 1);
+  }, { signal });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => select(i), { signal }));
+  stage.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, slide: slides[current], offset: 0 };
+    stage.setPointerCapture(e.pointerId);
+  }, { signal });
+  stage.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId || isReducedMotion()) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+    const resistance = slides[current - Math.sign(dx)] ? .35 : .1;
+    drag.offset = Math.max(-80, Math.min(80, dx * resistance));
+    drag.slide.style.transform = `translateX(${drag.offset}px)`;
+  }, { signal });
+
+  function release(e) {
+    if (drag?.id !== e.pointerId) return;
+    const { slide, x, y, offset } = drag;
+    drag = null;
+    slide.style.removeProperty('transform');
+    const dx = e.clientX - x;
+    if (e.type === 'pointerup' && slide === slides[current] &&
+        Math.abs(dx) > Math.max(40, Math.abs(e.clientY - y))) {
+      select(current - Math.sign(dx));
     }
-
-    const active = slides[index];
-    if (!active) return;
-
-    const hero = active.querySelector('.ob-hero');
-    const copy = active.querySelector('.ob-copy');
-    const grains = active.querySelectorAll('.ob-grain');
-
-    gsap.killTweensOf([active, hero, copy, ...grains].filter(Boolean));
-
-    if (isReducedMotion()) {
-      gsap.fromTo(active, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: 'power1.out', clearProps: 'opacity' });
-      return;
+    if (offset && !slide.hidden && !isReducedMotion()) {
+      animate(slide, [{ transform: `translateX(${offset}px)` }, { transform: 'none' }], 240);
     }
+  }
+  stage.addEventListener('pointerup', release, { signal });
+  stage.addEventListener('pointercancel', release, { signal });
 
-    gsap.fromTo(
-      active,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'transform,opacity' }
-    );
-
-    if (hero) {
-      gsap.fromTo(
-        hero,
-        { scale: 0.94, y: 6 },
-        { scale: 1, y: 0, duration: 0.42, ease: 'power3.out', clearProps: 'transform' }
-      );
-    }
-
-    if (copy) {
-      gsap.fromTo(
-        copy,
-        { opacity: 0, y: 8 },
-        { opacity: 1, y: 0, duration: 0.28, delay: 0.06, ease: 'power3.out', clearProps: 'transform,opacity' }
-      );
-    }
-
-    if (grains.length) {
-      gsap.fromTo(
-        grains,
-        { opacity: 0, y: -10 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.52,
-          stagger: 0.045,
-          delay: 0.12,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-        }
-      );
-    }
-  };
-
-  animateSlide(0);
-
-  const onSlideEvent = (e) => {
-    const idx = typeof e.detail?.index === 'number' ? e.detail.index : 0;
-    animateSlide(idx);
-  };
-  viewport.addEventListener('phusa:onboarding-slide', onSlideEvent);
-  cleanups.push(() => viewport.removeEventListener('phusa:onboarding-slide', onSlideEvent));
-
+  // The splash mounts synchronously on first open. Start the choreography as it clears.
+  const frame = requestAnimationFrame(() => {
+    const splash = viewport.parentElement.querySelector('.app-splash-overlay');
+    if (splash) splash.addEventListener('reveal', () => enter(), { once: true, signal });
+    else enter();
+  });
   return () => {
-    if (progressFill) gsap.killTweensOf(progressFill);
-    slides.forEach((s) => gsap.killTweensOf(s));
-    cleanups.forEach((fn) => fn());
+    cancelAnimationFrame(frame);
+    abort.abort();
+    stop();
   };
 }
 
