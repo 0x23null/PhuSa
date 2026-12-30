@@ -1,23 +1,38 @@
-# Phù Sa — bàn giao branch dot
+# Phù Sa: kiểm tra bản mobile trên nhánh dot
 
-Branch `dot` bắt đầu từ `127135c3` của main. Không thay đổi Atlas nav, logo splash, runtime native hay cấu hình OTA. Web vẫn giữ bốn tab và màu thương hiệu đã chốt.
+Điểm gốc trước đợt thay đổi đầu: `127135c`. Không thay runtime native hay cấu hình OTA. Trang chủ dùng **Mật độ phòng**. Mục tiêu của vòng này là đối chiếu ba trang onboarding với web và giữ chất chuyển động của vé hội viên mà người dùng thích ở OTA có đuôi `66ee`, nhưng thay hình minh họa trên **vé thực tế** bằng ảnh QR quét được.
 
-## Các thay đổi
-- Đặt lịch: animate index bằng shared value độc lập rồi tính tọa độ theo chiều rộng track; giảm thời gian chuyển, tôn trọng giảm chuyển động.
-- Tập luyện: nút Bắt đầu/Tiếp tục rộng hết thẻ. Cá nhân: bỏ badge trạng thái. Trang chủ: dùng “Lượng người theo giờ”.
-- Trợ lý: hiện “Đang suy nghĩ” và ba chấm trước phản hồi demo; dọn timer khi reset hoặc rời màn.
-- Onboarding: đồng bộ thêm nền sáng, vòng tròn, chi tiết thẻ và CTA với web; giữ luồng bỏ qua/đăng nhập; xử lý kích thước màn thay đổi.
-- Gia hạn/Gói PT: dùng chung header, emblem, carousel quyền lợi, thẻ chọn gói màu đất nung và danh sách quyền lợi; giá và mã tham chiếu vẫn lấy từ gói đã chọn.
-- QR: ảnh mã chuẩn với payload `PHUSA-DEMO:MEMBER:PS-2026-0842` và `PHUSA DEMO ONLY - NO PAYMENT`. Đây là mã tĩnh để test UI, không phải thông tin check-in thật hay yêu cầu thanh toán.
-- Rút ngắn xác nhận demo xuống 1,1 giây; sediment reveal khoảng 960 ms, giảm số điểm đường sóng. Chặn xử lý thanh toán demo hai lần.
+## Kiểm tra tự động, không phát hành
 
-## Kiểm tra trên thiết bị
-1. Mở Đặt lịch, đổi nhanh ba tab và bảy ngày, xoay màn; xem pill theo đúng tab/ngày và không xuất hiện nhảy vị trí.
-2. Thử đặt trùng, hủy lớp/PT; xác nhận dữ liệu và số buổi còn lại.
-3. Mở onboarding ở màn nhỏ, vuốt/nhấn Tiếp tục, Bỏ qua và Bắt đầu; kiểm tra hiệu ứng sóng và chế độ giảm chuyển động.
-4. Gửi hai câu hỏi liên tiếp và reset trợ lý ngay lúc đang nghĩ; không được xuất hiện trả lời cũ sau reset.
-5. Chọn từng gói Gia hạn/Gói PT, quay lại từ VietQR, chọn lại; xác nhận giá và mã tham chiếu đúng gói. Nhấn xác nhận và thoát ngay để thử hủy; thử thanh toán thành công một lần. Mọi giao dịch đều là demo.
-6. Dùng camera quét hai ảnh QR dưới ánh sáng thực tế; thử mã hội viên hết hạn và làm mới.
-7. Đo độ mượt thực tế (nhất là thiết bị Android cấu hình thấp); kiểm tra 320 × 568, 390 × 844 và các thiết bị có safe area.
+Chạy tại thư mục gốc repo, sau khi cài dependency theo cả hai lockfile. Hai bản export là kiểm tra đóng gói; thành công **không** chứng minh bố cục, thao tác hay tốc độ trên điện thoại.
 
-TypeScript và Expo export không thay thế kiểm tra trực tiếp trên điện thoại. Không phát hành EAS OTA hay merge main tự động từ branch này.
+```sh
+node --test scripts/verify-mobile-parity.mjs
+python3 scripts/verify-demo-qr.py   # Cần opencv-python-headless ở môi trường Python dùng để QA.
+npm run build
+(cd apps/mobile && npm run typecheck)
+(cd apps/mobile && CI=1 EXPO_NO_TELEMETRY=1 npx --no-install expo export --platform android --platform ios --output-dir "$(mktemp -d)")
+```
+
+- Bộ kiểm tra Node chạy hàm bố cục thật trên năm khung nhìn và đối chiếu tất cả buổi học, ID, chỗ trống, lịch đặt ban đầu với dữ liệu chung của web. Bài kiểm tra hình học không đo kích thước chữ sau khi hệ điều hành render.
+- Bài kiểm tra QR đọc **các byte PNG được đưa vào ứng dụng**; không tạo mã mới để tự kiểm. Ảnh vé hội viên phải trả về `PHUSA-DEMO:MEMBER:PS-2026-0842`; ảnh thanh toán phải trả về `PHUSA DEMO ONLY - NO PAYMENT`. Cả hai là dữ liệu tĩnh cho bản demo, không có chức năng xác thực hay chuyển tiền.
+
+## Nghiệm thu trên bản preview cài trên máy
+
+Ghi bốn thông tin mỗi lần thử: model điện thoại, kích thước/font scale, phiên bản runtime, ID cập nhật trong Cài đặt. Phân biệt ba mốc: bản web (mẫu onboarding), OTA có đuôi `66ee` (cảm nhận chuyển động QR), và bản đang thử. So sánh cùng một thao tác từ cùng màn; không dùng ảnh QR của slide giới thiệu để đánh giá khả năng quét.
+
+| Luồng | Thao tác | Kết quả cần thấy |
+|---|---|---|
+| Onboarding | So cùng trang web ở 320×568 và 390×844; thử vuốt ngang, bấm các chấm, Tiếp tục, Bắt đầu, Bỏ qua. Lặp với chữ lớn và giảm chuyển động. | Đúng thứ tự vé, lịch, trợ lý. Không mất mô tả, CTA hoặc dấu tiếng Việt; vẫn đọc được hết khi cần cuộn. Vào đăng nhập đúng một lần. Màn giới thiệu không lặp lại khi khởi động sau khi đã hoàn tất. |
+| Vé QR | Từ Trang chủ chọn Hiện mã QR. Quan sát chuyển động mở vé, quét bằng điện thoại thứ hai sau khi hiện xong. Chuyển app ra nền hơn 24 s, quay lại, thử làm mới. | Ảnh rõ và đọc đúng payload; ở trạng thái hết hạn không còn ảnh quét được. Làm mới khởi động lại thời hạn demo, không cấp chứng thực thật. Giảm chuyển động vẫn thấy mã. Kiểm riêng điện thoại nhỏ: QR, tên hội viên và hai nút bên dưới không đè nhau. |
+| Check-in vs. thanh toán | Chạm mã hội viên đang hiệu lực, sau đó thử riêng quy trình mua gói. | Check-in dùng hiệu ứng sediment dài khoảng **1480 ms** như các luồng thường; chỉ **Gia hạn/Gói PT** dùng sediment gọn **960 ms**. Đây là thời lượng hiệu ứng sau xác nhận, không phải thời lượng mở ảnh QR. |
+| Lịch | Đổi nhanh ba tab và bảy ngày, kiểm tra khung giờ, đặt rồi hủy lớp thường/danh sách chờ. Mở PT, thử giờ mặc định và chọn lại đúng buổi đã đặt. Đóng/mở app. | Pill theo lựa chọn, lịch và chỗ trống nhất quán. Không trừ buổi PT hai lần cho cùng lịch; hủy hoàn một buổi. Lịch đã lưu còn sau khi mở lại app. |
+| Gia hạn/Gói PT | Chọn gói, đổi gói, mở mã, thử thất bại/quay lại, nhấn xác nhận hai lần, thử thoát trong lúc xử lý. | Không yêu cầu chuyển tiền thật. Giá, gói, hạn thẻ/số buổi đúng với lựa chọn; thất bại, thoát trước khi hoàn tất hoặc bấm hai lần không cộng thừa quyền lợi. |
+| Trợ lý | Gửi liên tiếp hai tin, tạo trò chuyện mới khi đang suy nghĩ, sau đó gửi một tin và quay lại ngay. | Có phản hồi riêng đúng câu, không có tin cũ chen vào trò chuyện mới; sau khi quay ra không hiện thông báo/thay đổi màn bất ngờ. |
+| Trang chủ/Tập luyện/Cá nhân | Kiểm tra Mật độ phòng; bắt đầu, thu nhỏ và tiếp tục tập; mở trang cá nhân. | Đúng nhãn; nút Bắt đầu/Tiếp tục dùng được, không tạo buổi trùng. Trang cá nhân không hiện badge trạng thái cũ. |
+
+## Main, OTA và đường lui
+
+Trong repo, workflow `.github/workflows/mobile-eas-update.yml` chỉ tự chạy khi **push lên main có thay đổi trong apps/mobile/**; workflow phải thành công mới có bản OTA trên kênh **preview**. App không đọc Git và không đổi ngay khi tạo nhánh, merge local hay checkout commit. Bản preview có runtime tương thích kiểm tra cập nhật lúc khởi động, và có thể cần mở lại sau khi tải xong. Web triển khai riêng qua GitHub Pages; bản cài trên kênh production không tự nhận preview.
+
+Trước khi phát hành, ghi lại commit main, ID nhóm OTA tốt gần nhất, kênh và runtime. Nếu cần khôi phục mã nguồn, dùng commit revert nhắm đúng thay đổi, không reset/force-push làm mất thay đổi khác. Nếu bản lỗi đã lên máy, khôi phục **bản OTA tương thích trên đúng kênh** (ví dụ republish nhóm tốt đã ghi nhận), hoặc kiểm tra workflow từ commit revert đã xuất bản lại. Xác nhận ID cập nhật đang chạy **trên máy** sau khi tải và mở lại; việc revert Git một mình không phải bằng chứng app đã trở về bản tốt.

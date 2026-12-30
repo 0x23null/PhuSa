@@ -1,0 +1,78 @@
+// Run from any directory with Node 22+ after installing the root dev dependencies.
+// Bundle the actual TypeScript helpers with the installed Vite compiler. No browser, database, network, or writes to the checkout.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {test} from 'node:test';
+
+const require = createRequire(import.meta.url);
+const {build} = createRequire(require.resolve('vite/package.json'))('esbuild');
+const mobile = new URL('../apps/mobile/src/', import.meta.url);
+async function sourceModule(relative, alias = {}) {
+  const compiled = await build({
+    entryPoints: [fileURLToPath(new URL(relative, mobile))],
+    bundle: true, write: false, alias, logLevel: 'silent', platform: 'node', format: 'esm',
+  });
+  return import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64'));
+}
+const {onboardingLayout} = await sourceModule('components/onboardingLayout.ts');
+const {INITIAL_CLASSES, INITIAL_BOOKINGS, SCHEDULE_DAYS} = await sourceModule('data/demoData.ts');
+const schedule = JSON.parse(await readFile(new URL('data/schedule.json', mobile), 'utf8'));
+
+test('onboarding uses the safe viewport, including compact and large phones', () => {
+  for (const [width, height, top, bottom] of [
+    [320,568,20,0], [360,640,24,32], [390,844,47,34], [430,932,59,34],
+    [568,320,0,21], // Resized window; the standalone app normally locks to portrait.
+  ]) {
+    const result = onboardingLayout(width, height, top, bottom);
+    const label = JSON.stringify({width,height,top,bottom,...result});
+    assert.equal(result.available, height - top - bottom, label);
+    assert.equal(result.compact, result.available < 590, label);
+    assert.ok(result.CTAHeight >= 48 && result.CTAHeight <= 60, label);
+    assert.ok(result.artSize > 0 && result.artSize <= Math.min(width, result.available * .5, 380), label);
+    assert.ok(result.artSize + result.CTAHeight + result.titleSize * 2 < result.available, label);
+    assert.ok(result.descriptionSize >= 14 && result.titleSize >= 25, label);
+  }
+});
+
+test('mobile occurrences match the shared web timetable by day and class, without duplicate IDs', () => {
+  assert.equal(SCHEDULE_DAYS.length, 7);
+  assert.deepEqual(SCHEDULE_DAYS.map(d => d.date), schedule.days);
+  assert.equal(INITIAL_CLASSES.length, schedule.week.flat().length);
+  assert.equal(new Set(INITIAL_CLASSES.map(c => c.id)).size, INITIAL_CLASSES.length);
+  schedule.week.forEach((indexes, dayIndex) => {
+    const expected = indexes.map(i => schedule.classes[i]);
+    const actual = INITIAL_CLASSES.filter(c => c.dayIndex === dayIndex);
+    for (const key of ['title', 'time', 'room', 'instructor', 'capacity']) {
+      assert.deepEqual(actual.map(c => c[key]), expected.map(c => c[key]), 'day '+dayIndex+' '+key);
+    }
+    for (const c of actual) {
+      assert.ok(Number.isInteger(c.spotsLeft) && c.spotsLeft >= 0 && c.spotsLeft <= c.capacity, c.id);
+      if (c.isFull) assert.equal(c.spotsLeft, 0, c.id);
+    }
+  });
+});
+
+test('seeded booking links remain consistent for OTA users retaining demo state', () => {
+  const enrolled = INITIAL_BOOKINGS.filter(b => b.isUpcoming && b.kind === 'class');
+  assert.deepEqual(enrolled.map(b => b.classId).sort(), INITIAL_CLASSES.filter(c => c.isBooked).map(c => c.id).sort());
+  for (const b of enrolled) {
+    const c = INITIAL_CLASSES.find(c => c.id === b.classId);
+    assert.equal(b.title, c.title);
+    assert.equal(b.timeLabel, c.dayLabel+' · '+c.time);
+  }
+});
+
+test('renewal extends the saved calendar expiry and clamps short/leap months', async () => {
+  // Only the pure export is called; isolate the native persistence adapter.
+  const {renewalPeriod} = await sourceModule('state/AppStateContext.tsx', {
+    '@react-native-async-storage/async-storage': 'data:text/javascript,export default {}',
+  });
+  for (const [previous, months, expiry, days] of [
+    ['31/01/2027', 1, '28/02/2027', 28],
+    ['31/01/2028', 1, '29/02/2028', 29],
+    ['31/12/2026', 3, '31/03/2027', 90],
+    ['29/02/2028', 12, '28/02/2029', 365],
+  ]) assert.deepEqual(renewalPeriod(previous, months), {expiry, days});
+});

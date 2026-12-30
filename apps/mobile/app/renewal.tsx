@@ -3,16 +3,16 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Payment } from '@/components/Payment';
-import { BenefitCarousel, PaywallEmblem, PaywallHeader, PaywallOptions, PaywallPerks } from '@/components/PaywallDesign';
+import { BenefitCarousel, PaywallEmblem, PaywallHeader, PaywallOptions, PaywallPerks, PaywallRestore } from '@/components/PaywallDesign';
 import { Icon } from '@/components/Icon';
 import { BottomSheetModal, PressableScale } from '@/components/MotionPrimitives';
-import { useAppState } from '@/state/AppStateContext';
+import { renewalPeriod, useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 
 const PLANS = [
-  { id: '1m', months: 1, title: '1', unit: 'tháng', price: '890.000đ', per: '890.000đ/th', pill: 'Linh hoạt', expiry: '19/02/2027', ref: 'PHUSA PS0842 1M' },
-  { id: '3m', months: 3, title: '3', unit: 'tháng', price: '2.400.000đ', per: '800.000đ/th', pill: 'Phổ biến · -10%', expiry: '19/04/2027', ref: 'PHUSA PS0842 3M', popular: true },
-  { id: '6m', months: 6, title: '6', unit: 'tháng', price: '4.200.000đ', per: '700.000đ/th', pill: '-21%', expiry: '19/07/2027', ref: 'PHUSA PS0842 6M' },
+  { id: '1m', months: 1, title: '1', unit: 'tháng', price: '890.000đ', per: '890.000đ/th', pill: 'Linh hoạt', ref: 'PHUSA PS0842 1M' },
+  { id: '3m', months: 3, title: '3', unit: 'tháng', price: '2.400.000đ', per: '800.000đ/th', pill: 'Phổ biến · -10%', ref: 'PHUSA PS0842 3M', popular: true },
+  { id: '6m', months: 6, title: '6', unit: 'tháng', price: '4.200.000đ', per: '700.000đ/th', pill: '-21%', ref: 'PHUSA PS0842 6M' },
 ];
 
 export default function RenewalScreen() {
@@ -24,18 +24,21 @@ export default function RenewalScreen() {
 
   const plan = PLANS.find((p) => p.id === selectedId) || PLANS[1];
 
+  const { expiry } = renewalPeriod(member.expiryDate, plan.months);
+
   const handleSuccess = () => {
-    extendMembership(plan.months, plan.expiry);
+    extendMembership(plan.months);
     showSedimentReveal({
+      motion: 'compact',
       badge: 'Gia hạn thành công',
       title: `Đã gia hạn thêm ${plan.months} tháng`,
-      description: `Thẻ Premium của ${member.name} có hiệu lực đến ${plan.expiry}.`,
+      description: `Thẻ Premium của ${member.name} có hiệu lực đến ${expiry}.`,
       ctaLabel: 'Xem thẻ QR thành viên',
       onCta: () => router.replace('/qr-pass'),
     });
   };
 
-  if (qrStep) return <Payment price={plan.price} reference={plan.ref} onBack={() => setQrStep(false)} onConfirm={handleSuccess} />;
+  if (qrStep) return <Payment planLabel={`Premium · ${plan.months} tháng`} price={plan.price} reference={plan.ref} onBack={() => setQrStep(false)} onConfirm={handleSuccess} />;
 
   return (
     <View style={styles.root}>
@@ -57,8 +60,9 @@ export default function RenewalScreen() {
             `${plan.months * 2} buổi PT trong kỳ + bảo lưu tối đa ${plan.months === 1 ? 7 : 14} ngày`,
           ]} />
           <Text style={[styles.finePrint, tabularNums]}>
-            Thanh toán {plan.price} một lần qua VietQR · Gia hạn đến {plan.expiry}. Hủy hoặc bảo lưu ở mục Cá nhân trước khi thẻ hết hạn.
+            Thanh toán {plan.price} một lần qua VietQR · Gia hạn đến {expiry}. Hủy hoặc bảo lưu ở mục Cá nhân trước khi thẻ hết hạn.
           </Text>
+          <PaywallRestore summary={`Thẻ Premium trên máy có hiệu lực đến ${member.expiryDate}.`} />
         </ScrollView>
 
           <View style={styles.footer}>
@@ -67,23 +71,24 @@ export default function RenewalScreen() {
             </PressableScale>
           </View>
 
-        <BottomSheetModal visible={compareOpen} onClose={() => setCompareOpen(false)} dark>
+        <BottomSheetModal visible={compareOpen} onClose={() => setCompareOpen(false)}>
           <View style={styles.sheetHead}>
-            <Text style={[styles.sheetTitle, { color: colors.warmIvory }]}>So sánh gói</Text>
-            <PressableScale onPress={() => setCompareOpen(false)} style={styles.closeBtn}>
-              <Icon name="close" size={19} color={colors.warmIvory} />
+            <Text style={[styles.sheetTitle, { color: colors.deepEarth }]}>So sánh gói</Text>
+            <PressableScale onPress={() => setCompareOpen(false)} accessibilityLabel="Đóng" style={styles.closeBtn}>
+              <Icon name="close" size={19} color={colors.deepEarth} />
             </PressableScale>
           </View>
           {[
+            ['Quyền lợi', 'Cơ bản', 'Premium'],
             ['Vào phòng bằng QR', '✓', '✓'],
             ['Ưu tiên lớp Yoga', '—', '✓'],
             ['2 buổi PT / tháng', '—', '✓'],
             ['Bảo lưu tối đa', '7 ngày', '14 ngày'],
           ].map(([label, basic, prem], i) => (
-            <View key={label} style={[styles.cmpRow, i > 0 && { borderTopWidth: 1, borderTopColor: colors.richSoil }]}>
-              <Text style={{ flex: 1.5, color: colors.softSand, fontFamily: fonts.bodyMedium, fontSize: 13.5 }}>{label}</Text>
-              <Text style={{ flex: 0.7, textAlign: 'center', color: colors.softSand, fontFamily: fonts.bodyRegular, fontSize: 13 }}>{basic}</Text>
-              <Text style={{ flex: 0.8, textAlign: 'center', color: colors.naturalClay, fontFamily: fonts.bodyBold, fontSize: 13 }}>{prem}</Text>
+            <View key={label} style={[styles.cmpRow, i > 0 && { borderTopWidth: 1, borderTopColor: colors.outlineSoft }]}>
+              <Text style={{ flex: 1.5, color: colors.richSoil, fontFamily: fonts.bodyMedium, fontSize: 13.5 }}>{label}</Text>
+              <Text style={{ flex: 0.7, textAlign: 'center', color: colors.richSoil, fontFamily: fonts.bodyRegular, fontSize: 13 }}>{basic}</Text>
+              <Text style={{ flex: 0.8, textAlign: 'center', color: colors.darkOlive, fontFamily: fonts.bodyBold, fontSize: 13 }}>{prem}</Text>
             </View>
           ))}
         </BottomSheetModal>
@@ -96,17 +101,17 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.deepEarth },
   safe: { flex: 1 },
   closeBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(248, 245, 239, 0.14)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.warmIvory,
     alignItems: 'center',
     justifyContent: 'center',
   },
   content: { paddingHorizontal: 20, paddingBottom: 24, gap: 18 },
   title: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 32, textAlign: 'center', color: colors.warmIvory, letterSpacing: -0.7 },
-  finePrint: { fontFamily: fonts.bodyRegular, fontSize: 12, lineHeight: 18, textAlign: 'center', color: 'rgba(233,216,197,0.7)' },
-  footer: { paddingHorizontal: 20, paddingBottom: 16, paddingTop: 6 },
+  finePrint: { fontFamily: fonts.bodyRegular, fontSize: 12, lineHeight: 18, textAlign: 'center', color: colors.softSand },
+  footer: { paddingHorizontal: 20, paddingBottom: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#E9D8C533' },
   ctaBtn: {
     minHeight: 52,
     borderRadius: radius.full,

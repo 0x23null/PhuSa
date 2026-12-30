@@ -11,8 +11,23 @@ export default function ClassDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { activeWorkout, classes, toggleClassBooking, showToast } = useAppState();
-  const cls =
-    classes.find((c) => c.id === id) || classes.find((c) => c.id === 'yoga-phuc-hoi') || classes[0];
+  const cls = classes.find((c) => c.id === id);
+  if (!cls) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.content}>
+          <Text style={styles.title}>Không tìm thấy lớp này</Text>
+          <PressableScale
+            accessibilityRole="button"
+            onPress={() => router.navigate({ pathname: '/booking', params: { section: '0' } })}
+            style={[styles.primaryBtn, { flex: 0 }]}
+          >
+            <Text style={styles.primaryText}>Trở về lịch lớp nhóm</Text>
+          </PressableScale>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   const handleToggle = () => {
     const bookedNow = toggleClassBooking(cls.id);
@@ -28,7 +43,7 @@ export default function ClassDetailScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
-        <PressableScale onPress={() => router.back()} style={styles.backBtn}>
+        <PressableScale accessibilityRole="button" accessibilityLabel="Quay lại" onPress={() => router.canGoBack() ? router.back() : router.navigate('/booking')} style={styles.backBtn}>
           <Icon name="arrow_back" size={20} color={colors.charcoal} />
         </PressableScale>
         <Text style={styles.title}>Chi tiết lớp</Text>
@@ -46,7 +61,7 @@ export default function ClassDetailScreen() {
               <Text style={styles.catText}>{cls.category}</Text>
             </View>
             <Text style={[styles.spots, tabularNums]}>
-              Còn {cls.spotsLeft}/{cls.capacity} chỗ
+              {cls.isFull ? 'Đã đầy' : `Còn ${cls.spotsLeft}/${cls.capacity} chỗ`}
             </Text>
           </View>
           <Text style={styles.className}>{cls.title}</Text>

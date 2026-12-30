@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useReducedMotion } from 'react-native-reanimated';
 import { Icon, IconProps } from './Icon';
@@ -24,7 +24,7 @@ export function PaywallHeader({ label, close }: { label: string; close: () => vo
 export function PaywallEmblem() {
   return (
     <View style={s.emblemStage} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Svg width="100%" height="94" viewBox="0 0 390 94" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="94" viewBox="0 0 390 94" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
         <Path d="M-8 62 C62 84,124 20,195 50 C266 80,326 24,398 48" stroke="#986446" strokeOpacity={.55} strokeWidth={2.5} strokeLinecap="round" fill="none" />
         <Path d="M-8 50 C58 24,118 82,166 56 C182 47,174 28,195 28 C216 28,208 47,224 56 C272 82,332 22,398 48" stroke="#D49A73" strokeWidth={5} strokeLinecap="round" fill="none" />
       </Svg>
@@ -69,13 +69,16 @@ export function BenefitCarousel({ benefits }: { benefits: Benefit[] }) {
 }
 
 export function PaywallOptions({ options, selected, onSelect }: { options: Option[]; selected: string; onSelect: (id: string) => void }) {
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = width < 360 || fontScale > 1.3;
   return (
-    <View style={s.grid} accessibilityRole="radiogroup">
+    <View style={[s.grid, stacked && s.gridStack]} accessibilityRole="radiogroup">
       {options.map(o => {
         const active = selected === o.id;
         const ink = active ? colors.deepEarth : colors.warmIvory;
         return <PressableScale key={o.id} onPress={() => onSelect(o.id)} accessibilityRole="radio" accessibilityState={{ checked: active }}
-          style={[s.card, active && s.cardActive]} scaleTo={0.985}>
+          accessibilityLabel={`${o.amount} ${o.unit}, ${o.price}, ${o.per}, ${o.popular ? 'Phổ biến, ' : ''}${o.pill}`}
+          style={[s.card, stacked && s.stackedCard, active && s.cardActive]} scaleTo={0.985}>
           {o.popular && <View style={s.popular}><Text style={s.popularText}>Phổ biến</Text></View>}
           <View style={[s.check, active && s.checked]}>{active && <Icon name="check" size={12} color={colors.warmIvory} />}</View>
           <Text style={[s.amount, tabularNums, { color: ink }]}>{o.amount}</Text>
@@ -89,6 +92,17 @@ export function PaywallOptions({ options, selected, onSelect }: { options: Optio
       })}
     </View>
   );
+}
+
+// The demo has no payment service to contact; show only the balance already on this device.
+export function PaywallRestore({ summary }: { summary: string }) {
+  const [visible, setVisible] = useState(false);
+  return <View style={s.restore}>
+    <PressableScale accessibilityRole="button" onPress={() => setVisible(true)} style={s.restoreButton}>
+      <Text style={s.restoreLabel}>Khôi phục giao dịch</Text>
+    </PressableScale>
+    {visible && <Text accessibilityLiveRegion="polite" style={s.restoreSummary}>{summary}</Text>}
+  </View>;
 }
 
 export function PaywallPerks({ heading, items, onCompare }: { heading: string; items: string[]; onCompare: () => void }) {
@@ -117,6 +131,8 @@ const s = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 5, backgroundColor: '#E9D8C559' },
   dotActive: { width: 24, backgroundColor: '#D49A73' },
   grid: { flexDirection: 'row', gap: 7, paddingTop: 10 },
+  gridStack: { flexDirection: 'column', gap: 16 },
+  stackedCard: { flex: 0 },
   card: { flex: 1, minWidth: 0, alignItems: 'center', borderRadius: 18, borderWidth: 1.5, borderColor: '#E9D8C533', backgroundColor: '#443025', paddingHorizontal: 5, paddingTop: 19, paddingBottom: 12, gap: 3 },
   cardActive: { backgroundColor: '#D49A73', borderColor: '#F8F5EF' },
   popular: { position: 'absolute', top: -12, alignSelf: 'center', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12, backgroundColor: colors.warmIvory },
@@ -133,6 +149,10 @@ const s = StyleSheet.create({
   saveActive: { backgroundColor: '#385E56' },
   neutralActive: { backgroundColor: '#35251D24' },
   perks: { borderRadius: 18, padding: 14, backgroundColor: '#443025', borderColor: '#E9D8C526', borderWidth: 1, gap: 10 },
+  restore: { alignItems: 'center' },
+  restoreButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  restoreLabel: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.warmIvory, textDecorationLine: 'underline' },
+  restoreSummary: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.sageGreen, textAlign: 'center' },
   perkHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   perkTitle: { flex: 1, fontFamily: fonts.bodySemiBold, color: colors.softSand, fontSize: 12 },
   compare: { fontFamily: fonts.bodySemiBold, color: '#D49A73', fontSize: 12, textDecorationLine: 'underline' },

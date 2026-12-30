@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,11 +8,17 @@ import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 
 export default function PaymentFailedScreen() {
   const router = useRouter();
+  const { planLabel, price } = useLocalSearchParams<{ planLabel?: string; price?: string }>();
+  const retry = () => {
+    // A failed demo leaves the initiating checkout mounted with its selection intact.
+    if (router.canGoBack() && planLabel && price) router.back();
+    else router.replace('/renewal');
+  };
 
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
-        <PressableScale onPress={() => router.back()} style={styles.backBtn}>
+        <PressableScale onPress={() => router.canGoBack() ? router.back() : router.replace('/renewal')} accessibilityLabel="Quay lại" style={styles.backBtn}>
           <Icon name="arrow_back" size={20} color={colors.charcoal} />
         </PressableScale>
         <Text style={styles.headerTitle}>Thanh toán</Text>
@@ -28,8 +34,8 @@ export default function PaymentFailedScreen() {
 
         <View style={styles.card}>
           {[
-            ['Gói đã chọn', 'Premium · 3 tháng'],
-            ['Số tiền', '2.400.000đ'],
+            ['Gói đã chọn', planLabel || 'Premium · 3 tháng'],
+            ['Số tiền', price || '2.400.000đ'],
             ['Lý do', 'Hết hạn mã VietQR'],
           ].map(([lbl, val], i) => (
             <View key={lbl} style={[styles.row, i > 0 && styles.divider]}>
@@ -39,7 +45,7 @@ export default function PaymentFailedScreen() {
           ))}
         </View>
 
-        <PressableScale onPress={() => router.replace('/renewal')} style={styles.primaryBtn}>
+        <PressableScale onPress={retry} style={styles.primaryBtn}>
           <Icon name="qr_code_2" size={19} color={colors.warmIvory} />
           <Text style={styles.primaryText}>Thử lại với VietQR</Text>
         </PressableScale>

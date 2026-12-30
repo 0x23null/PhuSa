@@ -1837,7 +1837,7 @@ export const screens = {
           </div>
           <div class="py-3.5 flex items-center justify-between gap-3">
             <div class="flex flex-col gap-0.5">
-              <span class="font-body text-d5-body text-light-on-surface">Lượng người theo giờ</span>
+              <span class="font-body text-d5-body text-light-on-surface">Mật độ phòng</span>
               <span class="text-[13px] text-light-on-surface-muted">Báo giờ vắng</span>
             </div>
             <button type="button" role="switch" aria-checked="true" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">

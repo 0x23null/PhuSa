@@ -2,64 +2,99 @@ import { Canvas, Circle as SkiaCircle, Group as SkiaGroup, Path as SkiaPath, Ski
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { AppState, Image, StyleSheet, Text, View } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  type SharedValue,
+  withDelay,
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Icon } from '@/components/Icon';
-import { PressableScale } from '@/components/MotionPrimitives';
+import { FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
 import { PhusaLogo } from '@/components/PhusaLogo';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, shadows, tabularNums } from '@/theme/tokens';
+
+const PASS_MS = 24_000;
+const QR_SIZE = 226;
+const PAPER = '#FFFAF0';
+const BAND_COUNT = 15;
+const STAGGER_MS = 340;
+const FADE_MS = 220;
+const REVEAL_MS = STAGGER_MS + FADE_MS;
+const bands = Array.from({ length: BAND_COUNT }, (_, i) => i);
+
+// The original web ticket revealed the middle modules first. Fade paper strips
+// off one unchanged bitmap; never reassemble, warp or recolor its encoded cells.
+const RevealBand = React.memo(function RevealBand({ index, clock }: { index: number; clock: SharedValue<number> }) {
+  const middle = (BAND_COUNT - 1) / 2;
+  const delay = Math.abs(index - middle) / middle * STAGGER_MS;
+  const style = useAnimatedStyle(() => {
+    const t = Math.max(0, Math.min(1, (clock.value - delay) / FADE_MS));
+    return { opacity: (1 - t) * (1 - t) };
+  });
+  return <Animated.View style={[styles.band, style]} />;
+});
 
 export default function QrPassScreen() {
   const router = useRouter();
   const reduced = useReducedMotion();
   const { member, showSedimentReveal } = useAppState();
-  const [seconds, setSeconds] = useState(24);
-  const [expired, setExpired] = useState(false);
-
+  const [deadline, setDeadline] = useState(() => Date.now() + PASS_MS);
+  const [seconds, setSeconds] = useState(PASS_MS / 1000);
+  const expired = deadline === 0;
   const ticketP = useSharedValue(reduced ? 1 : 0);
   const ringProgress = useSharedValue(1);
-
-  const ringPath = useMemo(
-    () => Skia.PathBuilder.Make().addCircle(20, 20, 16).detach(),
-    []
-  );
-
-  const startRing = () => {
-    ringProgress.value = 1;
-    if (!reduced) {
-      ringProgress.value = withTiming(0, { duration: 24000, easing: Easing.linear });
-    }
-  };
+  const qrClock = useSharedValue(reduced ? REVEAL_MS : 0);
+  const ringPath = useMemo(() => Skia.PathBuilder.Make().addCircle(20, 20, 16).detach(), []);
 
   useEffect(() => {
-    if (!reduced) {
-      ticketP.value = withTiming(1, { duration: 480, easing: Easing.out(Easing.cubic) });
-    }
-    startRing();
-  }, []);
+    ticketP.value = reduced ? 1 : withTiming(1, { duration: 500, easing: Easing.out(Easing.cubic) });
+    return () => cancelAnimation(ticketP);
+  }, [reduced, ticketP]);
 
   useEffect(() => {
-    if (expired) return;
-    const id = setInterval(() => {
-      setSeconds((s) => {
-        if (s <= 1) {
-          setExpired(true);
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [expired]);
+    if (!deadline || reduced) {
+      qrClock.value = REVEAL_MS;
+      return;
+    }
+    qrClock.value = 0;
+    qrClock.value = withDelay(160, withTiming(REVEAL_MS, { duration: REVEAL_MS, easing: Easing.linear }));
+    return () => cancelAnimation(qrClock);
+  }, [deadline, reduced, qrClock]);
+
+  useEffect(() => {
+    if (!deadline) {
+      ringProgress.value = 0;
+      return;
+    }
+    const sync = (restartRing = false) => {
+      const remaining = Math.max(0, deadline - Date.now());
+      setSeconds(Math.ceil(remaining / 1000));
+      if (!remaining) {
+        setDeadline(0);
+      } else if (restartRing) {
+        ringProgress.value = reduced ? 1 : remaining / PASS_MS;
+        if (!reduced) ringProgress.value = withTiming(0, { duration: remaining, easing: Easing.linear });
+      }
+    };
+    sync(true);
+    const timer = setInterval(sync, 250);
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') sync(true);
+    });
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+      cancelAnimation(ringProgress);
+    };
+  }, [deadline, reduced, ringProgress]);
 
   const ticketStyle = useAnimatedStyle(() => ({
     opacity: ticketP.value,
@@ -70,13 +105,20 @@ export default function QrPassScreen() {
   }));
 
   const handleRefresh = () => {
-    setExpired(false);
-    setSeconds(24);
-    startRing();
+    setSeconds(PASS_MS / 1000);
+    setDeadline(Date.now() + PASS_MS);
+  };
+
+  const handleExpire = () => {
+    setSeconds(0);
+    setDeadline(0);
   };
 
   const handleSimulateCheckin = () => {
-    if (expired) return;
+    if (Date.now() >= deadline) {
+      handleExpire();
+      return;
+    }
     showSedimentReveal({
       badge: 'Check-in thành công',
       title: 'Đã vào lúc 18:02',
@@ -107,10 +149,11 @@ export default function QrPassScreen() {
           <PressableScale
             onPress={() => {
               if (expired) handleRefresh();
-              else setExpired(true);
+              else handleExpire();
             }}
             style={styles.ringBtn}
-            accessibilityLabel="Đếm ngược làm mới mã QR"
+            accessibilityRole="button"
+            accessibilityLabel={expired ? 'Làm mới mã thử' : `Còn ${seconds} giây. Chạm để thử trạng thái hết hạn.`}
           >
             <Canvas style={{ width: 40, height: 40 }}>
               <SkiaCircle
@@ -157,9 +200,19 @@ export default function QrPassScreen() {
                 <PressableScale
                   onPress={handleSimulateCheckin}
                   style={[styles.qrBox, expired && { opacity: 0.2 }]}
+                  disabled={expired}
+                  accessible={!expired}
+                  accessibilityRole="button"
                   accessibilityLabel="Chạm mã để thử check-in"
                 >
-                  <Image source={require('../assets/qr/member-demo.png')} style={{ width: 206, height: 206 }} resizeMode="contain" accessibilityLabel="Mã QR hội viên thử nghiệm" />
+                  <View style={styles.qrImage}>
+                    {!expired && <>
+                      <Image source={require('../assets/qr/member-demo.png')} style={styles.qrImage} resizeMode="contain" fadeDuration={0} accessible={false} />
+                      {!reduced && <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+                        {bands.map(i => <RevealBand key={i} index={i} clock={qrClock} />)}
+                      </View>}
+                    </>}
+                  </View>
                 </PressableScale>
 
                 {expired ? (
@@ -188,14 +241,18 @@ export default function QrPassScreen() {
           </Animated.View>
 
           <View style={styles.glassRow}>
-            <PressableScale onPress={() => router.push('/my-bookings')} style={styles.glassBtn}>
-              <Icon name="calendar_month" size={22} color={colors.deepEarth} />
-              <Text style={styles.glassLabel}>Lịch của tôi</Text>
-            </PressableScale>
-            <PressableScale onPress={() => router.push('/renewal')} style={styles.glassBtn}>
-              <Icon name="autorenew" size={22} color={colors.deepEarth} />
-              <Text style={styles.glassLabel}>Gia hạn</Text>
-            </PressableScale>
+            <FadeSlideIn delay={220} offsetY={14} style={styles.glassSlot}>
+              <PressableScale onPress={() => router.push('/my-bookings')} style={styles.glassBtn}>
+                <Icon name="calendar_month" size={22} color={colors.deepEarth} />
+                <Text style={styles.glassLabel}>Lịch của tôi</Text>
+              </PressableScale>
+            </FadeSlideIn>
+            <FadeSlideIn delay={280} offsetY={14} style={styles.glassSlot}>
+              <PressableScale onPress={() => router.push('/renewal')} style={styles.glassBtn}>
+                <Icon name="autorenew" size={22} color={colors.deepEarth} />
+                <Text style={styles.glassLabel}>Gia hạn</Text>
+              </PressableScale>
+            </FadeSlideIn>
           </View>
         </View>
       </SafeAreaView>
@@ -282,10 +339,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
   },
+  qrImage: { width: QR_SIZE, height: QR_SIZE },
+  band: { flex: 1, backgroundColor: PAPER },
   qrBox: {
-    padding: 14,
+    padding: 4,
     borderRadius: 20,
-    backgroundColor: '#FFFAF0',
+    backgroundColor: PAPER,
     ...shadows.card,
   },
   expiredCard: {
@@ -358,9 +417,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
   },
+  glassSlot: { flex: 1, height: 82 },
   glassBtn: {
     flex: 1,
-    height: 82,
     borderRadius: 20,
     padding: 14,
     justifyContent: 'space-between',

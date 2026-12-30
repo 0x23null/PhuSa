@@ -1,5 +1,5 @@
 import { Payment } from '@/components/Payment';
-import { BenefitCarousel, PaywallEmblem, PaywallHeader, PaywallOptions, PaywallPerks } from '@/components/PaywallDesign';
+import { BenefitCarousel, PaywallEmblem, PaywallHeader, PaywallOptions, PaywallPerks, PaywallRestore } from '@/components/PaywallDesign';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -27,6 +27,7 @@ export default function PtPackagesScreen() {
   const handleConfirm = () => {
     addPtSessions(pack.count);
     showSedimentReveal({
+      motion: 'compact',
       badge: 'Mua gói PT thành công',
       title: `Đã cộng ${pack.count} buổi PT 1:1`,
       description: `Gói PT của ${member.name} đã sẵn sàng đặt lịch tại Phù Sa.`,
@@ -35,7 +36,7 @@ export default function PtPackagesScreen() {
     });
   };
 
-  if (qrStep) return <Payment price={pack.price} reference={pack.ref} onBack={() => setQrStep(false)} onConfirm={handleConfirm} />;
+  if (qrStep) return <Payment planLabel={`PT 1:1 · ${pack.count} buổi`} price={pack.price} reference={pack.ref} onBack={() => setQrStep(false)} onConfirm={handleConfirm} />;
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -56,7 +57,8 @@ export default function PtPackagesScreen() {
           'Đổi lịch miễn phí trước giờ tập 2 tiếng',
           `Hạn sử dụng ${pack.days} · Bảo lưu tối đa 30 ngày`,
         ]} />
-        <Text style={[styles.finePrint, tabularNums]}>VietQR · {pack.price} một lần</Text>
+        <Text style={[styles.finePrint, tabularNums]}>Thanh toán {pack.price} một lần qua VietQR cho {pack.count} buổi PT 1:1 · Thời hạn sử dụng {pack.days}. Đổi PT hoặc bảo lưu tại quầy.</Text>
+        <PaywallRestore summary={`Tài khoản trên máy còn ${ptRemaining} buổi PT.`} />
       </ScrollView>
 
       <View style={styles.footer}>
@@ -65,18 +67,23 @@ export default function PtPackagesScreen() {
         </PressableScale>
       </View>
 
-      <BottomSheetModal visible={compareOpen} onClose={() => setCompareOpen(false)} dark>
+      <BottomSheetModal visible={compareOpen} onClose={() => setCompareOpen(false)}>
         <View style={styles.rowBetween}>
           <Text style={[styles.incTitle, { fontSize: 18 }]}>So sánh gói PT</Text>
-          <PressableScale onPress={() => setCompareOpen(false)} style={styles.closeBtn}>
-            <Icon name="close" size={19} color={colors.warmIvory} />
+          <PressableScale onPress={() => setCompareOpen(false)} accessibilityLabel="Đóng" style={styles.closeBtn}>
+            <Icon name="close" size={19} color={colors.deepEarth} />
           </PressableScale>
         </View>
+        <View style={styles.cmpRow}>
+          <Text style={[styles.cmpHead, {flex: 1}]}>Gói</Text>
+          <Text style={[styles.cmpHead, {flex: 1, textAlign: 'center'}]}>Đơn giá/buổi</Text>
+          <Text style={[styles.cmpHead, {flex: .8, textAlign: 'right'}]}>Hạn</Text>
+        </View>
         {PACKS.map((p, i) => (
-          <View key={p.id} style={[styles.cmpRow, i > 0 && { borderTopWidth: 1, borderTopColor: colors.richSoil }]}>
-            <Text style={{ flex: 1, color: colors.warmIvory, fontFamily: fonts.bodySemiBold }}>{p.count} buổi</Text>
-            <Text style={[{ flex: 1, textAlign: 'center', color: colors.naturalClay, fontFamily: fonts.bodyMedium }, tabularNums]}>{p.per}</Text>
-            <Text style={[{ flex: 0.8, textAlign: 'right', color: colors.softSand, fontFamily: fonts.bodyRegular }, tabularNums]}>{p.days}</Text>
+          <View key={p.id} style={[styles.cmpRow, i > 0 && { borderTopWidth: 1, borderTopColor: colors.outlineSoft }]}>
+            <Text style={{ flex: 1, color: colors.deepEarth, fontFamily: fonts.bodySemiBold }}>{p.count} buổi</Text>
+            <Text style={[{ flex: 1, textAlign: 'center', color: colors.darkOlive, fontFamily: fonts.bodyMedium }, tabularNums]}>{p.per}</Text>
+            <Text style={[{ flex: 0.8, textAlign: 'right', color: colors.richSoil, fontFamily: fonts.bodyRegular }, tabularNums]}>{p.days}</Text>
           </View>
         ))}
       </BottomSheetModal>
@@ -87,10 +94,10 @@ export default function PtPackagesScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.deepEarth },
   closeBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(248, 245, 239, 0.14)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.warmIvory,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -98,9 +105,9 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 32, textAlign: 'center', color: colors.warmIvory },
   sub: { fontFamily: fonts.bodyMedium, fontSize: 13.5, color: colors.softSand, textAlign: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
-  incTitle: { fontFamily: fonts.displayBold, fontSize: 15, color: colors.warmIvory },
-  finePrint: { fontFamily: fonts.bodyRegular, fontSize: 12, textAlign: 'center', color: 'rgba(233,216,197,0.7)' },
-  footer: { paddingHorizontal: 20, paddingBottom: 16, paddingTop: 6 },
+  incTitle: { fontFamily: fonts.displayBold, fontSize: 15, color: colors.deepEarth },
+  finePrint: { fontFamily: fonts.bodyRegular, fontSize: 12, textAlign: 'center', color: colors.softSand },
+  footer: { paddingHorizontal: 20, paddingBottom: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#E9D8C533' },
   ctaBtn: {
     minHeight: 52,
     borderRadius: radius.full,
@@ -109,5 +116,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ctaText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.deepEarth },
+  cmpHead: { color: colors.richSoil, fontFamily: fonts.bodySemiBold, fontSize: 13 },
   cmpRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14 },
 });

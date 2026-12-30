@@ -1,31 +1,33 @@
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { LinearTransition, FadeInDown, Easing } from 'react-native-reanimated';
+import React, { useRef, useState } from 'react';
+import { ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
+import Animated, { LinearTransition, FadeInDown, Easing, useReducedMotion } from 'react-native-reanimated';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/MotionPrimitives';
 import { PT_DAYS, PT_TIMES, TRAINERS } from '@/data/demoData';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 
-export default function TrainerPanel() {
+export default function TrainerPanel({ active }: { active: boolean }) {
   const router = useRouter();
   const { activeWorkout, bookings, ptRemaining, addPtBooking, showToast } = useAppState();
   const [openIdx, setOpenIdx] = useState<number>(0);
-  const [selectedDayByPt, setSelectedDayByPt] = useState<Record<string, number>>({
-    qa: 2,
-    ml: 1,
-    dt: 3,
-  });
-  const [selectedTimeByPt, setSelectedTimeByPt] = useState<Record<string, string>>({
-    qa: '09:00',
-    ml: '17:00',
-    dt: '10:00',
-  });
+  const [selectedDayByPt, setSelectedDayByPt] = useState<Record<string, number>>({});
+  const [selectedTimeByPt, setSelectedTimeByPt] = useState<Record<string, string>>({});
+  const scroller = useRef<ScrollViewInstance>(null);
+  const viewportHeight = useRef(0);
+  const scrollY = useRef(0);
+  const reveal = useRef<string | null>(null);
+  const reduced = useReducedMotion();
+  const bottomInset = activeWorkout?.minimized ? 206 : 124;
 
   return (
     <ScrollView
-      contentContainerStyle={[styles.content, activeWorkout?.minimized && { paddingBottom: 206 }]}
+      ref={scroller}
+      onLayout={(e) => { viewportHeight.current = e.nativeEvent.layout.height; }}
+      onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
+      scrollEventThrottle={16}
+      contentContainerStyle={[styles.content, { paddingBottom: bottomInset }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.packageBanner}>
@@ -50,11 +52,29 @@ export default function TrainerPanel() {
 
         return (
           <Animated.View
-            layout={LinearTransition.duration(330).easing(Easing.bezier(0.2, 0.82, 0.22, 1))}
+            onLayout={(e) => {
+              if (!active || !open || reveal.current !== pt.id || !viewportHeight.current) return;
+              reveal.current = null;
+              const { y, height } = e.nativeEvent.layout;
+              const visible = viewportHeight.current - bottomInset;
+              const target = Math.min(y, y + height - visible + 8);
+              if (target > scrollY.current || y < scrollY.current) {
+                scroller.current?.scrollTo({ y: Math.max(0, y < scrollY.current ? y : target), animated: !reduced });
+              }
+            }}
+            layout={reduced ? undefined : LinearTransition.duration(330).easing(Easing.bezier(0.2, 0.82, 0.22, 1))}
             key={pt.id}
             style={styles.trainerCard}
           >
-            <PressableScale onPress={() => setOpenIdx(open ? -1 : idx)} style={styles.ptRow}>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityState={{ expanded: open }}
+              onPress={() => {
+                reveal.current = open ? null : pt.id;
+                setOpenIdx(open ? -1 : idx);
+              }}
+              style={styles.ptRow}
+            >
               <View style={[styles.initials, open && styles.initialsActive]}>
                 <Text style={[styles.initialsText, open && { color: colors.warmPaper }]}>
                   {pt.initials}
@@ -77,7 +97,7 @@ export default function TrainerPanel() {
             </PressableScale>
 
             {open ? (
-              <Animated.View entering={FadeInDown.duration(270)} style={styles.drawer}>
+              <Animated.View entering={reduced ? undefined : FadeInDown.duration(270)} style={styles.drawer}>
                 <View style={styles.drawerHead}>
                   <Text style={styles.drawerTitle}>Lịch trống</Text>
                   <Text style={styles.drawerSub}>60 phút/buổi</Text>
@@ -89,6 +109,8 @@ export default function TrainerPanel() {
                     return (
                       <PressableScale
                         key={d}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
                         onPress={() => setSelectedDayByPt((prev) => ({ ...prev, [pt.id]: di }))}
                         style={[styles.dayBtn, active && styles.dayBtnActive]}
                       >
@@ -106,12 +128,14 @@ export default function TrainerPanel() {
 
                 <View style={styles.timeGrid}>
                   {PT_TIMES.map((t, ti) => {
-                    const slot = idx === 2 && ti === 2 ? '10:00' : t;
+                    const slot = pt.id === 'dt' && ti === 2 ? '10:00' : t;
                     const disabled = ti === 0 || ti === 3;
                     const active = slot === timeVal;
                     return (
                       <PressableScale
                         key={slot}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active, disabled }}
                         disabled={disabled}
                         onPress={() => setSelectedTimeByPt((prev) => ({ ...prev, [pt.id]: slot }))}
                         style={[
@@ -136,6 +160,8 @@ export default function TrainerPanel() {
                 </View>
 
                 <PressableScale
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: booked || ptRemaining <= 0 }}
                   disabled={booked || ptRemaining <= 0}
                   onPress={() => {
                     const ok = addPtBooking(pt.name, PT_DAYS[dayIdx], timeVal);
@@ -145,7 +171,7 @@ export default function TrainerPanel() {
                       showToast(msg);
                     }
                   }}
-                  style={[styles.confirmBtn, ptRemaining <= 0 && { opacity: 0.5 }]}
+                  style={[styles.confirmBtn, (booked || ptRemaining <= 0) && { opacity: 0.6 }]}
                 >
                   <Text style={styles.confirmText}>
                     {booked

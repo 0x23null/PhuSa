@@ -147,6 +147,8 @@ export default function HomeScreen() {
                 startWorkout(!activeWorkout);
                 router.push(activeWorkout ? { pathname:'/active-workout', params:{ origin:'/' } } : '/active-workout');
               }}
+              accessibilityRole="button"
+              accessibilityLabel={activeWorkout ? 'Tiếp tục buổi tập' : 'Bắt đầu buổi tập'}
               style={styles.startBtn}
             >
               <Text style={styles.startBtnText}>
@@ -158,7 +160,7 @@ export default function HomeScreen() {
 
           {/* 03C — Live Gym Occupancy Skia Bar Chart */}
           <FadeSlideIn delay={140} style={styles.occCard}>
-            <Text style={styles.occTitle}>Lượng người theo giờ</Text>
+            <Text style={styles.occTitle}>Mật độ phòng</Text>
             <SkiaBarChart
               height={64}
               gap={8}
