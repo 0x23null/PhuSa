@@ -1,6 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient';
+import { LiquidIndicator, useLiquidIndicator, type LiquidShape } from './LiquidIndicator';
 import * as Haptics from 'expo-haptics';
-import React, { ComponentRef, useEffect, useRef, useState } from 'react';
+import React, { ComponentRef, useRef, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
@@ -8,6 +8,8 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withTiming,
+  withSpring,
+  useDerivedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -44,15 +46,42 @@ function NavItem({
   tab,
   active,
   width,
+  x,
+  shape,
   onSelectTab,
 }: {
   tab: TabDef;
   active: boolean;
   width: number;
+  x: number;
+  shape: LiquidShape;
   onSelectTab: AtlasBottomNavProps['onSelectTab'];
 }) {
-  const tint = active ? '#382113' : '#FFF2E4';
-  const size = useAnimatedStyle(() => ({ width: withTiming(width, motion) }));
+  const position = useDerivedValue(() => withTiming(x, motion));
+  const travel = useAnimatedStyle(() => ({ transform: [{ translateX: position.value }] }));
+  const lift = useDerivedValue(() =>
+    withSpring(active ? 1 : 0, { stiffness: 380, damping: 22, mass: 0.8 })
+  );
+  const iconStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -1.6 * lift.value }, { scale: 1 + 0.12 * lift.value }],
+  }));
+  const label = useAnimatedStyle(() => {
+    const remaining = Math.abs(shape.value.left - x);
+    const reveal = Math.max(0, 1 - remaining / (width * 0.36));
+    return { opacity: reveal, transform: [{ translateX: (1 - reveal) * -5 }] };
+  });
+  const light = useAnimatedStyle(() => {
+    const center = position.value + (active ? width * 0.25 : width / 2);
+    const { left, w, ax, bx } = shape.value;
+    return {
+      opacity:
+        (center > left && center < left + w) ||
+        Math.abs(center - ax) < 11 ||
+        Math.abs(center - bx) < 7
+          ? 1
+          : 0,
+    };
+  });
   return (
     <TabButton
       accessibilityRole="tab"
@@ -63,13 +92,18 @@ function NavItem({
         Haptics.selectionAsync().catch(() => {});
         onSelectTab(tab.key);
       }}
-      style={[styles.tabBtn, size]}
+      style={[styles.tabBtn, { width }, travel]}
     >
-      <Icon name={tab.icon} size={20} color={tint} filled={active} />
+      <Animated.View style={iconStyle}>
+        <Icon name={tab.icon} size={20} color="#5c4538" filled={active} />
+        <Animated.View style={[StyleSheet.absoluteFill, light]}>
+          <Icon name={tab.icon} size={20} color={colors.warmIvory} filled={active} />
+        </Animated.View>
+      </Animated.View>
       {active && (
-        <Text adjustsFontSizeToFit numberOfLines={1} style={[styles.tabLabel, { color: tint }]}>
+        <Animated.Text adjustsFontSizeToFit numberOfLines={1} style={[styles.tabLabel, label]}>
           {tab.label}
-        </Text>
+        </Animated.Text>
       )}
     </TabButton>
   );
@@ -87,26 +121,11 @@ export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBott
     TABS.findIndex((t) => t.key === activeTab)
   );
   const innerWidth = Math.max(0, groupWidth - 10); // 5px border left & right
-  const slotWidth = Math.min(116, innerWidth * 0.42);
+  const slotWidth = Math.min(114, innerWidth * 0.42);
   const compactWidth = (innerWidth - slotWidth) / (TABS.length - 1);
 
-  const indicatorX = useSharedValue(0);
+  const shape = useLiquidIndicator(activeIndex, innerWidth);
   const askScale = useSharedValue(1);
-
-  useEffect(() => {
-    if (slotWidth <= 0) return;
-    const target = activeIndex * compactWidth;
-    indicatorX.value = reduced
-      ? target
-      : withTiming(target, {
-          duration: 340,
-          easing: Easing.bezier(0.2, 0.82, 0.22, 1),
-        });
-  }, [activeIndex, compactWidth, slotWidth, reduced, indicatorX]);
-
-  const indicatorStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: indicatorX.value }],
-  }));
 
   const askScaleStyle = useAnimatedStyle(() => ({
     transform: [{ scale: askScale.value }],
@@ -131,29 +150,19 @@ export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBott
     >
       <View style={styles.row} pointerEvents="box-none">
         <View style={styles.tabGroup} onLayout={onGroupLayout}>
-          {slotWidth > 0 ? (
-            <Animated.View
-              pointerEvents="none"
-              style={[styles.indicatorWrap, { width: slotWidth }, indicatorStyle]}
-            >
-              <LinearGradient
-                colors={[colors.copperGlow, colors.copperBright]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.indicatorGradient}
+          {innerWidth > 0 && <LiquidIndicator width={innerWidth} shape={shape} />}
+          {innerWidth > 0 &&
+            TABS.map((tab, i) => (
+              <NavItem
+                key={tab.key}
+                tab={tab}
+                active={tab.key === activeTab}
+                width={tab.key === activeTab ? slotWidth : compactWidth}
+                x={i * compactWidth + (i > activeIndex ? slotWidth - compactWidth : 0)}
+                shape={shape}
+                onSelectTab={onSelectTab}
               />
-            </Animated.View>
-          ) : null}
-
-          {TABS.map((tab) => (
-            <NavItem
-              key={tab.key}
-              tab={tab}
-              active={tab.key === activeTab}
-              width={tab.key === activeTab ? slotWidth : compactWidth}
-              onSelectTab={onSelectTab}
-            />
-          ))}
+            ))}
         </View>
 
         <View ref={askRef} collapsable={false} style={styles.askWrap}>
@@ -191,7 +200,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    maxWidth: 410,
+    maxWidth: 376,
     width: '100%',
     alignSelf: 'center',
   },
@@ -201,24 +210,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 48,
     borderWidth: 5,
-    borderColor: colors.deepEarth,
-    backgroundColor: colors.deepEarth,
+    height: 58,
+    borderColor: '#fffaf3',
+    backgroundColor: '#fffaf3',
     position: 'relative',
-    ...shadows.floatingNav,
-  },
-  indicatorWrap: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    borderRadius: 38,
-    overflow: 'hidden',
-  },
-  indicatorGradient: {
-    flex: 1,
-    borderRadius: 38,
+    boxShadow: '0 0 0 1px #673e2215, 0 6px 19px -4px #47281232, 0 1px 3px #44231212',
   },
   tabBtn: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
     flexDirection: 'row',
     overflow: 'hidden',
     height: 48,
@@ -229,6 +230,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   tabLabel: {
+    color: colors.warmIvory,
     fontFamily: fonts.bodySemiBold,
     fontSize: 13,
     flexShrink: 1,

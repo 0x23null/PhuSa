@@ -1,3 +1,4 @@
+import { moveLiquid } from './liquidNav.js';
 import { frameRect } from '../animations/frame.js';
 import gsap from 'gsap';
 
@@ -155,16 +156,17 @@ export function bindCenterAssistantPress(centerBtn) {
 
 // CSS positions the indicator and sibling tabs from the container width.
 // No button measurements or per-frame flex layout are needed.
-export function updateAtlasNav(nav, activeTabId) {
+export function updateAtlasNav(nav, activeTabId, immediate = false) {
   if (!nav) return;
   const buttons = [...nav.querySelectorAll('[data-atlas-tab]')];
   const index = buttons.findIndex(btn => btn.dataset.atlasTab === activeTabId);
-  nav.style.setProperty('--tab-index', Math.max(0, index));
+  const reset = immediate || index<0 || nav.classList.contains('no-selection');
   nav.classList.toggle('no-selection', index < 0);
   buttons.forEach((btn, i) => {
     btn.classList.toggle('is-active', i === index);
     btn.setAttribute('aria-current', i === index ? 'page' : 'false');
   });
+  moveLiquid(nav.querySelector('.atlas-tab-group'),Math.max(0,index),reset);
 }
 
 // Only the active navigation variant gets a persistent animation.

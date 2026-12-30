@@ -1,3 +1,4 @@
+import { liquidNav } from './animations/liquidNav.js';
 import { syncProgress } from './screens/progress.js';
 import { fitPhone } from './animations/frame.js';
 import { prepareWorkoutMotion } from './animations/workoutMotion.js';
@@ -338,6 +339,7 @@ function buildAppShell() {
               <!-- Variant A: Sliding tab indicator and assistant -->
               <div id="atlas-bottom-nav" class="atlas-bottom-nav" role="navigation" aria-label="Điều hướng chính">
                 <div class="atlas-tab-group" role="group" aria-label="Chuyển màn hình">
+                  ${liquidNav}
                   <button type="button" data-atlas-tab="home-d5" class="atlas-tab-btn" aria-label="Trang chủ" title="Trang chủ">
                     <span class="atlas-tab-inner">
                       <span class="material-symbols-outlined" aria-hidden="true">home</span>
@@ -639,7 +641,7 @@ function syncChromeUI(screen) {
   gsap.set(navWrap, { clearProps: 'transform,opacity' });
   if (screen.hasNav) {
     if (navVariant === 'atlas') {
-      updateAtlasNav(navWrap.querySelector('#atlas-bottom-nav'), screen.navTab);
+      updateAtlasNav(navWrap.querySelector('#atlas-bottom-nav'), screen.navTab, wasHidden);
     } else {
       const frame = requestAnimationFrame(() => {
         updateBottomNavPill(navWrap.querySelector('.phusa-bottom-nav'), screen.navTab, wasHidden);
