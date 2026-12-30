@@ -1,15 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { StyleSheet } from 'react-native';
-import {
-  Blur,
-  Canvas,
-  Circle,
-  ColorMatrix,
-  Group,
-  LinearGradient,
-  Paint,
-  RoundedRect,
-} from '@shopify/react-native-skia';
+import { Canvas, LinearGradient, Path, Skia } from '@shopify/react-native-skia';
 import {
   type FrameCallback,
   useDerivedValue,
@@ -18,10 +8,8 @@ import {
   useSharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { advance, liquidShape, still } from './liquidMotion';
+import { advance, liquidShape, still, traceLiquid } from './liquidMotion';
 import { colors } from '@/theme/tokens';
-
-const threshold = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 20, -8.6];
 
 export function useLiquidIndicator(index: number, width: number) {
   const reduced = useReducedMotion();
@@ -60,32 +48,18 @@ export function useLiquidIndicator(index: number, width: number) {
 export type LiquidShape = ReturnType<typeof useLiquidIndicator>;
 
 export function LiquidIndicator({ width, shape }: { width: number; shape: LiquidShape }) {
-  const ax = useDerivedValue(() => shape.value.ax);
-  const bx = useDerivedValue(() => shape.value.bx);
-  const x = useDerivedValue(() => shape.value.left);
-  const y = useDerivedValue(() => shape.value.top);
-  const w = useDerivedValue(() => shape.value.w);
-  const h = useDerivedValue(() => shape.value.h);
+  const outline = useDerivedValue(() => {
+    const path = Skia.PathBuilder.Make();
+    traceLiquid(path, shape.value);
+    return path.detach();
+  });
   const start = useDerivedValue(() => shape.value.start);
   const end = useDerivedValue(() => shape.value.end);
-  const radius = useDerivedValue(() => shape.value.h / 2);
   return (
-    <Canvas pointerEvents="none" style={[styles.canvas, { width: width + 24 }]}>
-      <Group transform={[{ translateX: 12 }, { translateY: 12 }]}>
-        <Group layer={<Paint><ColorMatrix matrix={threshold} /></Paint>}>
-          <Group layer={<Paint><Blur blur={3.7} /></Paint>}>
-            <Group>
-              <LinearGradient start={start} end={end} colors={[colors.copperGlow, colors.copperBright]} />
-              <Circle cx={ax} cy={27.36} r={13} />
-              <Circle cx={bx} cy={19.68} r={9} />
-              <RoundedRect x={x} y={y} width={w} height={h} r={radius} />
-            </Group>
-          </Group>
-        </Group>
-      </Group>
+    <Canvas pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width, height: 48 }}>
+      <Path path={outline}>
+        <LinearGradient start={start} end={end} colors={[colors.copperGlow, colors.copperBright]} />
+      </Path>
     </Canvas>
   );
 }
-const styles = StyleSheet.create({
-  canvas: { position: 'absolute', left: -12, top: -12, height: 72 },
-});

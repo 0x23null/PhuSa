@@ -1,36 +1,32 @@
 import gsap from 'gsap';
-import { advance, liquidShape, still, tabMotion } from '../../apps/mobile/src/components/liquidMotion.ts';
+import { advance, liquidShape, still, tabMotion, traceLiquid } from '../../apps/mobile/src/components/liquidMotion.ts';
 
-// Two passes on the small indicator layer only. Type and glyphs remain sharp.
+// The fill and icon clip reference the very same outline.
 export const liquidNav = `
 <svg class="nav-liquid" aria-hidden="true" width="100%" height="100%">
   <defs>
-    <filter id="nav-neck" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB">
-      <feGaussianBlur stdDeviation="3.7"/>
-      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8.6"/>
-    </filter>
     <linearGradient id="nav-copper" gradientUnits="userSpaceOnUse">
       <stop stop-color="#f7bd89"/>
       <stop offset="1" stop-color="#e9a46e"/>
     </linearGradient>
     <clipPath id="nav-ink">
-      <use href="#nav-drop-a"/>
-      <use href="#nav-drop-b"/>
       <use href="#nav-pill"/>
     </clipPath>
   </defs>
-  <g class="nav-liquid-body" fill="url(#nav-copper)">
-    <circle id="nav-drop-a" r="13" cy="57%"/>
-    <circle id="nav-drop-b" r="9" cy="41%"/>
-    <rect id="nav-pill" rx="24"/>
-  </g>
+  <path id="nav-pill" fill="url(#nav-copper)"/>
 </svg>`;
 
 const controllers = new WeakMap();
 function controller(group) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const svg = group.querySelector('.nav-liquid');
-  const [a, b, body] = svg.querySelectorAll('circle,rect');
+  const body = svg.querySelector('#nav-pill');
+  let d = '';
+  const outline = {
+    moveTo(x, y) { d = `M${x} ${y}`; },
+    cubicTo(x1, y1, x2, y2, x, y) { d += `C${x1} ${y1} ${x2} ${y2} ${x} ${y}`; },
+    close() { body.setAttribute('d', d + 'Z'); },
+  };
   const copper = svg.querySelector('#nav-copper');
   const tabs = [...group.querySelectorAll('.atlas-tab-inner')];
   // Clip a non-interactive dark copy to the moving shapes. A partially
@@ -55,17 +51,12 @@ function controller(group) {
     start = 0;
   function draw() {
     const shape = liquidShape(state, width, height);
-    const { left, top, w, h, ax, bx, start, end } = shape;
+    const { start, end } = shape;
     copper.setAttribute('x1', start.x);
     copper.setAttribute('y1', start.y);
     copper.setAttribute('x2', end.x);
     copper.setAttribute('y2', end.y);
-    a.setAttribute('cx', ax);
-    b.setAttribute('cx', bx);
-    body.setAttribute('x', left);
-    body.setAttribute('y', top);
-    body.setAttribute('width', w);
-    body.setAttribute('height', h);
+    traceLiquid(outline, shape);
     tabs.forEach((tab, i) => {
       const { offset, reveal } = tabMotion(shape, i, target);
       const shift = offset ? `translateX(${offset}px)` : '';

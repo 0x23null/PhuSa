@@ -962,7 +962,6 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
   overflow:visible;
   pointer-events:none;
 }
-.nav-liquid.flowing .nav-liquid-body { filter:url(#nav-neck); }
 .no-selection .atlas-tab-group { --active:25cqw; }
 .no-selection .nav-liquid { visibility:hidden; }
 .atlas-ink {
@@ -1209,13 +1208,14 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
 }
 
 /* ============================================================
-   APP-OPEN FLUID SPLASH, AUTH WAVE & FORM STATES
+   APP-OPEN SPLASH, AUTH WAVE & FORM STATES
    ============================================================ */
 .app-splash-overlay {
   position: absolute;
   inset: 0;
   z-index: 88;
-  background: #F8F5EF;
+  background: #35251D;
+  color: #F8F5EF;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -1223,22 +1223,12 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
   cursor: pointer;
 }
 
-.app-splash-overlay .phusa-brand {
-  margin-bottom: 20%;
-  font-size: 40px;
-  flex-direction: column;
-}
-.splash-ridge {
-  position: absolute;
-  inset: 40% auto 0 0;
-  width: 160%;
-  background-color: currentColor;
-}
-.splash-ridge svg {
-  position: absolute;
-  width: 100%;
-  bottom: calc(100% - 1px);
-  height: 16%;
+.app-splash-overlay .phusa-brand.stacked {
+  /* Rasterize at 4x to keep the strokes crisp through the zoom. */
+  flex: none;
+  width: 424px;
+  transform: scale(.25);
+  will-change: transform;
 }
 
 @keyframes phusaSpin {
