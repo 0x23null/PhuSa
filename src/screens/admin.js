@@ -1,3 +1,6 @@
+import { schedule, mountSchedule } from './adminSchedule.js';
+import { brand } from '../brand/index.js';
+
 export const screens = {
   "admin-dashboard": {
     ...{"id":"admin-dashboard","dir":"admin-dashboard","file":"AdminDashboard.html","label":"Tổng quan","group":"Quản trị (Web)","mode":"admin","hasNav":false,"url":"admin.phusa.vn/tong-quan"},
@@ -7,7 +10,7 @@ export const screens = {
     <aside class="w-52 shrink-0 min-h-full bg-light-surface-dark text-light-on-surface-dark flex flex-col justify-between p-5">
       <div class="flex flex-col gap-8">
         <div class="flex flex-col gap-0.5">
-          <span class="font-display text-2xl text-light-on-surface-dark">Phù Sa</span>
+          ${brand}
           <span class="text-xs font-medium text-soft-sand/80">Quản trị phòng tập</span>
         </div>
 
@@ -18,7 +21,7 @@ export const screens = {
           </a>
           <a href="../admin-members/AdminMembers.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">group</span>
-            <span>Danh sách hội viên</span>
+            <span>Hội viên</span>
           </a>
           <a href="../admin-member-detail/AdminMemberDetail.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">person</span>
@@ -30,15 +33,15 @@ export const screens = {
           </a>
           <a href="../admin-qr-scanner/AdminQRScanner.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">qr_code_scanner</span>
-            <span>Lễ tân quét QR</span>
+            <span>Quét QR</span>
           </a>
         </nav>
       </div>
 
       <div class="pt-6 border-t border-light-surface-soil flex flex-col gap-1 text-xs text-soft-sand/80">
         <span class="font-semibold text-light-on-surface-dark">Cơ sở Thảo Điền</span>
-        <span class="tabular-nums">Mở cửa: 05:30 – 22:00</span>
-        <span>Lễ tân · Ca chiều</span>
+        <span class="tabular-nums">05:30 – 22:00</span>
+        <span>Ca chiều</span>
       </div>
     </aside>
 
@@ -47,7 +50,7 @@ export const screens = {
       <!-- Top Header + Filter Pills -->
       <header class="flex items-center justify-between gap-4">
         <div class="flex items-center gap-4">
-          <h1 class="font-display text-2xl text-light-on-surface">Tổng quan hôm nay</h1>
+          <h1 class="font-display text-2xl text-light-on-surface">Tổng quan</h1>
           <div class="flex items-center gap-1.5" role="tablist" aria-label="Nhóm thẻ">
             <button type="button" data-filter="all" class="tile-filter min-h-9 px-3.5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-semibold">Tất cả</button>
             <button type="button" data-filter="ops" class="tile-filter min-h-9 px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium">Vận hành</button>
@@ -59,7 +62,7 @@ export const screens = {
           <span class="text-xs font-medium text-light-on-surface-muted tabular-nums">Thứ Ba, 29/12 · 18:02</span>
           <a href="../admin-qr-scanner/AdminQRScanner.html" class="min-h-10 px-4 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-semibold inline-flex items-center gap-2 hover:bg-light-surface-soil">
             <span class="material-symbols-outlined text-base" aria-hidden="true">qr_code_scanner</span>
-            <span>Quét QR lễ tân</span>
+            <span>Quét QR</span>
           </a>
         </div>
       </header>
@@ -83,7 +86,7 @@ export const screens = {
           <!-- Bottom overlay metrics -->
           <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
             <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="text-xs font-medium text-soft-sand">Đang tập tại phòng</span>
+              <span class="text-xs font-medium text-soft-sand">Đang tập</span>
               <div class="flex items-baseline gap-2">
                 <span class="font-display text-4xl text-light-on-surface-dark tabular-nums">38</span>
                 <span class="text-xs font-medium text-soft-sand/85 tabular-nums whitespace-nowrap">/ 50 chỗ · 18:00</span>
@@ -280,7 +283,7 @@ export const screens = {
     <aside class="w-52 shrink-0 min-h-full bg-light-surface-dark text-light-on-surface-dark flex flex-col justify-between p-5">
       <div class="flex flex-col gap-8">
         <div class="flex flex-col gap-0.5">
-          <span class="font-display text-2xl text-light-on-surface-dark">Phù Sa</span>
+          ${brand}
           <span class="text-xs font-medium text-soft-sand/80">Quản trị phòng tập</span>
         </div>
 
@@ -291,7 +294,7 @@ export const screens = {
           </a>
           <a href="../admin-members/AdminMembers.html" class="min-h-11 px-3.5 rounded-lg bg-light-surface text-light-surface-dark font-semibold text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">group</span>
-            <span>Danh sách hội viên</span>
+            <span>Hội viên</span>
           </a>
           <a href="../admin-member-detail/AdminMemberDetail.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">person</span>
@@ -303,15 +306,15 @@ export const screens = {
           </a>
           <a href="../admin-qr-scanner/AdminQRScanner.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">qr_code_scanner</span>
-            <span>Lễ tân quét QR</span>
+            <span>Quét QR</span>
           </a>
         </nav>
       </div>
 
       <div class="pt-6 border-t border-light-surface-soil flex flex-col gap-1 text-xs text-soft-sand/80">
         <span class="font-semibold text-light-on-surface-dark">Cơ sở Thảo Điền</span>
-        <span class="tabular-nums">Mở cửa: 05:30 – 22:00</span>
-        <span>Lễ tân · Ca chiều</span>
+        <span class="tabular-nums">05:30 – 22:00</span>
+        <span>Ca chiều</span>
       </div>
     </aside>
 
@@ -319,8 +322,7 @@ export const screens = {
     <main class="flex-1 min-w-0 p-8 flex flex-col gap-6">
       <header class="flex items-center justify-between gap-4">
         <div class="flex flex-col gap-1">
-          <h1 class="font-display text-3xl text-light-on-surface">Danh sách hội viên</h1>
-          <p class="text-sm text-light-on-surface-muted tabular-nums">148 hội viên đã đăng ký · 124 thẻ đang hoạt động</p>
+          <h1 class="font-display text-3xl text-light-on-surface">Hội viên</h1>
         </div>
         <a href="../admin-member-detail/AdminMemberDetail.html" class="min-h-11 px-5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-sm font-semibold inline-flex items-center gap-2 hover:bg-light-surface-soil">
           <span>Mở hồ sơ Hải</span>
@@ -332,7 +334,7 @@ export const screens = {
       <section class="flex items-center justify-between gap-4 flex-wrap">
         <div class="relative w-80">
           <span class="material-symbols-outlined text-lg text-light-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
-          <input id="member-search" type="search" placeholder="Tìm tên, mã hội viên, số điện thoại..." class="w-full min-h-11 pl-10 pr-4 rounded-lg border border-light-outline bg-light-surface text-sm text-light-on-surface focus:border-light-primary focus:ring-0">
+          <input id="member-search" type="search" placeholder="Tên, mã hoặc số điện thoại" class="w-full min-h-11 pl-10 pr-4 rounded-lg border border-light-outline bg-light-surface text-sm text-light-on-surface focus:border-light-primary focus:ring-0">
         </div>
 
         <div class="flex items-center gap-2" role="group" aria-label="Lọc theo trạng thái gói">
@@ -362,7 +364,7 @@ export const screens = {
       </section>
     </main>
   </div>`,
-    script: "const MEMBERS = [\n      { id: 'PS-2026-0842', name: 'Hải', phone: '0908 123 412', plan: 'Premium', expiry: '19/01/2027', lastCheckin: 'Hôm nay, 18:02', status: 'active', statusLabel: 'Đang hoạt động', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0911', name: 'Nguyễn Minh Quân', phone: '0912 456 789', plan: 'Premium', expiry: '29/03/2027', lastCheckin: 'Hôm nay, 17:45', status: 'active', statusLabel: 'Đang hoạt động', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0419', name: 'Trần Minh Tuấn', phone: '0903 881 204', plan: 'Tiêu chuẩn', expiry: '01/01/2027', lastCheckin: 'Hôm qua, 19:10', status: 'expiring', statusLabel: 'Sắp hết hạn', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0520', name: 'Lê Thu Hà', phone: '0938 712 550', plan: 'Premium', expiry: '03/01/2027', lastCheckin: '27/12/2026, 07:30', status: 'expiring', statusLabel: 'Sắp hết hạn', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0308', name: 'Phạm Quốc Bảo', phone: '0918 604 331', plan: 'Premium', expiry: '15/02/2027', lastCheckin: '10/12/2026, 18:15', status: 'frozen', statusLabel: 'Đang bảo lưu', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0675', name: 'Võ Minh Anh', phone: '0909 224 891', plan: 'Tiêu chuẩn', expiry: '20/12/2026', lastCheckin: '19/12/2026, 18:40', status: 'expired', statusLabel: 'Hết hạn', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0724', name: 'Phạm Thảo Vy', phone: '0977 315 620', plan: 'Tiêu chuẩn', expiry: '28/02/2027', lastCheckin: 'Hôm nay, 06:50', status: 'active', statusLabel: 'Đang hoạt động', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0518', name: 'Đỗ Gia Hưng', phone: '0902 519 408', plan: 'Premium', expiry: '18/06/2027', lastCheckin: '26/12/2026, 17:55', status: 'active', statusLabel: 'Đang hoạt động', detail: '../admin-member-detail/AdminMemberDetail.html' },\n    ];\n\n    const BADGE_CLASS = {\n      active: 'bg-sage-green/25 text-dark-olive',\n      expiring: 'bg-light-surface-container text-rich-soil',\n      frozen: 'bg-light-surface-container/60 text-light-on-surface',\n      expired: 'bg-light-surface-dark text-light-on-surface-dark',\n    };\n\n    let currentStatus = 'all';\n    let searchTerm = '';\n\n    function renderTable() {\n      const tbody = document.getElementById('members-tbody');\n      tbody.innerHTML = '';\n      const filtered = MEMBERS.filter(m => {\n        const matchStatus = currentStatus === 'all' || m.status === currentStatus;\n        const q = searchTerm.trim().toLowerCase();\n        const matchSearch = !q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || m.phone.includes(q);\n        return matchStatus && matchSearch;\n      });\n      filtered.forEach(m => {\n        const tr = document.createElement('tr');\n        tr.className = 'hover:bg-light-surface-container/20';\n        tr.innerHTML = `\n          <td class=\"py-3.5 px-5\">\n            <div class=\"flex flex-col\">\n              <span class=\"font-semibold text-light-on-surface\">${m.name}</span>\n              <span class=\"text-xs text-light-on-surface-muted tabular-nums\">${m.id} · ${m.phone}</span>\n            </div>\n          </td>\n          <td class=\"py-3.5 px-4 font-medium text-light-on-surface\">${m.plan}</td>\n          <td class=\"py-3.5 px-4 text-light-on-surface tabular-nums\">${m.expiry}</td>\n          <td class=\"py-3.5 px-4 text-light-on-surface-muted tabular-nums\">${m.lastCheckin}</td>\n          <td class=\"py-3.5 px-4\">\n            <span class=\"px-2.5 py-1 rounded-full text-xs font-semibold ${BADGE_CLASS[m.status]}\">${m.statusLabel}</span>\n          </td>\n          <td class=\"py-3.5 px-5 text-right\">\n            <a href=\"${m.detail}\" class=\"inline-flex items-center gap-1 text-xs font-semibold text-light-primary hover:underline\">\n              <span>Chi tiết</span>\n              <span class=\"material-symbols-outlined text-base\" aria-hidden=\"true\">chevron_right</span>\n            </a>\n          </td>\n        `;\n        tbody.appendChild(tr);\n      });\n    }\n\n    document.querySelectorAll('.filter-chip').forEach(btn => {\n      btn.addEventListener('click', () => {\n        currentStatus = btn.dataset.status;\n        document.querySelectorAll('.filter-chip').forEach(b => {\n          const on = b === btn;\n          b.className = on\n            ? 'filter-chip min-h-10 px-4 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-semibold'\n            : 'filter-chip min-h-10 px-4 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/40';\n        });\n        renderTable();\n      });\n    });\n\n    document.getElementById('member-search').addEventListener('input', e => {\n      searchTerm = e.target.value;\n      renderTable();\n    });\n\n    renderTable();"
+    script: "const MEMBERS = [\n      { id: 'PS-2026-0842', name: 'Nguyễn Minh Hải', phone: '0908 123 412', plan: 'Premium', expiry: '19/01/2027', lastCheckin: 'Hôm nay, 18:02', status: 'active', statusLabel: 'Đang hoạt động', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0911', name: 'Nguyễn Minh Quân', phone: '0912 456 789', plan: 'Premium', expiry: '29/03/2027', lastCheckin: 'Hôm nay, 17:45', status: 'active', statusLabel: 'Đang hoạt động', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0419', name: 'Trần Minh Tuấn', phone: '0903 881 204', plan: 'Tiêu chuẩn', expiry: '01/01/2027', lastCheckin: 'Hôm qua, 19:10', status: 'expiring', statusLabel: 'Sắp hết hạn', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0520', name: 'Lê Thu Hà', phone: '0938 712 550', plan: 'Premium', expiry: '03/01/2027', lastCheckin: '27/12/2026, 07:30', status: 'expiring', statusLabel: 'Sắp hết hạn', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0308', name: 'Phạm Quốc Bảo', phone: '0918 604 331', plan: 'Premium', expiry: '15/02/2027', lastCheckin: '10/12/2026, 18:15', status: 'frozen', statusLabel: 'Đang bảo lưu', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0675', name: 'Võ Minh Anh', phone: '0909 224 891', plan: 'Tiêu chuẩn', expiry: '20/12/2026', lastCheckin: '19/12/2026, 18:40', status: 'expired', statusLabel: 'Hết hạn', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0724', name: 'Phạm Thảo Vy', phone: '0977 315 620', plan: 'Tiêu chuẩn', expiry: '28/02/2027', lastCheckin: 'Hôm nay, 06:50', status: 'active', statusLabel: 'Đang hoạt động', detail: '../admin-member-detail/AdminMemberDetail.html' },\n      { id: 'PS-2026-0518', name: 'Đỗ Gia Hưng', phone: '0902 519 408', plan: 'Premium', expiry: '18/06/2027', lastCheckin: '26/12/2026, 17:55', status: 'active', statusLabel: 'Đang hoạt động', detail: '../admin-member-detail/AdminMemberDetail.html' },\n    ];\n\n    const BADGE_CLASS = {\n      active: 'bg-sage-green/25 text-dark-olive',\n      expiring: 'bg-light-surface-container text-rich-soil',\n      frozen: 'bg-light-surface-container/60 text-light-on-surface',\n      expired: 'bg-light-surface-dark text-light-on-surface-dark',\n    };\n\n    let currentStatus = 'all';\n    let searchTerm = '';\n\n    function renderTable() {\n      const tbody = document.getElementById('members-tbody');\n      tbody.innerHTML = '';\n      const filtered = MEMBERS.filter(m => {\n        const matchStatus = currentStatus === 'all' || m.status === currentStatus;\n        const q = searchTerm.trim().toLowerCase();\n        const matchSearch = !q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || m.phone.includes(q);\n        return matchStatus && matchSearch;\n      });\n      filtered.forEach(m => {\n        const tr = document.createElement('tr');\n        tr.className = 'hover:bg-light-surface-container/20';\n        tr.innerHTML = `\n          <td class=\"py-3.5 px-5\">\n            <div class=\"flex flex-col\">\n              <span class=\"font-semibold text-light-on-surface\">${m.name}</span>\n              <span class=\"text-xs text-light-on-surface-muted tabular-nums\">${m.id} · ${m.phone}</span>\n            </div>\n          </td>\n          <td class=\"py-3.5 px-4 font-medium text-light-on-surface\">${m.plan}</td>\n          <td class=\"py-3.5 px-4 text-light-on-surface tabular-nums\">${m.expiry}</td>\n          <td class=\"py-3.5 px-4 text-light-on-surface-muted tabular-nums\">${m.lastCheckin}</td>\n          <td class=\"py-3.5 px-4\">\n            <span class=\"px-2.5 py-1 rounded-full text-xs font-semibold ${BADGE_CLASS[m.status]}\">${m.statusLabel}</span>\n          </td>\n          <td class=\"py-3.5 px-5 text-right\">\n            <a href=\"${m.detail}\" class=\"inline-flex items-center gap-1 text-xs font-semibold text-light-primary hover:underline\">\n              <span>Chi tiết</span>\n              <span class=\"material-symbols-outlined text-base\" aria-hidden=\"true\">chevron_right</span>\n            </a>\n          </td>\n        `;\n        tbody.appendChild(tr);\n      });\n    }\n\n    document.querySelectorAll('.filter-chip').forEach(btn => {\n      btn.addEventListener('click', () => {\n        currentStatus = btn.dataset.status;\n        document.querySelectorAll('.filter-chip').forEach(b => {\n          const on = b === btn;\n          b.className = on\n            ? 'filter-chip min-h-10 px-4 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-semibold'\n            : 'filter-chip min-h-10 px-4 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/40';\n        });\n        renderTable();\n      });\n    });\n\n    document.getElementById('member-search').addEventListener('input', e => {\n      searchTerm = e.target.value;\n      renderTable();\n    });\n\n    renderTable();"
   },
   "admin-member-detail": {
     ...{"id":"admin-member-detail","dir":"admin-member-detail","file":"AdminMemberDetail.html","label":"Chi tiết hội viên","group":"Quản trị (Web)","mode":"admin","hasNav":false,"url":"admin.phusa.vn/hoi-vien/PS-2026-0842"},
@@ -372,7 +374,7 @@ export const screens = {
     <aside class="w-52 shrink-0 min-h-full bg-light-surface-dark text-light-on-surface-dark flex flex-col justify-between p-5">
       <div class="flex flex-col gap-8">
         <div class="flex flex-col gap-0.5">
-          <span class="font-display text-2xl text-light-on-surface-dark">Phù Sa</span>
+          ${brand}
           <span class="text-xs font-medium text-soft-sand/80">Quản trị phòng tập</span>
         </div>
 
@@ -383,7 +385,7 @@ export const screens = {
           </a>
           <a href="../admin-members/AdminMembers.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">group</span>
-            <span>Danh sách hội viên</span>
+            <span>Hội viên</span>
           </a>
           <a href="../admin-member-detail/AdminMemberDetail.html" class="min-h-11 px-3.5 rounded-lg bg-light-surface text-light-surface-dark font-semibold text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">person</span>
@@ -395,15 +397,15 @@ export const screens = {
           </a>
           <a href="../admin-qr-scanner/AdminQRScanner.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">qr_code_scanner</span>
-            <span>Lễ tân quét QR</span>
+            <span>Quét QR</span>
           </a>
         </nav>
       </div>
 
       <div class="pt-6 border-t border-light-surface-soil flex flex-col gap-1 text-xs text-soft-sand/80">
         <span class="font-semibold text-light-on-surface-dark">Cơ sở Thảo Điền</span>
-        <span class="tabular-nums">Mở cửa: 05:30 – 22:00</span>
-        <span>Lễ tân · Ca chiều</span>
+        <span class="tabular-nums">05:30 – 22:00</span>
+        <span>Ca chiều</span>
       </div>
     </aside>
 
@@ -550,7 +552,7 @@ export const screens = {
     <aside class="w-52 shrink-0 min-h-full bg-light-surface-dark text-light-on-surface-dark flex flex-col justify-between p-5">
       <div class="flex flex-col gap-8">
         <div class="flex flex-col gap-0.5">
-          <span class="font-display text-2xl text-light-on-surface-dark">Phù Sa</span>
+          ${brand}
           <span class="text-xs font-medium text-soft-sand/80">Quản trị phòng tập</span>
         </div>
 
@@ -561,7 +563,7 @@ export const screens = {
           </a>
           <a href="../admin-members/AdminMembers.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">group</span>
-            <span>Danh sách hội viên</span>
+            <span>Hội viên</span>
           </a>
           <a href="../admin-member-detail/AdminMemberDetail.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">person</span>
@@ -573,173 +575,21 @@ export const screens = {
           </a>
           <a href="../admin-qr-scanner/AdminQRScanner.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">qr_code_scanner</span>
-            <span>Lễ tân quét QR</span>
+            <span>Quét QR</span>
           </a>
         </nav>
       </div>
 
       <div class="pt-6 border-t border-light-surface-soil flex flex-col gap-1 text-xs text-soft-sand/80">
         <span class="font-semibold text-light-on-surface-dark">Cơ sở Thảo Điền</span>
-        <span class="tabular-nums">Mở cửa: 05:30 – 22:00</span>
-        <span>Lễ tân · Ca chiều</span>
+        <span class="tabular-nums">05:30 – 22:00</span>
+        <span>Ca chiều</span>
       </div>
     </aside>
 
-    <!-- Main Content -->
-    <main class="flex-1 min-w-0 p-7 flex flex-col gap-5">
-      <header class="flex items-center justify-between gap-4">
-        <div class="flex flex-col gap-1">
-          <h1 class="font-display text-3xl text-light-on-surface">Lịch lớp &amp; PT</h1>
-          <p class="text-sm text-light-on-surface-muted tabular-nums">Tuần 28/12/2026 – 03/01/2027 · 14 lớp nhóm · 6 buổi PT hôm nay</p>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <span id="admin-notify-toast" hidden class="px-3.5 py-2 rounded-full bg-sage-green/25 text-dark-olive text-xs font-semibold">
-            Đã huỷ lớp và gửi thông báo tới hội viên.
-          </span>
-        </div>
-      </header>
-
-      <!-- Main Layout: Weekly Schedule Grid (8 cols) + PT Sessions Today (4 cols) -->
-      <div class="grid grid-cols-12 gap-5 flex-1 min-h-0">
-
-        <!-- Weekly Class Schedule Grid -->
-        <section class="col-span-8 rounded-lg border border-light-outline bg-light-surface p-5 flex flex-col gap-4 min-w-0">
-          <div class="flex items-center justify-between gap-3">
-            <h2 class="font-section text-lg text-light-on-surface">Lịch lớp trong tuần</h2>
-            <div class="flex items-center gap-3 text-xs text-light-on-surface-muted">
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sage-green"></span>Còn chỗ</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-natural-clay"></span>Đã đầy / có danh sách chờ</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-4 gap-3">
-            <!-- Mon -->
-            <div class="rounded-lg border border-light-outline/80 bg-light-surface-container/20 p-3 flex flex-col gap-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-light-on-surface">Thứ 2 · 28/12</span>
-              </div>
-              <div class="rounded-md border border-light-outline bg-light-surface p-2.5 flex flex-col gap-1">
-                <span class="text-[11px] font-semibold text-light-primary tabular-nums">07:00 – 08:00</span>
-                <span class="font-section text-xs text-light-on-surface">Yoga sáng</span>
-                <span class="text-[11px] text-light-on-surface-muted">Minh Anh · Studio 1</span>
-                <span class="mt-1 text-[11px] font-semibold text-dark-olive tabular-nums">Đã đặt: 9/12</span>
-              </div>
-              <div class="rounded-md border border-light-outline bg-light-surface p-2.5 flex flex-col gap-1">
-                <span class="text-[11px] font-semibold text-light-primary tabular-nums">19:45 – 20:45</span>
-                <span class="font-section text-xs text-light-on-surface">Zumba</span>
-                <span class="text-[11px] text-light-on-surface-muted">Bảo Ngọc · Studio 2</span>
-                <span class="mt-1 text-[11px] font-semibold text-dark-olive tabular-nums">Đã đặt: 11/16</span>
-              </div>
-            </div>
-
-            <!-- Tue -->
-            <div class="rounded-lg border border-light-outline/80 bg-light-surface-container/20 p-3 flex flex-col gap-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-light-on-surface">Thứ 3 · 29/12</span>
-              </div>
-              <div class="rounded-md border border-light-outline bg-light-surface p-2.5 flex flex-col gap-1">
-                <span class="text-[11px] font-semibold text-light-primary tabular-nums">12:00 – 13:00</span>
-                <span class="font-section text-xs text-light-on-surface">Pilates thảm</span>
-                <span class="text-[11px] text-light-on-surface-muted">Thảo Vy · Studio 2</span>
-                <span class="mt-1 text-[11px] font-semibold text-rich-soil tabular-nums">12/12 · Chờ: 3</span>
-              </div>
-              <div class="rounded-md border border-light-outline bg-light-surface p-2.5 flex flex-col gap-1">
-                <span class="text-[11px] font-semibold text-light-primary tabular-nums">18:30 – 19:30</span>
-                <span class="font-section text-xs text-light-on-surface">Yoga phục hồi</span>
-                <span class="text-[11px] text-light-on-surface-muted">Minh Anh · Studio 1</span>
-                <span class="mt-1 text-[11px] font-semibold text-dark-olive tabular-nums">Đã đặt: 10/12</span>
-              </div>
-            </div>
-
-            <!-- Thu -->
-            <div class="rounded-lg border border-light-outline/80 bg-light-surface-container/20 p-3 flex flex-col gap-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-light-on-surface">Thứ 5 · 31/12</span>
-              </div>
-              <div id="admin-class-thu" class="rounded-md border border-light-outline bg-light-surface p-2.5 flex flex-col gap-1.5">
-                <span class="text-[11px] font-semibold text-light-primary tabular-nums">18:30 – 19:30</span>
-                <span class="font-section text-xs text-light-on-surface">Yoga phục hồi</span>
-                <span class="text-[11px] text-light-on-surface-muted">Minh Anh · Studio 1</span>
-                <span id="admin-class-thu-cap" class="text-[11px] font-semibold text-dark-olive tabular-nums">Đã đặt: 8/12 · Chờ: 0</span>
-                <button type="button" id="admin-cancel-class-btn" class="mt-1 min-h-8 px-2.5 rounded-full border border-light-outline bg-light-surface text-[11px] font-semibold text-light-on-surface hover:bg-light-surface-container/60">
-                  Huỷ lớp &amp; báo hội viên
-                </button>
-              </div>
-              <div class="rounded-md border border-light-outline bg-light-surface p-2.5 flex flex-col gap-1">
-                <span class="text-[11px] font-semibold text-light-primary tabular-nums">12:00 – 13:00</span>
-                <span class="font-section text-xs text-light-on-surface">Pilates thảm</span>
-                <span class="text-[11px] text-light-on-surface-muted">Thảo Vy · Studio 2</span>
-                <span class="mt-1 text-[11px] font-semibold text-rich-soil tabular-nums">12/12 · Chờ: 3</span>
-              </div>
-            </div>
-
-            <!-- Weekend -->
-            <div class="rounded-lg border border-light-outline/80 bg-light-surface-container/20 p-3 flex flex-col gap-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-light-on-surface">Thứ 7 · 02/01</span>
-              </div>
-              <div class="rounded-md border border-light-outline bg-light-surface p-2.5 flex flex-col gap-1">
-                <span class="text-[11px] font-semibold text-light-primary tabular-nums">08:00 – 09:00</span>
-                <span class="font-section text-xs text-light-on-surface">Yoga sáng</span>
-                <span class="text-[11px] text-light-on-surface-muted">Minh Anh · Studio 1</span>
-                <span class="mt-1 text-[11px] font-semibold text-dark-olive tabular-nums">Đã đặt: 7/12</span>
-              </div>
-              <div class="rounded-md border border-light-outline bg-light-surface p-2.5 flex flex-col gap-1">
-                <span class="text-[11px] font-semibold text-light-primary tabular-nums">17:30 – 18:30</span>
-                <span class="font-section text-xs text-light-on-surface">Zumba</span>
-                <span class="text-[11px] text-light-on-surface-muted">Bảo Ngọc · Studio 2</span>
-                <span class="mt-1 text-[11px] font-semibold text-dark-olive tabular-nums">Đã đặt: 10/16</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- PT Sessions Today -->
-        <section class="col-span-4 rounded-lg border border-light-outline bg-light-surface p-5 flex flex-col gap-4 min-w-0">
-          <div class="flex items-center justify-between">
-            <h2 class="font-section text-lg text-light-on-surface">Buổi PT hôm nay</h2>
-            <span class="text-xs font-semibold text-light-primary tabular-nums">6 buổi</span>
-          </div>
-
-          <div class="flex flex-col divide-y divide-light-outline/70">
-            <div class="py-3 flex items-center justify-between gap-2">
-              <div class="flex flex-col">
-                <span class="text-sm font-semibold text-light-on-surface">Nguyễn Minh Hải</span>
-                <span class="text-xs text-light-on-surface-muted">PT Trần Quốc Anh · 09:00</span>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-sage-green/25 text-dark-olive text-xs font-semibold">Đã xác nhận</span>
-            </div>
-
-            <div class="py-3 flex items-center justify-between gap-2">
-              <div class="flex flex-col">
-                <span class="text-sm font-semibold text-light-on-surface">Lê Thu Hà</span>
-                <span class="text-xs text-light-on-surface-muted">PT Nguyễn Mai Linh · 10:30</span>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-sage-green/25 text-dark-olive text-xs font-semibold">Đã check-in</span>
-            </div>
-
-            <div class="py-3 flex items-center justify-between gap-2">
-              <div class="flex flex-col">
-                <span class="text-sm font-semibold text-light-on-surface">Trần Quốc Bảo</span>
-                <span class="text-xs text-light-on-surface-muted">PT Lê Đức Thắng · 17:00</span>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface text-xs font-semibold">Chờ đến</span>
-            </div>
-
-            <div class="py-3 flex items-center justify-between gap-2">
-              <div class="flex flex-col">
-                <span class="text-sm font-semibold text-light-on-surface">Phạm Gia Huy</span>
-                <span class="text-xs text-light-on-surface-muted">PT Trần Quốc Anh · 18:30</span>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface text-xs font-semibold">Chờ đến</span>
-            </div>
-          </div>
-        </section>
-
-      </div>
-    </main>
+    ${schedule}
   </div>`,
-    script: "const cancelClassBtn = document.getElementById('admin-cancel-class-btn');\n    const thuCap = document.getElementById('admin-class-thu-cap');\n    const notifyToast = document.getElementById('admin-notify-toast');\n    let classCancelled = false;\n\n    cancelClassBtn.addEventListener('click', () => {\n      classCancelled = !classCancelled;\n      if (classCancelled) {\n        thuCap.textContent = 'Đã huỷ · Đã báo 8 hội viên';\n        thuCap.className = 'text-[11px] font-semibold text-rich-soil';\n        cancelClassBtn.textContent = 'Khôi phục lớp';\n        notifyToast.hidden = false;\n      } else {\n        thuCap.textContent = 'Đã đặt: 8/12 · Chờ: 0';\n        thuCap.className = 'text-[11px] font-semibold text-dark-olive tabular-nums';\n        cancelClassBtn.textContent = 'Huỷ lớp & báo hội viên';\n        notifyToast.hidden = true;\n      }\n    });"
+    mount: mountSchedule,
   },
   "admin-qr-scanner": {
     ...{"id":"admin-qr-scanner","dir":"admin-qr-scanner","file":"AdminQRScanner.html","label":"Lễ tân quét QR","group":"Quản trị (Web)","mode":"admin","hasNav":false,"url":"admin.phusa.vn/quet-qr"},
@@ -753,13 +603,13 @@ export const screens = {
           <span>Tổng quan</span>
         </a>
         <div class="flex items-baseline gap-2.5">
-          <span class="font-display text-2xl text-light-on-surface">Phù Sa</span>
+          ${brand}
           <span class="text-sm font-medium text-light-on-surface-muted">Lễ tân quét QR · Cơ sở Thảo Điền</span>
         </div>
       </div>
 
       <div class="flex items-center gap-4 text-sm tabular-nums">
-        <span class="text-light-on-surface-muted">Đã check-in hôm nay: <strong class="text-light-on-surface">142</strong></span>
+        <span class="text-light-on-surface-muted">Lượt vào hôm nay <strong class="text-light-on-surface">142</strong></span>
         <span class="px-3 py-1 rounded-full bg-sage-green/25 text-dark-olive text-xs font-semibold">Máy quét sẵn sàng</span>
       </div>
     </header>
@@ -771,7 +621,7 @@ export const screens = {
         <!-- Left: Large QR Scan Area -->
         <section class="col-span-6 rounded-2xl bg-light-surface-dark text-light-on-surface-dark p-8 flex flex-col justify-between gap-6">
           <div class="flex items-center justify-between">
-            <span class="text-sm font-semibold text-natural-clay">Khung quét mã QR thành viên</span>
+            <span class="text-sm font-semibold text-natural-clay">Quét mã thành viên</span>
             <span class="text-xs text-soft-sand tabular-nums">Camera trước · Tự động nhận diện</span>
           </div>
 
@@ -790,12 +640,12 @@ export const screens = {
                 <rect x="54" y="114" width="16" height="8"></rect><rect x="82" y="114" width="8" height="12"></rect><rect x="102" y="114" width="16" height="8"></rect>
               </svg>
             </div>
-            <span class="text-sm text-soft-sand text-center">Đưa mã QR trên ứng dụng Phù Sa vào giữa khung</span>
+            <span class="text-sm text-soft-sand text-center">Đặt mã QR vào giữa khung</span>
           </div>
 
           <!-- Quick State Switcher for Reception Demo -->
           <div class="flex flex-col gap-2">
-            <span class="text-xs font-medium text-soft-sand/80">Thử nhanh 3 trạng thái kết quả:</span>
+            <span class="text-xs font-medium text-soft-sand/80">Mô phỏng</span>
             <div class="grid grid-cols-3 gap-2">
               <button type="button" data-scan="allowed" class="scan-demo-btn min-h-11 px-3 rounded-lg bg-light-surface text-light-surface-dark text-xs font-semibold">Được vào (Hải)</button>
               <button type="button" data-scan="expired" class="scan-demo-btn min-h-11 px-3 rounded-lg bg-light-surface-soil text-soft-sand text-xs font-medium hover:bg-light-surface-soil/80">Hết hạn</button>

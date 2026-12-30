@@ -1,4 +1,6 @@
-import { onboarding, brand } from './onboarding.js';
+import { assistantDot } from './assistantDot.js';
+import { brand } from '../brand/index.js';
+import { onboarding } from './onboarding.js';
 
 export const SCREEN_LIST = [
   {
@@ -322,6 +324,7 @@ const initialScreens = {
   "auth": {
     ...{"id":"auth","dir":"auth","file":"Auth.html","label":"Đăng nhập","group":"Xác thực","mode":"member","hasNav":false,"url":"phusa.vn/dang-nhap"},
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative overflow-hidden">
+    <div class="auth-companion" aria-hidden="true">${assistantDot('auth')}</div>
     <img src="./images/auth.webp" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none">
 
     <!-- Top Brand Header -->
@@ -442,12 +445,8 @@ const initialScreens = {
 
     <main class="app-main relative z-10 px-gutter-lg pb-8 flex flex-col justify-between gap-gutter-lg">
       <div class="flex flex-col gap-4">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="font-display text-[24px] leading-[30px] text-deep-earth">Tạo thẻ thành viên Phù Sa</h2>
-        </div>
-
         <button type="button" id="reg-fill-demo" class="self-start min-h-[40px] px-1 text-[12.5px] font-semibold text-rich-soil underline decoration-alluvial-brown underline-offset-2">
-          Điền nhanh thông tin mẫu
+          Dùng thông tin mẫu
         </button>
 
         <form id="register-form" novalidate class="flex flex-col gap-3.5">
@@ -519,20 +518,15 @@ const initialScreens = {
       <a href="../auth/Auth.html" aria-label="Quay lại" class="inline-flex items-center justify-center w-12 h-12 rounded-full border border-light-outline bg-light-surface text-deep-earth hover:bg-soft-sand/45">
         <span class="material-symbols-outlined text-d5-workout" aria-hidden="true">arrow_back</span>
       </a>
-      <h1 class="font-section text-d5-section text-deep-earth">Quên mật khẩu</h1>
+      <h1 class="font-section text-d5-section text-deep-earth">Đặt lại mật khẩu</h1>
       <div class="w-12 h-12" aria-hidden="true"></div>
     </header>
 
     <main class="app-main relative z-10 px-gutter-lg pb-8 flex flex-col justify-between gap-gutter-lg">
       <div class="flex flex-col gap-4">
-        <div class="flex flex-col gap-1.5">
-          <h2 class="font-display text-[24px] leading-[30px] text-deep-earth">Đặt lại mật khẩu</h2>
-          <p class="font-body text-[14px] leading-[20px] text-rich-soil">Xác nhận số điện thoại đã đăng ký để tạo mật khẩu mới.</p>
-        </div>
-
         <form id="forgot-password-form" novalidate class="flex flex-col gap-3.5">
           <div class="flex flex-col gap-1.5">
-            <label for="fp-phone" class="text-[13px] font-semibold text-deep-earth">Số điện thoại</label>
+            <label for="fp-phone" class="text-[13px] font-semibold text-deep-earth">Số điện thoại đã đăng ký</label>
             <div class="flex gap-2">
               <input id="fp-phone" type="tel" inputmode="numeric" placeholder="0908 123 412" value="0908123412" class="flex-1 min-w-0 min-h-[48px] px-4 rounded-xl border border-light-outline bg-light-surface text-deep-earth text-[15px] tabular-nums focus:border-alluvial-brown focus:ring-0">
               <button type="button" id="fp-send-otp" class="shrink-0 min-h-[48px] px-4 rounded-xl border border-deep-earth/25 bg-soft-sand/45 text-[13px] font-semibold text-deep-earth inline-flex items-center gap-1.5 hover:bg-soft-sand/80 disabled:opacity-65">
@@ -738,7 +732,7 @@ const initialScreens = {
             </span>
             <div class="flex flex-col gap-0.5 min-w-0">
               <span class="font-section text-sm text-light-on-surface">Đặt lịch</span>
-              <span class="font-body text-xs text-light-on-surface-muted truncate">Lớp nhóm &amp; PT 1:1 · Còn 6/10 buổi</span>
+              <span class="font-body text-xs text-light-on-surface-muted truncate">Lớp nhóm · PT còn 6/10 buổi</span>
             </div>
           </div>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
@@ -751,7 +745,7 @@ const initialScreens = {
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-light-primary shrink-0"></span>
-            <h3 class="font-section text-[15px] text-light-on-surface">Mức đông tại phòng</h3>
+            <h3 class="font-section text-[15px] text-light-on-surface">Mức đông</h3>
           </div>
           <span id="occ-badge" class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-rich-soil text-[12px] font-semibold tabular-nums">Khá đông · 28 người</span>
         </div>
@@ -863,7 +857,7 @@ const initialScreens = {
         <!-- Ticket Headline Block -->
         <div class="shrink-0 flex flex-col gap-1.5">
           <div class="flex items-start justify-between gap-2">
-            <h1 class="font-display text-[48px] leading-[0.9] tracking-[-0.045em] font-extrabold uppercase text-[#14100D]">PHÙ SA</h1>
+            <h1 class="qr-brand">${brand}</h1>
             <svg viewBox="0 0 32 32" class="w-7 h-7 shrink-0 mt-1 text-[#14100D]" fill="none" aria-hidden="true">
               <path d="M4 11C8.5 7.5 13 7.5 16 11C19 14.5 23.5 14.5 28 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
               <path d="M4 17.5C8.5 14 13 14 16 17.5C19 21 23.5 21 28 17.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
@@ -925,10 +919,6 @@ const initialScreens = {
               </g>
             </svg>
           </button>
-
-          <p class="text-[12px] font-semibold text-[#14100D]/80 tabular-nums text-center">
-            Làm mới sau <strong id="qr-countdown" class="font-bold text-[#14100D]">24s</strong> · Độ sáng tự động
-          </p>
 
           <!-- Expired State Overlay -->
           <div
@@ -1011,7 +1001,7 @@ const initialScreens = {
 
     </main>
   </div>`,
-    script: "const stage = document.getElementById('qr-code-stage');\n    const expiredOverlay = document.getElementById('qr-expired-overlay');\n    const offlineOverlay = document.getElementById('qr-offline-overlay');\n    const countdownEl = document.getElementById('qr-countdown');\n    const countdownTop = document.getElementById('qr-countdown-top');\n    const topRingBtn = document.getElementById('qr-top-ring-wrap');\n\n    let seconds = 24;\n    let isExpired = false;\n\n    function updateCountdownText() {\n      if (countdownEl) countdownEl.textContent = seconds + 's';\n      if (countdownTop) countdownTop.textContent = seconds + 's';\n    }\n\n    function setExpired(expired) {\n      isExpired = expired;\n      if (stage) stage.classList.toggle('is-expired', expired);\n      if (expiredOverlay) expiredOverlay.hidden = !expired;\n      if (offlineOverlay && expired) offlineOverlay.hidden = true;\n      if (!expired) {\n        seconds = 24;\n        updateCountdownText();\n      }\n    }\n\n    function setOffline(offline) {\n      if (offlineOverlay) offlineOverlay.hidden = !offline;\n      if (stage) stage.classList.toggle('is-expired', offline || isExpired);\n      if (expiredOverlay && offline) expiredOverlay.hidden = true;\n    }\n\n    if (!navigator.onLine) {\n      setOffline(true);\n    }\n\n    window.addEventListener('offline', () => setOffline(true));\n    window.addEventListener('online', () => {\n      setOffline(false);\n      setExpired(false);\n    });\n\n    document.getElementById('qr-retry-btn')?.addEventListener('click', () => setExpired(false));\n    document.getElementById('qr-offline-retry-btn')?.addEventListener('click', () => {\n      if (navigator.onLine) {\n        setOffline(false);\n        setExpired(false);\n      }\n    });\n\n    topRingBtn?.addEventListener('click', () => {\n      setExpired(!isExpired);\n    });\n\n    updateCountdownText();\n    setInterval(() => {\n      if (!isExpired && offlineOverlay && offlineOverlay.hidden) {\n        if (seconds > 1) {\n          seconds -= 1;\n          updateCountdownText();\n        } else {\n          seconds = 0;\n          updateCountdownText();\n          setExpired(true);\n        }\n      }\n    }, 1000);"
+    script: "const stage = document.getElementById('qr-code-stage');\n    const expiredOverlay = document.getElementById('qr-expired-overlay');\n    const offlineOverlay = document.getElementById('qr-offline-overlay');\n    const countdownTop = document.getElementById('qr-countdown-top');\n    const topRingBtn = document.getElementById('qr-top-ring-wrap');\n\n    let seconds = 24;\n    let isExpired = false;\n\n    function updateCountdownText() {\n      if (countdownTop) countdownTop.textContent = seconds + 's';\n    }\n\n    function setExpired(expired) {\n      isExpired = expired;\n      if (stage) stage.classList.toggle('is-expired', expired);\n      if (expiredOverlay) expiredOverlay.hidden = !expired;\n      if (offlineOverlay && expired) offlineOverlay.hidden = true;\n      if (!expired) {\n        seconds = 24;\n        updateCountdownText();\n      }\n    }\n\n    function setOffline(offline) {\n      if (offlineOverlay) offlineOverlay.hidden = !offline;\n      if (stage) stage.classList.toggle('is-expired', offline || isExpired);\n      if (expiredOverlay && offline) expiredOverlay.hidden = true;\n    }\n\n    if (!navigator.onLine) {\n      setOffline(true);\n    }\n\n    window.addEventListener('offline', () => setOffline(true));\n    window.addEventListener('online', () => {\n      setOffline(false);\n      setExpired(false);\n    });\n\n    document.getElementById('qr-retry-btn')?.addEventListener('click', () => setExpired(false));\n    document.getElementById('qr-offline-retry-btn')?.addEventListener('click', () => {\n      if (navigator.onLine) {\n        setOffline(false);\n        setExpired(false);\n      }\n    });\n\n    topRingBtn?.addEventListener('click', () => {\n      setExpired(!isExpired);\n    });\n\n    updateCountdownText();\n    setInterval(() => {\n      if (!isExpired && offlineOverlay && offlineOverlay.hidden) {\n        if (seconds > 1) {\n          seconds -= 1;\n          updateCountdownText();\n        } else {\n          seconds = 0;\n          updateCountdownText();\n          setExpired(true);\n        }\n      }\n    }, 1000);"
   },
 };
 
