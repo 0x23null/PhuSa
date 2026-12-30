@@ -1,12 +1,45 @@
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { WorkoutSheet } from '@/components/WorkoutSheet';
 import { Icon } from '@/components/Icon';
 import { BottomSheetModal, PressableScale } from '@/components/MotionPrimitives';
-import { formatElapsed, formatNumberVN } from '@/data/demoData';
+import { WorkoutClock } from '@/components/WorkoutBar';
+import { formatNumberVN } from '@/data/demoData';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, shadows, tabularNums } from '@/theme/tokens';
+
+function RestBanner() {
+  const { activeWorkout, adjustRest } = useAppState();
+  const until = activeWorkout?.restUntil || 0;
+  const [tick, setTick] = useState(Date.now);
+  useEffect(() => {
+    if (until <= Date.now()) return;
+    const timer = setInterval(() => {
+      const now = Date.now();
+      setTick(now);
+      if (now >= until) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [until]);
+  const restSec = Math.ceil((until - Math.max(tick, Date.now())) / 1000);
+  return restSec > 0 ? (
+    <View style={styles.restBanner}>
+      <View>
+        <Text style={[styles.restTime, tabularNums]}>{restSec}s</Text>
+        <Text style={styles.restTitle}>Nghỉ giữa hiệp</Text>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <PressableScale onPress={() => adjustRest(15)} style={styles.restBtn}>
+          <Text style={styles.restBtnText}>+15s</Text>
+        </PressableScale>
+        <PressableScale onPress={() => adjustRest(0)} style={styles.skipRestBtn}>
+          <Text style={styles.skipRestText}>Bỏ qua</Text>
+        </PressableScale>
+      </View>
+    </View>
+  ) : null;
+}
 
 export default function ActiveWorkoutScreen() {
   const router = useRouter();
@@ -14,7 +47,6 @@ export default function ActiveWorkoutScreen() {
     todayPlan,
     activeWorkout,
     startWorkout,
-    minimizeWorkout,
     setCurrentExerciseIndex,
     logWorkoutSet,
     undoWorkoutSet,
@@ -28,18 +60,14 @@ export default function ActiveWorkoutScreen() {
     }
   }, []);
 
-  const [restSec, setRestSec] = useState(0);
+  const volume = Object.values(activeWorkout?.setsByExercise || {})
+    .flat()
+    .reduce((sum, set) => sum + set.weightKg * set.reps, 0);
   const [quickOpen, setQuickOpen] = useState(false);
   const [switchOpen, setSwitchOpen] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
   const [weightInput, setWeightInput] = useState('60');
   const [repsInput, setRepsInput] = useState('10');
-
-  useEffect(() => {
-    if (restSec <= 0) return;
-    const id = setInterval(() => setRestSec((s) => Math.max(0, s - 1)), 1000);
-    return () => clearInterval(id);
-  }, [restSec > 0]);
 
   const exercises = todayPlan.exercises;
   const curIdx = Math.min(activeWorkout?.currentExerciseIndex ?? 0, exercises.length - 1);
@@ -47,14 +75,8 @@ export default function ActiveWorkoutScreen() {
   const nextEx = exercises[curIdx + 1];
   const loggedSets = activeWorkout?.setsByExercise[curEx.id] ?? [];
 
-  const handleMinimize = () => {
-    minimizeWorkout();
-    router.back();
-  };
-
   const handleQuickLog = (w: number, r: number) => {
     logWorkoutSet(curEx.id, w, r);
-    setRestSec(60);
     setQuickOpen(false);
     showToast(`Đã ghi ${w > 0 ? `${w} kg × ` : ''}${r} lần`);
   };
@@ -66,23 +88,7 @@ export default function ActiveWorkoutScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      {/* Top Bar */}
-      <View style={styles.header}>
-        <PressableScale onPress={handleMinimize} style={styles.iconBtn} accessibilityLabel="Thu gọn buổi tập">
-          <Icon name="expand_more" size={24} color={colors.charcoal} />
-        </PressableScale>
-        <View style={{ alignItems: 'center' }}>
-          <Text style={styles.headerTitle}>{activeWorkout?.routineTitle || todayPlan.title}</Text>
-          <Text style={[styles.timer, tabularNums]}>
-            {formatElapsed(activeWorkout?.elapsedSec ?? 0)}
-          </Text>
-        </View>
-        <PressableScale onPress={() => setFinishOpen(true)} style={styles.finishPill}>
-          <Text style={styles.finishText}>Kết thúc</Text>
-        </PressableScale>
-      </View>
-
+    <WorkoutSheet onFinish={() => setFinishOpen(true)}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Progress Indicator */}
         <View style={styles.progressRow}>
@@ -94,24 +100,21 @@ export default function ActiveWorkoutScreen() {
           </Text>
         </View>
 
+        <View style={{ flexDirection: 'row', gap: 6, marginTop: -8 }}>
+          {exercises.map((exercise, i) => (
+            <View
+              key={exercise.id}
+              style={{
+                flex: 1,
+                height: 6,
+                borderRadius: 3,
+                backgroundColor: i <= curIdx ? colors.alluvialBrown : colors.outline,
+              }}
+            />
+          ))}
+        </View>
         {/* Rest Timer Banner */}
-        {restSec > 0 ? (
-          <View style={styles.restBanner}>
-            <View>
-              <Text style={[styles.restTime, tabularNums]}>{restSec}s</Text>
-              <Text style={styles.restTitle}>Nghỉ giữa hiệp</Text>
-              <Text style={styles.restSub}>Chuẩn bị cho hiệp tiếp theo</Text>
-            </View>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <PressableScale onPress={() => setRestSec((s) => s + 15)} style={styles.restBtn}>
-                <Text style={styles.restBtnText}>+15s</Text>
-              </PressableScale>
-              <PressableScale onPress={() => setRestSec(0)} style={styles.skipRestBtn}>
-                <Text style={styles.skipRestText}>Bỏ qua</Text>
-              </PressableScale>
-            </View>
-          </View>
-        ) : null}
+        <RestBanner />
 
         {/* Active Exercise Card */}
         <View style={styles.heroCard}>
@@ -129,9 +132,7 @@ export default function ActiveWorkoutScreen() {
 
           {/* Logged Sets */}
           <View style={styles.setsWrap}>
-            {loggedSets.length === 0 ? (
-              <Text style={styles.noSets}>Chưa có hiệp nào được ghi.</Text>
-            ) : (
+            {loggedSets.length > 0 &&
               loggedSets.map((s, i) => (
                 <View key={s.id} style={styles.setRow}>
                   <Text style={[styles.setIdx, tabularNums]}>Hiệp {i + 1}</Text>
@@ -141,8 +142,7 @@ export default function ActiveWorkoutScreen() {
                   </Text>
                   <Icon name="check_circle" size={18} color={colors.sageGreen} filled />
                 </View>
-              ))
-            )}
+              ))}
           </View>
         </View>
 
@@ -150,8 +150,8 @@ export default function ActiveWorkoutScreen() {
         <View style={styles.controlsRow}>
           <PressableScale
             onPress={() => {
-              setWeightInput(String(curEx.weightKg || 60));
-              setRepsInput('10');
+              setWeightInput(String(curEx.weightKg));
+              setRepsInput(curEx.reps.match(/\d+/g)?.pop() || '10');
               setQuickOpen(true);
             }}
             style={styles.quickBtn}
@@ -159,7 +159,9 @@ export default function ActiveWorkoutScreen() {
             <Text style={styles.quickText}>Nhập nhanh</Text>
           </PressableScale>
           <PressableScale
-            onPress={() => handleQuickLog(curEx.weightKg, 10)}
+            onPress={() =>
+              handleQuickLog(curEx.weightKg, Number(curEx.reps.match(/\d+/g)?.pop() || 10))
+            }
             style={styles.addSetBtn}
           >
             <Icon name="add" size={20} color={colors.warmIvory} />
@@ -168,10 +170,7 @@ export default function ActiveWorkoutScreen() {
         </View>
 
         {loggedSets.length > 0 ? (
-          <PressableScale
-            onPress={() => undoWorkoutSet(curEx.id)}
-            style={styles.undoRow}
-          >
+          <PressableScale onPress={() => undoWorkoutSet(curEx.id)} style={styles.undoRow}>
             <Icon name="undo" size={17} color={colors.mutedText} />
             <Text style={styles.undoText}>Hoàn tác hiệp</Text>
           </PressableScale>
@@ -202,18 +201,16 @@ export default function ActiveWorkoutScreen() {
         </View>
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
           <PressableScale
-            onPress={() => handleQuickLog(curEx.weightKg || 60, 10)}
+            onPress={() => handleQuickLog(curEx.weightKg, 10)}
             style={styles.presetPill}
           >
-            <Text style={[styles.presetText, tabularNums]}>{curEx.weightKg || 60} kg × 10</Text>
+            <Text style={[styles.presetText, tabularNums]}>{curEx.weightKg} kg × 10</Text>
           </PressableScale>
           <PressableScale
-            onPress={() => handleQuickLog((curEx.weightKg || 60) + 2.5, 8)}
+            onPress={() => handleQuickLog(curEx.weightKg + 2.5, 8)}
             style={styles.presetPill}
           >
-            <Text style={[styles.presetText, tabularNums]}>
-              {(curEx.weightKg || 60) + 2.5} kg × 8
-            </Text>
+            <Text style={[styles.presetText, tabularNums]}>{curEx.weightKg + 2.5} kg × 8</Text>
           </PressableScale>
         </View>
         <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
@@ -281,49 +278,23 @@ export default function ActiveWorkoutScreen() {
           <View style={styles.sumBox}>
             <Text style={styles.sumLabel}>Thời gian</Text>
             <Text style={[styles.sumVal, tabularNums]}>
-              {formatElapsed(activeWorkout?.elapsedSec ?? 2700)}
+              {finishOpen && <WorkoutClock start={activeWorkout?.startedAt} />}
             </Text>
           </View>
           <View style={styles.sumBox}>
             <Text style={styles.sumLabel}>Tổng tạ</Text>
-            <Text style={[styles.sumVal, tabularNums]}>{formatNumberVN(4340)} kg</Text>
+            <Text style={[styles.sumVal, tabularNums]}>{formatNumberVN(volume)} kg</Text>
           </View>
         </View>
         <PressableScale onPress={handleComplete} style={styles.primaryBtn}>
           <Text style={styles.primaryText}>Lưu buổi tập</Text>
         </PressableScale>
       </BottomSheetModal>
-    </SafeAreaView>
+    </WorkoutSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.warmIvory },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-  },
-  iconBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    borderWidth: 1,
-    borderColor: colors.outline,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 15, color: colors.charcoal },
-  timer: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.alluvialBrown },
-  finishPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: radius.full,
-    backgroundColor: colors.deepEarth,
-  },
-  finishText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.warmIvory },
   content: { paddingHorizontal: 20, paddingBottom: 32, gap: 16 },
   progressRow: { flexDirection: 'row', justifyContent: 'space-between' },
   progLabel: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.mutedText },
@@ -360,7 +331,7 @@ const styles = StyleSheet.create({
     ...shadows.elevated,
   },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  activeTag: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, color: colors.sageGreen },
+  activeTag: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, color: colors.copperBright },
   switchText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.naturalClay },
   exName: { fontFamily: fonts.displayBold, fontSize: 24, lineHeight: 30, color: colors.warmIvory },
   exTarget: { fontFamily: fonts.bodyMedium, fontSize: 13.5, color: colors.softSand },
@@ -400,7 +371,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   addSetText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.warmIvory },
-  undoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6 },
+  undoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 6,
+  },
   undoText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.mutedText },
   nextCard: {
     borderRadius: radius.lg,
@@ -414,9 +391,21 @@ const styles = StyleSheet.create({
   },
   nextLabel: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.mutedText },
   nextTitle: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.charcoal },
-  sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  sheetHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
   sheetTitle: { fontFamily: fonts.displayBold, fontSize: 19, color: colors.charcoal },
-  closeBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.softSand, alignItems: 'center', justifyContent: 'center' },
+  closeBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.softSand,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   presetPill: {
     paddingHorizontal: 14,
     paddingVertical: 9,
@@ -444,7 +433,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.warmIvory },
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14 },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+  },
   divider: { borderTopWidth: 1, borderTopColor: colors.outlineSoft },
   switchName: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.charcoal },
   summaryGrid: { flexDirection: 'row', gap: 10, marginBottom: 16 },

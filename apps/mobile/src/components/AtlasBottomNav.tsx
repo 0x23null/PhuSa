@@ -10,26 +10,25 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Rect } from 'react-native-svg';
+
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, shadows } from '@/theme/tokens';
 import { AssistantDot } from './AssistantDot';
 import { Icon } from './Icon';
 import { IconName } from './iconGlyphMap';
 
-export type TabKey = 'index' | 'workout' | 'progress' | 'profile';
+export type TabKey = 'index' | 'workout' | 'booking' | 'profile';
 
 interface TabDef {
   key: TabKey;
   label: string;
-  icon?: IconName;
-  isProgressSvg?: boolean;
+  icon: IconName;
 }
 
 const TABS: TabDef[] = [
   { key: 'index', label: 'Trang chủ', icon: 'home' },
   { key: 'workout', label: 'Tập luyện', icon: 'fitness_center' },
-  { key: 'progress', label: 'Tiến độ', isProgressSvg: true },
+  { key: 'booking', label: 'Đặt lịch', icon: 'calendar_month' },
   { key: 'profile', label: 'Cá nhân', icon: 'person' },
 ];
 
@@ -39,10 +38,43 @@ interface AtlasBottomNavProps {
   onPressAsk: (cx: number, cy: number) => void;
 }
 
-/**
- * Floating Atlas bottom navigation matching web demo src/index.css (.atlas-bottom-nav).
- * Animates strictly transform (translateX, scale) and opacity.
- */
+const motion = { duration: 340, easing: Easing.bezier(0.2, 0.82, 0.22, 1) };
+const TabButton = Animated.createAnimatedComponent(Pressable);
+function NavItem({
+  tab,
+  active,
+  width,
+  onSelectTab,
+}: {
+  tab: TabDef;
+  active: boolean;
+  width: number;
+  onSelectTab: AtlasBottomNavProps['onSelectTab'];
+}) {
+  const tint = active ? '#382113' : '#FFF2E4';
+  const size = useAnimatedStyle(() => ({ width: withTiming(width, motion) }));
+  return (
+    <TabButton
+      accessibilityRole="tab"
+      accessibilityLabel={tab.label}
+      accessibilityState={{ selected: active }}
+      onPress={() => {
+        if (active) return;
+        Haptics.selectionAsync().catch(() => {});
+        onSelectTab(tab.key);
+      }}
+      style={[styles.tabBtn, size]}
+    >
+      <Icon name={tab.icon} size={20} color={tint} filled={active} />
+      {active && (
+        <Text adjustsFontSizeToFit numberOfLines={1} style={[styles.tabLabel, { color: tint }]}>
+          {tab.label}
+        </Text>
+      )}
+    </TabButton>
+  );
+}
+
 export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBottomNavProps) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -55,21 +87,22 @@ export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBott
     TABS.findIndex((t) => t.key === activeTab)
   );
   const innerWidth = Math.max(0, groupWidth - 10); // 5px border left & right
-  const slotWidth = innerWidth / TABS.length;
+  const slotWidth = Math.min(116, innerWidth * 0.42);
+  const compactWidth = (innerWidth - slotWidth) / (TABS.length - 1);
 
   const indicatorX = useSharedValue(0);
   const askScale = useSharedValue(1);
 
   useEffect(() => {
     if (slotWidth <= 0) return;
-    const target = activeIndex * slotWidth;
+    const target = activeIndex * compactWidth;
     indicatorX.value = reduced
       ? target
       : withTiming(target, {
           duration: 340,
           easing: Easing.bezier(0.2, 0.82, 0.22, 1),
         });
-  }, [activeIndex, slotWidth, reduced, indicatorX]);
+  }, [activeIndex, compactWidth, slotWidth, reduced, indicatorX]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: indicatorX.value }],
@@ -94,21 +127,14 @@ export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBott
   return (
     <View
       pointerEvents="box-none"
-      style={[
-        styles.outer,
-        { paddingBottom: Math.max(12, insets.bottom + 8) },
-      ]}
+      style={[styles.outer, { paddingBottom: Math.max(12, insets.bottom + 8) }]}
     >
       <View style={styles.row} pointerEvents="box-none">
         <View style={styles.tabGroup} onLayout={onGroupLayout}>
           {slotWidth > 0 ? (
             <Animated.View
               pointerEvents="none"
-              style={[
-                styles.indicatorWrap,
-                { width: slotWidth },
-                indicatorStyle,
-              ]}
+              style={[styles.indicatorWrap, { width: slotWidth }, indicatorStyle]}
             >
               <LinearGradient
                 colors={[colors.copperGlow, colors.copperBright]}
@@ -119,76 +145,15 @@ export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBott
             </Animated.View>
           ) : null}
 
-          {TABS.map((tab) => {
-            const active = tab.key === activeTab;
-            const tint = active ? '#382113' : '#FFF2E4';
-            return (
-              <Pressable
-                key={tab.key}
-                onPress={() => {
-                  if (!active) {
-                    Haptics.selectionAsync().catch(() => {});
-                    onSelectTab(tab.key);
-                  }
-                }}
-                style={styles.tabBtn}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={tab.label}
-              >
-                {tab.isProgressSvg ? (
-                  <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
-                    <Rect
-                      x="3.5"
-                      y="13.5"
-                      width="4"
-                      height="7"
-                      rx="1.6"
-                      stroke={tint}
-                      strokeWidth="1.9"
-                      fill={active ? tint : 'none'}
-                    />
-                    <Rect
-                      x="10"
-                      y="9"
-                      width="4"
-                      height="11.5"
-                      rx="1.6"
-                      stroke={tint}
-                      strokeWidth="1.9"
-                      fill={active ? tint : 'none'}
-                    />
-                    <Rect
-                      x="16.5"
-                      y="4"
-                      width="4"
-                      height="16.5"
-                      rx="1.6"
-                      stroke={tint}
-                      strokeWidth="1.9"
-                      fill={active ? tint : 'none'}
-                    />
-                  </Svg>
-                ) : (
-                  <Icon
-                    name={tab.icon || 'home'}
-                    size={19}
-                    color={tint}
-                    filled={active}
-                  />
-                )}
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.tabLabel,
-                    { color: tint, opacity: active ? 1 : 0.78 },
-                  ]}
-                >
-                  {tab.label.replace('Trang chủ', 'Nhà').replace('Tập luyện', 'Tập')}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {TABS.map((tab) => (
+            <NavItem
+              key={tab.key}
+              tab={tab}
+              active={tab.key === activeTab}
+              width={tab.key === activeTab ? slotWidth : compactWidth}
+              onSelectTab={onSelectTab}
+            />
+          ))}
         </View>
 
         <View ref={askRef} collapsable={false} style={styles.askWrap}>
@@ -254,18 +219,19 @@ const styles = StyleSheet.create({
     borderRadius: 38,
   },
   tabBtn: {
-    flex: 1,
+    flexDirection: 'row',
+    overflow: 'hidden',
     height: 48,
     borderRadius: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: 6,
     zIndex: 1,
   },
   tabLabel: {
     fontFamily: fonts.bodySemiBold,
-    fontSize: 10,
-    lineHeight: 12,
+    fontSize: 13,
+    flexShrink: 1,
     letterSpacing: -0.2,
   },
   askWrap: {

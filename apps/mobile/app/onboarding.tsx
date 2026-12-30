@@ -1,5 +1,15 @@
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+  cancelAnimation,
+} from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import React, { ComponentRef, useRef, useState } from 'react';
+import React, { ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -21,9 +31,9 @@ import { colors, fonts, radius, shadows } from '@/theme/tokens';
 const SLIDES = [
   {
     key: 'qr',
-    titleLead: 'Vào phòng tập\nbằng ',
-    titleEm: 'mã QR',
-    description: 'Quét mã động ngay tại cổng, vào tập không cần thẻ cứng.',
+    titleLead: 'Thẻ hội viên\ntrên ',
+    titleEm: 'điện thoại',
+    description: 'Đến phòng tập, nhấn “Hiện mã QR” để lễ tân quét.',
   },
   {
     key: 'book',
@@ -52,9 +62,34 @@ function DecorativeQr() {
   );
 }
 
+function StepDot({ selected }: { selected: boolean }) {
+  const style = useAnimatedStyle(() => ({
+    width: withTiming(selected ? 26 : 8, {
+      duration: 310,
+      easing: Easing.bezier(0.2, 0.82, 0.22, 1),
+    }),
+    backgroundColor: withTiming(selected ? '#c35b2b' : '#d9c8b8', { duration: 200 }),
+  }));
+  return <Animated.View style={[styles.dot, style]} />;
+}
+
 export default function OnboardingScreen() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const reduced = useReducedMotion();
+  const drift = useSharedValue(0);
+  useEffect(() => {
+    if (!reduced)
+      drift.value = withRepeat(
+        withTiming(-7, { duration: 2450, easing: Easing.inOut(Easing.sin) }),
+        -1,
+        true
+      );
+    return () => cancelAnimation(drift);
+  }, [drift, reduced]);
+  const float = useAnimatedStyle(() => ({ transform: [{ translateY: drift.value }] }));
+  const small = height < 700;
+  const scale = Math.min(1, Math.max(0.52, (height - 394) / 335), width / 360);
   const { setHasOnboarded, triggerFluidReveal } = useAppState();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const nextBtnRef = useRef<ComponentRef<typeof View>>(null);
@@ -67,7 +102,7 @@ export default function OnboardingScreen() {
 
   const finishOnboarding = (withFluid: boolean) => {
     setHasOnboarded(true);
-    if (!withFluid) {
+    if (!withFluid || !nextBtnRef.current) {
       router.replace('/auth');
       return;
     }
@@ -83,7 +118,7 @@ export default function OnboardingScreen() {
   };
 
   const goSlide = (idx: number) => {
-    scrollRef.current?.scrollTo({ x: idx * width, animated: true });
+    scrollRef.current?.scrollTo({ x: idx * width, animated: !reduced });
     setIndex(idx);
   };
 
@@ -106,64 +141,67 @@ export default function OnboardingScreen() {
       >
         {SLIDES.map((s) => (
           <View key={s.key} style={[styles.slide, { width }]}>
-            <View style={styles.heroStage}>
-              <View style={styles.orbitRing} />
-              {s.key === 'qr' ? (
-                <View style={styles.passStack}>
-                  <View style={styles.passBack} />
-                  <View style={styles.passFace}>
-                    <PhusaLogo width={84} color={colors.deepEarth} />
-                    <DecorativeQr />
-                    <Text style={styles.passCaption}>THẺ HỘI VIÊN</Text>
+            <View style={[styles.heroStage, { transform: [{ scale }] }]}>
+              <Animated.View style={[styles.art, float]}>
+                {[236, 298, 364].map((d) => (
+                  <View
+                    key={d}
+                    style={[styles.orbitRing, { width: d, height: d, borderRadius: d / 2 }]}
+                  />
+                ))}
+                {s.key === 'qr' ? (
+                  <View style={styles.passStack}>
+                    <View style={styles.passBack} />
+                    <LinearGradient
+                      colors={['#ffe6bd', '#f4a46c', '#ce6839']}
+                      style={styles.passFace}
+                    >
+                      <PhusaLogo width={84} color={colors.deepEarth} />
+                      <View style={{ padding: 11, borderRadius: 18, backgroundColor: '#fffbef' }}>
+                        <DecorativeQr />
+                      </View>
+                      <Text style={styles.passCaption}>THẺ HỘI VIÊN</Text>
+                    </LinearGradient>
+                    <View style={styles.badgeCheck}>
+                      <Icon name="check" size={28} color="#FFFDF2" />
+                    </View>
                   </View>
-                  <View style={styles.badgeCheck}>
-                    <Icon name="check" size={20} color="#FFFDF2" />
-                  </View>
-                </View>
-              ) : null}
+                ) : null}
 
-              {s.key === 'book' ? (
-                <View style={styles.calendarStack}>
-                  <View style={styles.calCard}>
-                    <Text style={styles.calMonth}>Tháng 6</Text>
-                    <View style={styles.calGrid}>
-                      {Array.from({ length: 14 }, (_, i) => (
-                        <View
-                          key={i}
-                          style={[
-                            styles.calCell,
-                            i === 6 && styles.calCellActive,
-                          ]}
-                        >
-                          <Text style={[styles.calNum, i === 6 && { color: colors.warmIvory }]}>
-                            {8 + i}
-                          </Text>
-                        </View>
-                      ))}
+                {s.key === 'book' ? (
+                  <View style={styles.calendarStack}>
+                    <View style={styles.calCard}>
+                      <Text style={styles.calMonth}>Tháng 6</Text>
+                      <View style={styles.calGrid}>
+                        {Array.from({ length: 14 }, (_, i) => (
+                          <View key={i} style={[styles.calCell, i === 6 && styles.calCellActive]}>
+                            <Text style={[styles.calNum, i === 6 && { color: colors.warmIvory }]}>
+                              {8 + i}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    </View>
+                    <View style={styles.studioPill}>
+                      <View style={styles.studioIcon}>
+                        <Icon name="self_improvement" size={20} color={colors.darkOlive} />
+                      </View>
+                      <View>
+                        <Text style={styles.studioName}>Yoga phục hồi</Text>
+                        <Text style={styles.studioMeta}>18:30 · Studio 1</Text>
+                      </View>
+                    </View>
+                    <View style={[styles.badgeCheck, { right: -4, bottom: 2 }]}>
+                      <Icon name="check" size={28} color="#FFFDF2" />
                     </View>
                   </View>
-                  <View style={styles.studioPill}>
-                    <View style={styles.studioIcon}>
-                      <Icon name="self_improvement" size={20} color={colors.darkOlive} />
-                    </View>
-                    <View>
-                      <Text style={styles.studioName}>Yoga phục hồi</Text>
-                      <Text style={styles.studioMeta}>18:30 · Studio 1</Text>
-                    </View>
-                  </View>
-                  <View style={[styles.badgeCheck, { right: -4, bottom: 2 }]}>
-                    <Icon name="check" size={20} color="#FFFDF2" />
-                  </View>
-                </View>
-              ) : null}
+                ) : null}
 
-              {s.key === 'ai' ? (
-                <AssistantDot size={190} playful instanceId="ob-dot" />
-              ) : null}
+                {s.key === 'ai' ? <AssistantDot size={190} playful instanceId="ob-dot" /> : null}
+              </Animated.View>
             </View>
-
             <View style={styles.copyBlock}>
-              <Text style={styles.headline}>
+              <Text style={[styles.headline, small && { fontSize: 29, lineHeight: 35 }]}>
                 {s.titleLead}
                 <Text style={styles.headlineEm}>{s.titleEm}</Text>
               </Text>
@@ -176,12 +214,18 @@ export default function OnboardingScreen() {
       <View style={styles.footer}>
         <View style={styles.dots}>
           {SLIDES.map((s, i) => (
-            <PressableScale key={s.key} onPress={() => goSlide(i)}>
-              <View style={[styles.dot, i === index && styles.dotActive]} />
+            <PressableScale
+              key={s.key}
+              accessibilityLabel={'Trang ' + (i + 1)}
+              accessibilityState={{ selected: i === index }}
+              style={{ width: 36, height: 44, alignItems: 'center', justifyContent: 'center' }}
+              onPress={() => goSlide(i)}
+            >
+              <StepDot selected={i === index} />
             </PressableScale>
           ))}
         </View>
-        <View ref={nextBtnRef} collapsable={false}>
+        <View style={{ width: '100%' }} ref={nextBtnRef} collapsable={false}>
           <PressableScale
             onPress={() => {
               if (index === SLIDES.length - 1) finishOnboarding(true);
@@ -201,7 +245,7 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.warmIvory },
+  safe: { flex: 1, backgroundColor: '#fffbf4' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -221,10 +265,10 @@ const styles = StyleSheet.create({
     color: colors.mutedText,
   },
   slide: {
-    flex: 1,
+    overflow: 'hidden',
     justifyContent: 'space-between',
     paddingHorizontal: 24,
-    paddingVertical: 20,
+    paddingVertical: 8,
   },
   heroStage: {
     flex: 1,
@@ -232,14 +276,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
   },
+  art: { alignItems: 'center', justifyContent: 'center' },
   orbitRing: {
     position: 'absolute',
     width: 260,
     height: 260,
     borderRadius: 130,
     borderWidth: 1,
-    borderColor: 'rgba(152, 100, 70, 0.2)',
-    backgroundColor: 'rgba(233, 216, 197, 0.35)',
+    borderColor: 'rgba(213, 135, 82, 0.22)',
+    backgroundColor: 'rgba(249, 182, 118, 0.09)',
   },
   passStack: {
     position: 'relative',
@@ -249,14 +294,14 @@ const styles = StyleSheet.create({
   passBack: {
     position: 'absolute',
     width: 186,
-    height: 224,
+    height: 234,
     borderRadius: 24,
     backgroundColor: colors.deepEarth,
-    transform: [{ rotate: '-9deg' }, { translateX: -14 }, { translateY: 6 }],
+    transform: [{ rotate: '12deg' }, { translateX: 24 }, { translateY: 6 }],
   },
   passFace: {
     width: 186,
-    height: 224,
+    height: 234,
     borderRadius: 24,
     backgroundColor: colors.warmPaper,
     borderWidth: 1,
@@ -264,23 +309,23 @@ const styles = StyleSheet.create({
     padding: 18,
     alignItems: 'center',
     justifyContent: 'space-between',
-    transform: [{ rotate: '4deg' }],
+    transform: [{ rotate: '-10deg' }],
     ...shadows.elevated,
   },
   passCaption: {
     fontFamily: fonts.bodySemiBold,
     fontSize: 11,
     letterSpacing: 1.5,
-    color: colors.alluvialBrown,
+    color: colors.deepEarth,
   },
   badgeCheck: {
     position: 'absolute',
-    right: -12,
-    bottom: -6,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.darkOlive,
+    right: -28,
+    bottom: 8,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: colors.copperDeep,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
@@ -358,51 +403,32 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.darkOlive,
   },
-  copyBlock: {
-    gap: 12,
-    paddingBottom: 12,
-  },
+  copyBlock: { alignItems: 'center', gap: 12, paddingBottom: 12 },
   headline: {
-    fontFamily: fonts.displayBold,
+    textAlign: 'center',
+    fontFamily: fonts.displayExtra,
     fontSize: 34,
     lineHeight: 40,
     letterSpacing: -1,
     color: colors.deepEarth,
   },
   headlineEm: {
-    color: colors.alluvialBrown,
+    color: '#bf5026',
   },
   desc: {
+    textAlign: 'center',
+    maxWidth: 276,
     fontFamily: fonts.bodyRegular,
     fontSize: 15.5,
     lineHeight: 23,
     color: colors.mutedText,
   },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingBottom: 20,
-    paddingTop: 8,
-  },
-  dots: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.outline,
-  },
-  dotActive: {
-    width: 24,
-    backgroundColor: colors.deepEarth,
-  },
+  footer: { alignItems: 'center', paddingHorizontal: 24, paddingBottom: 18, gap: 10 },
+  dots: { flexDirection: 'row' },
+  dot: { height: 8, borderRadius: 4 },
   nextBtn: {
-    minHeight: 52,
+    minHeight: 56,
+    justifyContent: 'center',
     paddingHorizontal: 24,
     borderRadius: radius.full,
     backgroundColor: colors.deepEarth,

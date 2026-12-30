@@ -1,8 +1,6 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,7 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Icon } from '@/components/Icon';
-import { LazyMedia, LazyScrollProvider } from '@/components/LazyMedia';
+import { LazyMedia } from '@/components/LazyMedia';
 import { FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
 import { PhusaLogo } from '@/components/PhusaLogo';
 import { SkiaBarChart } from '@/components/skia/SkiaBarChart';
@@ -28,7 +26,6 @@ export default function HomeScreen() {
     member,
     weeklyGoal,
     completedThisWeek,
-    ptRemaining,
     todayPlan,
     history,
     unreadCount,
@@ -38,15 +35,10 @@ export default function HomeScreen() {
   } = useAppState();
 
   const [selectedOccIdx, setSelectedOccIdx] = useState(3); // 18:00 default
-  const [scrollY, setScrollY] = useState(0);
-  const [viewportH, setViewportH] = useState(720);
 
   const selectedOcc = OCCUPANCY_DATA[selectedOccIdx] || OCCUPANCY_DATA[3];
   const estMinutes = Math.max(20, todayPlan.exercises.length * 7 + 3);
 
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setScrollY(e.nativeEvent.contentOffset.y);
-  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -72,12 +64,8 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <LazyScrollProvider scrollY={scrollY} viewportHeight={viewportH}>
         <ScrollView
-          onScroll={onScroll}
-          scrollEventThrottle={32}
-          onLayout={(e) => setViewportH(e.nativeEvent.layout.height)}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent,activeWorkout?.minimized && {paddingBottom:208}]}
           showsVerticalScrollIndicator={false}
         >
           {/* 02 — Signature Overlapping Hero */}
@@ -157,7 +145,7 @@ export default function HomeScreen() {
             <PressableScale
               onPress={() => {
                 startWorkout(!activeWorkout);
-                router.push('/active-workout');
+                router.push(activeWorkout ? { pathname:'/active-workout', params:{ origin:'/' } } : '/active-workout');
               }}
               style={styles.startBtn}
             >
@@ -165,27 +153,6 @@ export default function HomeScreen() {
                 {activeWorkout ? 'Tiếp tục' : 'Bắt đầu'}
               </Text>
               <Icon name="arrow_forward" size={17} color={colors.white} />
-            </PressableScale>
-          </FadeSlideIn>
-
-          {/* 03B — Class & PT Booking Entry Point */}
-          <FadeSlideIn delay={100}>
-            <PressableScale
-              onPress={() => router.push('/class-schedule')}
-              style={styles.bookingEntry}
-            >
-              <View style={styles.bookingLeft}>
-                <View style={styles.bookingIconCircle}>
-                  <Icon name="calendar_month" size={18} color={colors.warmIvory} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.bookingTitle}>Đặt lịch</Text>
-                  <Text style={styles.bookingSub} numberOfLines={1}>
-                    Lớp nhóm · PT còn {ptRemaining}/10 buổi
-                  </Text>
-                </View>
-              </View>
-              <Icon name="chevron_right" size={20} color={colors.mutedText} />
             </PressableScale>
           </FadeSlideIn>
 
@@ -259,7 +226,6 @@ export default function HomeScreen() {
             </View>
           </FadeSlideIn>
         </ScrollView>
-      </LazyScrollProvider>
     </SafeAreaView>
   );
 }
@@ -458,43 +424,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodySemiBold,
     fontSize: 14.5,
     color: colors.white,
-  },
-  bookingEntry: {
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.outline,
-    backgroundColor: colors.warmIvory,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  bookingLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    flex: 1,
-  },
-  bookingIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.deepEarth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bookingTitle: {
-    fontFamily: fonts.displayBold,
-    fontSize: 14,
-    color: colors.charcoal,
-  },
-  bookingSub: {
-    fontFamily: fonts.bodyRegular,
-    fontSize: 12,
-    color: colors.mutedText,
-    marginTop: 1,
   },
   occCard: {
     borderRadius: radius.lg,

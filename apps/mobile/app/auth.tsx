@@ -1,30 +1,50 @@
+import { Alluvium } from '@/components/Alluvium';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { AssistantDot } from '@/components/AssistantDot';
 import { Icon } from '@/components/Icon';
-import { LazyMedia } from '@/components/LazyMedia';
+import { useWindowDimensions } from 'react-native';
 import { BottomSheetModal, PressableScale } from '@/components/MotionPrimitives';
 import { PhusaLogo } from '@/components/PhusaLogo';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius } from '@/theme/tokens';
 
-const AUTH_BG = require('../assets/images/auth.webp');
-
 function GoogleMark() {
   return (
     <Svg width={18} height={18} viewBox="0 0 18 18">
-      <Path fill="#35251D" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 01-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z" />
-      <Path fill="#986446" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.83.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.96v2.33A9 9 0 009 18z" />
-      <Path fill="#D49A73" d="M3.95 10.7A5.4 5.4 0 013.67 9c0-.59.1-1.17.28-1.7V4.97H.96A9 9 0 000 9c0 1.45.35 2.82.96 4.03l2.99-2.33z" />
-      <Path fill="#503626" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 00.96 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z" />
+      <Path
+        fill="#35251D"
+        d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 01-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z"
+      />
+      <Path
+        fill="#986446"
+        d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.83.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.96v2.33A9 9 0 009 18z"
+      />
+      <Path
+        fill="#D49A73"
+        d="M3.95 10.7A5.4 5.4 0 013.67 9c0-.59.1-1.17.28-1.7V4.97H.96A9 9 0 000 9c0 1.45.35 2.82.96 4.03l2.99-2.33z"
+      />
+      <Path
+        fill="#503626"
+        d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 00.96 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z"
+      />
     </Svg>
   );
 }
 
 export default function AuthScreen() {
+  const { height } = useWindowDimensions();
   const router = useRouter();
   const { setIsSignedIn, showToast } = useAppState();
   const [loginOpen, setLoginOpen] = useState(false);
@@ -52,24 +72,30 @@ export default function AuthScreen() {
   return (
     <View style={styles.root}>
       <View style={styles.sky}>
-        <LazyMedia source={AUTH_BG} style={StyleSheet.absoluteFill} eager />
-        <View style={styles.skyScrim} />
+        <Alluvium />
         <SafeAreaView edges={['top']} style={styles.skySafe}>
           <View style={styles.header}>
-            <PhusaLogo width={100} color={colors.warmIvory} />
+            <PhusaLogo width={100} color={colors.deepEarth} />
             <PressableScale onPress={() => router.push('/onboarding')} style={styles.introPill}>
               <Text style={styles.introText}>Giới thiệu</Text>
             </PressableScale>
           </View>
           <View style={styles.artWrap}>
-            <AssistantDot size={136} playful instanceId="auth-dot" />
+            <AssistantDot
+              size={Math.min(224, Math.max(100, (height - 455) * 0.65))}
+              playful
+              instanceId="auth-dot"
+            />
           </View>
         </SafeAreaView>
       </View>
 
-      <SafeAreaView edges={['bottom']} style={styles.panel}>
+      <SafeAreaView
+        edges={['bottom']}
+        style={[styles.panel, height < 695 && { gap: 6, paddingVertical: 10 }]}
+      >
         <Text style={styles.headline}>
-          Chào mừng đến <Text style={styles.headlineEm}>Phù Sa.</Text>
+          Chào mừng{'\n'}đến <Text style={styles.headlineEm}>Phù Sa.</Text>
         </Text>
 
         <PressableScale onPress={() => setLoginOpen(true)} style={styles.primaryBtn}>
@@ -140,11 +166,12 @@ export default function AuthScreen() {
                   placeholderTextColor="#928479"
                   style={[styles.input, { paddingRight: 48 }]}
                 />
-                <PressableScale
-                  onPress={() => setShowPwd((v) => !v)}
-                  style={styles.eyeBtn}
-                >
-                  <Icon name={showPwd ? 'visibility_off' : 'visibility'} size={20} color={colors.mutedText} />
+                <PressableScale onPress={() => setShowPwd((v) => !v)} style={styles.eyeBtn}>
+                  <Icon
+                    name={showPwd ? 'visibility_off' : 'visibility'}
+                    size={20}
+                    color={colors.mutedText}
+                  />
                 </PressableScale>
               </View>
             </View>
@@ -198,13 +225,9 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.warmIvory },
   sky: {
     flex: 1,
-    minHeight: 280,
+    minHeight: 130,
     position: 'relative',
     overflow: 'hidden',
-  },
-  skyScrim: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(53, 37, 29, 0.48)',
   },
   skySafe: { flex: 1, justifyContent: 'space-between' },
   header: {
@@ -218,17 +241,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: radius.full,
-    backgroundColor: 'rgba(248, 245, 239, 0.22)',
+    backgroundColor: 'rgba(255, 251, 243, 0.72)',
   },
   introText: {
     fontFamily: fonts.bodySemiBold,
     fontSize: 13,
-    color: colors.warmIvory,
+    color: colors.deepEarth,
   },
-  artWrap: {
-    alignItems: 'center',
-    paddingBottom: 26,
-  },
+  artWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 26 },
   panel: {
     backgroundColor: colors.warmIvory,
     borderTopLeftRadius: 28,
@@ -240,7 +260,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   headline: {
-    fontFamily: fonts.displayBold,
+    textAlign: 'center',
+    fontFamily: fonts.displayExtra,
     fontSize: 30,
     lineHeight: 36,
     letterSpacing: -0.7,
@@ -248,7 +269,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   headlineEm: {
-    color: colors.alluvialBrown,
+    color: '#be572b',
   },
   primaryBtn: {
     minHeight: 54,

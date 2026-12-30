@@ -1,6 +1,16 @@
+import { Alluvium } from '@/components/Alluvium';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
+import React, { useState, useEffect } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/MotionPrimitives';
@@ -20,6 +30,13 @@ export default function ForgotPinScreen() {
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
 
+  const [cooldown, setCooldown] = useState(0);
+  useEffect(() => {
+    if (step !== 1 || !cooldown) return;
+    const timer = setTimeout(() => setCooldown((t) => Math.max(t - 1, 0)), 1000);
+    return () => clearTimeout(timer);
+  }, [step, cooldown]);
+
   const sendOtp = () => {
     const cleaned = phone.replace(/\s+/g, '');
     if (!/^0\d{8,10}$/.test(cleaned)) {
@@ -27,6 +44,8 @@ export default function ForgotPinScreen() {
       return;
     }
     setError('');
+    setCooldown(30);
+    setOtp('');
     setStep(1);
   };
 
@@ -55,19 +74,38 @@ export default function ForgotPinScreen() {
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={styles.sky}>
+        <Alluvium />
         <View style={styles.header}>
-          <PressableScale onPress={() => router.back()} style={styles.backBtn}>
+          <PressableScale
+            onPress={() => {
+              setError('');
+              if (step === 1) setStep(0);
+              else if (step === 2) setStep(1);
+              else router.back();
+            }}
+            style={styles.backBtn}
+          >
             <Icon name="arrow_back" size={20} color={colors.deepEarth} />
           </PressableScale>
           <PhusaLogo width={96} color={colors.deepEarth} />
-          <View style={{ width: 42 }} />
         </View>
         <View style={styles.lockBadge}>
-          <Icon name={step === 3 ? 'check_circle' : 'info'} size={34} color={colors.warmIvory} filled />
+          {step === 3 ? (
+            <Icon name="check_circle" size={36} color={colors.warmIvory} filled />
+          ) : (
+            <Svg width={40} height={40} viewBox="0 0 40 40">
+              <Path d="M11 18V12A9 9 0 0 1 29 12V18" fill="none" stroke="#fff8ec" strokeWidth={4} />
+              <Rect x={5} y={15} width={30} height={22} rx={6} fill="#fff8ec" />
+              <Path d="M20 24v5" stroke={colors.copperDeep} strokeWidth={4} strokeLinecap="round" />
+            </Svg>
+          )}
         </View>
       </SafeAreaView>
 
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.panel}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.panel}
+      >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {step < 3 ? (
             <View style={styles.steps}>
@@ -122,8 +160,16 @@ export default function ForgotPinScreen() {
                 <PressableScale onPress={() => setOtp(DEMO_CODE)}>
                   <Text style={styles.link}>Mã thử · {DEMO_CODE}</Text>
                 </PressableScale>
-                <PressableScale onPress={() => showToast('Đã gửi lại mã xác nhận demo')}>
-                  <Text style={styles.link}>Gửi lại</Text>
+                <PressableScale
+                  disabled={cooldown > 0}
+                  onPress={() => {
+                    sendOtp();
+                    showToast('Đã gửi lại mã xác nhận demo');
+                  }}
+                >
+                  <Text style={styles.link}>
+                    {cooldown ? 'Gửi lại sau ' + cooldown + 's' : 'Gửi lại'}
+                  </Text>
                 </PressableScale>
               </View>
               {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -180,7 +226,7 @@ export default function ForgotPinScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#EFE0CD' },
-  sky: { paddingBottom: 24, alignItems: 'center', gap: 18 },
+  sky: { overflow: 'hidden', paddingBottom: 46, alignItems: 'center', gap: 18 },
   header: {
     width: '100%',
     flexDirection: 'row',
@@ -201,11 +247,12 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 24,
-    backgroundColor: colors.alluvialBrown,
+    backgroundColor: colors.copperDeep,
     alignItems: 'center',
     justifyContent: 'center',
   },
   panel: {
+    marginTop: -22,
     flex: 1,
     backgroundColor: colors.warmIvory,
     borderTopLeftRadius: 28,
@@ -215,7 +262,7 @@ const styles = StyleSheet.create({
   steps: { flexDirection: 'row', gap: 6, marginBottom: 4 },
   stepBar: { width: 32, height: 5, borderRadius: 99, backgroundColor: '#E8DCCD' },
   stepBarActive: { backgroundColor: '#BC602F' },
-  title: { fontFamily: fonts.displayBold, fontSize: 26, color: colors.deepEarth },
+  title: { fontFamily: fonts.displayExtra, fontSize: 26, color: colors.deepEarth },
   sub: { fontFamily: fonts.bodyRegular, fontSize: 15, color: '#736052' },
   label: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.deepEarth, marginTop: 4 },
   input: {

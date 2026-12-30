@@ -25,8 +25,8 @@
   --phusa-alluvial: #986446;
   --phusa-clay: #D49A73;
   --phusa-sand: #E9D8C5;
-  --phusa-sage: #A8B99A;
-  --phusa-olive: #506044;
+  --phusa-sage: #99bfb1;
+  --phusa-olive: #385e56;
   --phusa-charcoal: #191816;
   --phusa-muted: #73665E;
 }
@@ -239,7 +239,7 @@ body {
 .device-frame {
   position: relative;
   width: 414px;
-  height: min(868px, calc(100dvh - 36px));
+  height: 868px;
   padding: 12px;
   border-radius: 56px;
   overflow: visible;
@@ -252,6 +252,10 @@ body {
   display: flex;
   flex-direction: column;
 
+}
+
+@media (min-width: 768px) {
+  .device-frame:not(.is-admin) { scale: var(--phone-scale, 1); flex-shrink: 0; }
 }
 
 /* Hardware Side Buttons (iPhone mode only) */
@@ -390,7 +394,7 @@ body {
 }
 
 /* Extra bottom clearance when persistent mini-workout pill is stacked above nav */
-.device-screen.has-minimized-workout .screen-viewport .app-main {
+.device-screen.has-minimized-workout #screen-viewport .app-main {
   padding-bottom: 190px !important;
 }
 
@@ -599,7 +603,7 @@ body {
 }
 
 .paywall-plan-card.is-selected .pw-save-pill {
-  background: #506044;
+  background: #385e56;
   color: #F8F5EF;
 }
 
@@ -694,23 +698,89 @@ body {
 /* ============================================================
    PERSISTENT FLOATING MINI-WORKOUT PILL
    ============================================================ */
+.global-workout-pill-wrap, header.session-bar {
+  width: min(calc(100% - 28px), 376px);
+  margin-inline: auto;
+}
 .global-workout-pill-wrap {
   position: absolute;
+  inset-inline: 0;
   bottom: max(20px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: 94%;
-  max-width: 368px;
   z-index: 34;
 }
-
 .global-workout-pill-wrap.has-bottom-nav {
-  bottom: 120px;
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 76px);
 }
+.global-workout-pill-wrap.has-assistant-composer { bottom: calc(128px + env(safe-area-inset-bottom)); }
+.session-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: 100%;
+  height: 64px;
+  padding: 0 11px;
+  gap: 11px;
+  text-align: left;
+  border-radius: 32px;
+  background: linear-gradient(108deg,#35251d 30%,#503326);
+  color: #fff9ed;
+  box-shadow: inset 0 1px 0 #ffe1b821, 0 6px 15px -7px #321b0c52;
+}
+header.session-bar { margin-block: 14px 18px; }
+.session-bar.compact { box-shadow: inset 0 1px 0 #ffe1b821, 0 7px 22px -6px #321b0c55; }
+.session-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #ffd6af;
+  background: #ffcd9f1a;
+}
+.compact .session-arrow svg { transform: rotate(180deg); }
+.session-label { flex: 1; min-width: 0; }
+.session-name, .session-detail {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.session-name { font-size: 15px; line-height: 21px; }
+.session-detail { font-size: 12px; line-height: 20px; color: #e4cebc; height: 20px; }
+header .session-detail { opacity: 0; }
+.session-moving .session-detail { width: calc(100% + 14px); }
+.session-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffc38c;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.session-clock::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a6d7c4;
+}
+header .session-clock { position: absolute; left: 66px; bottom: 12px; }
+.compact .session-clock { margin-right: 10px; }
+.session-finish {
+  height: 44px;
+  padding-inline: 15px;
+  border-radius: 24px;
+  background: #ffca99;
+  color: #3d2519;
+  font-size: 13px;
+  font-weight: 650;
+}
+.workout-transition { position: absolute; inset: 0; z-index: 40; }
+.screen-viewport.session-moving { z-index: 41; background: transparent; pointer-events: none; }
+.session-moving .app-shell { pointer-events: none; }
 
-.global-workout-pill-wrap.has-assistant-composer {
-  bottom: 120px;
-}
 
 /* ============================================================
    PERSISTENT FLOATING CAPSULE BOTTOM NAV
@@ -1198,27 +1268,58 @@ body {
   animation: phusaSpin 0.7s linear infinite;
 }
 
-@keyframes pendingSiltSlide {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(260%); }
+.paywall-shell .app-main:has(.payment-pending:not([hidden])) { padding-bottom: 60px; }
+.payment-pending {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  flex: 1;
+  gap: 10px;
+  text-align: center;
+  padding-block: 28px;
+  color: #fff6e9;
 }
-
-.pending-silt-track {
+.payment-pending h2 { font-size: clamp(21px,6vw,25px); letter-spacing: -.04em; }
+.payment-pending p { color: #efbb91; font-size: 18px; font-weight: 600; }
+.payment-orbit {
   position: relative;
-  width: 100%;
-  height: 5px;
-  border-radius: 9999px;
-  background: #E9D8C5;
-  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 158px;
+  height: 158px;
+  border-radius: 50%;
+  margin-bottom: 25px;
+  box-shadow: 0 0 0 1px #f8b17932, 0 0 48px #ce713524;
 }
-
-.pending-silt-bar {
+.payment-orbit::before, .payment-orbit::after {
+  content: '';
+  border-radius: 50%;
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 42%;
-  border-radius: 9999px;
-  background: #D49A73;
-  animation: pendingSiltSlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  inset: 0;
+  border: 2px solid transparent;
+  border-top-color: #ffc38c;
+  animation: phusaSpin 1.32s linear infinite;
+}
+.payment-orbit::after {
+  inset: 12px;
+  border-color: #ffcb9d33;
+  border-bottom-color: #ffb16d;
+  animation-duration: 1.9s;
+  animation-direction: reverse;
+}
+.payment-coin {
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #472615;
+  background: linear-gradient(140deg,#ffe9bb,#ffaa6a 60%,#d96232);
+  box-shadow: inset 0 1px 2px #fff8, inset 0 -3px 3px #bc4f21, 0 9px 20px -8px #140802a6;
+}
+.payment-coin .phusa-brand { font-size: 18px; }
+@media (prefers-reduced-motion:no-preference) {
+  .payment-pending { animation:calmRiseIn .32s ease-out; }
 }
 
 /* ============================================================
@@ -1231,11 +1332,6 @@ body {
     opacity: 0.7;
   }
 
-  .pending-silt-bar {
-    animation: none !important;
-    width: 60%;
-    transform: none !important;
-  }
 
   *,
   *::before,
@@ -1363,4 +1459,17 @@ body {
 }
 @media (max-width: 850px) and (min-width: 768px) {
   .index-reopen-btn { right: 14px; gap: 6px; font-size: 13px; }
+}
+.progress-link { display:flex; align-items:center; gap:14px; padding:14px 16px; border:1px solid #e0d4c5; border-radius:22px; background:#fffbf5; }
+.progress-link span:first-child { background:#f5dec9; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; color:#85411d; }
+.progress-link small { display:block; margin-top:3px; color:#73665e; font-size:13px; }
+.progress-link span:last-child { margin-left:auto; color:#73665e; }
+
+#active-surface .app-main { overflow-anchor: none; }
+#rest-banner { padding: 13px; }
+#rest-banner button { white-space: nowrap; }
+@media (max-width: 360px) {
+  #rest-banner { padding: 10px; }
+  #rest-banner .gap-3 { gap: 6px; }
+  #rest-banner button { padding-inline: 8px; }
 }

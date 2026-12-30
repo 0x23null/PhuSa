@@ -89,11 +89,11 @@ export const SCREEN_LIST = [
     "id": "class-schedule",
     "dir": "class-schedule",
     "file": "ClassSchedule.html",
-    "label": "Lịch lớp",
+    "label": "Đặt lịch",
     "group": "Đặt lịch & Tập luyện",
     "mode": "member",
     "hasNav": true,
-    "navTab": "workout-tab",
+    "navTab": "class-schedule",
     "url": "phusa.vn/lich-lop"
   },
   {
@@ -104,7 +104,7 @@ export const SCREEN_LIST = [
     "group": "Đặt lịch & Tập luyện",
     "mode": "member",
     "hasNav": true,
-    "navTab": "workout-tab",
+    "navTab": "class-schedule",
     "url": "phusa.vn/chi-tiet-lop"
   },
   {
@@ -115,7 +115,7 @@ export const SCREEN_LIST = [
     "group": "Đặt lịch & Tập luyện",
     "mode": "member",
     "hasNav": true,
-    "navTab": "workout-tab",
+    "navTab": "class-schedule",
     "url": "phusa.vn/pt"
   },
   {
@@ -126,7 +126,7 @@ export const SCREEN_LIST = [
     "group": "Đặt lịch & Tập luyện",
     "mode": "member",
     "hasNav": true,
-    "navTab": "workout-tab",
+    "navTab": "class-schedule",
     "url": "phusa.vn/lich-cua-toi"
   },
   {
@@ -178,7 +178,7 @@ export const SCREEN_LIST = [
     "group": "Đặt lịch & Tập luyện",
     "mode": "member",
     "hasNav": true,
-    "navTab": "progress-tab",
+    "navTab": "profile-tab",
     "url": "phusa.vn/tien-do"
   },
   {
@@ -423,7 +423,7 @@ const initialScreens = {
             </div>
 
             <!-- 5 Horizontal Progress Segments -->
-            <div class="grid grid-cols-5 gap-1.5" aria-label="Tiến độ 3 trên 5 buổi tuần này">
+            <div id="weekly-segments" class="grid grid-cols-5 gap-1.5" aria-label="Tiến độ 3 trên 5 buổi tuần này">
               <span class="h-1.5 rounded-full bg-sage-green sage-seg"></span>
               <span class="h-1.5 rounded-full bg-sage-green sage-seg"></span>
               <span class="h-1.5 rounded-full bg-sage-green sage-seg"></span>
@@ -468,26 +468,6 @@ const initialScreens = {
         </a>
       </section>
 
-      <!-- 03B — Class & PT Booking Entry Point -->
-      <section aria-label="Đặt lịch lớp và PT">
-        <a
-          href="../class-schedule/ClassSchedule.html"
-          class="w-full rounded-lg bg-light-surface border border-light-outline px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40 transition-colors"
-        >
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-9 h-9 rounded-full bg-light-surface-dark text-light-on-surface-dark inline-flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>
-            </span>
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="font-section text-sm text-light-on-surface">Đặt lịch</span>
-              <span class="font-body text-xs text-light-on-surface-muted truncate">Lớp nhóm · PT còn 6/10 buổi</span>
-            </div>
-          </div>
-          <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
-        </a>
-      </section>
-
-      
       <!-- 03C — Live Gym Occupancy Module (Aligned with Stitch AssistantHub & WorkoutTab data) -->
       <section aria-label="Mức đông tại phòng" data-gsap-card class="rounded-lg border border-light-outline bg-light-surface p-4 flex flex-col gap-3">
         <h3 class="font-section text-[15px] text-light-on-surface">Mức đông</h3>

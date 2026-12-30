@@ -28,6 +28,8 @@ interface PressableScaleProps extends PressableProps {
   scaleTo?: number;
 }
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 export function PressableScale({
   children,
   style,
@@ -44,7 +46,7 @@ export function PressableScale({
   }));
 
   return (
-    <Pressable
+    <AnimatedPressable style={[style, animStyle]}
       onPressIn={(e) => {
         if (!reduced) scale.value = withTiming(scaleTo, { duration: 100, easing: Easing.out(Easing.quad) });
         onPressIn?.(e);
@@ -55,8 +57,8 @@ export function PressableScale({
       }}
       {...rest}
     >
-      <Animated.View style={[style, animStyle]}>{children}</Animated.View>
-    </Pressable>
+      {children}
+    </AnimatedPressable>
   );
 }
 

@@ -40,8 +40,8 @@
 .pt-options button { border:1px solid #dfd4c7; min-height:42px; border-radius:14px; }
 .pt-day-btn[aria-pressed=true], .pt-options .pt-confirm { color:#fffaf4; background:#35251d; border-color:transparent; }
 .pt-options .pt-confirm { min-height:48px; border-radius:28px; font-size:14px; }
-.pt-times button { background:#edf1e5; border-color:transparent; color:#3c512f; }
-.pt-times [aria-pressed=true] { background:#495e3c; color:white; }
+.pt-times button { background:#e5f1ec; border-color:transparent; color:#30574e; }
+.pt-times [aria-pressed=true] { background:#385e56; color:white; }
 .pt-times button:disabled:not([aria-pressed=true]) { background:#f4eee7; color:#8a7972; text-decoration:line-through; }
 @media (prefers-reduced-motion:no-preference) {
   .pt-drawer { transition:grid-template-rows .42s cubic-bezier(.22,.8,.2,1),opacity .2s; }

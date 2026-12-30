@@ -1,3 +1,4 @@
+import { frameRect } from '../animations/frame.js';
 import gsap from 'gsap';
 
 const REDUCED_MOTION = () =>
@@ -116,7 +117,7 @@ export function playSedimentReveal(hostContainer, options = {}) {
   }
 
   // Size canvas sharply for DPR
-  const rect = hostContainer.getBoundingClientRect();
+  const rect = frameRect(hostContainer);
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const W = Math.max(1, Math.round(rect.width));
   const H = Math.max(1, Math.round(rect.height));

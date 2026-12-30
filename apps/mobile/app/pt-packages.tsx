@@ -1,3 +1,4 @@
+import { Payment } from '@/components/Payment';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -19,6 +20,7 @@ export default function PtPackagesScreen() {
   const [selectedId, setSelectedId] = useState('10b');
   const [compareOpen, setCompareOpen] = useState(false);
 
+  const [qrStep, setQrStep] = useState(false);
   const pack = PACKS.find((p) => p.id === selectedId) || PACKS[1];
 
   const handleConfirm = () => {
@@ -32,6 +34,8 @@ export default function PtPackagesScreen() {
     });
   };
 
+  if (qrStep) return <Payment price={pack.price} reference={pack.ref} onBack={() => setQrStep(false)} onConfirm={handleConfirm} />;
+
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
@@ -43,21 +47,7 @@ export default function PtPackagesScreen() {
 
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Tập cùng huấn luyện viên</Text>
-        <Text style={[styles.sub, tabularNums]}>Đang còn {ptRemaining}/10 buổi PT trong tài khoản.</Text>
-
-        <View style={styles.benefits}>
-          {[
-            { icon: 'assignment' as const, text: 'Đánh giá chỉ số cơ thể và giáo án cá nhân hóa' },
-            { icon: 'accessibility_new' as const, text: 'Chỉnh tư thế Squat, Deadlift an toàn từng hiệp' },
-            { icon: 'event_available' as const, text: 'Đặt lịch linh hoạt với huấn luyện viên yêu thích' },
-            { icon: 'pause_circle' as const, text: 'Bảo lưu buổi tập tối đa 30 ngày khi bận' },
-          ].map((b) => (
-            <View key={b.text} style={styles.benefitRow}>
-              <Icon name={b.icon} size={19} color={colors.naturalClay} />
-              <Text style={styles.benefitText}>{b.text}</Text>
-            </View>
-          ))}
-        </View>
+        <Text style={[styles.sub, tabularNums]}>Bạn còn {ptRemaining} buổi PT</Text>
 
         <View style={styles.packGrid}>
           {PACKS.map((p) => {
@@ -102,13 +92,13 @@ export default function PtPackagesScreen() {
         ))}
 
         <Text style={[styles.finePrint, tabularNums]}>
-          Thanh toán {pack.price} một lần qua VietQR ({pack.ref}). Giao dịch mô phỏng.
+          VietQR · {pack.price} một lần
         </Text>
       </ScrollView>
 
       <View style={styles.footer}>
-        <PressableScale onPress={handleConfirm} style={styles.ctaBtn}>
-          <Text style={styles.ctaText}>Xác nhận mua demo · {pack.price}</Text>
+        <PressableScale onPress={() => setQrStep(true)} style={styles.ctaBtn}>
+          <Text style={styles.ctaText}>Tiếp tục thanh toán</Text>
         </PressableScale>
       </View>
 

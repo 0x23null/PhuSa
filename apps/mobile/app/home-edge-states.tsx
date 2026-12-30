@@ -1,8 +1,6 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,7 +8,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
-import { LazyMedia, LazyScrollProvider } from '@/components/LazyMedia';
+import { LazyMedia } from '@/components/LazyMedia';
 import { BottomSheetModal, PressableScale } from '@/components/MotionPrimitives';
 import { PhusaLogo } from '@/components/PhusaLogo';
 import { useAppState } from '@/state/AppStateContext';
@@ -26,12 +24,7 @@ export default function HomeEdgeStatesScreen() {
   const { member } = useAppState();
   const [mode, setMode] = useState<EdgeMode>('expiring');
   const [frozenOpen, setFrozenOpen] = useState(false);
-  const [scrollY, setScrollY] = useState(0);
-  const [viewportH, setViewportH] = useState(640);
 
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setScrollY(e.nativeEvent.contentOffset.y);
-  };
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -67,11 +60,7 @@ export default function HomeEdgeStatesScreen() {
         ))}
       </ScrollView>
 
-      <LazyScrollProvider scrollY={scrollY} viewportHeight={viewportH}>
         <ScrollView
-          onScroll={onScroll}
-          scrollEventThrottle={32}
-          onLayout={(e) => setViewportH(e.nativeEvent.layout.height)}
           contentContainerStyle={styles.content}
         >
           <View style={styles.greetRow}>
@@ -140,7 +129,6 @@ export default function HomeEdgeStatesScreen() {
             </View>
           )}
         </ScrollView>
-      </LazyScrollProvider>
 
       <BottomSheetModal visible={frozenOpen} onClose={() => setFrozenOpen(false)}>
         <View style={styles.sheetHead}>

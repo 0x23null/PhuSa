@@ -1,6 +1,15 @@
+import { Alluvium } from '@/components/Alluvium';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/MotionPrimitives';
@@ -46,19 +55,22 @@ export default function RegisterScreen() {
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={styles.sky}>
+        <Alluvium />
         <View style={styles.header}>
           <PressableScale onPress={() => router.back()} style={styles.backBtn}>
             <Icon name="arrow_back" size={20} color={colors.deepEarth} />
           </PressableScale>
           <PhusaLogo width={96} color={colors.deepEarth} />
-          <View style={{ width: 42 }} />
         </View>
         <View style={styles.miniPass}>
           <PhusaLogo stacked width={104} color={colors.warmIvory} />
         </View>
       </SafeAreaView>
 
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.panel}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.panel}
+      >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {success ? (
             <View style={styles.successBox}>
@@ -87,10 +99,38 @@ export default function RegisterScreen() {
               </View>
 
               {[
-                { label: 'Họ và tên', value: fullName, onChange: setFullName, placeholder: 'Nguyễn Minh Hải', keyboard: 'default' as const, secure: false },
-                { label: 'Số điện thoại', value: phone, onChange: setPhone, placeholder: '0908 123 412', keyboard: 'phone-pad' as const, secure: false },
-                { label: 'Mật khẩu', value: pwd, onChange: setPwd, placeholder: 'Tối thiểu 6 ký tự', keyboard: 'default' as const, secure: true },
-                { label: 'Xác nhận mật khẩu', value: confirm, onChange: setConfirm, placeholder: 'Nhập lại mật khẩu', keyboard: 'default' as const, secure: true },
+                {
+                  label: 'Họ và tên',
+                  value: fullName,
+                  onChange: setFullName,
+                  placeholder: 'Nguyễn Minh Hải',
+                  keyboard: 'default' as const,
+                  secure: false,
+                },
+                {
+                  label: 'Số điện thoại',
+                  value: phone,
+                  onChange: setPhone,
+                  placeholder: '0908 123 412',
+                  keyboard: 'phone-pad' as const,
+                  secure: false,
+                },
+                {
+                  label: 'Mật khẩu',
+                  value: pwd,
+                  onChange: setPwd,
+                  placeholder: 'Tối thiểu 6 ký tự',
+                  keyboard: 'default' as const,
+                  secure: true,
+                },
+                {
+                  label: 'Xác nhận mật khẩu',
+                  value: confirm,
+                  onChange: setConfirm,
+                  placeholder: 'Nhập lại mật khẩu',
+                  keyboard: 'default' as const,
+                  secure: true,
+                },
               ].map((f) => (
                 <View key={f.label} style={styles.field}>
                   <Text style={styles.label}>{f.label}</Text>
@@ -129,7 +169,7 @@ export default function RegisterScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F3E3CE' },
-  sky: { paddingBottom: 24, alignItems: 'center', gap: 18 },
+  sky: { overflow: 'hidden', paddingBottom: 46, alignItems: 'center', gap: 18 },
   header: {
     width: '100%',
     flexDirection: 'row',
@@ -157,6 +197,7 @@ const styles = StyleSheet.create({
     ...shadows.elevated,
   },
   panel: {
+    marginTop: -22,
     flex: 1,
     backgroundColor: colors.warmIvory,
     borderTopLeftRadius: 28,
@@ -173,7 +214,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   title: {
-    fontFamily: fonts.displayBold,
+    fontFamily: fonts.displayExtra,
     fontSize: 26,
     color: colors.deepEarth,
   },

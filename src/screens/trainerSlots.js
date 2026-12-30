@@ -1,3 +1,4 @@
+import { frameRect } from '../animations/frame.js';
 import './trainerSlots.css';
 
 const days = ['T5 · 31/12', 'T6 · 01/01', 'T7 · 02/01', 'CN · 03/01'];
@@ -34,18 +35,17 @@ export const trainerSlots = trainers.map(([name, initials, stars, focus, price, 
     </div>
   </div>`).join('');
 
-export function mountTrainerSlots(viewport) {
+export function mountTrainerSlots(viewport, bookings, remaining) {
   const cards = [...viewport.querySelectorAll('.pt-card')];
   const note = viewport.querySelector('#pt-booked-note');
-  const bookings = new Set();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const scroll = viewport.querySelector('.app-scroll-area');
   function reveal(drawer) {
     if (drawer.inert) return;
-    const scroller = scroll.getBoundingClientRect();
+    const scroller = frameRect(scroll);
     const pill = document.getElementById('global-workout-pill');
-    const limit = pill.hidden ? scroller.bottom - 100 : pill.getBoundingClientRect().top;
-    const bottom = drawer.getBoundingClientRect().bottom;
+    const limit = pill.hidden ? scroller.bottom - 100 : frameRect(pill).top;
+    const bottom = frameRect(drawer).bottom;
     if (bottom + 12 > limit) {
       scroll.scrollBy({ top: bottom + 12 - limit, behavior: reduced.matches ? 'instant' : 'smooth' });
     }
@@ -70,9 +70,10 @@ export function mountTrainerSlots(viewport) {
     }
     function sync() {
       const booked = bookings.has(selection());
-      confirm.disabled = booked || bookings.size >= 6;
-      confirm.textContent = booked ? 'Đã đặt buổi PT' : bookings.size >= 6 ? 'Đã dùng hết gói PT' : 'Đặt buổi PT';
+      confirm.disabled = booked || remaining() <= 0;
+      confirm.textContent = booked ? 'Đã đặt buổi PT' : remaining() <= 0 ? 'Đã dùng hết gói PT' : 'Đặt buổi PT';
     }
+    sync();
     card.onclick = () => {
       expand(drawer.inert ? card : null);
       sync();
@@ -88,7 +89,7 @@ export function mountTrainerSlots(viewport) {
         bookings.add(selection());
         note.textContent = `Đã đặt ${selection()}.`;
         note.hidden = false;
-        viewport.querySelector('#pt-package-count').textContent = `Còn ${6 - bookings.size}/10 buổi PT`;
+        viewport.querySelector('#pt-package-count').textContent = `Còn ${remaining()} buổi PT`;
         drawer.querySelector('section').append(note);
         reveal(drawer);
       } else {

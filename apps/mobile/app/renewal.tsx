@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path, Rect } from 'react-native-svg';
+import { Payment } from '@/components/Payment';
+import Svg, { Path } from 'react-native-svg';
 import { Icon } from '@/components/Icon';
 import { BottomSheetModal, PressableScale } from '@/components/MotionPrimitives';
 import { useAppState } from '@/state/AppStateContext';
@@ -14,35 +15,9 @@ const PLANS = [
   { id: '6m', months: 6, title: '6', unit: 'tháng', price: '4.200.000đ', per: '700.000đ/th', pill: '-21%', expiry: '19/07/2027', ref: 'PHUSA PS0842 6M' },
 ];
 
-const BENEFITS = [
-  { icon: 'self_improvement' as const, text: 'Ưu tiên giữ chỗ lớp Yoga giờ cao điểm' },
-  { icon: 'fitness_center' as const, text: '2 buổi PT mỗi tháng' },
-  { icon: 'pause_circle' as const, text: 'Bảo lưu tối đa 14 ngày' },
-  { icon: 'trending_up' as const, text: 'Trợ lý nhắc lịch và gợi ý tăng tạ' },
-];
-
-function MiniVietQr() {
-  return (
-    <Svg width={150} height={150} viewBox="0 0 120 120" fill={colors.deepEarth}>
-      <Rect x={6} y={6} width={30} height={30} rx={5} fill="none" stroke={colors.deepEarth} strokeWidth={5} />
-      <Rect x={14} y={14} width={14} height={14} rx={2} />
-      <Rect x={84} y={6} width={30} height={30} rx={5} fill="none" stroke={colors.deepEarth} strokeWidth={5} />
-      <Rect x={92} y={14} width={14} height={14} rx={2} />
-      <Rect x={6} y={84} width={30} height={30} rx={5} fill="none" stroke={colors.deepEarth} strokeWidth={5} />
-      <Rect x={14} y={92} width={14} height={14} rx={2} />
-      <Rect x={46} y={10} width={10} height={10} /><Rect x={62} y={10} width={12} height={10} />
-      <Rect x={46} y={28} width={18} height={10} /><Rect x={10} y={48} width={14} height={10} />
-      <Rect x={34} y={48} width={22} height={10} /><Rect x={64} y={48} width={14} height={18} />
-      <Rect x={88} y={48} width={24} height={10} /><Rect x={46} y={70} width={18} height={12} />
-      <Rect x={72} y={78} width={14} height={12} /><Rect x={94} y={74} width={18} height={18} />
-      <Rect x={46} y={96} width={20} height={12} /><Rect x={76} y={98} width={36} height={10} />
-    </Svg>
-  );
-}
-
 export default function RenewalScreen() {
   const router = useRouter();
-  const { member, extendMembership, showSedimentReveal, showToast } = useAppState();
+  const { member, extendMembership, showSedimentReveal } = useAppState();
   const [selectedId, setSelectedId] = useState('3m');
   const [compareOpen, setCompareOpen] = useState(false);
   const [qrStep, setQrStep] = useState(false);
@@ -59,6 +34,8 @@ export default function RenewalScreen() {
       onCta: () => router.replace('/qr-pass'),
     });
   };
+
+  if (qrStep) return <Payment price={plan.price} reference={plan.ref} onBack={() => setQrStep(false)} onConfirm={handleSuccess} />;
 
   return (
     <View style={styles.root}>
@@ -78,19 +55,6 @@ export default function RenewalScreen() {
 
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <Text style={styles.title}>Gia hạn Premium</Text>
-
-          {!qrStep ? (
-            <>
-              <View style={styles.benefitsBox}>
-                {BENEFITS.map((b) => (
-                  <View key={b.text} style={styles.benefitRow}>
-                    <View style={styles.benefitIcon}>
-                      <Icon name={b.icon} size={18} color={colors.naturalClay} />
-                    </View>
-                    <Text style={styles.benefitText}>{b.text}</Text>
-                  </View>
-                ))}
-              </View>
 
               <View style={styles.planGrid}>
                 {PLANS.map((p) => {
@@ -134,7 +98,8 @@ export default function RenewalScreen() {
                 {[
                   'Toàn quyền vào phòng không giới hạn',
                   'Ưu tiên giữ chỗ lớp Yoga & Pilates',
-                  '6 buổi PT trong kỳ + bảo lưu tối đa 14 ngày',
+                  `${plan.months * 2} buổi PT · Bảo lưu tối đa ${plan.months === 1 ? 7 : 14} ngày`,
+                  'Trợ lý gợi ý mức tạ và nhắc lịch tập',
                 ].map((t) => (
                   <View key={t} style={styles.incRow}>
                     <Icon name="check_circle" size={18} color={colors.sageGreen} filled />
@@ -144,55 +109,15 @@ export default function RenewalScreen() {
               </View>
 
               <Text style={[styles.finePrint, tabularNums]}>
-                Thanh toán {plan.price} một lần qua VietQR · Gia hạn đến {plan.expiry}.
+                VietQR · {plan.price} một lần · Đến {plan.expiry}
               </Text>
-            </>
-          ) : (
-            <View style={styles.qrCard}>
-              <Text style={styles.qrTitle}>Mã VietQR mô phỏng</Text>
-              <Text style={[styles.qrAmount, tabularNums]}>{plan.price}</Text>
-              <View style={styles.qrInner}>
-                <MiniVietQr />
-              </View>
-              <Text style={styles.qrWarn}>Giao dịch mô phỏng · Không phát sinh chuyển khoản thật</Text>
-              <View style={styles.qrMetaBox}>
-                <View style={styles.qrMetaRow}>
-                  <Text style={styles.qrLbl}>Ngân hàng</Text>
-                  <Text style={styles.qrVal}>Techcombank (Demo)</Text>
-                </View>
-                <View style={styles.qrMetaRow}>
-                  <Text style={styles.qrLbl}>Mã giao dịch</Text>
-                  <Text style={[styles.qrVal, tabularNums]}>DEMO-0842</Text>
-                </View>
-                <PressableScale
-                  onPress={() => showToast('Đã sao chép mã tham chiếu')}
-                  style={styles.qrMetaRow}
-                >
-                  <Text style={styles.qrLbl}>Nội dung CK</Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                    <Text style={[styles.qrVal, tabularNums]}>{plan.ref}</Text>
-                    <Icon name="content_copy" size={15} color={colors.alluvialBrown} />
-                  </View>
-                </PressableScale>
-              </View>
-
-              <PressableScale onPress={handleSuccess} style={styles.confirmPayBtn}>
-                <Text style={styles.confirmPayText}>Chuyển khoản thành công demo</Text>
-              </PressableScale>
-              <PressableScale onPress={() => router.push('/payment-failed')} style={styles.failLink}>
-                <Text style={styles.failLinkText}>Mô phỏng lỗi thanh toán</Text>
-              </PressableScale>
-            </View>
-          )}
         </ScrollView>
 
-        {!qrStep ? (
           <View style={styles.footer}>
             <PressableScale onPress={() => setQrStep(true)} style={styles.ctaBtn}>
               <Text style={styles.ctaText}>Tiếp tục thanh toán</Text>
             </PressableScale>
           </View>
-        ) : null}
 
         <BottomSheetModal visible={compareOpen} onClose={() => setCompareOpen(false)} dark>
           <View style={styles.sheetHead}>

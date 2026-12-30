@@ -80,13 +80,12 @@
   content: '';
   width: 8px;
   height: 8px;
-  border-radius: 100%;
+  border-radius: 8px;
   background: #dac9ba;
-  transition: background .2s, transform .35s cubic-bezier(.22,1,.36,1);
+  transition: background .2s, width .35s cubic-bezier(.22,1,.36,1);
 }
 .ob-dots [aria-current="step"]::after {
-  border-radius: 3px;
-  transform: scale(3.3, .9);
+  width: 26px;
   background: #bd5d32;
 }
 #ob-next-btn {

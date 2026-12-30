@@ -1,3 +1,4 @@
+import { frameRect } from '../animations/frame.js';
 import { assistantDot } from './assistantDot.js';
 import { brand, stackedBrand } from '../brand/index.js';
 import './account.css';
@@ -146,15 +147,15 @@ export function mountAccount(viewport, { navigate, search, member }) {
   }
   function move(change) {
     const art = get('.account-art > :first-child');
-    const bounds = art.getBoundingClientRect();
-    const before = panel.getBoundingClientRect().top;
+    const bounds = frameRect(art);
+    const before = frameRect(panel).top;
     change();
     clearError();
     get('main').scrollTop = 0;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const dy = before - panel.getBoundingClientRect().top;
+    const dy = before - frameRect(panel).top;
     const easing = 'cubic-bezier(.2,.83,.22,1)';
-    const target = art.getBoundingClientRect();
+    const target = frameRect(art);
     const offset = (bounds.top + bounds.bottom - target.top - target.bottom) / 2;
     art.animate([{ translate: '0 ' + offset + 'px', scale: bounds.width / target.width }, { translate:'0 0', scale:1 }], { duration:390, easing });
     panel.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 390, easing });

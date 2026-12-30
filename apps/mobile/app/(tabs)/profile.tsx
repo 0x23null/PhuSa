@@ -15,7 +15,7 @@ const AVATAR_IMG = require('../../assets/images/member_avatar_hai.webp');
 
 export default function ProfileTabScreen() {
   const router = useRouter();
-  const { member, unreadCount, prefs, updateMember, updatePrefs, setIsSignedIn, showToast } =
+  const { activeWorkout, completedThisWeek, weeklyGoal, member, unreadCount, prefs, updateMember, updatePrefs, setIsSignedIn, showToast } =
     useAppState();
 
   const [metricsOpen, setMetricsOpen] = useState(false);
@@ -58,7 +58,7 @@ export default function ProfileTabScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.content,activeWorkout?.minimized && {paddingBottom:208}]} showsVerticalScrollIndicator={false}>
         {/* Member Header Card */}
         <FadeSlideIn delay={0} style={styles.profileRow}>
           <LazyMedia source={AVATAR_IMG} style={styles.avatar} eager />
@@ -120,6 +120,18 @@ export default function ProfileTabScreen() {
           </View>
         </FadeSlideIn>
 
+        <FadeSlideIn delay={80} style={styles.listCard}>
+          <PressableScale style={styles.row} onPress={()=>router.push('/progress')}>
+            <View style={{backgroundColor:'#F6DDC8',borderRadius:22,padding:12}}>
+              <Icon name="trending_up" size={20} color={colors.alluvialBrown}/>
+            </View>
+            <View style={{flex:1,gap:3}}>
+              <Text style={styles.rowTitle}>Tiến độ</Text>
+              <Text style={styles.rowSub}>{completedThisWeek}/{weeklyGoal} buổi tuần này</Text>
+            </View>
+            <Icon name="chevron_right" size={18} color={colors.mutedText}/>
+          </PressableScale>
+        </FadeSlideIn>
         {/* Payment History */}
         <FadeSlideIn delay={110} style={styles.section}>
           <Text style={styles.sectionTitle}>Lịch sử thanh toán</Text>

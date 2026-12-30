@@ -1,3 +1,4 @@
+import { frameRect } from '../animations/frame.js';
 import gsap from 'gsap';
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -9,15 +10,15 @@ const ease = gsap.parseEase('power1.inOut');
 export function prepareFluidReveal(viewport, button) {
   const welcome = viewport.querySelector('.welcome');
   const dot = welcome.querySelector('.ob-assistant .assistant-dot');
-  const from = dot.getBoundingClientRect();
-  const origin = button.getBoundingClientRect();
-  const host = viewport.getBoundingClientRect();
+  const from = frameRect(dot);
+  const origin = frameRect(button);
+  const host = frameRect(viewport);
   const { width: w, height: h } = host;
   if (!w || !h || !from.width) return null;
 
   return function reveal(signal) {
     const target = viewport.querySelector('.auth-companion');
-    const to = target.getBoundingClientRect();
+    const to = frameRect(target);
     const overlay = document.createElement('div');
     overlay.className = 'fluid-reveal';
     overlay.setAttribute('aria-hidden', 'true');

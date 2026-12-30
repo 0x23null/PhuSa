@@ -10,12 +10,19 @@ import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 export default function ClassDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { classes, toggleClassBooking, showToast } = useAppState();
-  const cls = classes.find((c) => c.id === id) || classes.find((c) => c.id === 'yoga-phuc-hoi') || classes[0];
+  const { activeWorkout, classes, toggleClassBooking, showToast } = useAppState();
+  const cls =
+    classes.find((c) => c.id === id) || classes.find((c) => c.id === 'yoga-phuc-hoi') || classes[0];
 
   const handleToggle = () => {
     const bookedNow = toggleClassBooking(cls.id);
-    showToast(bookedNow ? `Đã đặt chỗ lớp ${cls.title}` : `Đã huỷ đặt lớp ${cls.title}`);
+    showToast(
+      bookedNow
+        ? cls.isFull
+          ? `Đang chờ · ${cls.title}`
+          : `Đã đặt chỗ lớp ${cls.title}`
+        : `Đã huỷ đặt lớp ${cls.title}`
+    );
   };
 
   return (
@@ -25,7 +32,9 @@ export default function ClassDetailScreen() {
           <Icon name="arrow_back" size={20} color={colors.charcoal} />
         </PressableScale>
         <Text style={styles.title}>Chi tiết lớp</Text>
-        <PressableScale onPress={() => router.push('/my-bookings')}>
+        <PressableScale
+          onPress={() => router.navigate({ pathname: '/booking', params: { section: '2' } })}
+        >
           <Text style={styles.link}>Lịch của tôi</Text>
         </PressableScale>
       </View>
@@ -48,7 +57,7 @@ export default function ClassDetailScreen() {
           {cls.isBooked ? (
             <View style={styles.bookedRow}>
               <Icon name="check_circle" size={20} color={colors.darkOlive} filled />
-              <Text style={styles.bookedText}>Đã đặt chỗ</Text>
+              <Text style={styles.bookedText}>{cls.isFull ? 'Đang chờ' : 'Đã đặt chỗ'}</Text>
             </View>
           ) : null}
         </View>
@@ -77,19 +86,22 @@ export default function ClassDetailScreen() {
         </View>
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, activeWorkout?.minimized && { paddingBottom: 96 }]}>
         {cls.isBooked ? (
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <PressableScale onPress={handleToggle} style={styles.cancelBtn}>
               <Text style={styles.cancelText}>Huỷ đặt</Text>
             </PressableScale>
-            <PressableScale onPress={() => router.push('/my-bookings')} style={styles.primaryBtn}>
+            <PressableScale
+              onPress={() => router.navigate({ pathname: '/booking', params: { section: '2' } })}
+              style={styles.primaryBtn}
+            >
               <Text style={styles.primaryText}>Xem trong Lịch của tôi</Text>
             </PressableScale>
           </View>
         ) : (
-          <PressableScale onPress={handleToggle} style={styles.primaryBtn}>
-            <Text style={styles.primaryText}>Đặt chỗ</Text>
+          <PressableScale onPress={handleToggle} style={[styles.primaryBtn, { flex: 0 }]}>
+            <Text style={styles.primaryText}>{cls.isFull ? 'Vào danh sách chờ' : 'Đặt chỗ'}</Text>
           </PressableScale>
         )}
       </View>
@@ -160,7 +172,12 @@ const styles = StyleSheet.create({
   infoLabel: { fontFamily: fonts.bodyRegular, fontSize: 14, color: colors.mutedText },
   infoVal: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.charcoal },
   noteTitle: { fontFamily: fonts.displayBold, fontSize: 15, color: colors.charcoal },
-  noteBody: { fontFamily: fonts.bodyRegular, fontSize: 14, lineHeight: 20, color: colors.mutedText },
+  noteBody: {
+    fontFamily: fonts.bodyRegular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.mutedText,
+  },
   policyRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
   policyText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.mutedText },
   footer: { paddingHorizontal: 20, paddingBottom: 18, paddingTop: 8 },

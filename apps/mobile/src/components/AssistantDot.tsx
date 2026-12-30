@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
-  Easing,
+  cancelAnimation, Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -82,13 +82,18 @@ export function AssistantDot({
       -1,
       true
     );
+    return ()=>cancelAnimation(bobY);
   }, [awake, reduced, bobY]);
+
+  const reactionTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  useEffect(()=>()=>{if(reactionTimer.current)clearTimeout(reactionTimer.current)},[]);
 
   const handlePlay = () => {
     const nextMood = tapCount % 3;
     setTapCount((c) => c + 1);
     setReactionIdx(nextMood);
-    setTimeout(() => setReactionIdx(null), 900);
+    if(reactionTimer.current)clearTimeout(reactionTimer.current);
+    reactionTimer.current=setTimeout(() => setReactionIdx(null), 900);
 
     if (reduced) return;
 

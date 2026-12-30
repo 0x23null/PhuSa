@@ -1,4 +1,6 @@
-import { trainerSlots, mountTrainerSlots } from './trainerSlots.js';
+import { paymentPending } from './paymentPending.js';
+import { workoutBar } from './workoutBar.js';
+import { booking, creditPtSessions, mountBooking, mountClass } from './booking.js';
 import { assistantHub, mountAssistant } from './assistantHub.js';
 
 export const screens = {
@@ -177,153 +179,12 @@ export const screens = {
     mount: mountAssistant,
   },
   "class-schedule": {
-    ...{"id":"class-schedule","dir":"class-schedule","file":"ClassSchedule.html","label":"Lịch lớp","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/lich-lop"},
-    html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
-
-    <!-- Header -->
-    <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-sm flex flex-col gap-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <a href="../home-d5/HomeVariationD5.html" aria-label="Quay lại" class="w-10 h-10 rounded-full border border-light-outline bg-light-surface inline-flex items-center justify-center hover:bg-light-surface-container/50">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
-          </a>
-          <h1 class="font-display text-2xl text-light-on-surface">Đặt lịch</h1>
-        </div>
-        <a href="../my-bookings/MyBookings.html" class="min-h-10 px-3.5 rounded-full border border-light-outline bg-light-surface text-xs font-semibold text-light-on-surface inline-flex items-center gap-1.5 hover:bg-light-surface-container/50">
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">event_note</span>
-          <span>Lịch của tôi</span>
-        </a>
-      </div>
-
-      <!-- Booking Type Switch: Lớp nhóm / PT 1:1 -->
-      <div class="p-1 rounded-full bg-light-surface-container/70 grid grid-cols-2 gap-1">
-        <a href="#classes" aria-current="page" class="min-h-10 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-semibold inline-flex items-center justify-center">
-          Lịch lớp
-        </a>
-        <a href="../pt-booking/PTBooking.html" class="min-h-10 rounded-full text-light-on-surface text-xs font-medium inline-flex items-center justify-center hover:bg-light-surface/60">
-          PT 1:1
-        </a>
-      </div>
-    </header>
-
-    <main class="app-main px-gutter-lg pb-28 flex flex-col gap-4">
-
-      <!-- Day Selector (This Week) -->
-      <section aria-label="Chọn ngày trong tuần" class="grid grid-cols-7 gap-1">
-        <button type="button" data-day="T2" class="cs-day-btn min-h-14 rounded-lg border border-light-outline bg-light-surface flex flex-col items-center justify-center gap-0.5 text-light-on-surface hover:bg-light-surface-container/40">
-          <span class="text-[11px] font-medium text-light-on-surface-muted">T2</span>
-          <span class="text-sm font-bold tabular-nums">28</span>
-        </button>
-        <button type="button" data-day="T3" class="cs-day-btn min-h-14 rounded-lg border border-light-outline bg-light-surface flex flex-col items-center justify-center gap-0.5 text-light-on-surface hover:bg-light-surface-container/40">
-          <span class="text-[11px] font-medium text-light-on-surface-muted">T3</span>
-          <span class="text-sm font-bold tabular-nums">29</span>
-        </button>
-        <button type="button" data-day="T4" class="cs-day-btn min-h-14 rounded-lg border border-light-outline bg-light-surface flex flex-col items-center justify-center gap-0.5 text-light-on-surface hover:bg-light-surface-container/40">
-          <span class="text-[11px] font-medium text-light-on-surface-muted">T4</span>
-          <span class="text-sm font-bold tabular-nums">30</span>
-        </button>
-        <button type="button" data-day="T5" class="cs-day-btn min-h-14 rounded-lg bg-light-surface-dark text-light-on-surface-dark flex flex-col items-center justify-center gap-0.5">
-          <span class="text-[11px] font-medium text-soft-sand">T5</span>
-          <span class="text-sm font-bold tabular-nums">31</span>
-        </button>
-        <button type="button" data-day="T6" class="cs-day-btn min-h-14 rounded-lg border border-light-outline bg-light-surface flex flex-col items-center justify-center gap-0.5 text-light-on-surface hover:bg-light-surface-container/40">
-          <span class="text-[11px] font-medium text-light-on-surface-muted">T6</span>
-          <span class="text-sm font-bold tabular-nums">01</span>
-        </button>
-        <button type="button" data-day="T7" class="cs-day-btn min-h-14 rounded-lg border border-light-outline bg-light-surface flex flex-col items-center justify-center gap-0.5 text-light-on-surface hover:bg-light-surface-container/40">
-          <span class="text-[11px] font-medium text-light-on-surface-muted">T7</span>
-          <span class="text-sm font-bold tabular-nums">02</span>
-        </button>
-        <button type="button" data-day="CN" class="cs-day-btn min-h-14 rounded-lg border border-light-outline bg-light-surface flex flex-col items-center justify-center gap-0.5 text-light-on-surface hover:bg-light-surface-container/40">
-          <span class="text-[11px] font-medium text-light-on-surface-muted">CN</span>
-          <span class="text-sm font-bold tabular-nums">03</span>
-        </button>
-      </section>
-
-      <!-- Filter Chips -->
-      <section aria-label="Lọc bộ môn" class="shrink-0 flex gap-2 overflow-x-auto pb-0.5">
-        <button type="button" data-cat="all" class="cs-cat-btn shrink-0 min-h-10 px-4 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-semibold">
-          Tất cả
-        </button>
-        <button type="button" data-cat="yoga" class="cs-cat-btn shrink-0 min-h-10 px-4 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/40">
-          Yoga
-        </button>
-        <button type="button" data-cat="pilates" class="cs-cat-btn shrink-0 min-h-10 px-4 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/40">
-          Pilates
-        </button>
-        <button type="button" data-cat="dance" class="cs-cat-btn shrink-0 min-h-10 px-4 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/40">
-          Nhảy
-        </button>
-      </section>
-
-      <!-- Class List -->
-      <section aria-label="Danh sách lớp học" id="cs-class-list" class="flex flex-col gap-3">
-        <!-- Yoga sáng -->
-        <a href="../class-detail/ClassDetail.html" data-cat="yoga" class="cs-class-card rounded-lg border border-light-outline bg-light-surface p-4 flex items-center justify-between gap-3 hover:bg-light-surface-container/30">
-          <div class="flex flex-col gap-1 min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold text-light-primary tabular-nums">07:00 – 08:00</span>
-              <span class="px-2 py-0.5 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold tabular-nums">Còn 5/12 chỗ</span>
-            </div>
-            <h2 class="font-section text-base text-light-on-surface">Yoga sáng</h2>
-            <p class="text-xs text-light-on-surface-muted">Minh Anh · Studio 1</p>
-          </div>
-          <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
-        </a>
-
-        <!-- Pilates thảm (Full + Waitlist) -->
-        <div data-cat="pilates" class="cs-class-card rounded-lg border border-light-outline bg-light-surface-container/25 p-4 flex flex-col gap-3">
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex flex-col gap-1 min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-light-on-surface-muted tabular-nums">12:00 – 13:00</span>
-                <span id="waitlist-badge" class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface text-[11px] font-semibold">Đã đầy</span>
-              </div>
-              <h2 class="font-section text-base text-light-on-surface">Pilates thảm</h2>
-              <p class="text-xs text-light-on-surface-muted">Thảo Vy · Studio 2</p>
-            </div>
-          </div>
-          <button type="button" id="waitlist-btn" class="w-full min-h-10 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-semibold hover:bg-light-surface-container/50">
-            Vào danh sách chờ
-          </button>
-        </div>
-
-        <!-- Yoga phục hồi -->
-        <a href="../class-detail/ClassDetail.html" data-cat="yoga" class="cs-class-card rounded-lg border border-light-outline bg-light-surface p-4 flex items-center justify-between gap-3 hover:bg-light-surface-container/30">
-          <div class="flex flex-col gap-1 min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold text-light-primary tabular-nums">18:30 – 19:30</span>
-              <span class="px-2 py-0.5 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold tabular-nums">Còn 4/12 chỗ</span>
-            </div>
-            <h2 class="font-section text-base text-light-on-surface">Yoga phục hồi</h2>
-            <p class="text-xs text-light-on-surface-muted">Minh Anh · Studio 1</p>
-          </div>
-          <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
-        </a>
-
-        <!-- Zumba -->
-        <a href="../class-detail/ClassDetail.html" data-cat="dance" class="cs-class-card rounded-lg border border-light-outline bg-light-surface p-4 flex items-center justify-between gap-3 hover:bg-light-surface-container/30">
-          <div class="flex flex-col gap-1 min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold text-light-primary tabular-nums">19:45 – 20:45</span>
-              <span class="px-2 py-0.5 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold tabular-nums">Còn 6/16 chỗ</span>
-            </div>
-            <h2 class="font-section text-base text-light-on-surface">Zumba</h2>
-            <p class="text-xs text-light-on-surface-muted">Bảo Ngọc · Studio 2</p>
-          </div>
-          <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
-        </a>
-      </section>
-
-    </main>
-
-
-
-  </div>`,
-    script: "document.querySelectorAll('.cs-day-btn').forEach(btn => {\n      btn.addEventListener('click', () => {\n        document.querySelectorAll('.cs-day-btn').forEach(b => {\n          const on = b === btn;\n          b.className = on\n            ? 'cs-day-btn min-h-14 rounded-lg bg-light-surface-dark text-light-on-surface-dark flex flex-col items-center justify-center gap-0.5'\n            : 'cs-day-btn min-h-14 rounded-lg border border-light-outline bg-light-surface flex flex-col items-center justify-center gap-0.5 text-light-on-surface hover:bg-light-surface-container/40';\n          const daySpan = b.querySelector('span:first-child');\n          if (daySpan) {\n            daySpan.className = on ? 'text-[11px] font-medium text-soft-sand' : 'text-[11px] font-medium text-light-on-surface-muted';\n          }\n        });\n      });\n    });\n\n    document.querySelectorAll('.cs-cat-btn').forEach(btn => {\n      btn.addEventListener('click', () => {\n        const cat = btn.dataset.cat;\n        document.querySelectorAll('.cs-cat-btn').forEach(b => {\n          const on = b === btn;\n          b.className = on\n            ? 'cs-cat-btn shrink-0 min-h-10 px-4 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-semibold'\n            : 'cs-cat-btn shrink-0 min-h-10 px-4 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container/40';\n        });\n        document.querySelectorAll('.cs-class-card').forEach(card => {\n          card.hidden = cat !== 'all' && card.dataset.cat !== cat;\n        });\n      });\n    });\n\n    const waitlistBtn = document.getElementById('waitlist-btn');\n    const waitlistBadge = document.getElementById('waitlist-badge');\n    let onWaitlist = false;\n    waitlistBtn.addEventListener('click', () => {\n      onWaitlist = !onWaitlist;\n      if (onWaitlist) {\n        waitlistBtn.textContent = 'Đã vào danh sách chờ';\n        waitlistBtn.className = 'w-full min-h-10 rounded-full bg-sage-green/25 text-dark-olive text-xs font-semibold';\n        waitlistBadge.textContent = 'Đang chờ · #4';\n        waitlistBadge.className = 'px-2 py-0.5 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold';\n      } else {\n        waitlistBtn.textContent = 'Vào danh sách chờ';\n        waitlistBtn.className = 'w-full min-h-10 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-xs font-semibold hover:bg-light-surface-container/50';\n        waitlistBadge.textContent = 'Đã đầy';\n        waitlistBadge.className = 'px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface text-[11px] font-semibold';\n      }\n    });"
+    ...{"id":"class-schedule","dir":"class-schedule","file":"ClassSchedule.html","label":"Đặt lịch","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"class-schedule","url":"phusa.vn/lich-lop"},
+    html: booking(0),
+    mount: mountBooking,
   },
   "class-detail": {
-    ...{"id":"class-detail","dir":"class-detail","file":"ClassDetail.html","label":"Chi tiết lớp","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/chi-tiet-lop"},
+    ...{"id":"class-detail","dir":"class-detail","file":"ClassDetail.html","label":"Chi tiết lớp","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"class-schedule","url":"phusa.vn/chi-tiet-lop"},
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <!-- Contextual Header -->
@@ -342,12 +203,12 @@ export const screens = {
       <!-- Class Hero Card -->
       <section class="rounded-lg bg-light-surface-dark text-light-on-surface-dark p-5 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
-          <span class="px-2.5 py-1 rounded-full bg-light-surface-soil text-soft-sand text-xs font-semibold">Yoga</span>
+          <span class="px-2.5 py-1 rounded-full bg-light-surface-soil text-soft-sand text-xs font-semibold" data-class="category"></span>
           <span id="cd-spots-badge" class="px-2.5 py-1 rounded-full bg-sage-green/20 text-sage-green text-xs font-semibold tabular-nums">Còn 4/12 chỗ</span>
         </div>
         <div class="flex flex-col gap-1">
-          <h2 class="font-display text-2xl text-light-on-surface-dark">Yoga phục hồi</h2>
-          <p class="text-sm text-soft-sand tabular-nums">Thứ 5 · 18:30 – 19:30</p>
+          <h2 class="font-display text-2xl text-light-on-surface-dark" data-class="title"></h2>
+          <p class="text-sm text-soft-sand tabular-nums" data-class="time"></p>
         </div>
       </section>
 
@@ -356,7 +217,7 @@ export const screens = {
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="material-symbols-outlined text-[20px] text-dark-olive shrink-0" aria-hidden="true">check_circle</span>
           <div class="flex flex-col">
-            <span class="text-sm font-semibold text-dark-olive">Đã đặt chỗ</span>
+            <span class="text-sm font-semibold text-dark-olive" data-class="confirmed"></span>
           </div>
         </div>
         <button type="button" id="cd-cancel-btn" class="shrink-0 min-h-9 px-3 rounded-full border border-light-outline bg-light-surface text-xs font-semibold text-light-on-surface hover:bg-light-surface-container/50">
@@ -368,15 +229,15 @@ export const screens = {
       <section class="rounded-lg border border-light-outline bg-light-surface divide-y divide-light-outline/70">
         <div class="px-4 py-3 flex items-center justify-between gap-3">
           <span class="text-xs text-light-on-surface-muted">Huấn luyện viên</span>
-          <span class="text-sm font-semibold text-light-on-surface">Minh Anh</span>
+          <span class="text-sm font-semibold text-light-on-surface" data-class="instructor"></span>
         </div>
         <div class="px-4 py-3 flex items-center justify-between gap-3">
           <span class="text-xs text-light-on-surface-muted">Phòng tập</span>
-          <span class="text-sm font-semibold text-light-on-surface">Studio 1</span>
+          <span class="text-sm font-semibold text-light-on-surface" data-class="room"></span>
         </div>
         <div class="px-4 py-3 flex items-center justify-between gap-3">
           <span class="text-xs text-light-on-surface-muted">Trình độ</span>
-          <span class="text-sm font-semibold text-light-on-surface">Mọi cấp độ</span>
+          <span class="text-sm font-semibold text-light-on-surface" data-class="level"></span>
         </div>
       </section>
 
@@ -407,152 +268,17 @@ export const screens = {
 
 
   </div>`,
-    script: "const bookBtn = document.getElementById('cd-book-btn');\n    const cancelBtn = document.getElementById('cd-cancel-btn');\n    const confirmedBanner = document.getElementById('cd-confirmed-banner');\n    const myBookingsLink = document.getElementById('cd-my-bookings-link');\n    const spotsBadge = document.getElementById('cd-spots-badge');\n\n    function setBooked(isBooked) {\n      confirmedBanner.hidden = !isBooked;\n      myBookingsLink.hidden = !isBooked;\n      bookBtn.hidden = isBooked;\n      spotsBadge.textContent = isBooked ? 'Còn 3/12 chỗ' : 'Còn 4/12 chỗ';\n    }\n\n    bookBtn.addEventListener('click', () => setBooked(true));\n    cancelBtn.addEventListener('click', () => setBooked(false));"
+    mount: mountClass,
   },
   "pt-booking": {
-    ...{"id":"pt-booking","dir":"pt-booking","file":"PTBooking.html","label":"PT 1:1","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/pt"},
-    html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
-
-    <!-- Header -->
-    <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-sm flex flex-col gap-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <a href="../home-d5/HomeVariationD5.html" aria-label="Quay lại" class="w-10 h-10 rounded-full border border-light-outline bg-light-surface inline-flex items-center justify-center hover:bg-light-surface-container/50">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
-          </a>
-          <h1 class="font-display text-2xl text-light-on-surface">Đặt lịch</h1>
-        </div>
-        <a href="../my-bookings/MyBookings.html" class="min-h-10 px-3.5 rounded-full border border-light-outline bg-light-surface text-xs font-semibold text-light-on-surface inline-flex items-center gap-1.5 hover:bg-light-surface-container/50">
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">event_note</span>
-          <span>Lịch của tôi</span>
-        </a>
-      </div>
-
-      <!-- Booking Type Switch: Lịch lớp / PT 1:1 -->
-      <div class="p-1 rounded-full bg-light-surface-container/70 grid grid-cols-2 gap-1">
-        <a href="../class-schedule/ClassSchedule.html" class="min-h-10 rounded-full text-light-on-surface text-xs font-medium inline-flex items-center justify-center hover:bg-light-surface/60">
-          Lịch lớp
-        </a>
-        <a href="#pt" aria-current="page" class="min-h-10 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-semibold inline-flex items-center justify-center">
-          PT 1:1
-        </a>
-      </div>
-    </header>
-
-    <main class="app-main px-gutter-lg pb-28 flex flex-col gap-4">
-
-      <!-- Remaining PT Package Card -->
-      <section class="rounded-lg bg-light-surface-dark text-light-on-surface-dark px-4 py-3 flex items-center justify-between gap-3">
-        <div class="flex flex-col gap-0.5 min-w-0">
-          <span id="pt-package-count" class="font-section text-base text-light-on-surface-dark tabular-nums">Còn 6/10 buổi PT</span>
-          <span class="text-[11px] font-medium text-soft-sand/85 tabular-nums">Hết hạn 19/01/2027</span>
-        </div>
-        <a href="../pt-packages/PTPackages.html" class="shrink-0 min-h-[38px] px-3.5 rounded-full bg-natural-clay text-deep-earth text-xs font-bold inline-flex items-center hover:bg-soft-sand">
-          Mua thêm
-        </a>
-      </section>
-
-      <!-- PT List -->
-      <section aria-label="Danh sách huấn luyện viên" class="flex flex-col gap-2.5">
-        <h2 class="font-section text-sm text-light-on-surface">Huấn luyện viên cá nhân</h2>
-
-        ${trainerSlots}
-        <p id="pt-booked-note" role="status" hidden class="text-xs font-semibold text-dark-olive"></p>
-      </section>
-    </main>
-  </div>`,
-    mount: mountTrainerSlots,
+    ...{"id":"pt-booking","dir":"pt-booking","file":"PTBooking.html","label":"PT 1:1","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"class-schedule","url":"phusa.vn/pt"},
+    html: booking(1),
+    mount: mountBooking,
   },
   "my-bookings": {
-    ...{"id":"my-bookings","dir":"my-bookings","file":"MyBookings.html","label":"Lịch của tôi","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/lich-cua-toi"},
-    html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
-
-    <!-- Contextual Header -->
-    <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-sm flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <a href="../class-schedule/ClassSchedule.html" aria-label="Quay lại đặt lịch" class="w-10 h-10 rounded-full border border-light-outline bg-light-surface inline-flex items-center justify-center hover:bg-light-surface-container/50">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
-        </a>
-        <h1 class="font-display text-2xl text-light-on-surface">Lịch của tôi</h1>
-      </div>
-      <a href="../class-schedule/ClassSchedule.html" class="min-h-10 px-3.5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-xs font-semibold inline-flex items-center gap-1 hover:bg-light-surface-soil">
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
-        <span>Đặt thêm</span>
-      </a>
-    </header>
-
-    <main class="app-main px-gutter-lg pb-28 flex flex-col gap-5">
-
-      <!-- Upcoming Bookings -->
-      <section aria-label="Lịch sắp tới" class="flex flex-col gap-3">
-        <h2 class="font-section text-base text-light-on-surface">Sắp tới</h2>
-
-        <!-- Booking 1: Yoga phục hồi -->
-        <article class="mb-booking-card rounded-lg border border-light-outline bg-light-surface p-4 flex flex-col gap-3">
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex flex-col gap-1 min-w-0">
-              <span class="text-xs font-semibold text-light-primary tabular-nums">Thứ 5 · 18:30 – 19:30</span>
-              <h3 class="font-section text-base text-light-on-surface">Yoga phục hồi</h3>
-              <p class="text-xs text-light-on-surface-muted">Studio 1 · HLV Minh Anh</p>
-            </div>
-            <span class="mb-status px-2.5 py-1 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold shrink-0">Đã đặt chỗ</span>
-          </div>
-          <div class="pt-2 border-t border-light-outline/70 flex items-center justify-between gap-2">
-            <span class="text-xs text-light-on-surface-muted">Huỷ miễn phí trước 2 giờ</span>
-            <button type="button" class="mb-cancel-btn min-h-9 px-3.5 rounded-full border border-light-outline bg-light-surface text-xs font-semibold text-light-on-surface hover:bg-light-surface-container/50">
-              Huỷ đặt
-            </button>
-          </div>
-        </article>
-
-        <!-- Booking 2: PT -->
-        <article class="mb-booking-card rounded-lg border border-light-outline bg-light-surface p-4 flex flex-col gap-3">
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex flex-col gap-1 min-w-0">
-              <span class="text-xs font-semibold text-light-primary tabular-nums">Thứ 7 · 09:00 – 10:00</span>
-              <h3 class="font-section text-base text-light-on-surface">PT 1:1 · Trần Quốc Anh</h3>
-              <p class="text-xs text-light-on-surface-muted">Khu tạ tự do · Còn 6/10 buổi PT</p>
-            </div>
-            <span class="mb-status px-2.5 py-1 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold shrink-0">Đã xác nhận</span>
-          </div>
-          <div class="pt-2 border-t border-light-outline/70 flex items-center justify-between gap-2">
-            <span class="text-xs text-light-on-surface-muted">Huỷ miễn phí trước 2 giờ</span>
-            <button type="button" class="mb-cancel-btn min-h-9 px-3.5 rounded-full border border-light-outline bg-light-surface text-xs font-semibold text-light-on-surface hover:bg-light-surface-container/50">
-              Huỷ đặt
-            </button>
-          </div>
-        </article>
-      </section>
-
-      <!-- Past Bookings -->
-      <section aria-label="Lịch đã qua" class="flex flex-col gap-2.5">
-        <h2 class="font-section text-base text-light-on-surface">Đã qua</h2>
-
-        <div class="rounded-lg border border-light-outline bg-light-surface divide-y divide-light-outline/70">
-          <div class="px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="font-section text-sm text-light-on-surface">Yoga sáng</span>
-              <span class="text-xs text-light-on-surface-muted tabular-nums">Thứ 3, 22/12 · 07:00</span>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-sage-green/25 text-dark-olive text-[11px] font-semibold shrink-0">Đã tham gia</span>
-          </div>
-
-          <div class="px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="font-section text-sm text-light-on-surface">Pilates thảm</span>
-              <span class="text-xs text-light-on-surface-muted tabular-nums">Chủ nhật, 20/12 · 09:30</span>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface text-[11px] font-semibold shrink-0">Vắng mặt</span>
-          </div>
-        </div>
-      </section>
-
-    </main>
-
-
-
-  </div>`,
-    script: "document.querySelectorAll('.mb-cancel-btn').forEach(btn => {\n      btn.addEventListener('click', () => {\n        const card = btn.closest('.mb-booking-card');\n        const status = card.querySelector('.mb-status');\n        status.textContent = 'Đã huỷ';\n        status.className = 'mb-status px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface text-[11px] font-semibold shrink-0';\n        btn.disabled = true;\n        btn.textContent = 'Đã huỷ đặt';\n        btn.className = 'mb-cancel-btn min-h-9 px-3.5 rounded-full bg-light-surface-container/60 text-xs font-medium text-light-on-surface-muted cursor-not-allowed';\n      });\n    });"
+    ...{"id":"my-bookings","dir":"my-bookings","file":"MyBookings.html","label":"Lịch của tôi","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"class-schedule","url":"phusa.vn/lich-cua-toi"},
+    html: booking(2),
+    mount: mountBooking,
   },
   "workout-tab": {
     ...{"id":"workout-tab","dir":"workout-tab","file":"WorkoutTab.html","label":"Tập luyện","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/tap-luyen"},
@@ -591,25 +317,6 @@ export const screens = {
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
-      </section>
-
-      <!-- Class & PT Booking Entry Point -->
-      <section aria-label="Đặt lịch lớp và PT" class="shrink-0">
-        <a
-          href="../class-schedule/ClassSchedule.html"
-          class="w-full rounded-lg bg-light-surface border border-light-outline px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40 transition-colors"
-        >
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-9 h-9 rounded-full bg-light-surface-dark text-light-on-surface-dark inline-flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>
-            </span>
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="font-section text-sm text-light-on-surface">Đặt lịch</span>
-              <span class="font-body text-xs text-light-on-surface-muted truncate">Lớp nhóm · PT còn 6/10 buổi</span>
-            </div>
-          </div>
-          <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
-        </a>
       </section>
 
       <!-- Exercises List -->
@@ -946,28 +653,7 @@ export const screens = {
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <div id="active-surface" class="flex-1 min-h-0 flex flex-col overflow-hidden">
-    <!-- Top Session Bar -->
-    <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <button
-        type="button"
-        id="minimize-btn"
-        aria-label="Thu gọn buổi tập"
-        class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline bg-light-surface text-light-on-surface hover:bg-light-surface-container"
-      >
-        <span class="material-symbols-outlined text-d5-workout" aria-hidden="true">expand_more</span>
-      </button>
-      <div class="flex flex-col items-center">
-        <span id="session-title" class="text-[12px] font-semibold text-light-on-surface-muted">Ngực &amp; tay sau</span>
-        <span id="elapsed-timer" class="font-display text-[18px] font-bold text-light-on-surface tabular-nums">00:00</span>
-      </div>
-      <button
-        type="button"
-        id="finish-btn"
-        class="min-h-[44px] px-4 rounded-full bg-light-surface-dark text-light-on-surface-dark text-[14px] font-semibold inline-flex items-center justify-center hover:bg-light-surface-soil"
-      >
-        Kết thúc
-      </button>
-    </header>
+    ${workoutBar()}
 
     <!-- Exercise Progress Bar -->
     <div class="shrink-0 px-gutter-lg pb-gutter-md">
@@ -981,13 +667,13 @@ export const screens = {
     <main class="app-main px-gutter-lg pb-8 flex flex-col gap-gutter-lg">
 
       <!-- Rest Countdown Banner (Visible after logging a set) -->
-      <section id="rest-banner" hidden class="rounded-lg bg-light-surface-container border border-light-outline p-4 flex flex-col gap-2.5">
+      <section id="rest-banner" hidden class="shrink-0 rounded-lg bg-light-surface-container border border-light-outline p-4 flex flex-col gap-2.5">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-light-surface-dark text-light-on-surface-dark flex items-center justify-center font-display font-bold tabular-nums" id="rest-sec">60s</div>
             <div class="flex flex-col">
               <span class="font-semibold text-light-on-surface">Nghỉ giữa hiệp</span>
-              <span class="text-[13px] font-medium text-light-on-surface-muted">Chuẩn bị cho hiệp tiếp theo</span>
+
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -1126,7 +812,7 @@ export const screens = {
     </div>
 
   </div>`,
-    script: "const defaultExercises = [\n      { name: 'Đẩy tạ đòn ghế phẳng', target: '4 hiệp × 8–10 lần', sets: [\n        { weight: 60, reps: 10, done: false, prev: '60 kg × 10' },\n        { weight: 60, reps: 10, done: false, prev: '60 kg × 10' },\n        { weight: 60, reps: 9, done: false, prev: '60 kg × 9' },\n        { weight: 60, reps: 8, done: false, prev: '60 kg × 8' },\n      ]},\n      { name: 'Đẩy tạ đơn ghế dốc trên', target: '3 hiệp × 10–12 lần', sets: [\n        { weight: 22, reps: 12, done: false, prev: '20 kg × 12' },\n        { weight: 22, reps: 10, done: false, prev: '20 kg × 10' },\n        { weight: 22, reps: 10, done: false, prev: '20 kg × 10' },\n      ]},\n      { name: 'Ép ngực với máy cáp', target: '3 hiệp × 12–15 lần', sets: [\n        { weight: 15, reps: 15, done: false, prev: '15 kg × 14' },\n        { weight: 15, reps: 12, done: false, prev: '15 kg × 12' },\n        { weight: 15, reps: 12, done: false, prev: '15 kg × 12' },\n      ]},\n      { name: 'Xà kép tập ngực & tay sau', target: '3 hiệp × 10 lần', sets: [\n        { weight: 0, reps: 10, done: false, prev: '9 lần' },\n        { weight: 0, reps: 10, done: false, prev: '9 lần' },\n        { weight: 0, reps: 8, done: false, prev: '8 lần' },\n      ]},\n      { name: 'Kéo cáp dây thừng tay sau', target: '3 hiệp × 12 lần', sets: [\n        { weight: 20, reps: 12, done: false, prev: '18 kg × 12' },\n        { weight: 20, reps: 12, done: false, prev: '18 kg × 12' },\n        { weight: 20, reps: 10, done: false, prev: '18 kg × 10' },\n      ]},\n      { name: 'Duỗi tay sau qua đầu', target: '2 hiệp × 12–15 lần', sets: [\n        { weight: 14, reps: 15, done: false, prev: '14 kg × 12' },\n        { weight: 14, reps: 12, done: false, prev: '14 kg × 12' },\n      ]},\n    ];\n\n    function buildFromPlan(plan) {\n      return (plan.exercises || []).map(ex => {\n        const count = Math.max(1, parseInt(ex.sets || 3, 10));\n        const baseReps = parseInt(String(ex.reps || '10').replace(/[^\\d].*/, ''), 10) || 10;\n        const w = Number(ex.weight || 0);\n        const sets = Array.from({ length: count }, () => ({\n          weight: w,\n          reps: baseReps,\n          done: false,\n          prev: w > 0 ? `${w} kg × ${baseReps}` : `${baseReps} lần`,\n        }));\n        return { name: ex.name, target: `${count} hiệp × ${ex.reps} lần`, sets };\n      });\n    }\n\n    const params = new URLSearchParams(window.location.search);\n    const isFresh = params.get('fresh') === '1';\n\n    let sessionTitle = 'Ngực & tay sau';\n    let exercises = defaultExercises;\n    let curEx = 0;\n    let elapsedSec = 0;\n    let restUntil = 0;\n    let restTotal = 60;\n\n    try {\n      const savedActive = !isFresh && JSON.parse(localStorage.getItem('phusa_demo_active_session') || 'null');\n      if (savedActive && Array.isArray(savedActive.exercises) && savedActive.exercises.length > 0) {\n        sessionTitle = savedActive.title || sessionTitle;\n        exercises = savedActive.exercises;\n        curEx = savedActive.curEx || 0;\n        elapsedSec = savedActive.elapsedSec || 0;\n        restUntil = savedActive.restUntil || 0;\n        restTotal = savedActive.restTotal || 60;\n      } else {\n        const savedPlan = JSON.parse(localStorage.getItem('phusa_demo_plan') || 'null');\n        if (savedPlan && Array.isArray(savedPlan.exercises) && savedPlan.exercises.length > 0) {\n          sessionTitle = savedPlan.title || sessionTitle;\n          exercises = buildFromPlan(savedPlan);\n        }\n      }\n    } catch {}\n\n    document.getElementById('session-title').textContent = sessionTitle;\n\n    function persistActiveSession() {\n      try {\n        localStorage.setItem('phusa_demo_active_session', JSON.stringify({\n          title: sessionTitle,\n          curEx,\n          elapsedSec,\n          restUntil,\n          restTotal,\n          startedAt: Date.now(),\n          exercises,\n        }));\n      } catch {}\n    }\n\n    let restTimer = null;\n    const timerEl = document.getElementById('elapsed-timer');\n    function updateTimerText() {\n      const m = String(Math.floor(elapsedSec / 60)).padStart(2, '0');\n      const s = String(elapsedSec % 60).padStart(2, '0');\n      const t = m + ':' + s;\n      timerEl.textContent = t;\n    }\n    updateTimerText();\n    setInterval(() => {\n      elapsedSec += 1;\n      updateTimerText();\n    }, 1000);\n\n    const banner = document.getElementById('rest-banner');\n    function updateRest() {\n      const left = Math.ceil((restUntil - Date.now()) / 1000);\n      if (left <= 0) {\n        clearInterval(restTimer);\n        banner.hidden = true;\n        return;\n      }\n      banner.hidden = false;\n      document.getElementById('rest-sec').textContent = left + 's';\n      document.getElementById('rest-bar').style.width = Math.round(left / restTotal * 100) + '%';\n    }\n    function startRest(resume = false) {\n      clearInterval(restTimer);\n      if (!resume) {\n        restTotal = 60;\n        restUntil = Date.now() + restTotal * 1000;\n      }\n      updateRest();\n      restTimer = setInterval(updateRest, 1000);\n    }\n    document.getElementById('rest-add-btn').addEventListener('click', () => {\n      restUntil += 15000;\n      restTotal = Math.max(restTotal, Math.ceil((restUntil - Date.now()) / 1000));\n      updateRest();\n      persistActiveSession();\n    });\n    document.getElementById('rest-skip-btn').addEventListener('click', () => {\n      restUntil = 0;\n      updateRest();\n      persistActiveSession();\n    });\n\n    function renderWorkout() {\n      const ex = exercises[curEx];\n      document.getElementById('cur-ex-name').textContent = ex.name;\n      document.getElementById('cur-ex-target').textContent = 'Mục tiêu: ' + ex.target;\n      document.getElementById('ex-progress-label').textContent = `Bài ${curEx + 1} / ${exercises.length}`;\n\n      const firstOpen = ex.sets.findIndex(s => !s.done);\n      const activeIdx = firstOpen === -1 ? ex.sets.length - 1 : firstOpen;\n      document.getElementById('set-progress-label').textContent = `Hiệp ${activeIdx + 1} / ${ex.sets.length}`;\n\n      const bars = document.getElementById('ex-progress-bars');\n      bars.className = `grid gap-1.5`;\n      bars.style.gridTemplateColumns = `repeat(${exercises.length}, minmax(0, 1fr))`;\n      bars.innerHTML = '';\n      exercises.forEach((_, idx) => {\n        const span = document.createElement('span');\n        span.className = 'h-1.5 rounded-full transition-colors duration-200 ' + (idx <= curEx ? 'bg-light-primary' : 'bg-light-outline');\n        bars.appendChild(span);\n      });\n\n      const nextEx = exercises[(curEx + 1) % exercises.length];\n      document.getElementById('next-ex-name').textContent = nextEx.name;\n\n      const container = document.getElementById('sets-container');\n      container.innerHTML = '';\n\n      ex.sets.forEach((st, idx) => {\n        if (st.done) {\n          const row = document.createElement('div');\n          row.className = 'px-4 py-3 rounded-md bg-light-surface-soil/70 flex items-center justify-between';\n          row.innerHTML = `\n            <div class=\"flex items-center gap-3\">\n              <span class=\"w-5 h-5 rounded-full bg-sage-green text-deep-earth inline-flex items-center justify-center shrink-0\">\n                <svg class=\"check-draw w-3.5 h-3.5\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                  <path d=\"M5 10.5l3.2 3.2L15 7\"/>\n                </svg>\n              </span>\n              <span class=\"font-medium text-soft-sand tabular-nums\">Hiệp ${idx + 1}</span>\n            </div>\n            <span class=\"font-semibold text-light-on-surface-dark tabular-nums\">${st.weight} kg × ${st.reps} lần</span>\n          `;\n          container.appendChild(row);\n        } else if (idx === activeIdx) {\n          const card = document.createElement('div');\n          card.className = 'p-4 rounded-md bg-light-surface text-light-on-surface flex flex-col gap-3.5';\n          card.innerHTML = `\n            <div class=\"flex items-center justify-between\">\n              <span class=\"font-semibold text-light-primary tabular-nums\">Hiệp ${idx + 1} · Hiện tại</span>\n              <span class=\"text-[13px] font-medium text-light-on-surface-muted tabular-nums\">Lần trước: ${st.prev}</span>\n            </div>\n            <div class=\"grid grid-cols-2 gap-3\">\n              <label class=\"flex flex-col gap-1\">\n                <span class=\"text-[13px] font-medium text-light-on-surface-muted\">Mức tạ (kg)</span>\n                <div class=\"flex items-center justify-between border border-light-outline rounded-sm px-2 h-12\">\n                  <button type=\"button\" data-step=\"w-\" class=\"w-9 h-9 rounded-full hover:bg-light-surface-container font-semibold\">−</button>\n                  <input id=\"active-weight\" type=\"number\" step=\"2.5\" value=\"${st.weight}\" class=\"w-14 text-center font-display text-[20px] font-bold bg-transparent border-0 p-0 focus:ring-0 tabular-nums\">\n                  <button type=\"button\" data-step=\"w+\" class=\"w-9 h-9 rounded-full hover:bg-light-surface-container font-semibold\">+</button>\n                </div>\n              </label>\n              <label class=\"flex flex-col gap-1\">\n                <span class=\"text-[13px] font-medium text-light-on-surface-muted\">Số lần</span>\n                <div class=\"flex items-center justify-between border border-light-outline rounded-sm px-2 h-12\">\n                  <button type=\"button\" data-step=\"r-\" class=\"w-9 h-9 rounded-full hover:bg-light-surface-container font-semibold\">−</button>\n                  <input id=\"active-reps\" type=\"number\" value=\"${st.reps}\" class=\"w-12 text-center font-display text-[20px] font-bold bg-transparent border-0 p-0 focus:ring-0 tabular-nums\">\n                  <button type=\"button\" data-step=\"r+\" class=\"w-9 h-9 rounded-full hover:bg-light-surface-container font-semibold\">+</button>\n                </div>\n              </label>\n            </div>\n            <button type=\"button\" id=\"log-set-btn\" class=\"w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-d5-button inline-flex items-center justify-center gap-2 hover:bg-light-surface-dark transition-colors\">\n              <span class=\"material-symbols-outlined text-[20px]\">check</span>\n              <span>Hoàn thành hiệp ${idx + 1}</span>\n            </button>\n          `;\n          container.appendChild(card);\n\n          card.querySelector('[data-step=\"w-\"]').addEventListener('click', () => {\n            const inp = document.getElementById('active-weight');\n            inp.value = Math.max(0, parseFloat(inp.value || 0) - 2.5);\n          });\n          card.querySelector('[data-step=\"w+\"]').addEventListener('click', () => {\n            const inp = document.getElementById('active-weight');\n            inp.value = parseFloat(inp.value || 0) + 2.5;\n          });\n          card.querySelector('[data-step=\"r-\"]').addEventListener('click', () => {\n            const inp = document.getElementById('active-reps');\n            inp.value = Math.max(1, parseInt(inp.value || 1, 10) - 1);\n          });\n          card.querySelector('[data-step=\"r+\"]').addEventListener('click', () => {\n            const inp = document.getElementById('active-reps');\n            inp.value = parseInt(inp.value || 0, 10) + 1;\n          });\n          card.querySelector('#log-set-btn').addEventListener('click', () => {\n            logActiveSet(\n              parseFloat(document.getElementById('active-weight').value || 0),\n              parseInt(document.getElementById('active-reps').value || 1, 10)\n            );\n          });\n        } else {\n          const upcoming = document.createElement('div');\n          upcoming.className = 'px-4 py-3 rounded-md border border-light-surface-soil flex items-center justify-between text-soft-sand/85';\n          upcoming.innerHTML = `<span class=\"font-medium tabular-nums\">Hiệp ${idx + 1}</span><span class=\"text-[13px] font-medium tabular-nums\">${st.weight} kg × ${st.reps} lần</span>`;\n          container.appendChild(upcoming);\n        }\n      });\n    }\n\n    function logActiveSet(weight, reps) {\n      const ex = exercises[curEx];\n      if (!ex) return;\n      const firstOpen = ex.sets.findIndex(s => !s.done);\n      const activeIdx = firstOpen === -1 ? ex.sets.length - 1 : firstOpen;\n      const st = ex.sets[activeIdx];\n      st.weight = Math.max(0, Number(weight) || 0);\n      st.reps = Math.max(1, parseInt(reps, 10) || 1);\n      st.done = true;\n      startRest();\n      persistActiveSession();\n      renderWorkout();\n    }\n\n    function parseQuickSetInput(raw, fallbackWeight) {\n      const txt = String(raw || '').trim().toLowerCase();\n      if (!txt) return null;\n      const nums = txt.match(/\\d+(?:[.,]\\d+)?/g);\n      if (!nums || nums.length === 0) return null;\n      if (nums.length >= 2) {\n        const w = parseFloat(nums[0].replace(',', '.'));\n        const r = parseInt(nums[1].replace(',', '.'), 10);\n        if (Number.isFinite(w) && w >= 0 && w <= 500 && Number.isFinite(r) && r >= 1 && r <= 100) {\n          return { weight: w, reps: r };\n        }\n        return null;\n      }\n      if (/(lần|lan|rep|cái|cai)/.test(txt)) {\n        const r = parseInt(nums[0].replace(',', '.'), 10);\n        if (Number.isFinite(r) && r >= 1 && r <= 100) {\n          return { weight: Math.max(0, Number(fallbackWeight) || 0), reps: r };\n        }\n      }\n      return null;\n    }\n\n    const quickLogSheet = document.getElementById('quick-log-sheet');\n    const quickLogInput = document.getElementById('quick-log-input');\n    const qlWeight = document.getElementById('ql-weight');\n    const qlReps = document.getElementById('ql-reps');\n    const qlStatus = document.getElementById('ql-status');\n    const qlConfirmBtn = document.getElementById('quick-log-confirm-btn');\n\n    function validateQuickPreview() {\n      const w = parseFloat(qlWeight.value);\n      const r = parseInt(qlReps.value, 10);\n      const valid = Number.isFinite(w) && w >= 0 && Number.isFinite(r) && r >= 1;\n      qlConfirmBtn.disabled = !valid;\n      qlStatus.textContent = valid ? 'Sẵn sàng ghi' : 'Nhập tạ & số lần';\n      qlStatus.classList.toggle('text-dark-olive', valid);\n      qlStatus.classList.toggle('text-light-primary', !valid);\n      return valid;\n    }\n\n    function syncQuickInput(raw) {\n      const ex = exercises[curEx];\n      const firstOpen = ex.sets.findIndex(s => !s.done);\n      const st = ex.sets[firstOpen === -1 ? ex.sets.length - 1 : firstOpen];\n      const parsed = parseQuickSetInput(raw, st ? st.weight : 0);\n      if (parsed) {\n        qlWeight.value = parsed.weight;\n        qlReps.value = parsed.reps;\n      } else if (!String(raw || '').trim()) {\n        qlWeight.value = st ? st.weight : 0;\n        qlReps.value = st ? st.reps : 10;\n      } else {\n        qlWeight.value = '';\n        qlReps.value = '';\n      }\n      validateQuickPreview();\n    }\n\n    document.getElementById('open-quick-log-btn').addEventListener('click', () => {\n      const ex = exercises[curEx];\n      const firstOpen = ex.sets.findIndex(s => !s.done);\n      const st = ex.sets[firstOpen === -1 ? ex.sets.length - 1 : firstOpen];\n      document.getElementById('ql-ex-name').textContent = ex.name;\n      if (!quickLogInput.value.trim()) {\n        qlWeight.value = st ? st.weight : 0;\n        qlReps.value = st ? st.reps : 10;\n      } else {\n        syncQuickInput(quickLogInput.value);\n      }\n      validateQuickPreview();\n      quickLogSheet.hidden = false;\n    });\n    document.getElementById('close-quick-log-btn').addEventListener('click', () => { quickLogSheet.hidden = true; });\n    quickLogSheet.addEventListener('click', e => { if (e.target === quickLogSheet) quickLogSheet.hidden = true; });\n    quickLogInput.addEventListener('input', () => syncQuickInput(quickLogInput.value));\n    qlWeight.addEventListener('input', validateQuickPreview);\n    qlReps.addEventListener('input', validateQuickPreview);\n    document.querySelectorAll('.quick-ex-chip').forEach(chip => {\n      chip.addEventListener('click', () => {\n        quickLogInput.value = chip.dataset.quickEx;\n        syncQuickInput(quickLogInput.value);\n      });\n    });\n    qlConfirmBtn.addEventListener('click', () => {\n      if (!validateQuickPreview()) return;\n      const w = parseFloat(qlWeight.value);\n      const r = parseInt(qlReps.value, 10);\n      quickLogInput.value = '';\n      quickLogSheet.hidden = true;\n      logActiveSet(w, r);\n    });\n\n    document.getElementById('add-set-btn').addEventListener('click', () => {\n      const sets = exercises[curEx].sets;\n      const last = sets[sets.length - 1];\n      sets.push({ weight: last.weight, reps: last.reps, done: false, prev: last.prev });\n      persistActiveSession();\n      renderWorkout();\n    });\n\n    document.getElementById('undo-set-btn').addEventListener('click', () => {\n      const sets = exercises[curEx].sets;\n      for (let i = sets.length - 1; i >= 0; i--) {\n        if (sets[i].done) {\n          sets[i].done = false;\n          break;\n        }\n      }\n      persistActiveSession();\n      renderWorkout();\n    });\n\n    document.getElementById('next-ex-btn').addEventListener('click', () => {\n      curEx = (curEx + 1) % exercises.length;\n      persistActiveSession();\n      renderWorkout();\n    });\n\n    const switchSheet = document.getElementById('switch-sheet');\n    const switchList = document.getElementById('switch-list');\n    document.getElementById('open-switch-btn').addEventListener('click', () => {\n      switchList.innerHTML = '';\n      exercises.forEach((ex, i) => {\n        const btn = document.createElement('button');\n        btn.type = 'button';\n        btn.className = 'w-full py-3.5 flex items-center justify-between text-left hover:bg-light-surface-container/40 px-1';\n        btn.innerHTML = `<span class=\"font-body text-d5-body ${i === curEx ? 'font-bold text-light-primary' : 'text-light-on-surface'}\">${i + 1}. ${ex.name}</span><span class=\"text-[13px] text-light-on-surface-muted tabular-nums\">${ex.sets.filter(s => s.done).length}/${ex.sets.length} hiệp</span>`;\n        btn.addEventListener('click', () => {\n          curEx = i;\n          switchSheet.hidden = true;\n          persistActiveSession();\n          renderWorkout();\n        });\n        switchList.appendChild(btn);\n      });\n      switchSheet.hidden = false;\n    });\n    document.getElementById('close-switch-btn').addEventListener('click', () => { switchSheet.hidden = true; });\n\n    document.getElementById('minimize-btn').addEventListener('click', persistActiveSession);\n\n    const finishSheet = document.getElementById('finish-sheet');\n    document.getElementById('finish-btn').addEventListener('click', () => {\n      let doneSets = 0;\n      let totalSets = 0;\n      let totalVol = 0;\n      exercises.forEach(ex => ex.sets.forEach(s => {\n        totalSets += 1;\n        if (s.done) {\n          doneSets += 1;\n          totalVol += s.weight * s.reps;\n        }\n      }));\n      const hasLogged = doneSets > 0;\n      const displayTime = hasLogged && elapsedSec >= 60 ? timerEl.textContent : '45:00';\n      const displaySets = hasLogged ? `${doneSets}/${totalSets}` : `${totalSets}/${totalSets}`;\n      const displayVol = hasLogged && totalVol > 0 ? totalVol.toLocaleString('vi-VN') + ' kg' : '4.340 kg';\n      document.getElementById('sum-time').textContent = displayTime;\n      document.getElementById('sum-sets').textContent = displaySets;\n      document.getElementById('sum-vol').textContent = displayVol;\n      finishSheet.hidden = false;\n    });\n    document.getElementById('close-finish-btn').addEventListener('click', () => { finishSheet.hidden = true; });\n    document.getElementById('save-session-btn').addEventListener('click', () => {\n      let doneSets = 0;\n      let totalVol = 0;\n      exercises.forEach(ex => ex.sets.forEach(s => {\n        if (s.done) {\n          doneSets += 1;\n          totalVol += s.weight * s.reps;\n        }\n      }));\n      try {\n        localStorage.removeItem('phusa_demo_active_session');\n        const history = JSON.parse(localStorage.getItem('phusa_demo_completed_sessions') || '[]');\n        history.unshift({\n          title: sessionTitle,\n          duration: timerEl.textContent,\n          sets: doneSets,\n          volume: totalVol,\n          date: 'Hôm nay',\n          exercises: exercises.filter(ex => ex.sets.some(s => s.done)),\n        });\n        localStorage.setItem('phusa_demo_completed_sessions', JSON.stringify(history.slice(0, 10)));\n      } catch {}\n      window.location.href = '../progress-tab/ProgressTab.html';\n    });\n\n    renderWorkout();\n    if (restUntil > Date.now()) startRest(true);"
+    script: "const defaultExercises = [\n      { name: 'Đẩy tạ đòn ghế phẳng', target: '4 hiệp × 8–10 lần', sets: [\n        { weight: 60, reps: 10, done: false, prev: '60 kg × 10' },\n        { weight: 60, reps: 10, done: false, prev: '60 kg × 10' },\n        { weight: 60, reps: 9, done: false, prev: '60 kg × 9' },\n        { weight: 60, reps: 8, done: false, prev: '60 kg × 8' },\n      ]},\n      { name: 'Đẩy tạ đơn ghế dốc trên', target: '3 hiệp × 10–12 lần', sets: [\n        { weight: 22, reps: 12, done: false, prev: '20 kg × 12' },\n        { weight: 22, reps: 10, done: false, prev: '20 kg × 10' },\n        { weight: 22, reps: 10, done: false, prev: '20 kg × 10' },\n      ]},\n      { name: 'Ép ngực với máy cáp', target: '3 hiệp × 12–15 lần', sets: [\n        { weight: 15, reps: 15, done: false, prev: '15 kg × 14' },\n        { weight: 15, reps: 12, done: false, prev: '15 kg × 12' },\n        { weight: 15, reps: 12, done: false, prev: '15 kg × 12' },\n      ]},\n      { name: 'Xà kép tập ngực & tay sau', target: '3 hiệp × 10 lần', sets: [\n        { weight: 0, reps: 10, done: false, prev: '9 lần' },\n        { weight: 0, reps: 10, done: false, prev: '9 lần' },\n        { weight: 0, reps: 8, done: false, prev: '8 lần' },\n      ]},\n      { name: 'Kéo cáp dây thừng tay sau', target: '3 hiệp × 12 lần', sets: [\n        { weight: 20, reps: 12, done: false, prev: '18 kg × 12' },\n        { weight: 20, reps: 12, done: false, prev: '18 kg × 12' },\n        { weight: 20, reps: 10, done: false, prev: '18 kg × 10' },\n      ]},\n      { name: 'Duỗi tay sau qua đầu', target: '2 hiệp × 12–15 lần', sets: [\n        { weight: 14, reps: 15, done: false, prev: '14 kg × 12' },\n        { weight: 14, reps: 12, done: false, prev: '14 kg × 12' },\n      ]},\n    ];\n\n    function buildFromPlan(plan) {\n      return (plan.exercises || []).map(ex => {\n        const count = Math.max(1, parseInt(ex.sets || 3, 10));\n        const baseReps = parseInt(String(ex.reps || '10').replace(/[^\\d].*/, ''), 10) || 10;\n        const w = Number(ex.weight || 0);\n        const sets = Array.from({ length: count }, () => ({\n          weight: w,\n          reps: baseReps,\n          done: false,\n          prev: w > 0 ? `${w} kg × ${baseReps}` : `${baseReps} lần`,\n        }));\n        return { name: ex.name, target: `${count} hiệp × ${ex.reps} lần`, sets };\n      });\n    }\n\n    const params = new URLSearchParams(window.location.search);\n    const isFresh = params.get('fresh') === '1';\n\n    let sessionTitle = 'Ngực & tay sau';\n    let exercises = defaultExercises;\n    let curEx = 0;\n    let elapsedSec = 0;\n    let restUntil = 0;\n    let restTotal = 60;\n\n    try {\n      const savedActive = !isFresh && JSON.parse(localStorage.getItem('phusa_demo_active_session') || 'null');\n      if (savedActive && Array.isArray(savedActive.exercises) && savedActive.exercises.length > 0) {\n        sessionTitle = savedActive.title || sessionTitle;\n        exercises = savedActive.exercises;\n        curEx = savedActive.curEx || 0;\n        elapsedSec = savedActive.startedAt ? Math.max(0, Math.floor((Date.now()-savedActive.startedAt)/1000)) : savedActive.elapsedSec || 0;\n        restUntil = savedActive.restUntil || 0;\n        restTotal = savedActive.restTotal || 60;\n      } else {\n        const savedPlan = JSON.parse(localStorage.getItem('phusa_demo_plan') || 'null');\n        if (savedPlan && Array.isArray(savedPlan.exercises) && savedPlan.exercises.length > 0) {\n          sessionTitle = savedPlan.title || sessionTitle;\n          exercises = buildFromPlan(savedPlan);\n        }\n      }\n    } catch {}\n\n    document.getElementById('session-title').textContent = sessionTitle;\n\n    function persistActiveSession() {\n      try {\n        localStorage.setItem('phusa_demo_active_session', JSON.stringify({\n          title: sessionTitle,\n          curEx,\n          elapsedSec,\n          restUntil,\n          restTotal,\n          startedAt: Date.now() - elapsedSec * 1000,\n          exercises,\n        }));\n      } catch {}\n    }\n\n    let restTimer = null;\n    const timerEl = document.getElementById('elapsed-timer');\n    function updateTimerText() {\n      const m = String(Math.floor(elapsedSec / 60)).padStart(2, '0');\n      const s = String(elapsedSec % 60).padStart(2, '0');\n      const t = m + ':' + s;\n      timerEl.textContent = t;\n    }\n    updateTimerText();\n    const timerStart = Date.now() - elapsedSec * 1000;\n    setInterval(() => {\n      elapsedSec = Math.floor((Date.now()-timerStart)/1000);\n      updateTimerText();\n    }, 1000);\n\n    const banner = document.getElementById('rest-banner');\n    function updateRest() {\n      const left = Math.ceil((restUntil - Date.now()) / 1000);\n      if (left <= 0) {\n        clearInterval(restTimer);\n        banner.hidden = true;\n        return;\n      }\n      banner.hidden = false;\n      document.getElementById('rest-sec').textContent = left + 's';\n      document.getElementById('rest-bar').style.width = Math.round(left / restTotal * 100) + '%';\n    }\n    function startRest(resume = false) {\n      clearInterval(restTimer);\n      if (!resume) {\n        restTotal = 60;\n        restUntil = Date.now() + restTotal * 1000;\n      }\n      updateRest();\n      if (!resume) banner.closest('.app-main').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });\n      restTimer = setInterval(updateRest, 1000);\n    }\n    document.getElementById('rest-add-btn').addEventListener('click', () => {\n      restUntil += 15000;\n      restTotal = Math.max(restTotal, Math.ceil((restUntil - Date.now()) / 1000));\n      updateRest();\n      persistActiveSession();\n    });\n    document.getElementById('rest-skip-btn').addEventListener('click', () => {\n      restUntil = 0;\n      updateRest();\n      persistActiveSession();\n    });\n\n    function renderWorkout() {\n      const ex = exercises[curEx];\n      document.getElementById('cur-ex-name').textContent = ex.name;\n      document.getElementById('cur-ex-target').textContent = 'Mục tiêu: ' + ex.target;\n      document.getElementById('ex-progress-label').textContent = `Bài ${curEx + 1} / ${exercises.length}`;\n\n      const firstOpen = ex.sets.findIndex(s => !s.done);\n      const activeIdx = firstOpen === -1 ? ex.sets.length - 1 : firstOpen;\n      document.getElementById('set-progress-label').textContent = `Hiệp ${activeIdx + 1} / ${ex.sets.length}`;\n\n      const bars = document.getElementById('ex-progress-bars');\n      bars.className = `grid gap-1.5`;\n      bars.style.gridTemplateColumns = `repeat(${exercises.length}, minmax(0, 1fr))`;\n      bars.innerHTML = '';\n      exercises.forEach((_, idx) => {\n        const span = document.createElement('span');\n        span.className = 'h-1.5 rounded-full transition-colors duration-200 ' + (idx <= curEx ? 'bg-light-primary' : 'bg-light-outline');\n        bars.appendChild(span);\n      });\n\n      const nextEx = exercises[(curEx + 1) % exercises.length];\n      document.getElementById('next-ex-name').textContent = nextEx.name;\n\n      const container = document.getElementById('sets-container');\n      container.innerHTML = '';\n\n      ex.sets.forEach((st, idx) => {\n        if (st.done) {\n          const row = document.createElement('div');\n          row.className = 'px-4 py-3 rounded-md bg-light-surface-soil/70 flex items-center justify-between';\n          row.innerHTML = `\n            <div class=\"flex items-center gap-3\">\n              <span class=\"w-5 h-5 rounded-full bg-sage-green text-deep-earth inline-flex items-center justify-center shrink-0\">\n                <svg class=\"check-draw w-3.5 h-3.5\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                  <path d=\"M5 10.5l3.2 3.2L15 7\"/>\n                </svg>\n              </span>\n              <span class=\"font-medium text-soft-sand tabular-nums\">Hiệp ${idx + 1}</span>\n            </div>\n            <span class=\"font-semibold text-light-on-surface-dark tabular-nums\">${st.weight} kg × ${st.reps} lần</span>\n          `;\n          container.appendChild(row);\n        } else if (idx === activeIdx) {\n          const card = document.createElement('div');\n          card.className = 'p-4 rounded-md bg-light-surface text-light-on-surface flex flex-col gap-3.5';\n          card.innerHTML = `\n            <div class=\"flex items-center justify-between\">\n              <span class=\"font-semibold text-light-primary tabular-nums\">Hiệp ${idx + 1} · Hiện tại</span>\n              <span class=\"text-[13px] font-medium text-light-on-surface-muted tabular-nums\">Lần trước: ${st.prev}</span>\n            </div>\n            <div class=\"grid grid-cols-2 gap-3\">\n              <label class=\"flex flex-col gap-1\">\n                <span class=\"text-[13px] font-medium text-light-on-surface-muted\">Mức tạ (kg)</span>\n                <div class=\"flex items-center justify-between border border-light-outline rounded-sm px-2 h-12\">\n                  <button type=\"button\" data-step=\"w-\" class=\"w-9 h-9 rounded-full hover:bg-light-surface-container font-semibold\">−</button>\n                  <input id=\"active-weight\" type=\"number\" step=\"2.5\" value=\"${st.weight}\" class=\"w-14 text-center font-display text-[20px] font-bold bg-transparent border-0 p-0 focus:ring-0 tabular-nums\">\n                  <button type=\"button\" data-step=\"w+\" class=\"w-9 h-9 rounded-full hover:bg-light-surface-container font-semibold\">+</button>\n                </div>\n              </label>\n              <label class=\"flex flex-col gap-1\">\n                <span class=\"text-[13px] font-medium text-light-on-surface-muted\">Số lần</span>\n                <div class=\"flex items-center justify-between border border-light-outline rounded-sm px-2 h-12\">\n                  <button type=\"button\" data-step=\"r-\" class=\"w-9 h-9 rounded-full hover:bg-light-surface-container font-semibold\">−</button>\n                  <input id=\"active-reps\" type=\"number\" value=\"${st.reps}\" class=\"w-12 text-center font-display text-[20px] font-bold bg-transparent border-0 p-0 focus:ring-0 tabular-nums\">\n                  <button type=\"button\" data-step=\"r+\" class=\"w-9 h-9 rounded-full hover:bg-light-surface-container font-semibold\">+</button>\n                </div>\n              </label>\n            </div>\n            <button type=\"button\" id=\"log-set-btn\" class=\"w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-d5-button inline-flex items-center justify-center gap-2 hover:bg-light-surface-dark transition-colors\">\n              <span class=\"material-symbols-outlined text-[20px]\">check</span>\n              <span>Hoàn thành hiệp ${idx + 1}</span>\n            </button>\n          `;\n          container.appendChild(card);\n\n          card.querySelector('[data-step=\"w-\"]').addEventListener('click', () => {\n            const inp = document.getElementById('active-weight');\n            inp.value = Math.max(0, parseFloat(inp.value || 0) - 2.5);\n          });\n          card.querySelector('[data-step=\"w+\"]').addEventListener('click', () => {\n            const inp = document.getElementById('active-weight');\n            inp.value = parseFloat(inp.value || 0) + 2.5;\n          });\n          card.querySelector('[data-step=\"r-\"]').addEventListener('click', () => {\n            const inp = document.getElementById('active-reps');\n            inp.value = Math.max(1, parseInt(inp.value || 1, 10) - 1);\n          });\n          card.querySelector('[data-step=\"r+\"]').addEventListener('click', () => {\n            const inp = document.getElementById('active-reps');\n            inp.value = parseInt(inp.value || 0, 10) + 1;\n          });\n          card.querySelector('#log-set-btn').addEventListener('click', () => {\n            logActiveSet(\n              parseFloat(document.getElementById('active-weight').value || 0),\n              parseInt(document.getElementById('active-reps').value || 1, 10)\n            );\n          });\n        } else {\n          const upcoming = document.createElement('div');\n          upcoming.className = 'px-4 py-3 rounded-md border border-light-surface-soil flex items-center justify-between text-soft-sand/85';\n          upcoming.innerHTML = `<span class=\"font-medium tabular-nums\">Hiệp ${idx + 1}</span><span class=\"text-[13px] font-medium tabular-nums\">${st.weight} kg × ${st.reps} lần</span>`;\n          container.appendChild(upcoming);\n        }\n      });\n    }\n\n    function logActiveSet(weight, reps) {\n      const ex = exercises[curEx];\n      if (!ex) return;\n      const firstOpen = ex.sets.findIndex(s => !s.done);\n      const activeIdx = firstOpen === -1 ? ex.sets.length - 1 : firstOpen;\n      const st = ex.sets[activeIdx];\n      st.weight = Math.max(0, Number(weight) || 0);\n      st.reps = Math.max(1, parseInt(reps, 10) || 1);\n      st.done = true;\n      startRest();\n      persistActiveSession();\n      renderWorkout();\n    }\n\n    function parseQuickSetInput(raw, fallbackWeight) {\n      const txt = String(raw || '').trim().toLowerCase();\n      if (!txt) return null;\n      const nums = txt.match(/\\d+(?:[.,]\\d+)?/g);\n      if (!nums || nums.length === 0) return null;\n      if (nums.length >= 2) {\n        const w = parseFloat(nums[0].replace(',', '.'));\n        const r = parseInt(nums[1].replace(',', '.'), 10);\n        if (Number.isFinite(w) && w >= 0 && w <= 500 && Number.isFinite(r) && r >= 1 && r <= 100) {\n          return { weight: w, reps: r };\n        }\n        return null;\n      }\n      if (/(lần|lan|rep|cái|cai)/.test(txt)) {\n        const r = parseInt(nums[0].replace(',', '.'), 10);\n        if (Number.isFinite(r) && r >= 1 && r <= 100) {\n          return { weight: Math.max(0, Number(fallbackWeight) || 0), reps: r };\n        }\n      }\n      return null;\n    }\n\n    const quickLogSheet = document.getElementById('quick-log-sheet');\n    const quickLogInput = document.getElementById('quick-log-input');\n    const qlWeight = document.getElementById('ql-weight');\n    const qlReps = document.getElementById('ql-reps');\n    const qlStatus = document.getElementById('ql-status');\n    const qlConfirmBtn = document.getElementById('quick-log-confirm-btn');\n\n    function validateQuickPreview() {\n      const w = parseFloat(qlWeight.value);\n      const r = parseInt(qlReps.value, 10);\n      const valid = Number.isFinite(w) && w >= 0 && Number.isFinite(r) && r >= 1;\n      qlConfirmBtn.disabled = !valid;\n      qlStatus.textContent = valid ? 'Sẵn sàng ghi' : 'Nhập tạ & số lần';\n      qlStatus.classList.toggle('text-dark-olive', valid);\n      qlStatus.classList.toggle('text-light-primary', !valid);\n      return valid;\n    }\n\n    function syncQuickInput(raw) {\n      const ex = exercises[curEx];\n      const firstOpen = ex.sets.findIndex(s => !s.done);\n      const st = ex.sets[firstOpen === -1 ? ex.sets.length - 1 : firstOpen];\n      const parsed = parseQuickSetInput(raw, st ? st.weight : 0);\n      if (parsed) {\n        qlWeight.value = parsed.weight;\n        qlReps.value = parsed.reps;\n      } else if (!String(raw || '').trim()) {\n        qlWeight.value = st ? st.weight : 0;\n        qlReps.value = st ? st.reps : 10;\n      } else {\n        qlWeight.value = '';\n        qlReps.value = '';\n      }\n      validateQuickPreview();\n    }\n\n    document.getElementById('open-quick-log-btn').addEventListener('click', () => {\n      const ex = exercises[curEx];\n      const firstOpen = ex.sets.findIndex(s => !s.done);\n      const st = ex.sets[firstOpen === -1 ? ex.sets.length - 1 : firstOpen];\n      document.getElementById('ql-ex-name').textContent = ex.name;\n      if (!quickLogInput.value.trim()) {\n        qlWeight.value = st ? st.weight : 0;\n        qlReps.value = st ? st.reps : 10;\n      } else {\n        syncQuickInput(quickLogInput.value);\n      }\n      validateQuickPreview();\n      quickLogSheet.hidden = false;\n    });\n    document.getElementById('close-quick-log-btn').addEventListener('click', () => { quickLogSheet.hidden = true; });\n    quickLogSheet.addEventListener('click', e => { if (e.target === quickLogSheet) quickLogSheet.hidden = true; });\n    quickLogInput.addEventListener('input', () => syncQuickInput(quickLogInput.value));\n    qlWeight.addEventListener('input', validateQuickPreview);\n    qlReps.addEventListener('input', validateQuickPreview);\n    document.querySelectorAll('.quick-ex-chip').forEach(chip => {\n      chip.addEventListener('click', () => {\n        quickLogInput.value = chip.dataset.quickEx;\n        syncQuickInput(quickLogInput.value);\n      });\n    });\n    qlConfirmBtn.addEventListener('click', () => {\n      if (!validateQuickPreview()) return;\n      const w = parseFloat(qlWeight.value);\n      const r = parseInt(qlReps.value, 10);\n      quickLogInput.value = '';\n      quickLogSheet.hidden = true;\n      logActiveSet(w, r);\n    });\n\n    document.getElementById('add-set-btn').addEventListener('click', () => {\n      const sets = exercises[curEx].sets;\n      const last = sets[sets.length - 1];\n      sets.push({ weight: last.weight, reps: last.reps, done: false, prev: last.prev });\n      persistActiveSession();\n      renderWorkout();\n    });\n\n    document.getElementById('undo-set-btn').addEventListener('click', () => {\n      const sets = exercises[curEx].sets;\n      for (let i = sets.length - 1; i >= 0; i--) {\n        if (sets[i].done) {\n          sets[i].done = false;\n          break;\n        }\n      }\n      persistActiveSession();\n      renderWorkout();\n    });\n\n    document.getElementById('next-ex-btn').addEventListener('click', () => {\n      curEx = (curEx + 1) % exercises.length;\n      persistActiveSession();\n      renderWorkout();\n    });\n\n    const switchSheet = document.getElementById('switch-sheet');\n    const switchList = document.getElementById('switch-list');\n    document.getElementById('open-switch-btn').addEventListener('click', () => {\n      switchList.innerHTML = '';\n      exercises.forEach((ex, i) => {\n        const btn = document.createElement('button');\n        btn.type = 'button';\n        btn.className = 'w-full py-3.5 flex items-center justify-between text-left hover:bg-light-surface-container/40 px-1';\n        btn.innerHTML = `<span class=\"font-body text-d5-body ${i === curEx ? 'font-bold text-light-primary' : 'text-light-on-surface'}\">${i + 1}. ${ex.name}</span><span class=\"text-[13px] text-light-on-surface-muted tabular-nums\">${ex.sets.filter(s => s.done).length}/${ex.sets.length} hiệp</span>`;\n        btn.addEventListener('click', () => {\n          curEx = i;\n          switchSheet.hidden = true;\n          persistActiveSession();\n          renderWorkout();\n        });\n        switchList.appendChild(btn);\n      });\n      switchSheet.hidden = false;\n    });\n    document.getElementById('close-switch-btn').addEventListener('click', () => { switchSheet.hidden = true; });\n\n    document.getElementById('minimize-btn').addEventListener('click', persistActiveSession);\n\n    const finishSheet = document.getElementById('finish-sheet');\n    document.getElementById('finish-btn').addEventListener('click', () => {\n      let doneSets = 0;\n      let totalSets = 0;\n      let totalVol = 0;\n      exercises.forEach(ex => ex.sets.forEach(s => {\n        totalSets += 1;\n        if (s.done) {\n          doneSets += 1;\n          totalVol += s.weight * s.reps;\n        }\n      }));\n      const displayTime = timerEl.textContent;\n      const displaySets = `${doneSets}/${totalSets}`;\n      const displayVol = totalVol.toLocaleString('vi-VN') + ' kg';\n      document.getElementById('sum-time').textContent = displayTime;\n      document.getElementById('sum-sets').textContent = displaySets;\n      document.getElementById('sum-vol').textContent = displayVol;\n      finishSheet.hidden = false;\n    });\n    document.getElementById('close-finish-btn').addEventListener('click', () => { finishSheet.hidden = true; });\n    document.getElementById('save-session-btn').addEventListener('click', () => {\n      let doneSets = 0;\n      let totalVol = 0;\n      exercises.forEach(ex => ex.sets.forEach(s => {\n        if (s.done) {\n          doneSets += 1;\n          totalVol += s.weight * s.reps;\n        }\n      }));\n      try {\n        localStorage.removeItem('phusa_demo_active_session');\n        const history = JSON.parse(localStorage.getItem('phusa_demo_completed_sessions') || '[]');\n        history.unshift({\n          title: sessionTitle,\n          duration: timerEl.textContent,\n          sets: doneSets,\n          volume: totalVol,\n          date: 'Hôm nay',\n          exercises: exercises.filter(ex => ex.sets.some(s => s.done)),\n        });\n        localStorage.setItem('phusa_demo_completed_sessions', JSON.stringify(history.slice(0, 10)));\n      } catch {}\n      window.location.href = '../progress-tab/ProgressTab.html';\n    });\n\n    renderWorkout();\n    if (restUntil > Date.now()) startRest(true);"
   },
   "workout-detail": {
     ...{"id":"workout-detail","dir":"workout-detail","file":"WorkoutDetail.html","label":"Chi tiết buổi tập","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":false,"url":"phusa.vn/chi-tiet-buoi-tap"},
@@ -1196,12 +882,13 @@ export const screens = {
     script: "const sessions = {\n      'lung-tay-truoc': {\n        title: 'Lưng & tay trước',\n        date: 'Thứ 6 · 25/12/2026',\n        duration: '48 phút',\n        exercises: [\n          { name: 'Kéo xà rộng tay', sets: 4, reps: 10, kg: 55, prev: 'Lần trước: 52,5 kg' },\n          { name: 'Chèo tạ đòn cúi người', sets: 3, reps: 10, kg: 50, prev: 'Lần trước: 47,5 kg' },\n          { name: 'Cuốn tạ đòn EZ', sets: 3, reps: 10, kg: 20, prev: 'Lần trước: 20 kg' },\n          { name: 'Kéo mặt dây thừng', sets: 4, reps: 8, kg: 10, prev: 'Lần trước: 10 kg' },\n        ],\n      },\n      'chan-vai': {\n        title: 'Chân & vai',\n        date: 'Thứ 4 · 23/12/2026',\n        duration: '52 phút',\n        exercises: [\n          { name: 'Squat tạ đòn', sets: 4, reps: 8, kg: 80, prev: 'Lần trước: 75 kg' },\n          { name: 'Đạp đùi máy nghiêng', sets: 3, reps: 10, kg: 80, prev: 'Lần trước: 75 kg' },\n          { name: 'Đẩy vai tạ đơn ngồi', sets: 4, reps: 10, kg: 16, prev: 'Lần trước: 14 kg' },\n          { name: 'Dang tay tạ đơn vai giữa', sets: 3, reps: 10, kg: 8, prev: 'Lần trước: 8 kg' },\n        ],\n      },\n      'nguc-tay-sau': {\n        title: 'Ngực & tay sau',\n        date: 'Thứ 2 · 21/12/2026',\n        duration: '45 phút',\n        exercises: [\n          { name: 'Đẩy tạ đòn ghế phẳng', sets: 4, reps: 10, kg: 60, prev: 'Lần trước: 57,5 kg' },\n          { name: 'Đẩy tạ đơn ghế dốc trên', sets: 3, reps: 10, kg: 22, prev: 'Lần trước: 20 kg' },\n          { name: 'Ép ngực với máy cáp', sets: 4, reps: 10, kg: 20, prev: 'Lần trước: 18 kg' },\n          { name: 'Kéo cáp dây thừng tay sau', sets: 4, reps: 12, kg: 10, prev: 'Lần trước: 10 kg' },\n        ],\n      },\n    };\n\n    const params = new URLSearchParams(window.location.search);\n    const key = params.get('session') || 'lung-tay-truoc';\n    const data = sessions[key] || sessions['lung-tay-truoc'];\n\n    const totalVolume = data.exercises.reduce((sum, ex) => sum + ex.sets * ex.reps * ex.kg, 0);\n\n    document.getElementById('wd-date').textContent = data.date;\n    document.getElementById('wd-title').textContent = data.title;\n    document.getElementById('wd-duration').textContent = data.duration;\n    document.getElementById('wd-count').textContent = `${data.exercises.length} bài`;\n    document.getElementById('wd-volume').textContent = `${totalVolume.toLocaleString('vi-VN')} kg`;\n\n    const exWrap = document.getElementById('wd-exercises');\n    data.exercises.forEach((ex, i) => {\n      const subVol = ex.sets * ex.reps * ex.kg;\n      const row = document.createElement('div');\n      row.className = 'py-3.5 flex items-center justify-between gap-gutter-md';\n      row.innerHTML = `\n        <div class=\"flex flex-col gap-0.5\">\n          <span class=\"font-body text-d5-body font-medium text-light-on-surface\">${i + 1}. ${ex.name}</span>\n          <span class=\"text-d5-support font-medium text-light-on-surface-muted tabular-nums\">${ex.sets} × ${ex.reps} lần · ${ex.kg} kg (${subVol.toLocaleString('vi-VN')} kg)</span>\n        </div>\n        <span class=\"text-[13px] font-medium text-dark-olive tabular-nums shrink-0\">${ex.prev}</span>\n      `;\n      exWrap.appendChild(row);\n    });\n\n    const saveBtn = document.getElementById('wd-save-btn');\n    saveBtn.addEventListener('click', () => {\n      saveBtn.textContent = 'Đã lưu vào lịch sử';\n      saveBtn.classList.add('text-dark-olive', 'border-sage-green');\n      setTimeout(() => {\n        window.location.href = '../progress-tab/ProgressTab.html';\n      }, 500);\n    });"
   },
   "progress-tab": {
-    ...{"id":"progress-tab","dir":"progress-tab","file":"ProgressTab.html","label":"Tiến độ","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"progress-tab","url":"phusa.vn/tien-do"},
+    ...{"id":"progress-tab","dir":"progress-tab","file":"ProgressTab.html","label":"Tiến độ","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"profile-tab","url":"phusa.vn/tien-do"},
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <!-- Header -->
     <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <h1 class="font-display text-d5-greeting text-light-on-surface">Tiến độ</h1>
+      <div class="flex items-center gap-2"><a href="#profile-tab" aria-label="Về Cá nhân" class="w-10 h-10 grid place-items-center rounded-full border border-light-outline"><span class="material-symbols-outlined">arrow_back</span></a>
+      <h1 class="font-display text-2xl">Tiến độ</h1></div>
       <span class="px-3 py-1.5 rounded-full bg-light-surface-container/70 text-[13px] font-semibold text-light-on-surface tabular-nums">Tháng 12/2026</span>
     </header>
 
@@ -1213,13 +900,13 @@ export const screens = {
           <div class="flex flex-col gap-1">
             <span class="text-d5-support font-medium text-soft-sand">Tháng này</span>
             <div class="flex items-baseline gap-2 tabular-nums">
-              <span class="font-display text-d5-hero text-light-on-surface-dark">16</span>
+              <span id="month-count" class="font-display text-d5-hero text-light-on-surface-dark">16</span>
               <span class="text-d5-support font-medium text-natural-clay">buổi</span>
             </div>
           </div>
           <div class="text-right flex flex-col gap-0.5 tabular-nums">
             <span class="text-[13px] font-medium text-soft-sand">Tổng thời gian</span>
-            <span class="font-section text-d5-workout text-light-on-surface-dark">12 giờ 40 phút</span>
+            <span id="month-time" class="font-section text-d5-workout text-light-on-surface-dark">12 giờ 40 phút</span>
           </div>
         </div>
 
@@ -1227,7 +914,7 @@ export const screens = {
         <div class="pt-3 border-t border-light-surface-soil flex flex-col gap-2.5">
           <div class="flex items-center justify-between text-[13px] font-medium text-soft-sand tabular-nums">
             <span>Tuần 21/12 – 27/12</span>
-            <span>3 / 5 buổi</span>
+            <span id="week-count">3 / 5 buổi</span>
           </div>
           <div class="grid grid-cols-7 gap-1.5 text-center">
             <div class="flex flex-col items-center gap-1.5">
@@ -1258,7 +945,7 @@ export const screens = {
             </div>
             <div class="flex flex-col items-center gap-1.5">
               <span class="text-[12px] font-semibold text-natural-clay">T7</span>
-              <span class="w-9 h-9 rounded-full border-2 border-natural-clay text-light-on-surface-dark text-[13px] font-bold inline-flex items-center justify-center tabular-nums" title="Hôm nay 26/12">26</span>
+              <span class="w-9 h-9 rounded-full border-2 border-natural-clay text-light-on-surface-dark text-[13px] font-bold inline-flex items-center justify-center tabular-nums" id="progress-today" title="Hôm nay 26/12">26</span>
             </div>
             <div class="flex flex-col items-center gap-1.5">
               <span class="text-[12px] font-medium text-soft-sand">CN</span>
@@ -1276,8 +963,8 @@ export const screens = {
 
         <div class="p-gutter-lg rounded-lg border border-light-outline bg-light-surface flex flex-col gap-gutter-md">
           <div class="flex items-baseline justify-between">
-            <span class="font-display text-[28px] font-bold text-light-on-surface tabular-nums">14,8 tấn</span>
-            <span class="text-[13px] font-semibold text-dark-olive tabular-nums">+8% so với tuần trước</span>
+            <span class="font-display text-[28px] font-bold text-light-on-surface tabular-nums" id="week-tonnes">14,8 tấn</span>
+            <span class="text-[13px] font-semibold text-dark-olive tabular-nums" id="week-delta">+8% so với tuần trước</span>
           </div>
 
           <!-- Proportional Bar Chart (from 0 to 16t max scale -> 11.2=70%, 12.9=80.6%, 13.7=85.6%, 14.8=92.5%) -->
@@ -1452,6 +1139,11 @@ export const screens = {
         </div>
       </section>
 
+      <a class="progress-link" href="#progress-tab">
+        <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>
+        <span><strong class="font-section">Tiến độ</strong><small id="weekly-progress"></small></span>
+        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+      </a>
       <!-- Payment History (Tap to Receipt Detail) -->
       <section class="shrink-0 flex flex-col gap-gutter-sm">
         <h3 class="font-section text-d5-section text-light-on-surface">Lịch sử thanh toán</h3>
@@ -1726,7 +1418,7 @@ export const screens = {
         <!-- Fully Legible Legal Text (never faded) -->
         <div class="flex flex-col items-center text-center gap-2 px-1">
           <p id="rn-legal-summary" class="font-body text-[12px] leading-[18px] text-soft-sand tabular-nums">
-            Thanh toán 2.400.000đ một lần qua VietQR · Gia hạn đến 19/04/2027. Hủy hoặc bảo lưu bất kỳ lúc nào tại mục Cá nhân trước ngày hết hạn.
+            Thanh toán 2.400.000đ một lần qua VietQR · Gia hạn đến 19/04/2027. Hủy hoặc bảo lưu ở mục Cá nhân trước khi thẻ hết hạn.
           </p>
           <button type="button" id="rn-restore-btn" class="min-h-[40px] px-3 text-[12px] font-semibold text-warm-ivory underline decoration-soft-sand/70 underline-offset-2 hover:text-[#D49A73]">
             Khôi phục giao dịch
@@ -1740,13 +1432,13 @@ export const screens = {
       <section id="rn-step-vietqr" hidden class="flex flex-col gap-5 pt-2">
         <div class="bg-[#443025] border border-soft-sand/15 text-warm-ivory rounded-2xl p-5 flex flex-col items-center gap-4 shadow-lg">
           <div class="w-full flex items-center justify-between">
-            <span class="text-[13px] font-medium text-soft-sand">Mã VietQR mô phỏng</span>
+            <span class="text-[13px] font-medium text-soft-sand">Thanh toán một lần</span>
             <span id="qr-total" class="text-[14px] font-bold text-[#D49A73] tabular-nums">2.400.000đ</span>
           </div>
 
           <div class="w-full bg-light-surface rounded-xl p-5 flex flex-col items-center gap-3">
             <div class="p-3 bg-white rounded-sm border border-light-outline/60">
-              <svg viewBox="0 0 140 140" class="w-40 h-40 text-charcoal" fill="currentColor" aria-label="Mã VietQR mô phỏng">
+              <svg viewBox="0 0 140 140" class="w-40 h-40 text-charcoal" fill="currentColor" aria-label="Thanh toán một lần">
                 <path d="M10 10h34v34H10V10zm6 6v22h22V16H16zm6 6h10v10H22V22z"/>
                 <path d="M96 10h34v34H96V10zm6 6v22h22V16h-22zm6 6h10v10h-10V22z"/>
                 <path d="M10 96h34v34H10V96zm6 6v22h22v-22H16zm6 6h10v10H22v-10z"/>
@@ -1758,20 +1450,20 @@ export const screens = {
                 <rect x="54" y="114" width="16" height="8"/><rect x="82" y="114" width="8" height="12"/><rect x="102" y="114" width="16" height="8"/>
               </svg>
             </div>
-            <span class="text-[12.5px] font-medium text-rich-soil text-center">Giao dịch mô phỏng · Không phát sinh chuyển khoản thật</span>
+            <span class="text-[12.5px] font-medium text-rich-soil text-center">Mã minh họa · Không chuyển tiền thật</span>
           </div>
 
           <div class="w-full flex flex-col gap-2.5 text-[14px]">
             <div class="flex items-center justify-between">
               <span class="text-soft-sand font-medium">Ngân hàng</span>
-              <span class="font-semibold text-warm-ivory">Techcombank (Demo)</span>
+              <span class="font-semibold text-warm-ivory">Techcombank</span>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-soft-sand font-medium">Mã giao dịch</span>
               <span class="font-semibold text-warm-ivory tabular-nums">DEMO-0842</span>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-soft-sand font-medium">Nội dung CK</span>
+              <span class="text-soft-sand font-medium">Nội dung</span>
               <button type="button" id="copy-ref-btn" class="inline-flex items-center gap-1.5 font-semibold text-[#D49A73] hover:underline tabular-nums">
                 <span id="ref-code">PHUSA PS0842 3M</span>
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
@@ -1782,37 +1474,12 @@ export const screens = {
         </div>
 
         <button type="button" id="to-pending-btn" class="paywall-cta w-full">
-          Chuyển khoản thành công demo
+          Xác nhận thanh toán thử
         </button>
+        <a href="../payment-failed/PaymentFailed.html" class="text-sm text-soft-sand text-center py-3">Thử tình huống thanh toán lỗi</a>
       </section>
 
-      <!-- STEP 3: Pending Reconciliation -->
-      <section id="rn-step-pending" hidden class="bg-[#443025] border border-soft-sand/15 rounded-2xl p-6 flex flex-col items-center text-center gap-4 mt-4">
-        <div class="w-14 h-14 rounded-full bg-[#D49A73]/20 text-[#D49A73] flex items-center justify-center">
-          <span class="material-symbols-outlined text-[30px]" aria-hidden="true">hourglass_top</span>
-        </div>
-        <div class="flex flex-col items-center gap-2 w-full">
-          <span class="px-3 py-1 rounded-full bg-soft-sand/15 text-soft-sand text-[12px] font-semibold">Đang đối soát VietQR…</span>
-          <h2 class="font-section text-[22px] font-bold text-warm-ivory">Đang xác nhận giao dịch</h2>
-          <p id="pending-desc" class="font-body text-[14px] font-medium text-soft-sand tabular-nums">Hệ thống đang đối soát khoản 2.400.000đ.</p>
-          <div class="pending-silt-track mt-1" aria-hidden="true">
-            <div class="pending-silt-bar"></div>
-          </div>
-        </div>
-        <div class="w-full flex flex-col gap-2.5 pt-2">
-          <button type="button" id="confirm-success-btn" class="paywall-cta w-full">
-            Hoàn tất đối soát
-          </button>
-          <button type="button" id="retry-qr-btn" class="w-full min-h-[48px] rounded-full border border-soft-sand/30 text-warm-ivory text-[14px] font-semibold hover:bg-white/10">
-            Thử lại mã VietQR
-          </button>
-          <a href="../payment-failed/PaymentFailed.html" class="w-full min-h-[40px] rounded-full text-soft-sand text-[13px] font-medium inline-flex items-center justify-center hover:text-warm-ivory">Mô phỏng lỗi thanh toán</a>
-        </div>
-      </section>
-
-      <!-- STEP 4 fallback container (hidden; sediment reveal overlay handles success) -->
-      <section id="rn-step-success" hidden></section>
-
+      ${paymentPending('rn-step-pending', 'pending-desc')}
     </main>
 
     <!-- Sticky Bottom CTA (Step 1 only) -->
@@ -1860,9 +1527,10 @@ export const screens = {
     </div>
 
   </div>`,
-    script: "const siltOverlay = document.getElementById('silt-liquid-overlay');\n    const siltTitle = document.getElementById('silt-title');\n    const siltDesc = document.getElementById('silt-desc');\n    const stickyFooter = document.getElementById('rn-sticky-footer');\n    const headerLabel = document.getElementById('rn-header-label');\n    const backIcon = document.getElementById('rn-back-icon');\n    const viewport = document.getElementById('screen-viewport') || document;\n    const steps = {\n      select: document.getElementById('rn-step-select'),\n      vietqr: document.getElementById('rn-step-vietqr'),\n      pending: document.getElementById('rn-step-pending'),\n      success: document.getElementById('rn-step-success'),\n    };\n    const perkText = { '1': '2 buổi PT trong kỳ + bảo lưu tối đa 7 ngày', '3': '6 buổi PT trong kỳ + bảo lưu tối đa 14 ngày', '6': '12 buổi PT trong kỳ + bảo lưu tối đa 14 ngày' };\n    let currentStep = 'select';\n    let selected = { months: '3', price: '2.400.000đ', end: '19/04/2027', ref: 'PHUSA PS0842 3M' };\n\n    function goStep(key) {\n      currentStep = key;\n      Object.entries(steps).forEach(([k, el]) => { el.hidden = k !== key; });\n      if (stickyFooter) stickyFooter.hidden = key !== 'select';\n      if (headerLabel) headerLabel.textContent = key === 'select' ? 'Premium' : (key === 'vietqr' ? 'Thanh toán VietQR' : 'Đối soát');\n      if (backIcon) backIcon.textContent = key === 'select' ? 'close' : 'arrow_back';\n    }\n\n    document.getElementById('rn-back-btn').addEventListener('click', () => {\n      if (currentStep === 'vietqr') goStep('select');\n      else if (currentStep === 'pending') goStep('vietqr');\n      else window.location.href = '../profile-tab/ProfileTab.html';\n    });\n\n    // Swipeable Benefit Slides (no auto-advance)\n    const bSlides = Array.from(document.querySelectorAll('.pw-benefit-slide'));\n    const bDots = Array.from(document.querySelectorAll('.rn-bdot-bar'));\n    let bIdx = 0;\n    function showBenefit(nextIdx) {\n      const dir = nextIdx >= bIdx ? 1 : -1;\n      bIdx = Math.max(0, Math.min(bSlides.length - 1, nextIdx));\n      bSlides.forEach((s, i) => { s.hidden = i !== bIdx; });\n      bDots.forEach((d, i) => {\n        const on = i === bIdx;\n        d.className = on\n          ? 'rn-bdot-bar block h-1.5 w-6 rounded-full bg-[#D49A73] transition-all'\n          : 'rn-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all';\n      });\n      viewport.dispatchEvent(new CustomEvent('phusa:paywall-benefit', { detail: { index: bIdx, direction: dir } }));\n    }\n    document.querySelectorAll('[data-rn-bdot]').forEach(btn => {\n      btn.addEventListener('click', () => showBenefit(Number(btn.dataset.rnBdot)));\n    });\n    let bsx = null;\n    const bStage = document.getElementById('rn-benefit-stage');\n    bStage.addEventListener('touchstart', (e) => { bsx = e.touches[0].clientX; }, { passive: true });\n    bStage.addEventListener('touchend', (e) => {\n      if (bsx === null) return;\n      const dx = e.changedTouches[0].clientX - bsx;\n      bsx = null;\n      if (Math.abs(dx) < 35) return;\n      if (dx < 0 && bIdx < bSlides.length - 1) showBenefit(bIdx + 1);\n      else if (dx > 0 && bIdx > 0) showBenefit(bIdx - 1);\n    }, { passive: true });\n\n    // Plan Cards\n    document.querySelectorAll('.plan-card').forEach(card => {\n      card.addEventListener('click', () => {\n        selected = {\n          months: card.dataset.months,\n          price: card.dataset.price,\n          end: card.dataset.end,\n          ref: card.dataset.ref,\n        };\n        document.querySelectorAll('.plan-card').forEach(c => {\n          const on = c === card;\n          c.classList.toggle('is-selected', on);\n          c.setAttribute('aria-checked', String(on));\n        });\n        document.getElementById('rn-perk-dynamic').textContent = perkText[selected.months] || perkText['3'];\n        document.getElementById('rn-legal-summary').textContent = `Thanh toán ${selected.price} một lần qua VietQR · Gia hạn đến ${selected.end}. Hủy hoặc bảo lưu bất kỳ lúc nào tại mục Cá nhân trước ngày hết hạn.`;\n        viewport.dispatchEvent(new CustomEvent('phusa:paywall-plan', { detail: { card } }));\n      });\n    });\n\n    // Compare sheet & restore purchase\n    const compareSheet = document.getElementById('compare-sheet');\n    document.getElementById('open-compare-btn').addEventListener('click', () => { compareSheet.hidden = false; });\n    document.getElementById('close-compare-btn').addEventListener('click', () => { compareSheet.hidden = true; });\n    document.getElementById('rn-restore-btn').addEventListener('click', () => {\n      document.getElementById('rn-restore-msg').hidden = false;\n    });\n\n    document.getElementById('to-vietqr-btn').addEventListener('click', () => {\n      document.getElementById('qr-total').textContent = selected.price;\n      document.getElementById('ref-code').textContent = selected.ref;\n      document.getElementById('copy-toast').hidden = true;\n      goStep('vietqr');\n    });\n\n    document.getElementById('copy-ref-btn').addEventListener('click', () => {\n      if (navigator.clipboard) navigator.clipboard.writeText(selected.ref).catch(() => {});\n      document.getElementById('copy-toast').hidden = false;\n    });\n\n    let pendingTimer = null;\n    function completeRenewalSuccess() {\n      clearTimeout(pendingTimer);\n      siltTitle.textContent = `Đã gia hạn thêm ${selected.months} tháng`;\n      siltDesc.textContent = `Thẻ Premium của Hải có hiệu lực đến ${selected.end}.`;\n      siltOverlay.hidden = false;\n    }\n\n    document.getElementById('to-pending-btn').addEventListener('click', () => {\n      clearTimeout(pendingTimer);\n      document.getElementById('pending-desc').textContent = `Hệ thống đang đối soát khoản ${selected.price}.`;\n      goStep('pending');\n      pendingTimer = setTimeout(() => {\n        if (currentStep === 'pending') completeRenewalSuccess();\n      }, 1900);\n    });\n\n    document.getElementById('retry-qr-btn').addEventListener('click', () => {\n      clearTimeout(pendingTimer);\n      goStep('vietqr');\n    });\n\n    document.getElementById('confirm-success-btn').addEventListener('click', completeRenewalSuccess);"
+    script: "const siltOverlay = document.getElementById('silt-liquid-overlay');\n    const siltTitle = document.getElementById('silt-title');\n    const siltDesc = document.getElementById('silt-desc');\n    const stickyFooter = document.getElementById('rn-sticky-footer');\n    const headerLabel = document.getElementById('rn-header-label');\n    const backIcon = document.getElementById('rn-back-icon');\n    const viewport = document.getElementById('screen-viewport') || document;\n    const steps = {\n      select: document.getElementById('rn-step-select'),\n      vietqr: document.getElementById('rn-step-vietqr'),\n      pending: document.getElementById('rn-step-pending'),\n    };\n    const perkText = { '1': '2 buổi PT trong kỳ + bảo lưu tối đa 7 ngày', '3': '6 buổi PT trong kỳ + bảo lưu tối đa 14 ngày', '6': '12 buổi PT trong kỳ + bảo lưu tối đa 14 ngày' };\n    let currentStep = 'select';\n    let selected = { months: '3', price: '2.400.000đ', end: '19/04/2027', ref: 'PHUSA PS0842 3M' };\n\n    function goStep(key) {\n      clearTimeout(pendingTimer);\n      currentStep = key;\n      viewport.querySelector('.app-scroll-area')?.scrollTo(0, 0);\n      Object.entries(steps).forEach(([k, el]) => { el.hidden = k !== key; });\n      if (stickyFooter) stickyFooter.hidden = key !== 'select';\n      if (headerLabel) headerLabel.textContent = key === 'select' ? 'Premium' : 'VietQR · Bản thử';\n      backIcon.parentElement.setAttribute('aria-label',key === 'select' ? 'Đóng' : 'Quay lại');\n      if (backIcon) backIcon.textContent = key === 'select' ? 'close' : 'arrow_back';\n    }\n\n    document.getElementById('rn-back-btn').addEventListener('click', () => {\n      if (currentStep === 'vietqr') goStep('select');\n      else if (currentStep === 'pending') goStep('vietqr');\n      else window.location.href = '../profile-tab/ProfileTab.html';\n    });\n\n    // Swipeable Benefit Slides (no auto-advance)\n    const bSlides = Array.from(document.querySelectorAll('.pw-benefit-slide'));\n    const bDots = Array.from(document.querySelectorAll('.rn-bdot-bar'));\n    let bIdx = 0;\n    function showBenefit(nextIdx) {\n      const dir = nextIdx >= bIdx ? 1 : -1;\n      bIdx = Math.max(0, Math.min(bSlides.length - 1, nextIdx));\n      bSlides.forEach((s, i) => { s.hidden = i !== bIdx; });\n      bDots.forEach((d, i) => {\n        const on = i === bIdx;\n        d.className = on\n          ? 'rn-bdot-bar block h-1.5 w-6 rounded-full bg-[#D49A73] transition-all'\n          : 'rn-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all';\n      });\n      viewport.dispatchEvent(new CustomEvent('phusa:paywall-benefit', { detail: { index: bIdx, direction: dir } }));\n    }\n    document.querySelectorAll('[data-rn-bdot]').forEach(btn => {\n      btn.addEventListener('click', () => showBenefit(Number(btn.dataset.rnBdot)));\n    });\n    let bsx = null;\n    const bStage = document.getElementById('rn-benefit-stage');\n    bStage.addEventListener('touchstart', (e) => { bsx = e.touches[0].clientX; }, { passive: true });\n    bStage.addEventListener('touchend', (e) => {\n      if (bsx === null) return;\n      const dx = e.changedTouches[0].clientX - bsx;\n      bsx = null;\n      if (Math.abs(dx) < 35) return;\n      if (dx < 0 && bIdx < bSlides.length - 1) showBenefit(bIdx + 1);\n      else if (dx > 0 && bIdx > 0) showBenefit(bIdx - 1);\n    }, { passive: true });\n\n    // Plan Cards\n    document.querySelectorAll('.plan-card').forEach(card => {\n      card.addEventListener('click', () => {\n        selected = {\n          months: card.dataset.months,\n          price: card.dataset.price,\n          end: card.dataset.end,\n          ref: card.dataset.ref,\n        };\n        document.querySelectorAll('.plan-card').forEach(c => {\n          const on = c === card;\n          c.classList.toggle('is-selected', on);\n          c.setAttribute('aria-checked', String(on));\n        });\n        document.getElementById('rn-perk-dynamic').textContent = perkText[selected.months] || perkText['3'];\n        document.getElementById('rn-legal-summary').textContent = `Thanh toán ${selected.price} một lần qua VietQR · Gia hạn đến ${selected.end}. Hủy hoặc bảo lưu ở mục Cá nhân trước khi thẻ hết hạn.`;\n        viewport.dispatchEvent(new CustomEvent('phusa:paywall-plan', { detail: { card } }));\n      });\n    });\n\n    // Compare sheet & restore purchase\n    const compareSheet = document.getElementById('compare-sheet');\n    document.getElementById('open-compare-btn').addEventListener('click', () => { compareSheet.hidden = false; });\n    document.getElementById('close-compare-btn').addEventListener('click', () => { compareSheet.hidden = true; });\n    document.getElementById('rn-restore-btn').addEventListener('click', () => {\n      document.getElementById('rn-restore-msg').hidden = false;\n    });\n\n    document.getElementById('to-vietqr-btn').addEventListener('click', () => {\n      document.getElementById('qr-total').textContent = selected.price;\n      document.getElementById('ref-code').textContent = selected.ref;\n      document.getElementById('copy-toast').hidden = true;\n      goStep('vietqr');\n    });\n\n    document.getElementById('copy-ref-btn').addEventListener('click', () => {\n      if (navigator.clipboard) navigator.clipboard.writeText(selected.ref).catch(() => {});\n      document.getElementById('copy-toast').hidden = false;\n    });\n\n    let pendingTimer = null;\n    function completeRenewalSuccess() {\n      clearTimeout(pendingTimer);\n      siltTitle.textContent = `Đã gia hạn thêm ${selected.months} tháng`;\n      siltDesc.textContent = `Thẻ Premium của Hải có hiệu lực đến ${selected.end}.`;\n      siltOverlay.hidden = false;\n    }\n\n    document.getElementById('to-pending-btn').addEventListener('click', () => {\n      clearTimeout(pendingTimer);\n      document.getElementById('pending-desc').textContent = `${selected.price}`;\n      goStep('pending');\n      pendingTimer = setTimeout(() => {\n        if (currentStep === 'pending') completeRenewalSuccess();\n      }, 1900);\n    });"
   },
   "pt-packages": {
+    creditPtSessions,
     ...{"id":"pt-packages","dir":"pt-packages","file":"PTPackages.html","label":"Gói PT","group":"Tài khoản & Thanh toán","mode":"member","hasNav":false,"url":"phusa.vn/goi-pt"},
     html: `<div class="app-shell paywall-shell flex flex-col max-w-md mx-auto relative overflow-hidden">
 
@@ -2005,7 +1673,7 @@ export const screens = {
         <!-- Legible Legal Text -->
         <div class="flex flex-col items-center text-center gap-2 px-1">
           <p id="ptp-legal-summary" class="font-body text-[12px] leading-[18px] text-soft-sand tabular-nums">
-            Thanh toán 5.900.000đ một lần qua VietQR cho 10 buổi PT 1:1 · Thời hạn sử dụng 60 ngày. Liên hệ lễ tân để đổi huấn luyện viên hoặc bảo lưu.
+            Thanh toán 5.900.000đ một lần qua VietQR cho 10 buổi PT 1:1 · Thời hạn sử dụng 60 ngày. Đổi PT hoặc bảo lưu tại quầy.
           </p>
           <button type="button" id="ptp-restore-btn" class="min-h-[40px] px-3 text-[12px] font-semibold text-warm-ivory underline decoration-soft-sand/70 underline-offset-2 hover:text-[#D49A73]">
             Khôi phục giao dịch
@@ -2019,12 +1687,12 @@ export const screens = {
       <section id="ptp-step-vietqr" hidden class="flex flex-col gap-5 pt-2">
         <div class="bg-[#443025] border border-soft-sand/15 text-warm-ivory rounded-2xl p-5 flex flex-col items-center gap-4 shadow-lg">
           <div class="w-full flex items-center justify-between">
-            <span class="text-[13px] font-medium text-soft-sand">Mã VietQR mô phỏng</span>
+            <span class="text-[13px] font-medium text-soft-sand">Thanh toán một lần</span>
             <span id="ptp-qr-total" class="text-[14px] font-bold text-[#D49A73] tabular-nums">5.900.000đ</span>
           </div>
           <div class="w-full bg-light-surface rounded-xl p-5 flex flex-col items-center gap-3">
             <div class="p-3 bg-white rounded-sm border border-light-outline/60">
-              <svg viewBox="0 0 140 140" class="w-40 h-40 text-charcoal" fill="currentColor" aria-label="Mã VietQR mô phỏng">
+              <svg viewBox="0 0 140 140" class="w-40 h-40 text-charcoal" fill="currentColor" aria-label="Thanh toán một lần">
                 <path d="M10 10h34v34H10V10zm6 6v22h22V16H16zm6 6h10v10H22V22z"/>
                 <path d="M96 10h34v34H96V10zm6 6v22h22V16h-22zm6 6h10v10h-10V22z"/>
                 <path d="M10 96h34v34H10V96zm6 6v22h22v-22H16zm6 6h10v10H22v-10z"/>
@@ -2036,34 +1704,18 @@ export const screens = {
                 <rect x="54" y="114" width="16" height="8"/><rect x="82" y="114" width="8" height="12"/><rect x="102" y="114" width="16" height="8"/>
               </svg>
             </div>
-            <span class="text-[12.5px] font-medium text-rich-soil text-center">Giao dịch mô phỏng · Không phát sinh chuyển khoản thật</span>
+            <span class="text-[12.5px] font-medium text-rich-soil text-center">Mã minh họa · Không chuyển tiền thật</span>
           </div>
           <div class="w-full flex flex-col gap-2.5 text-[14px]">
-            <div class="flex items-center justify-between"><span class="text-soft-sand font-medium">Ngân hàng</span><span class="font-semibold text-warm-ivory">Techcombank (Demo)</span></div>
-            <div class="flex items-center justify-between"><span class="text-soft-sand font-medium">Nội dung CK</span><button type="button" id="ptp-copy-ref" class="inline-flex items-center gap-1.5 font-semibold text-[#D49A73] hover:underline tabular-nums"><span id="ptp-ref-code">PHUSA PT0842 10B</span><span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button></div>
+            <div class="flex items-center justify-between"><span class="text-soft-sand font-medium">Ngân hàng</span><span class="font-semibold text-warm-ivory">Techcombank</span></div>
+            <div class="flex items-center justify-between"><span class="text-soft-sand font-medium">Nội dung</span><button type="button" id="ptp-copy-ref" class="inline-flex items-center gap-1.5 font-semibold text-[#D49A73] hover:underline tabular-nums"><span id="ptp-ref-code">PHUSA PT0842 10B</span><span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button></div>
             <p id="ptp-copy-toast" hidden class="text-[12px] font-medium text-sage-green text-right">Đã sao chép mã tham chiếu</p>
           </div>
         </div>
-        <button type="button" id="ptp-to-pending-btn" class="paywall-cta w-full">Chuyển khoản thành công demo</button>
+        <button type="button" id="ptp-to-pending-btn" class="paywall-cta w-full">Xác nhận thanh toán thử</button>
       </section>
 
-      <!-- STEP 3: Pending -->
-      <section id="ptp-step-pending" hidden class="bg-[#443025] border border-soft-sand/15 rounded-2xl p-6 flex flex-col items-center text-center gap-4 mt-4">
-        <div class="w-14 h-14 rounded-full bg-[#D49A73]/20 text-[#D49A73] flex items-center justify-center">
-          <span class="material-symbols-outlined text-[30px]" aria-hidden="true">hourglass_top</span>
-        </div>
-        <div class="flex flex-col items-center gap-2 w-full">
-          <span class="px-3 py-1 rounded-full bg-soft-sand/15 text-soft-sand text-[12px] font-semibold">Đang đối soát VietQR…</span>
-          <h2 class="font-section text-[22px] font-bold text-warm-ivory">Đang xác nhận giao dịch</h2>
-          <p id="ptp-pending-desc" class="font-body text-[14px] font-medium text-soft-sand tabular-nums">Hệ thống đang đối soát khoản 5.900.000đ.</p>
-          <div class="pending-silt-track mt-1" aria-hidden="true"><div class="pending-silt-bar"></div></div>
-        </div>
-        <div class="w-full flex flex-col gap-2.5 pt-2">
-          <button type="button" id="ptp-confirm-btn" class="paywall-cta w-full">Hoàn tất đối soát</button>
-          <button type="button" id="ptp-retry-btn" class="w-full min-h-[48px] rounded-full border border-soft-sand/30 text-warm-ivory text-[14px] font-semibold hover:bg-white/10">Thử lại mã VietQR</button>
-        </div>
-      </section>
-
+      ${paymentPending('ptp-step-pending', 'ptp-pending-desc')}
     </main>
 
     <!-- Sticky CTA -->
@@ -2100,7 +1752,7 @@ export const screens = {
     </div>
 
   </div>`,
-    script: "const siltOverlay = document.getElementById('silt-liquid-overlay');\n    const siltTitle = document.getElementById('silt-title');\n    const siltDesc = document.getElementById('silt-desc');\n    const stickyFooter = document.getElementById('ptp-sticky-footer');\n    const headerLabel = document.getElementById('ptp-header-label');\n    const backIcon = document.getElementById('ptp-back-icon');\n    const viewport = document.getElementById('screen-viewport') || document;\n    const steps = {\n      select: document.getElementById('ptp-step-select'),\n      vietqr: document.getElementById('ptp-step-vietqr'),\n      pending: document.getElementById('ptp-step-pending'),\n    };\n    let currentStep = 'select';\n    let selected = { sessions: '10', price: '5.900.000đ', exp: '60 ngày', ref: 'PHUSA PT0842 10B' };\n\n    function goStep(key) {\n      currentStep = key;\n      Object.entries(steps).forEach(([k, el]) => { el.hidden = k !== key; });\n      if (stickyFooter) stickyFooter.hidden = key !== 'select';\n      if (headerLabel) headerLabel.textContent = key === 'select' ? 'Gói PT 1:1' : (key === 'vietqr' ? 'Thanh toán VietQR' : 'Đối soát');\n      if (backIcon) backIcon.textContent = key === 'select' ? 'close' : 'arrow_back';\n    }\n\n    document.getElementById('ptp-back-btn').addEventListener('click', () => {\n      if (currentStep === 'vietqr') goStep('select');\n      else if (currentStep === 'pending') goStep('vietqr');\n      else window.location.href = '../pt-booking/PTBooking.html';\n    });\n\n    const bSlides = Array.from(document.querySelectorAll('.pw-benefit-slide'));\n    const bDots = Array.from(document.querySelectorAll('.ptp-bdot-bar'));\n    let bIdx = 0;\n    function showBenefit(nextIdx) {\n      const dir = nextIdx >= bIdx ? 1 : -1;\n      bIdx = Math.max(0, Math.min(bSlides.length - 1, nextIdx));\n      bSlides.forEach((s, i) => { s.hidden = i !== bIdx; });\n      bDots.forEach((d, i) => {\n        const on = i === bIdx;\n        d.className = on\n          ? 'ptp-bdot-bar block h-1.5 w-6 rounded-full bg-[#D49A73] transition-all'\n          : 'ptp-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all';\n      });\n      viewport.dispatchEvent(new CustomEvent('phusa:paywall-benefit', { detail: { index: bIdx, direction: dir } }));\n    }\n    document.querySelectorAll('[data-ptp-bdot]').forEach(btn => {\n      btn.addEventListener('click', () => showBenefit(Number(btn.dataset.ptpBdot)));\n    });\n    let bsx = null;\n    const bStage = document.getElementById('ptp-benefit-stage');\n    bStage.addEventListener('touchstart', (e) => { bsx = e.touches[0].clientX; }, { passive: true });\n    bStage.addEventListener('touchend', (e) => {\n      if (bsx === null) return;\n      const dx = e.changedTouches[0].clientX - bsx;\n      bsx = null;\n      if (Math.abs(dx) < 35) return;\n      if (dx < 0 && bIdx < bSlides.length - 1) showBenefit(bIdx + 1);\n      else if (dx > 0 && bIdx > 0) showBenefit(bIdx - 1);\n    }, { passive: true });\n\n    document.querySelectorAll('.ptp-plan-card').forEach(card => {\n      card.addEventListener('click', () => {\n        selected = {\n          sessions: card.dataset.sessions,\n          price: card.dataset.price,\n          exp: card.dataset.exp,\n          ref: card.dataset.ref,\n        };\n        document.querySelectorAll('.ptp-plan-card').forEach(c => {\n          const on = c === card;\n          c.classList.toggle('is-selected', on);\n          c.setAttribute('aria-checked', String(on));\n        });\n        document.getElementById('ptp-perk-dynamic').textContent = `Hạn sử dụng ${selected.exp} · Bảo lưu tối đa 30 ngày`;\n        document.getElementById('ptp-legal-summary').textContent = `Thanh toán ${selected.price} một lần qua VietQR cho ${selected.sessions} buổi PT 1:1 · Thời hạn sử dụng ${selected.exp}. Liên hệ lễ tân để đổi huấn luyện viên hoặc bảo lưu.`;\n        viewport.dispatchEvent(new CustomEvent('phusa:paywall-plan', { detail: { card } }));\n      });\n    });\n\n    const compareSheet = document.getElementById('ptp-compare-sheet');\n    document.getElementById('ptp-open-compare').addEventListener('click', () => { compareSheet.hidden = false; });\n    document.getElementById('ptp-close-compare').addEventListener('click', () => { compareSheet.hidden = true; });\n    document.getElementById('ptp-restore-btn').addEventListener('click', () => { document.getElementById('ptp-restore-msg').hidden = false; });\n\n    document.getElementById('ptp-to-vietqr-btn').addEventListener('click', () => {\n      document.getElementById('ptp-qr-total').textContent = selected.price;\n      document.getElementById('ptp-ref-code').textContent = selected.ref;\n      document.getElementById('ptp-copy-toast').hidden = true;\n      goStep('vietqr');\n    });\n\n    document.getElementById('ptp-copy-ref').addEventListener('click', () => {\n      if (navigator.clipboard) navigator.clipboard.writeText(selected.ref).catch(() => {});\n      document.getElementById('ptp-copy-toast').hidden = false;\n    });\n\n    let pendingTimer = null;\n    function completeSuccess() {\n      clearTimeout(pendingTimer);\n      siltTitle.textContent = `Đã cộng ${selected.sessions} buổi PT 1:1`;\n      siltDesc.textContent = `Gói PT của Hải đã sẵn sàng đặt lịch (${selected.exp}).`;\n      siltOverlay.hidden = false;\n    }\n    document.getElementById('ptp-to-pending-btn').addEventListener('click', () => {\n      clearTimeout(pendingTimer);\n      document.getElementById('ptp-pending-desc').textContent = `Hệ thống đang đối soát khoản ${selected.price}.`;\n      goStep('pending');\n      pendingTimer = setTimeout(() => { if (currentStep === 'pending') completeSuccess(); }, 1900);\n    });\n    document.getElementById('ptp-retry-btn').addEventListener('click', () => { clearTimeout(pendingTimer); goStep('vietqr'); });\n    document.getElementById('ptp-confirm-btn').addEventListener('click', completeSuccess);"
+    script: "const siltOverlay = document.getElementById('silt-liquid-overlay');\n    const siltTitle = document.getElementById('silt-title');\n    const siltDesc = document.getElementById('silt-desc');\n    const stickyFooter = document.getElementById('ptp-sticky-footer');\n    const headerLabel = document.getElementById('ptp-header-label');\n    const backIcon = document.getElementById('ptp-back-icon');\n    const viewport = document.getElementById('screen-viewport') || document;\n    const steps = {\n      select: document.getElementById('ptp-step-select'),\n      vietqr: document.getElementById('ptp-step-vietqr'),\n      pending: document.getElementById('ptp-step-pending'),\n    };\n    let currentStep = 'select';\n    let selected = { sessions: '10', price: '5.900.000đ', exp: '60 ngày', ref: 'PHUSA PT0842 10B' };\n\n    function goStep(key) {\n      clearTimeout(pendingTimer);\n      currentStep = key;\n      viewport.querySelector('.app-scroll-area')?.scrollTo(0, 0);\n      Object.entries(steps).forEach(([k, el]) => { el.hidden = k !== key; });\n      if (stickyFooter) stickyFooter.hidden = key !== 'select';\n      if (headerLabel) headerLabel.textContent = key === 'select' ? 'Gói PT 1:1' : 'VietQR · Bản thử';\n      backIcon.parentElement.setAttribute('aria-label',key === 'select' ? 'Đóng' : 'Quay lại');\n      if (backIcon) backIcon.textContent = key === 'select' ? 'close' : 'arrow_back';\n    }\n\n    document.getElementById('ptp-back-btn').addEventListener('click', () => {\n      if (currentStep === 'vietqr') goStep('select');\n      else if (currentStep === 'pending') goStep('vietqr');\n      else window.location.href = '../pt-booking/PTBooking.html';\n    });\n\n    const bSlides = Array.from(document.querySelectorAll('.pw-benefit-slide'));\n    const bDots = Array.from(document.querySelectorAll('.ptp-bdot-bar'));\n    let bIdx = 0;\n    function showBenefit(nextIdx) {\n      const dir = nextIdx >= bIdx ? 1 : -1;\n      bIdx = Math.max(0, Math.min(bSlides.length - 1, nextIdx));\n      bSlides.forEach((s, i) => { s.hidden = i !== bIdx; });\n      bDots.forEach((d, i) => {\n        const on = i === bIdx;\n        d.className = on\n          ? 'ptp-bdot-bar block h-1.5 w-6 rounded-full bg-[#D49A73] transition-all'\n          : 'ptp-bdot-bar block h-1.5 w-1.5 rounded-full bg-soft-sand/35 transition-all';\n      });\n      viewport.dispatchEvent(new CustomEvent('phusa:paywall-benefit', { detail: { index: bIdx, direction: dir } }));\n    }\n    document.querySelectorAll('[data-ptp-bdot]').forEach(btn => {\n      btn.addEventListener('click', () => showBenefit(Number(btn.dataset.ptpBdot)));\n    });\n    let bsx = null;\n    const bStage = document.getElementById('ptp-benefit-stage');\n    bStage.addEventListener('touchstart', (e) => { bsx = e.touches[0].clientX; }, { passive: true });\n    bStage.addEventListener('touchend', (e) => {\n      if (bsx === null) return;\n      const dx = e.changedTouches[0].clientX - bsx;\n      bsx = null;\n      if (Math.abs(dx) < 35) return;\n      if (dx < 0 && bIdx < bSlides.length - 1) showBenefit(bIdx + 1);\n      else if (dx > 0 && bIdx > 0) showBenefit(bIdx - 1);\n    }, { passive: true });\n\n    document.querySelectorAll('.ptp-plan-card').forEach(card => {\n      card.addEventListener('click', () => {\n        selected = {\n          sessions: card.dataset.sessions,\n          price: card.dataset.price,\n          exp: card.dataset.exp,\n          ref: card.dataset.ref,\n        };\n        document.querySelectorAll('.ptp-plan-card').forEach(c => {\n          const on = c === card;\n          c.classList.toggle('is-selected', on);\n          c.setAttribute('aria-checked', String(on));\n        });\n        document.getElementById('ptp-perk-dynamic').textContent = `Hạn sử dụng ${selected.exp} · Bảo lưu tối đa 30 ngày`;\n        document.getElementById('ptp-legal-summary').textContent = `Thanh toán ${selected.price} một lần qua VietQR cho ${selected.sessions} buổi PT 1:1 · Thời hạn sử dụng ${selected.exp}. Đổi PT hoặc bảo lưu tại quầy.`;\n        viewport.dispatchEvent(new CustomEvent('phusa:paywall-plan', { detail: { card } }));\n      });\n    });\n\n    const compareSheet = document.getElementById('ptp-compare-sheet');\n    document.getElementById('ptp-open-compare').addEventListener('click', () => { compareSheet.hidden = false; });\n    document.getElementById('ptp-close-compare').addEventListener('click', () => { compareSheet.hidden = true; });\n    document.getElementById('ptp-restore-btn').addEventListener('click', () => { document.getElementById('ptp-restore-msg').hidden = false; });\n\n    document.getElementById('ptp-to-vietqr-btn').addEventListener('click', () => {\n      document.getElementById('ptp-qr-total').textContent = selected.price;\n      document.getElementById('ptp-ref-code').textContent = selected.ref;\n      document.getElementById('ptp-copy-toast').hidden = true;\n      goStep('vietqr');\n    });\n\n    document.getElementById('ptp-copy-ref').addEventListener('click', () => {\n      if (navigator.clipboard) navigator.clipboard.writeText(selected.ref).catch(() => {});\n      document.getElementById('ptp-copy-toast').hidden = false;\n    });\n\n    let pendingTimer = null;\n    function completeSuccess() {\n      clearTimeout(pendingTimer);\n      siltTitle.textContent = `Đã cộng ${selected.sessions} buổi PT 1:1`;\n      siltDesc.textContent = `Gói PT của Hải đã sẵn sàng đặt lịch (${selected.exp}).`;\n      siltOverlay.hidden = false;\n    }\n    document.getElementById('ptp-to-pending-btn').addEventListener('click', () => {\n      clearTimeout(pendingTimer);\n      document.getElementById('ptp-pending-desc').textContent = `${selected.price}`;\n      goStep('pending');\n      pendingTimer = setTimeout(() => { if (currentStep === 'pending') completeSuccess(); }, 1900);\n    });"
   },
   "payment-failed": {
     ...{"id":"payment-failed","dir":"payment-failed","file":"PaymentFailed.html","label":"Thanh toán thất bại","group":"Tài khoản & Thanh toán","mode":"member","hasNav":false,"url":"phusa.vn/thanh-toan-that-bai"},

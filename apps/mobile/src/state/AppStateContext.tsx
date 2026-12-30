@@ -32,8 +32,9 @@ export interface MemberProfile {
 
 export interface ActiveWorkoutState {
   startedAt: number;
-  elapsedSec: number;
+  plan: WorkoutRoutine;
   minimized: boolean;
+  restUntil: number;
   routineTitle: string;
   currentExerciseIndex: number;
   setsByExercise: Record<string, LoggedSet[]>;
@@ -109,7 +110,7 @@ const DEFAULT_PREFS: NotificationPrefs = {
 const DEFAULT_PERSISTED: PersistedState = {
   member: DEFAULT_MEMBER,
   hasOnboarded: false,
-  isSignedIn: true,
+  isSignedIn: false,
   weeklyGoal: 5,
   completedThisWeek: 3,
   ptRemaining: 6,
@@ -167,6 +168,7 @@ interface AppStateContextValue {
   startWorkout: (forceFresh?: boolean) => void;
   minimizeWorkout: () => void;
   resumeWorkout: () => void;
+  adjustRest: (seconds: number) => void;
   setCurrentExerciseIndex: (idx: number) => void;
   logWorkoutSet: (exerciseId: string, weightKg: number, reps: number) => void;
   undoWorkoutSet: (exerciseId: string) => void;
@@ -208,9 +210,25 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         if (raw) {
           try {
             const parsed = JSON.parse(raw) as Partial<PersistedState>;
+            const bookings = (parsed.bookings ?? INITIAL_BOOKINGS).map((b) =>
+              b.id === 'bk-yoga' || b.id === 'bk-pt-1'
+                ? (INITIAL_BOOKINGS.find((initial) => initial.id === b.id) ?? b)
+                : b
+            );
+            // Restore enrolments by stable ID when upgrading from the four-class schedule.
+            const classes = INITIAL_CLASSES.map((c) => {
+              const isBooked = bookings.some((b) => b.classId === c.id && b.isUpcoming);
+              return {
+                ...c,
+                isBooked,
+                spotsLeft: c.isFull ? 0 : c.spotsLeft + Number(c.isBooked) - Number(isBooked),
+              };
+            });
             setState((prev) => ({
               ...prev,
               ...parsed,
+              bookings,
+              classes,
               member: { ...prev.member, ...(parsed.member || {}) },
               prefs: { ...prev.prefs, ...(parsed.prefs || {}) },
             }));
@@ -233,17 +251,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
   }, [state, hydrated]);
 
-  // Live workout elapsed timer (runs cleanly whenever an active workout exists)
-  useEffect(() => {
-    if (!activeWorkout) return;
-    const id = setInterval(() => {
-      setActiveWorkout((prev) =>
-        prev ? { ...prev, elapsedSec: Math.floor((Date.now() - prev.startedAt) / 1000) } : null
-      );
-    }, 1000);
-    return () => clearInterval(id);
-  }, [Boolean(activeWorkout)]);
-
   const showToast = useCallback((msg: string) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastMessage(msg);
@@ -264,7 +271,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setIsSignedIn = useCallback((v: boolean) => {
-    setState((prev) => ({ ...prev, isSignedIn: v }));
+    setState((prev) => ({ ...prev, isSignedIn: v, hasOnboarded: prev.hasOnboarded || v }));
+    if (!v) setActiveWorkout(null);
   }, []);
 
   const setWeeklyGoal = useCallback((n: number) => {
@@ -302,17 +310,20 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const toggleClassBooking = useCallback(
     (classId: string): boolean => {
-      let bookedNow = false;
+      const current = state.classes.find((c) => c.id === classId);
+      if (!current) return false;
+      const bookedNow = !current.isBooked;
       setState((prev) => {
         const target = prev.classes.find((c) => c.id === classId);
-        if (!target || (target.isFull && !target.isBooked)) return prev;
-        bookedNow = !target.isBooked;
+        if (!target || target.isBooked === bookedNow) return prev;
         const classes = prev.classes.map((c) =>
           c.id === classId
             ? {
                 ...c,
                 isBooked: bookedNow,
-                spotsLeft: Math.max(0, Math.min(c.capacity, c.spotsLeft + (bookedNow ? -1 : 1))),
+                spotsLeft: c.isFull
+                  ? 0
+                  : Math.max(0, Math.min(c.capacity, c.spotsLeft + (bookedNow ? -1 : 1))),
               }
             : c
         );
@@ -327,7 +338,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
                 title: target.title,
                 timeLabel: `${target.dayLabel} · ${target.time}`,
                 subtitle: `${target.room} · HLV ${target.instructor}`,
-                statusLabel: 'Đã đặt chỗ',
+                statusLabel: target.isFull ? 'Đang chờ' : 'Đã đặt',
                 statusTone: 'sage',
                 isUpcoming: true,
                 classId,
@@ -342,22 +353,25 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       });
       return bookedNow;
     },
-    []
+    [state.classes]
   );
 
   const addPtBooking = useCallback(
     (trainerName: string, dayLabel: string, timeLabel: string): boolean => {
-      let ok = false;
+      const title = 'PT 1:1 · ' + trainerName;
+      const time = dayLabel + ' · ' + timeLabel;
+      const duplicate = (b: BookingItem) =>
+        b.isUpcoming && b.title === title && b.timeLabel === time;
+      if (state.ptRemaining <= 0 || state.bookings.some(duplicate)) return false;
       setState((prev) => {
-        if (prev.ptRemaining <= 0) return prev;
-        ok = true;
+        if (prev.ptRemaining <= 0 || prev.bookings.some(duplicate)) return prev;
         const nextRemaining = Math.max(0, prev.ptRemaining - 1);
         const newBooking: BookingItem = {
           id: `bk-pt-${Date.now()}`,
           kind: 'pt',
           title: `PT 1:1 · ${trainerName}`,
           timeLabel: `${dayLabel} · ${timeLabel}`,
-          subtitle: `Khu tạ tự do · Còn ${nextRemaining}/10 buổi PT`,
+          subtitle: 'Khu tạ tự do',
           statusLabel: 'Đã xác nhận',
           statusTone: 'clay',
           isUpcoming: true,
@@ -368,9 +382,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           bookings: [newBooking, ...prev.bookings],
         };
       });
-      return ok;
+      return true;
     },
-    []
+    [state.ptRemaining, state.bookings]
   );
 
   const cancelBooking = useCallback((bookingId: string) => {
@@ -381,11 +395,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       const classes = target.classId
         ? prev.classes.map((c) =>
             c.id === target.classId
-              ? { ...c, isBooked: false, spotsLeft: Math.min(c.capacity, c.spotsLeft + 1) }
+              ? {
+                  ...c,
+                  isBooked: false,
+                  spotsLeft: c.isFull ? 0 : Math.min(c.capacity, c.spotsLeft + 1),
+                }
               : c
           )
         : prev.classes;
-      const ptRemaining = target.kind === 'pt' ? Math.min(10, prev.ptRemaining + 1) : prev.ptRemaining;
+      const ptRemaining = target.kind === 'pt' ? prev.ptRemaining + 1 : prev.ptRemaining;
       return { ...prev, bookings, classes, ptRemaining };
     });
   }, []);
@@ -427,7 +445,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const todayPlan =
-    state.routines.find((r) => r.id === state.selectedRoutineId) || state.routines[0] || INITIAL_ROUTINES[0];
+    activeWorkout?.plan ||
+    state.routines.find((r) => r.id === state.selectedRoutineId) ||
+    state.routines[0] ||
+    INITIAL_ROUTINES[0];
 
   const startWorkout = useCallback(
     (forceFresh = false) => {
@@ -437,15 +458,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         }
         return {
           startedAt: Date.now(),
-          elapsedSec: 0,
+          plan: todayPlan,
           minimized: false,
+          restUntil: 0,
           routineTitle: todayPlan.title,
           currentExerciseIndex: 0,
           setsByExercise: {},
         };
       });
     },
-    [todayPlan.title]
+    [todayPlan]
   );
 
   const minimizeWorkout = useCallback(() => {
@@ -460,15 +482,31 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setActiveWorkout((prev) => (prev ? { ...prev, currentExerciseIndex: idx } : null));
   }, []);
 
+  const adjustRest = useCallback((seconds: number) => {
+    const now = Date.now();
+    setActiveWorkout((prev) =>
+      prev
+        ? {
+            ...prev,
+            restUntil: seconds ? Math.max(now, prev.restUntil) + seconds * 1000 : 0,
+          }
+        : null
+    );
+  }, []);
+
   const logWorkoutSet = useCallback((exerciseId: string, weightKg: number, reps: number) => {
     setActiveWorkout((prev) => {
       if (!prev) return null;
       const list = prev.setsByExercise[exerciseId] || [];
       return {
         ...prev,
+        restUntil: Date.now() + 60000,
         setsByExercise: {
           ...prev.setsByExercise,
-          [exerciseId]: [...list, { id: `set-${Date.now()}-${list.length}`, weightKg, reps, completedAt: Date.now() }],
+          [exerciseId]: [
+            ...list,
+            { id: `set-${Date.now()}-${list.length}`, weightKg, reps, completedAt: Date.now() },
+          ],
         },
       };
     });
@@ -490,42 +528,33 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const finishWorkout = useCallback((): WorkoutHistoryItem => {
-    const durationMin = Math.max(1, Math.round((activeWorkout?.elapsedSec || 2700) / 60));
-    let totalVol = 0;
-    const exerciseSummaries = todayPlan.exercises.map((ex) => {
+    const seconds = (Date.now() - (activeWorkout?.startedAt ?? Date.now())) / 1000;
+    const durationMin = Math.max(1, Math.round(seconds / 60));
+    const exerciseSummaries = todayPlan.exercises.flatMap((ex) => {
       const logged = activeWorkout?.setsByExercise[ex.id] || [];
-      if (logged.length > 0) {
-        const vol = logged.reduce((sum, s) => sum + (s.weightKg || 1) * s.reps, 0);
-        totalVol += vol;
-        const last = logged[logged.length - 1];
-        return {
+      if (!logged.length) return [];
+      const last = logged[logged.length - 1];
+      return [
+        {
           name: ex.name,
-          summary: `${logged.length} hiệp × ${last.reps} lần · ${last.weightKg > 0 ? `${last.weightKg} kg` : 'Không tạ'}`,
-          volumeKg: Math.round(vol),
-        };
-      }
-      const vol = ex.sets * 10 * (ex.weightKg || 0);
-      totalVol += vol;
-      return {
-        name: ex.name,
-        summary: `${ex.sets} hiệp × ${ex.reps} · ${ex.weightKg > 0 ? `${ex.weightKg} kg` : 'Không tạ'}`,
-        volumeKg: Math.round(vol),
-      };
+          summary: `${logged.length} hiệp · Hiệp cuối ${last.reps} lần · ${last.weightKg > 0 ? last.weightKg + ' kg' : 'Không tạ'}`,
+          volumeKg: logged.reduce((sum, set) => sum + set.weightKg * set.reps, 0),
+        },
+      ];
     });
-
     const newItem: WorkoutHistoryItem = {
       id: `session-${Date.now()}`,
       title: todayPlan.title,
-      dateLabel: 'Hôm nay · 30/12/2026',
-      shortDate: `Hôm nay · ${durationMin} phút · ${todayPlan.exercises.length} bài`,
+      dateLabel: 'Hôm nay · 26/12/2026',
+      shortDate: `Hôm nay · ${durationMin} phút · ${exerciseSummaries.length} bài`,
       durationMin,
-      volumeKg: Math.max(totalVol, 4340),
+      volumeKg: exerciseSummaries.reduce((sum, ex) => sum + ex.volumeKg, 0),
       exercises: exerciseSummaries,
     };
 
     setState((prev) => ({
       ...prev,
-      completedThisWeek: Math.min(prev.weeklyGoal, prev.completedThisWeek + 1),
+      completedThisWeek: prev.completedThisWeek + 1,
       history: [newItem, ...prev.history],
     }));
     setActiveWorkout(null);
@@ -613,6 +642,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         startWorkout,
         minimizeWorkout,
         resumeWorkout,
+        adjustRest,
         setCurrentExerciseIndex,
         logWorkoutSet,
         undoWorkoutSet,

@@ -24,8 +24,8 @@ const check = `
 
 const slides = [
   {
-    title: 'Vào phòng tập<br>bằng <em>mã QR</em>',
-    description: 'Quét mã động ngay tại cổng, vào tập không cần thẻ cứng.',
+    title: 'Thẻ hội viên<br>trên <em>điện thoại</em>',
+    description: 'Đến phòng tập, nhấn “Hiện&nbsp;mã&nbsp;QR” để lễ tân quét.',
     art: `
       <div class="ob-layer pass-back"></div>
       <div class="ob-layer pass-face">

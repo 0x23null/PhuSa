@@ -1,3 +1,4 @@
+import { readProgress } from './progress.js';
 import { assistantDot, makeCompanionPlayful } from './assistantDot.js';
 import './assistantHub.css';
 
@@ -71,10 +72,11 @@ export function mountAssistant(viewport) {
   const input = get('#assistant-input');
   const follow = get('#follow-ups');
   const scroll = get('.app-scroll-area');
-  let plan, goal;
+  let plan;
+  const { goal,completed }=readProgress();
   try {
     plan = JSON.parse(localStorage.getItem('phusa_demo_plan'));
-    goal = Number(localStorage.getItem('phusa_demo_goal'));
+
   } catch {}
   if (plan?.exercises?.length && plan.title) {
     const n = plan.exercises.length;
@@ -87,7 +89,7 @@ export function mountAssistant(viewport) {
     ['Gói Premium còn 24 ngày, hết hạn ngày 19/01/2027.', 'Xem thẻ thành viên', 'profile-tab'],
     ['Ngày 01/01, phòng mở từ 07:00 đến 19:00. Bạn có thể xem lịch nghỉ khác trong Thông báo.', 'Xem thông báo', 'notifications'],
     ['18:00 là giờ cao điểm. Bạn có thể tập sau 20:30 để đỡ phải chờ máy.', 'Xem mức đông', 'home-d5'],
-    [`Bạn đã tập 3 buổi tuần này${goal > 3 || !goal ? `, còn ${(goal || 5)-3} buổi để đạt mục tiêu.` : ' và đã đạt mục tiêu.'}`, 'Xem tiến độ', 'progress-tab'],
+    [`Bạn đã tập ${completed} buổi tuần này${goal > completed ? `, còn ${goal-completed} buổi để đạt mục tiêu.` : ' và đã đạt mục tiêu.'}`, 'Xem tiến độ', 'progress-tab'],
     ['Với bài đẩy tạ đơn ghế dốc trên, hãy thử mức 25 kg nếu bạn đã hoàn thành đủ số lần ở mức 22 kg với tư thế ổn định.', 'Xem giáo án', 'workout-plan'],
   ];
   const topics = [/tap gi|bai tap|buoi tap|giao an/, /vang|it nguoi/, /goi|the |het han|bao nhieu ngay/, /tet|mo cua|dong cua/, /dong|bao nhieu nguoi/, /tuan|tien do/, /tang ta|muc ta/];

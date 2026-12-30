@@ -1,3 +1,7 @@
+import { syncProgress } from './screens/progress.js';
+import { fitPhone } from './animations/frame.js';
+import { prepareWorkoutMotion } from './animations/workoutMotion.js';
+import { workoutBar } from './screens/workoutBar.js';
 import { assistantDot, makeCompanionPlayful } from './screens/assistantDot.js';
 import { prepareFluidReveal } from './animations/fluidReveal.js';
 import './index.css';
@@ -12,7 +16,6 @@ import {
   updateAtlasNav,
   bindAtlasMascot,
   playAskRipple,
-  prepareWorkoutMotion,
   bindActiveWorkoutDropdown,
   bindGsapSheets,
   bindQrTicketAnimation,
@@ -25,7 +28,7 @@ import { playAppOpenSplash } from './animations/splashReveal.js';
 
 // Map relative Stitch paths -> SPA screen IDs
 const DIR_TO_ID = Object.fromEntries(SCREEN_LIST.map((s) => [s.dir, s.id]));
-const TAB_ORDER = ['home-d5', 'workout-tab', 'assistant-hub', 'progress-tab', 'profile-tab'];
+const TAB_ORDER = ['home-d5', 'workout-tab', 'assistant-hub', 'class-schedule', 'profile-tab'];
 const HASH_TAB_MAP = {
   '#home': 'home-d5',
   '#workout': 'workout-tab',
@@ -128,22 +131,9 @@ function startWorkoutPillTimer() {
       stopWorkoutPillTimer();
       return;
     }
-    minimizedWorkout.elapsedSec += 1;
+    minimizedWorkout.elapsedSec = Math.floor((Date.now()-minimizedWorkout.startedAt)/1000);
     const timerEl = document.getElementById('global-pill-timer');
     if (timerEl) timerEl.textContent = formatElapsed(minimizedWorkout.elapsedSec);
-    try {
-      const existing = JSON.parse(localStorage.getItem('phusa_demo_active_session') || 'null') || {};
-      localStorage.setItem(
-        'phusa_demo_active_session',
-        JSON.stringify({
-          ...existing,
-          elapsedSec: minimizedWorkout.elapsedSec,
-          startedAt: existing.startedAt || Date.now(),
-        })
-      );
-    } catch {
-      // ignore storage errors
-    }
   }, 1000);
 }
 
@@ -153,7 +143,7 @@ function shouldShowWorkoutPill(screen) {
       screen &&
       screen.mode === 'member' &&
       screen.group !== 'Xác thực' &&
-      screen.id !== 'active-workout'
+      !['active-workout','pt-packages','renewal','qr-pass'].includes(screen.id)
   );
 }
 
@@ -340,26 +330,7 @@ function buildAppShell() {
 
             <!-- Persistent Floating Mini-Workout Pill (shown when Active Workout is minimized) -->
             <div id="global-workout-pill" class="global-workout-pill-wrap" hidden>
-              <button
-                type="button"
-                id="global-workout-pill-btn"
-                aria-label="Mở lại buổi tập đang diễn ra"
-                class="w-full rounded-full bg-light-surface-dark text-light-on-surface-dark px-4 py-2.5 shadow-lg flex items-center justify-between gap-3 text-left hover:bg-light-surface-soil cursor-pointer"
-              >
-                <div class="flex items-center gap-3 min-w-0">
-                  <span class="w-2.5 h-2.5 rounded-full bg-sage-green shrink-0 animate-pulse"></span>
-                  <div class="flex flex-col min-w-0">
-                    <span id="global-pill-title" class="font-section text-[14px] font-bold text-light-on-surface-dark truncate">Ngực &amp; tay sau</span>
-                    <span id="global-pill-sub" class="text-[12px] font-medium text-soft-sand truncate">Đẩy tạ đòn ghế phẳng · Bài 1/6</span>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                  <span id="global-pill-timer" class="font-display text-[15px] font-bold text-natural-clay tabular-nums">00:00</span>
-                  <span class="w-8 h-8 rounded-full bg-light-surface-soil text-light-on-surface-dark inline-flex items-center justify-center">
-                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">expand_less</span>
-                  </span>
-                </div>
-              </button>
+              ${workoutBar(true)}
             </div>
 
             <!-- Persistent Bottom Navigation (Variant A: Atlas Floating Pebbles | Variant B: Capsule Pill Fallback) -->
@@ -379,16 +350,10 @@ function buildAppShell() {
                       <span class="atlas-tab-label">Tập luyện</span>
                     </span>
                   </button>
-                  <button type="button" data-atlas-tab="progress-tab" class="atlas-tab-btn" aria-label="Tiến độ" title="Tiến độ">
+                  <button type="button" data-atlas-tab="class-schedule" class="atlas-tab-btn" aria-label="Đặt lịch" title="Đặt lịch">
                     <span class="atlas-tab-inner">
-                      <span class="atlas-svg-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" class="w-[20px] h-[20px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                          <rect class="bar-fill" x="3.5" y="13.5" width="4" height="7" rx="1.6"/>
-                          <rect class="bar-fill" x="10" y="9" width="4" height="11.5" rx="1.6"/>
-                          <rect class="bar-fill" x="16.5" y="4" width="4" height="16.5" rx="1.6"/>
-                        </svg>
-                      </span>
-                      <span class="atlas-tab-label">Tiến độ</span>
+                      <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+                      <span class="atlas-tab-label">Đặt lịch</span>
                     </span>
                   </button>
                   <button type="button" data-atlas-tab="profile-tab" class="atlas-tab-btn" aria-label="Cá nhân" title="Cá nhân">
@@ -420,14 +385,8 @@ function buildAppShell() {
                     </span>
                   </button>
                 </div>
-                <button type="button" data-tab="progress-tab" class="nav-tab-btn" aria-label="Tiến độ" title="Tiến độ">
-                  <span class="nav-svg-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <rect class="bar-fill" x="3.5" y="13.5" width="4" height="7" rx="1.6"/>
-                      <rect class="bar-fill" x="10" y="9" width="4" height="11.5" rx="1.6"/>
-                      <rect class="bar-fill" x="16.5" y="4" width="4" height="16.5" rx="1.6"/>
-                    </svg>
-                  </span>
+                <button type="button" data-tab="class-schedule" class="nav-tab-btn" aria-label="Đặt lịch" title="Đặt lịch">
+                  <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
                 </button>
                 <button type="button" data-tab="profile-tab" class="nav-tab-btn" aria-label="Cá nhân" title="Cá nhân">
                   <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
@@ -475,7 +434,9 @@ function buildAppShell() {
       if (!target) return;
       e.preventDefault();
       e.stopPropagation();
-      if (target.back) {
+      if (target.id === 'active-workout' && !target.search && !document.getElementById('global-workout-pill').hidden) {
+        document.getElementById('global-workout-pill-btn').click();
+      } else if (target.back) {
         goBack();
       } else {
         navigate(target.id, target.search);
@@ -711,7 +672,7 @@ function syncChromeUI(screen) {
 }
 
 function wrapScrollableHeaderAndMain(screen, viewport) {
-  if (!screen || screen.mode !== 'member' || screen.id === 'qr-pass') return;
+  if (!screen || screen.mode !== 'member' || screen.id === 'qr-pass' || screen.id === 'active-workout') return;
   const main = viewport.querySelector('main.app-main');
   const parent = main?.parentElement;
   if (!main || !parent) return;
@@ -749,12 +710,12 @@ function wireInlineOnclickNavs(viewport) {
   });
 }
 
-function wireScreenPolishHooks(screen, viewport) {
+function wireScreenPolishHooks(screen, viewport, previous) {
   const navWrap = document.getElementById('persistent-bottom-nav');
   const pillWrap = document.getElementById('global-workout-pill');
 
   if (screen.mount) {
-    const cleanup = screen.mount(viewport, { navigate, search: currentSearch, member: activeMember });
+    const cleanup = screen.mount(viewport, { navigate, previous, search: currentSearch, member: activeMember });
     if (cleanup) activeCleanups.push(cleanup);
   }
 
@@ -777,6 +738,7 @@ function wireScreenPolishHooks(screen, viewport) {
   if (screen.id === 'onboarding') {
     const dispose = bindOnboardingMotion(viewport, button => {
       const reveal = button && !motionMql.matches && prepareFluidReveal(viewport, button);
+      try { localStorage.setItem('phusa_demo_onboarded_v2', '1'); } catch {}
       navigate('auth', '', { navType: reveal ? 'fluid' : 'forward', reveal });
     });
     activeCleanups.push(dispose);
@@ -792,21 +754,32 @@ function wireScreenPolishHooks(screen, viewport) {
     activeCleanups.push(dispose);
   }
 
-  // Active Workout: dedicated GSAP minimize -> persistent floating pill & rest banner entrance
+  // Active workout and its persistent mini player
   if (screen.id === 'active-workout') {
+    if (minimizedWorkout && !currentSearch.includes('fresh=1')) {
+      viewport.querySelector('.app-main').scrollTop = minimizedWorkout.scrollTop;
+    }
     const dispose = bindActiveWorkoutDropdown(viewport, (snapshot) => {
-      minimizedWorkout = snapshot;
+      minimizedWorkout = { ...snapshot, startedAt:Date.now() - snapshot.elapsedSec * 1000 };
+      try {
+        const session = JSON.parse(localStorage.getItem('phusa_demo_active_session'));
+        if (session) {
+          session.startedAt = minimizedWorkout.startedAt;
+          localStorage.setItem('phusa_demo_active_session', JSON.stringify(session));
+        }
+      } catch { /* The in-memory timer can still continue. */ }
       // Pick the previous member screen, defaulting to workout-tab
-      let dest = 'workout-tab';
+      let dest = { id: 'workout-tab', search: '' };
       for (let i = historyStack.length - 1; i >= 0; i--) {
         const candidate = SCREENS[historyStack[i].id];
         if (candidate && candidate.mode === 'member' && candidate.group !== 'Xác thực' && candidate.id !== 'active-workout') {
-          dest = candidate.id;
+          dest = historyStack[i];
+          historyStack.splice(i);
           break;
         }
       }
-      navigate(dest, '', {
-        pushHistory: false, navType: 'fluid', reveal: prepareWorkoutMotion(viewport, false),
+      navigate(dest.id, dest.search, {
+        scrollTop: dest.scrollTop, pushHistory: false, navType: 'fluid', reveal: prepareWorkoutMotion(viewport, false),
       });
     });
     activeCleanups.push(dispose);
@@ -817,7 +790,7 @@ function wireScreenPolishHooks(screen, viewport) {
       saveBtn.addEventListener('click', () => {
         minimizedWorkout = null;
         stopWorkoutPillTimer();
-      });
+      }, { capture:true });
     }
   }
 
@@ -871,6 +844,10 @@ function wireScreenPolishHooks(screen, viewport) {
         });
       });
     }
+  }
+
+  if (['profile-tab','home-d5','progress-tab','workout-detail'].includes(screen.id)) {
+    syncProgress(viewport, screen.id, currentSearch);
   }
 
   // Progress Tab: re-animate strength trend bars and headline value on switch
@@ -998,6 +975,7 @@ function executeScreenScript(screen, viewport) {
         if (!oldOverlay.hidden) {
           oldOverlay.hidden = true;
           const isPt = screen.id === 'pt-packages';
+          if (isPt) screen.creditPtSessions(Number(viewport.querySelector('[data-sessions][aria-checked="true"]')?.dataset.sessions));
           const title =
             viewport.querySelector('#silt-title')?.textContent ||
             (isPt ? 'Đã cộng 10 buổi PT 1:1' : 'Đã gia hạn thêm 3 tháng');
@@ -1010,8 +988,8 @@ function executeScreenScript(screen, viewport) {
             badge: isPt ? 'Mua gói PT thành công' : 'Gia hạn thành công',
             title,
             description: desc,
-            ctaLabel: 'Xem thẻ QR thành viên',
-            onCta: () => navigate('qr-pass', '', { navType: 'forward' }),
+            ctaLabel: isPt ? 'Đặt lịch PT' : 'Xem thẻ QR',
+            onCta: () => navigate(isPt ? 'pt-booking' : 'qr-pass', '', { navType: 'forward' }),
           });
           activeCleanups.push(dispose);
         }
@@ -1062,13 +1040,16 @@ async function navigate(screenId, search = '', options = {}) {
   const prevId = currentScreenId;
   const prevIdx = TAB_ORDER.indexOf(prevId);
   const nextIdx = TAB_ORDER.indexOf(screen.id);
+  const switchingSchedule = ['class-schedule','pt-booking','my-bookings'].includes(prevId)
+    && ['class-schedule','pt-booking','my-bookings'].includes(screen.id);
   const inferredNavType =
-    options.navType ||
+    (switchingSchedule && 'fluid') || options.navType ||
     (prevIdx !== -1 && nextIdx !== -1 ? 'tab' : 'forward');
   const direction = prevIdx !== -1 && nextIdx !== -1 ? (nextIdx >= prevIdx ? 1 : -1) : 1;
 
   if (pushHistory && currentScreenId && currentScreenId !== screen.id) {
-    historyStack.push({ id: currentScreenId, search: currentSearch });
+    const scrollTop = screen.id === 'active-workout' ? viewport.querySelector('.app-scroll-area')?.scrollTop : 0;
+    historyStack.push({ id: currentScreenId, search: currentSearch, scrollTop });
     if (historyStack.length > 30) historyStack.shift();
   }
 
@@ -1096,8 +1077,12 @@ async function navigate(screenId, search = '', options = {}) {
   wrapScrollableHeaderAndMain(screen, viewport);
   wireInlineOnclickNavs(viewport);
   executeScreenScript(screen, viewport);
-  wireScreenPolishHooks(screen, viewport);
+  wireScreenPolishHooks(screen, viewport, prevId);
 
+  if (options.scrollTop) {
+    const area = viewport.querySelector('.app-scroll-area');
+    if (area) area.scrollTop = options.scrollTop;
+  }
   const entrance = gsap.context(() => animateScreenEnter(viewport, {
     isAdmin: screen.mode === 'admin',
     navType: screen.id === 'qr-pass' ? 'qr-custom' : inferredNavType,
@@ -1125,12 +1110,12 @@ function resolveDefaultLanding() {
 
 function parseInitialHash() {
   const raw = window.location.hash.replace(/^#/, '');
-  if (!raw) return { id: resolveDefaultLanding(), search: '', isBareOpen: true };
+  if (!raw) return { id: resolveDefaultLanding(), search: '' };
   const [id, q] = raw.split('?');
   if (SCREENS[id]) {
-    return { id, search: q ? `?${q}` : '', isBareOpen: false };
+    return { id, search: q ? `?${q}` : '' };
   }
-  return { id: resolveDefaultLanding(), search: '', isBareOpen: true };
+  return { id: resolveDefaultLanding(), search: '' };
 }
 
 // The notice belongs to the app launch, not to any one route.
@@ -1162,6 +1147,7 @@ function showMobileAdminNotice() {
 
 // Boot
 buildAppShell();
+fitPhone(document.getElementById('device-frame'));
 motionMql.addEventListener('change', syncMascotVisibility);
 document.addEventListener('visibilitychange', syncMascotVisibility);
 new MutationObserver(syncMascotVisibility).observe(document.getElementById('persistent-bottom-nav'), {
@@ -1170,9 +1156,10 @@ new MutationObserver(syncMascotVisibility).observe(document.getElementById('pers
 const initial = parseInitialHash();
 navigate(initial.id, initial.search, { pushHistory: false, updateHash: false, navType: 'forward' });
 
-if (initial.isBareOpen) {
+if (SCREENS[initial.id]?.mode !== 'admin') {
   const deviceScreen = document.getElementById('device-screen');
-  activeCleanups.push(playAppOpenSplash(deviceScreen));
+  // The initial lazy import finishes after navigation starts. Its cleanup must not cancel app launch.
+  playAppOpenSplash(deviceScreen);
 }
 
 if (mobileMql.matches && SCREENS[initial.id]?.mode !== 'admin') {

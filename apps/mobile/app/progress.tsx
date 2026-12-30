@@ -21,17 +21,47 @@ const WEEK_DAYS = [
   { label: 'CN', date: '27', future: true },
 ];
 
-export default function ProgressTabScreen() {
+export default function ProgressScreen() {
   const router = useRouter();
   const { history, completedThisWeek, weeklyGoal } = useAppState();
   const [trendKey, setTrendKey] = useState<TrendKey>('bench');
   const trend = STRENGTH_TRENDS[trendKey];
+  const minutes =
+    760 +
+    history
+      .filter((item) => item.id.startsWith('session-'))
+      .reduce((sum, item) => sum + item.durationMin, 0);
+  const tonnes =
+    14.8 +
+    history.reduce((sum, s) => (s.id.startsWith('session-') ? sum + s.volumeKg / 1000 : sum), 0);
+  const label = tonnes.toFixed(1).replace('.', ',');
   const trendMax = Math.max(...trend.points.map((p) => p.value)) * 1.08;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.title}>Tiến độ</Text>
+        <PressableScale
+          accessibilityLabel="Quay lại"
+          style={{
+            width: 42,
+            height: 42,
+            borderRadius: 21,
+            borderWidth: 1,
+            borderColor: colors.outline,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
+        >
+          <Icon name="arrow_back" size={20} color={colors.deepEarth} />
+        </PressableScale>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={[styles.title, { flex: 1, fontSize: 23, marginLeft: 10 }]}
+        >
+          Tiến độ
+        </Text>
         <View style={styles.monthPill}>
           <Text style={[styles.monthText, tabularNums]}>Tháng 12/2026</Text>
         </View>
@@ -50,7 +80,9 @@ export default function ProgressTabScreen() {
             </View>
             <View style={{ alignItems: 'flex-end' }}>
               <Text style={styles.summaryLabel}>Tổng thời gian</Text>
-              <Text style={[styles.summaryTime, tabularNums]}>12 giờ 40 phút</Text>
+              <Text style={[styles.summaryTime, tabularNums]}>
+                {Math.floor(minutes / 60)} giờ {minutes % 60} phút
+              </Text>
             </View>
           </View>
 
@@ -62,7 +94,9 @@ export default function ProgressTabScreen() {
               </Text>
             </View>
             <View style={styles.weekGrid}>
-              {WEEK_DAYS.map((d) => (
+              {WEEK_DAYS.map((day) =>
+                day.today && completedThisWeek > 3 ? { ...day, done: true } : day
+              ).map((d) => (
                 <View key={d.label} style={styles.dayCol}>
                   <Text
                     style={[
@@ -105,8 +139,10 @@ export default function ProgressTabScreen() {
           <Text style={styles.sectionTitle}>Khối lượng tạ theo tuần</Text>
           <View style={styles.chartCard}>
             <View style={styles.chartHead}>
-              <Text style={[styles.chartMetric, tabularNums]}>14,8 tấn</Text>
-              <Text style={[styles.chartDelta, tabularNums]}>+8% so với tuần trước</Text>
+              <Text style={[styles.chartMetric, tabularNums]}>{label} tấn</Text>
+              <Text style={[styles.chartDelta, tabularNums]}>
+                +{Math.round((tonnes / 13.7 - 1) * 100)}% so với tuần trước
+              </Text>
             </View>
             <SkiaBarChart
               height={112}
@@ -114,11 +150,11 @@ export default function ProgressTabScreen() {
               topRadius={8}
               showTopText
               showBottomAxis
-              maxValue={16}
+              maxValue={Math.max(16, tonnes)}
               data={WEEKLY_VOLUME_DATA.map((w) => ({
                 label: w.label,
-                value: w.value,
-                topText: w.text,
+                value: w.highlight ? tonnes : w.value,
+                topText: w.highlight ? label : w.text,
                 color: w.highlight ? colors.alluvialBrown : colors.softSand,
                 labelColor: w.highlight ? colors.charcoal : colors.mutedText,
                 labelBold: w.highlight,
@@ -130,7 +166,11 @@ export default function ProgressTabScreen() {
         {/* Strength Trend Skia Bar Chart */}
         <FadeSlideIn delay={130} style={styles.section}>
           <Text style={styles.sectionTitle}>Xu hướng sức mạnh</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chips}
+          >
             {(Object.keys(STRENGTH_TRENDS) as TrendKey[]).map((key) => {
               const active = key === trendKey;
               return (

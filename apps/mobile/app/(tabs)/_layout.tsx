@@ -36,7 +36,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Trang chủ' }} />
       <Tabs.Screen name="workout" options={{ title: 'Tập luyện' }} />
-      <Tabs.Screen name="progress" options={{ title: 'Tiến độ' }} />
+      <Tabs.Screen name="booking" options={{ title: 'Đặt lịch' }} />
       <Tabs.Screen name="profile" options={{ title: 'Cá nhân' }} />
     </Tabs>
   );

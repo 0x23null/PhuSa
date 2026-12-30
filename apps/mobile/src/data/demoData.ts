@@ -1,3 +1,4 @@
+import schedule from './schedule.json';
 import { IconName } from '@/components/iconGlyphMap';
 
 export interface ExerciseItem {
@@ -38,6 +39,7 @@ export interface ClassItem {
   category: 'Yoga' | 'Pilates' | 'Nhảy';
   time: string;
   dayLabel: string;
+  dayIndex:number;
   instructor: string;
   room: string;
   level: string;
@@ -231,68 +233,19 @@ export const INITIAL_HISTORY: WorkoutHistoryItem[] = [
   },
 ];
 
-export const INITIAL_CLASSES: ClassItem[] = [
-  {
-    id: 'yoga-sang',
-    title: 'Yoga sáng',
-    category: 'Yoga',
-    time: '07:00 – 08:00',
-    dayLabel: 'Thứ 5',
-    instructor: 'Minh Anh',
-    room: 'Studio 1',
-    level: 'Mọi cấp độ',
-    spotsLeft: 5,
-    capacity: 12,
-  },
-  {
-    id: 'pilates-tham',
-    title: 'Pilates thảm',
-    category: 'Pilates',
-    time: '12:00 – 13:00',
-    dayLabel: 'Thứ 5',
-    instructor: 'Thảo Vy',
-    room: 'Studio 2',
-    level: 'Cơ bản',
-    spotsLeft: 0,
-    capacity: 12,
-    isFull: true,
-  },
-  {
-    id: 'yoga-phuc-hoi',
-    title: 'Yoga phục hồi',
-    category: 'Yoga',
-    time: '18:30 – 19:30',
-    dayLabel: 'Thứ 5',
-    instructor: 'Minh Anh',
-    room: 'Studio 1',
-    level: 'Mọi cấp độ',
-    spotsLeft: 4,
-    capacity: 12,
-    isBooked: true,
-  },
-  {
-    id: 'zumba',
-    title: 'Zumba',
-    category: 'Nhảy',
-    time: '19:45 – 20:45',
-    dayLabel: 'Thứ 5',
-    instructor: 'Bảo Ngọc',
-    room: 'Studio 2',
-    level: 'Năng lượng cao',
-    spotsLeft: 6,
-    capacity: 16,
-  },
-];
+export const SCHEDULE_DAYS = schedule.days.map((date,i)=>({
+  label:i===6?'CN':'T'+(i+2), day:date.slice(0,2),date
+}));
 
-export const SCHEDULE_DAYS = [
-  { label: 'T2', day: '28' },
-  { label: 'T3', day: '29' },
-  { label: 'T4', day: '30' },
-  { label: 'T5', day: '31' },
-  { label: 'T6', day: '01' },
-  { label: 'T7', day: '02' },
-  { label: 'CN', day: '03' },
-];
+export const INITIAL_CLASSES: ClassItem[] = schedule.week.flatMap((ids,dayIndex)=>ids.map(index=>{
+  const item = schedule.classes[index];
+  const isFull=dayIndex===3 && index===1;
+  const isBooked=dayIndex===3 && index===2;
+  const {label,date}=SCHEDULE_DAYS[dayIndex];
+  return {...item,category:item.category as ClassItem['category'],
+    id:dayIndex===3?item.id:item.id+'-'+dayIndex,dayIndex,dayLabel:label+' · '+date,
+    isBooked,isFull,spotsLeft:isFull?0:item.spotsLeft-Number(isBooked)};
+}));
 
 export const PT_DAYS = ['T5 · 31/12', 'T6 · 01/01', 'T7 · 02/01', 'CN · 03/01'];
 export const PT_TIMES = ['07:00', '09:00', '10:30', '14:00', '17:00', '18:30'];
@@ -335,7 +288,7 @@ export const INITIAL_BOOKINGS: BookingItem[] = [
     id: 'bk-yoga',
     kind: 'class',
     title: 'Yoga phục hồi',
-    timeLabel: 'Thứ 5 · 18:30 – 19:30',
+    timeLabel: 'T5 · 31/12 · 18:30 – 19:30',
     subtitle: 'Studio 1 · HLV Minh Anh',
     statusLabel: 'Đã đặt chỗ',
     statusTone: 'sage',
@@ -346,8 +299,8 @@ export const INITIAL_BOOKINGS: BookingItem[] = [
     id: 'bk-pt-1',
     kind: 'pt',
     title: 'PT 1:1 · Trần Quốc Anh',
-    timeLabel: 'Thứ 7 · 09:00 – 10:00',
-    subtitle: 'Khu tạ tự do · Còn 6/10 buổi PT',
+    timeLabel: 'T7 · 02/01 · 09:00',
+    subtitle: 'Khu tạ tự do',
     statusLabel: 'Đã xác nhận',
     statusTone: 'clay',
     isUpcoming: true,

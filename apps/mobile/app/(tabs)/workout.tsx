@@ -11,7 +11,7 @@ import { colors, fonts, radius, shadows, spacing, tabularNums } from '@/theme/to
 
 export default function WorkoutTabScreen() {
   const router = useRouter();
-  const { todayPlan, ptRemaining, saveRoutine, startWorkout, showToast } = useAppState();
+  const { activeWorkout, todayPlan, saveRoutine, startWorkout, showToast } = useAppState();
 
   const [scheduleSheetOpen, setScheduleSheetOpen] = useState(false);
   const [editingEx, setEditingEx] = useState<ExerciseItem | null>(null);
@@ -70,7 +70,7 @@ export default function WorkoutTabScreen() {
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content,activeWorkout?.minimized && {paddingBottom:208}]}
         showsVerticalScrollIndicator={false}
       >
         {/* Hero Today Card */}
@@ -85,33 +85,12 @@ export default function WorkoutTabScreen() {
           <PressableScale
             onPress={() => {
               startWorkout(false);
-              router.push('/active-workout');
+              router.push(activeWorkout ? { pathname:'/active-workout', params:{ origin:'/workout' } } : '/active-workout');
             }}
             style={styles.heroCta}
           >
-            <Text style={styles.heroCtaText}>Bắt đầu</Text>
+            <Text style={styles.heroCtaText}>{activeWorkout ? 'Tiếp tục' : 'Bắt đầu'}</Text>
             <Icon name="arrow_forward" size={18} color={colors.deepEarth} />
-          </PressableScale>
-        </FadeSlideIn>
-
-        {/* Booking Entry */}
-        <FadeSlideIn delay={60}>
-          <PressableScale
-            onPress={() => router.push('/class-schedule')}
-            style={styles.bookingCard}
-          >
-            <View style={styles.bookingLeft}>
-              <View style={styles.bookingIcon}>
-                <Icon name="calendar_month" size={18} color={colors.warmIvory} />
-              </View>
-              <View>
-                <Text style={styles.bookingTitle}>Đặt lịch</Text>
-                <Text style={styles.bookingSub}>
-                  Lớp nhóm · PT còn {ptRemaining}/10 buổi
-                </Text>
-              </View>
-            </View>
-            <Icon name="chevron_right" size={20} color={colors.mutedText} />
           </PressableScale>
         </FadeSlideIn>
 
@@ -365,40 +344,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodySemiBold,
     fontSize: 14.5,
     color: colors.deepEarth,
-  },
-  bookingCard: {
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.outline,
-    backgroundColor: colors.warmIvory,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  bookingLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  bookingIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.deepEarth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bookingTitle: {
-    fontFamily: fonts.displayBold,
-    fontSize: 14,
-    color: colors.charcoal,
-  },
-  bookingSub: {
-    fontFamily: fonts.bodyRegular,
-    fontSize: 12,
-    color: colors.mutedText,
   },
   section: {
     gap: 10,

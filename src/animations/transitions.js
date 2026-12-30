@@ -1,3 +1,4 @@
+import { frameRect } from '../animations/frame.js';
 import gsap from 'gsap';
 
 const isReducedMotion = () =>
@@ -111,8 +112,8 @@ export function updateBottomNavPill(navEl, activeTabId, immediate = false) {
     return;
   }
 
-  const navRect = navEl.getBoundingClientRect();
-  const btnRect = activeBtn.getBoundingClientRect();
+  const navRect = frameRect(navEl);
+  const btnRect = frameRect(activeBtn);
   const pillSize = 48;
   const x = btnRect.left - navRect.left + (btnRect.width - pillSize) / 2;
 
@@ -200,8 +201,8 @@ export function playAskRipple(deviceScreen, originBtn, onMidpoint) {
 
   deviceScreen.querySelectorAll('.ask-ripple-overlay').forEach((el) => el.remove());
 
-  const hostRect = deviceScreen.getBoundingClientRect();
-  const btnRect = originBtn.getBoundingClientRect();
+  const hostRect = frameRect(deviceScreen);
+  const btnRect = frameRect(originBtn);
   const cx = btnRect.left - hostRect.left + btnRect.width / 2;
   const cy = btnRect.top - hostRect.top + btnRect.height / 2;
 
@@ -236,63 +237,6 @@ export function playAskRipple(deviceScreen, originBtn, onMidpoint) {
   tl.to(overlay, { opacity: 0, duration: 0.22, ease: 'power2.out' }, 0.3);
 }
 
-// Capture the outgoing screen before the route changes. The live pill can sit
-// above either navigation style, the chat composer, or the bottom safe area.
-export function prepareWorkoutMotion(viewport, expanding) {
-  if (isReducedMotion()) return;
-  const pill = document.getElementById('global-workout-pill');
-  const nav = document.getElementById('persistent-bottom-nav');
-  const old = viewport.querySelector('.app-shell');
-  if (!old || !pill) return;
-  const scrollers = [...old.querySelectorAll('.app-main, .app-scroll-area')]
-    .map(el => [el, el.scrollTop]);
-  const copies = expanding ? [pill, nav].filter(el => el && !el.hidden).map(el => el.cloneNode(true)) : [];
-  const origin = expanding && pill.getBoundingClientRect();
-
-  return signal => {
-    const bounds = viewport.getBoundingClientRect();
-    const rect = origin || pill.getBoundingClientRect();
-    if (!rect.height) return;
-    const layer = document.createElement('div');
-    layer.className = 'screen-viewport workout-transition';
-    layer.style.cssText = 'position:absolute;inset:0;z-index:40';
-    layer.inert = true;
-    layer.append(old, ...copies);
-    layer.querySelectorAll('[id]:not(svg *)').forEach(el => el.removeAttribute('id'));
-    viewport.after(layer);
-    for (const [el, top] of scrollers) el.scrollTop = top;
-
-    const surface = expanding ? viewport : layer;
-    const behind = expanding ? layer : viewport;
-    const content = surface.firstElementChild;
-    const edges = [rect.top - bounds.top, bounds.right - rect.right, bounds.bottom - rect.bottom, rect.left - bounds.left];
-    const compact = 'inset(' + edges.map(n => n + 'px').join(' ') + ' round ' + rect.height / 2 + 'px)';
-    const full = 'inset(0px 0px 0px 0px round 0px)';
-    const timeline = gsap.timeline({ onComplete: dispose });
-    function dispose() {
-      signal.removeEventListener('abort', dispose);
-      timeline.revert();
-      layer.remove();
-    }
-    signal.addEventListener('abort', dispose, { once:true });
-    timeline.set(surface, { zIndex:41, backgroundColor:'#35251d' });
-    // A rounded aperture and a small shift of the contents avoid stretching text.
-    timeline.fromTo(surface, { clipPath:expanding ? compact : full }, {
-      clipPath:expanding ? full : compact, duration:.52, ease:'power2.inOut',
-    }, 0);
-    timeline.fromTo(content, { yPercent:expanding ? 12 : 0, opacity:expanding ? 0 : 1 }, {
-      yPercent:expanding ? 0 : 12, opacity:expanding ? 1 : 0, duration:.35,
-      ease:expanding ? 'power2.out' : 'power2.in',
-    }, expanding ? .16 : 0);
-    timeline.fromTo(behind.firstElementChild, { scale:expanding ? 1 : .96 }, {
-      scale:expanding ? .96 : 1, duration:.52, ease:'power2.inOut',
-    }, 0);
-    timeline.fromTo(surface, { opacity:expanding ? 0 : 1 }, {
-      opacity:expanding ? 1 : 0, duration:.12, ease:'sine.inOut',
-    }, expanding ? 0 : .39);
-  };
-}
-
 export function bindActiveWorkoutDropdown(viewport, onMinimize) {
   const minBtn = viewport.querySelector('#minimize-btn');
   const restBanner = viewport.querySelector('#rest-banner');
@@ -305,6 +249,7 @@ export function bindActiveWorkoutDropdown(viewport, onMinimize) {
       title: read('#session-title'),
       sub: [read('#cur-ex-name'), progress].filter(Boolean).join(' · '),
       elapsedSec: minutes * 60 + seconds,
+      scrollTop: viewport.querySelector('.app-main').scrollTop,
     });
   });
 
