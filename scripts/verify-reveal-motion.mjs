@@ -17,13 +17,10 @@ async function helper(name) {
   });
   return import('data:text/javascript;base64,'+Buffer.from(file.contents).toString('base64'));
 }
-const {FLUID_COVER, FLUID_STEPS, fluidRibbon} = await helper('fluidRevealGeometry.ts');
+const {FLUID_COVER, fluidSilhouette, fluidRibbonTransform} = await helper('fluidRevealGeometry.ts');
 const {sedimentWaveGeometry, sedimentWaveTransform, sedimentTiming} = await helper('sedimentMotion.ts');
 const frames = [[320,568],[360,640],[390,844],[430,932],[844,390]];
-function verbs(path) { return [...path.matchAll(/[MQLCZ]/g)].map(match=>match[0]).join(''); }
-
-test('onboarding ribbon begins at measured CTA, has compatible keyframes, covers before navigation, clears after release', () => {
-  assert.ok(Number.isInteger(FLUID_COVER*FLUID_STEPS),'covered hold must be a cached keyframe');
+test('onboarding static ribbons begin at the CTA, cover before navigation, then exit completely', () => {
   for (const [w,h] of frames) {
     // Centered CTA plus imperfect measurements (left, right, lower insets).
     for (const origin of [
@@ -31,26 +28,38 @@ test('onboarding ribbon begins at measured CTA, has compatible keyframes, covers
       {x:13,y:h-65,width:w-70,height:48},
       {x:-3,y:h-24,width:w+10,height:35},
     ]) {
-      const shape = fluidRibbon(w,h,origin,0,0);
-      assert.equal(shape.x,Math.max(0,origin.x));
-      assert.equal(shape.x2,Math.min(w,origin.x+origin.width));
-      assert.equal(shape.y,Math.max(0,origin.y));
-      assert.equal(shape.base,Math.min(h,origin.y+origin.height));
-      const full = fluidRibbon(w,h,origin,FLUID_COVER,0);
-      assert.ok(full.x < 0 && full.x2 > w && full.base > h);
-      // All top-edge Bézier control points are above the viewport; the bottom
-      // edge is beneath it; zero radius/tail means corners cannot cut coverage.
-      assert.ok(Math.max(full.y,full.a,full.b)<0);
-      assert.equal(full.r,0);
-      assert.ok(Math.abs(full.tail)<1e-8);
+      const shape=fluidRibbonTransform(w,h,origin,0,0);
+      assert.equal(shape.left,Math.max(0,origin.x));
+      assert.equal(shape.right,Math.min(w,origin.x+origin.width));
+      assert.equal(shape.top,Math.max(0,origin.y));
+      assert.equal(shape.bottom,Math.min(h,origin.y+origin.height));
+      assert.equal(shape.opacity,0,'first frame must blend with the measured CTA');
+      const full=fluidRibbonTransform(w,h,origin,FLUID_COVER,0);
+      const first=fluidSilhouette(w,h,0);
+      assert.ok(full.left<0 && full.right>w);
+      assert.ok(full.top+first.wave*full.scaleY<0,'even lowest upper wave point must clear top');
+      assert.ok(full.bottom-first.wave*full.scaleY>h,'even highest trailing wave point must clear bottom');
+      assert.equal(full.opacity,1);
       for(let layer=0;layer<4;layer++) {
-        const end = fluidRibbon(w,h,origin,1,layer);
-        assert.ok(end.base+Math.abs(end.tail)<0,'release has exited screen');
-        for(let n=0;n<=FLUID_STEPS;n++) {
-          const g = fluidRibbon(w,h,origin,n/FLUID_STEPS,layer);
-          assert.equal(verbs(g.path),verbs(shape.path),'all native paths must be interpolatable');
-          for(const key of ['x','x2','r','y','a','b','base','tail']) assert.ok(Number.isFinite(g[key]), key);
+        const silhouette=fluidSilhouette(w,h,layer);
+        assert.ok(silhouette.width>0&&silhouette.height>silhouette.wave*2&&silhouette.wave>0);
+        assert.ok(silhouette.topPath&&silhouette.bottomPath);
+        let priorTop=Infinity;
+        for(let n=0;n<=100;n++) {
+          const state=fluidRibbonTransform(w,h,origin,n/100,layer);
+          for(const key of ['left','right','top','bottom','scaleX','scaleY','translateX','translateY','opacity']) assert.ok(Number.isFinite(state[key]),key);
+          assert.ok(state.scaleX>0&&state.scaleY>0);
+          assert.ok(state.opacity>=0&&state.opacity<=1);
+          assert.ok(state.right>=state.left&&state.bottom>=state.top);
+          assert.ok(state.top<=priorTop+1e-6,'rising ribbon must not dip on initial opening');
+          priorTop=state.top;
+          assert.ok(Math.abs((state.left+state.right)/2-(silhouette.left+silhouette.width/2+state.translateX))<1e-6,'transformed X center');
+          assert.ok(Math.abs((state.top+state.bottom)/2-(silhouette.top+silhouette.height/2+state.translateY))<1e-6,'transformed Y center');
+          assert.ok(Math.abs(state.right-state.left-silhouette.width*state.scaleX)<1e-6,'transformed width');
+          assert.ok(Math.abs(state.bottom-state.top-silhouette.height*state.scaleY)<1e-6,'transformed height');
         }
+        const end=fluidRibbonTransform(w,h,origin,1,layer);
+        assert.ok(end.bottom<0,'the full ribbon must exit above the viewport');
       }
     }
   }
@@ -89,11 +98,13 @@ function walk(node, visit) {
 }
 
 // Scan frame callbacks and their directly/indirectly called local functions.
-// This intentionally allows native SkPath.interpolate, which is much cheaper
-// than reconstructing a sampled polygon via many JS-to-native commands.
+// For the latest onboarding implementation also forbid native SkPath interpolation.
 for (const name of ['FluidRevealOverlay.tsx','SedimentRevealOverlay.tsx','AskRippleOverlay.tsx']) {
   test(name+' does not construct paths in per-frame derived callbacks', async () => {
     const source=ts.createSourceFile(name,await readFile(new URL(name,directory),'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+    if(name==='FluidRevealOverlay.tsx') {
+      assert.ok(!source.text.includes('@shopify/react-native-skia'),'no fullscreen Skia canvas for onboarding');
+    }
     const functions=new Map();
     walk(source,node=>{
       if(ts.isFunctionDeclaration(node)&&node.name&&node.body) functions.set(node.name.text,node.body);
@@ -107,6 +118,7 @@ for (const name of ['FluidRevealOverlay.tsx','SedimentRevealOverlay.tsx','AskRip
         if(ts.isCallExpression(node)) {
           const callee=node.expression.getText(source);
           assert.ok(!/PathBuilder\.Make$|Path\.MakeFromSVGString$/.test(callee),'per-frame allocation: '+callee);
+          if(name==='FluidRevealOverlay.tsx') assert.ok(!/\.interpolate$/.test(callee),'onboarding must not interpolate paths per-frame');
           if(functions.has(callee)) check(functions.get(callee),seen);
         }
       });
@@ -116,3 +128,22 @@ for (const name of ['FluidRevealOverlay.tsx','SedimentRevealOverlay.tsx','AskRip
     });
   });
 }
+
+test('assistant thinking has translucent edges and no hard borders on its component styles', async () => {
+  const name='AssistantThinking.tsx';
+  const content=await readFile(new URL('../'+name,directory),'utf8');
+  const source=ts.createSourceFile(name,content,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+  walk(source,node=>{
+    if(ts.isPropertyAssignment(node)) {
+      const prop=node.name.getText(source).replace(/['"]/g,'');
+      assert.ok(!/^border(?:Top|Right|Bottom|Left|Start|End)?(?:Width|Color)$/.test(prop), 'hard edge in thinking card: '+prop);
+    }
+  });
+  // The gradient on styles.card has transparent outer stops. Its borderRadius
+  // is allowed for clipping the moving highlight; this is not a GTK/RN stroke.
+  const card=content.match(/<LinearGradient\b[\s\S]*?style=\{styles\.card\}/);
+  assert.ok(card);
+  const stops=card[0].match(/colors=\{\[([^\]]+)\]\}/)?.[1].match(/#[0-9A-Fa-f]{8}/g);
+  assert.ok(stops&&stops.length>=3);
+  assert.ok(stops[0].endsWith('00')&&stops.at(-1).endsWith('00'),'gradient must fade into chat background');
+});

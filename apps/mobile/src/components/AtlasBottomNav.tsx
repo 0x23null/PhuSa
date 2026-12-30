@@ -1,12 +1,15 @@
 import { LiquidIndicator, useLiquidIndicator, type LiquidShape } from './LiquidIndicator';
 import { pillWidth, tabMotion } from './liquidMotion';
 import * as Haptics from 'expo-haptics';
-import React, { ComponentRef, useRef, useState } from 'react';
+import React, { ComponentRef, useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
+  cancelAnimation,
+  Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
   withSpring,
   useDerivedValue,
@@ -105,7 +108,16 @@ function NavItem({
 export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBottomNavProps) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
-  const { mascotMood, setMascotMood } = useAppState();
+  const { mascotMood, setMascotMood, splashVisible, hydrated } = useAppState();
+  const launchReady = hydrated && !splashVisible;
+  const launchProgress = useSharedValue(reduced || launchReady ? 1 : 0);
+  useEffect(() => {
+    if (reduced) launchProgress.value = 1;
+    else if (!launchReady) launchProgress.value = 0;
+    else launchProgress.value = withDelay(210, withTiming(1, { duration: 290, easing: Easing.out(Easing.cubic) }));
+    return () => cancelAnimation(launchProgress);
+  }, [launchReady, reduced, launchProgress]);
+  const launchStyle = useAnimatedStyle(() => ({ opacity: launchProgress.value, transform: [{ translateY: (1 - launchProgress.value) * 12 }] }));
   const [groupWidth, setGroupWidth] = useState(0);
   const askRef = useRef<ComponentRef<typeof View>>(null);
 
@@ -137,9 +149,9 @@ export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBott
   };
 
   return (
-    <View
-      pointerEvents="box-none"
-      style={[styles.outer, { paddingBottom: Math.max(12, insets.bottom + 8) }]}
+    <Animated.View
+      pointerEvents={launchReady ? 'box-none' : 'none'}
+      style={[styles.outer, { paddingBottom: Math.max(12, insets.bottom + 8) }, launchStyle]}
     >
       <View style={styles.row} pointerEvents="box-none">
         <View style={styles.tabGroup} onLayout={onGroupLayout}>
@@ -172,12 +184,12 @@ export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBott
             accessibilityLabel="Hỏi trợ lý Phù Sa"
           >
             <Animated.View style={[styles.askBtn, askScaleStyle]}>
-              <AssistantDot size={54} mood={mascotMood} instanceId="atlas-nav" />
+              <AssistantDot size={54} mood={mascotMood} instanceId="atlas-nav" awake={launchReady} />
             </Animated.View>
           </Pressable>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

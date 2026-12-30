@@ -46,7 +46,7 @@ function GoogleMark() {
 export default function AuthScreen() {
   const { height } = useWindowDimensions();
   const router = useRouter();
-  const { setIsSignedIn, showToast } = useAppState();
+  const { setIsSignedIn, showToast, splashVisible } = useAppState();
   const [loginOpen, setLoginOpen] = useState(false);
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -84,6 +84,7 @@ export default function AuthScreen() {
             <AssistantDot
               size={Math.min(224, Math.max(100, (height - 455) * 0.65))}
               playful
+              awake={!splashVisible}
               instanceId="auth-dot"
             />
           </View>

@@ -22,6 +22,7 @@ interface SkiaBarChartProps {
   showTopText?: boolean;
   showBottomAxis?: boolean;
   selectedIndex?: number;
+  animateWhen?: boolean;
   onSelectBar?: (index: number) => void;
 }
 
@@ -84,6 +85,7 @@ export function SkiaBarChart({
   showTopText = false,
   showBottomAxis = false,
   selectedIndex,
+  animateWhen = true,
   onSelectBar,
 }: SkiaBarChartProps) {
   const [width, setWidth] = useState(0);
@@ -120,7 +122,7 @@ export function SkiaBarChart({
       ) : null}
 
       <View style={{ height, position: 'relative' }}>
-        {width > 0 ? (
+        {width > 0 && animateWhen ? (
           <Canvas style={{ width, height }}>
             {data.map((d, i) => {
               const x = i * (barWidth + gap);

@@ -1,39 +1,69 @@
-/** Pure geometry shared by the Skia reveal and its coverage tests. */
+/** Geometry for the compositor-only onboarding transition. No paths change on a frame. */
 export const FLUID_COVER = .5;
-export const FLUID_STEPS = 24;
 
 type Rect = { x: number; y: number; width: number; height: number };
-const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
-const ease = (t: number) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
-const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 
-export function fluidRibbon(w: number, h: number, origin: Rect, clock: number, layer: number) {
-  const open = ease((clock - .025) / .17);
-  const left = clamp(origin.x, 0, w);
-  const right = clamp(origin.x + origin.width, left, w);
-  const top = clamp(origin.y, 0, h);
-  const bottom = clamp(origin.y + origin.height, top, h);
-  const x = mix(left, -6, open);
-  const x2 = mix(right, w + 6, open);
-  const r = Math.min((right - left) / 2, (bottom - top) / 2) * (1 - open);
+function clamp(v: number, min: number, max: number) {
+  'worklet';
+  return Math.min(max, Math.max(min, v));
+}
+function range(t: number, a: number, b: number) {
+  'worklet';
+  return clamp((t - a) / (b - a), 0, 1);
+}
+function ease(t: number) {
+  'worklet';
+  return t * t * (3 - 2 * t);
+}
+function mix(a: number, b: number, p: number) {
+  'worklet';
+  return a + (b - a) * p;
+}
+function waveSize(h: number) {
+  'worklet';
+  return Math.max(20, Math.min(84, h * .10));
+}
 
-  // All strata share the tail; keep it below the screen until navigation is covered.
-  const lower = ease((clock - .62) / .38);
-  const base = mix(bottom, h + 6, open) - lower * (h * 1.20 + 12);
-  const tail = Math.sin(lower * Math.PI) * h * .11;
-  // The dark first stratum reaches full cover at .5; increasingly delayed
-  // warm strata continue their ascent on top during the release.
-  const delay = layer * .035;
-  const p = ease((clock - .06 - delay) / .44);
-  const y = mix(top, -h * .20 - 6, p);
-  const swell = Math.sin(p * Math.PI) * .14 * h * open;
-  const phase = p * 5 + layer * 1.24;
-  const a = y + swell * Math.sin(phase);
-  const b = y - swell * Math.cos(phase);
-  const dx = x2 - x;
-  const mid = x + dx * .5;
+/** Each ribbon is made of two narrow, static Bézier strips and a solid rectangular body. */
+export function fluidSilhouette(w: number, h: number, layer: number) {
+  const wave = waveSize(h);
+  const width = w + 12;
+  const height = h + wave * 2 + 24;
+  const y = (v: number) => (v * wave).toFixed(3);
+  const x = (v: number) => (v * width).toFixed(3);
+  const shift = layer * .065;
+  const topPath = `M0 ${y(.45+shift)} C${x(.19)} ${y(.10)} ${x(.32)} ${y(.05+shift)} ${x(.51)} ${y(.42)} S${x(.83)} ${y(.91-shift)} ${width} ${y(.38+shift)} L${width} ${wave} L0 ${wave} Z`;
+  const bottomPath = `M0 0 H${width} V${y(.61-shift)} C${x(.79)} ${y(.95)} ${x(.65)} ${y(.92-shift)} ${x(.46)} ${y(.55)} S${x(.12)} ${y(.16+shift)} 0 ${y(.64-shift)} Z`;
+  return { left: -6, top: -wave - 12, width, height, wave, topPath, bottomPath };
+}
 
-  // The exact same verbs in each keyframe are required for native interpolation.
-  const path = `M${x} ${y+r} Q${x} ${y} ${x+r} ${y} C${x+dx*.28} ${a} ${x+dx*.31} ${b} ${mid} ${y} C${x+dx*.69} ${y} ${x+dx*.8} ${y} ${x2-r} ${y} Q${x2} ${y} ${x2} ${y+r} L${x2} ${base-r} Q${x2} ${base} ${x2-r} ${base} C${x+dx*.63} ${base-tail} ${x+dx*.29} ${base+tail} ${x+r} ${base} Q${x} ${base} ${x} ${base-r} Z`;
-  return { path, x, x2, r, y, a, b, base, tail };
+/** The initial bounds are the measured CTA; the dark stratum blankets the frame at .5. */
+export function fluidRibbonTransform(w: number, h: number, origin: Rect, clock: number, layer: number) {
+  'worklet';
+  const wave = waveSize(h);
+  const spriteW = w + 12;
+  const spriteH = h + wave * 2 + 24;
+  const left0 = clamp(origin.x, 0, w);
+  const right0 = clamp(origin.x + origin.width, left0, w);
+  const top0 = clamp(origin.y, 0, h);
+  const bottom0 = clamp(origin.y + origin.height, top0, h);
+
+  const open = ease(range(clock, .005, .20));
+  const left = mix(left0, -6, open);
+  const right = mix(right0, w + 6, open);
+  // Delayed layers remain distinctly visible instead of turning immediately into one solid color.
+  const rise = ease(range(clock, .015 + layer * .052, .50 + layer * .057));
+  const tailProgress = ease(range(clock, .54 + (3 - layer) * .025, .90 + (3 - layer) * (.10 / 3)));
+  const retreat = tailProgress * (h + wave + 24);
+  const bottom = mix(bottom0, h + wave + 12, open) - retreat;
+  const top = mix(top0, -wave - 12, rise) - retreat;
+  const size = bottom - top;
+  return {
+    left, right, top, bottom,
+    translateX: (left + right) / 2 - w / 2,
+    translateY: (top + bottom) / 2 - h / 2,
+    scaleX: (right - left) / spriteW,
+    scaleY: size / spriteH,
+    opacity: ease(range(clock, .012 + layer * .046, .075 + layer * .046)),
+  };
 }

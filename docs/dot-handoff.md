@@ -9,6 +9,7 @@ Chạy tại thư mục gốc repo, sau khi cài dependency theo cả hai lockfi
 ```sh
 node --test scripts/verify-mobile-parity.mjs scripts/verify-reveal-motion.mjs
 node scripts/verify-reveal-provider.cjs
+node scripts/verify-launch-gate.cjs
 python3 scripts/verify-demo-qr.py   # Cần opencv-python-headless ở môi trường Python dùng để QA.
 npm run build
 (cd apps/mobile && npm run typecheck)
@@ -29,7 +30,7 @@ Ghi bốn thông tin mỗi lần thử: model điện thoại, kích thước/fo
 | Check-in vs. thanh toán | Chạm mã hội viên đang hiệu lực, sau đó thử riêng quy trình mua gói. | Check-in dùng hiệu ứng sediment chữ ký khoảng **1540 ms**; chỉ **Gia hạn/Gói PT** dùng bản gọn khoảng **1060 ms**. Các nút xác nhận chỉ hoạt động khi phủ màn và nội dung đã hiện. Đây là thời lượng hiệu ứng sau xác nhận, không phải thời lượng mở ảnh QR. |
 | Lịch | Đổi nhanh ba tab và bảy ngày, kiểm tra khung giờ, đặt rồi hủy lớp thường/danh sách chờ. Mở PT, thử giờ mặc định và chọn lại đúng buổi đã đặt. Đóng/mở app. | Pill theo lựa chọn, lịch và chỗ trống nhất quán. Không trừ buổi PT hai lần cho cùng lịch; hủy hoàn một buổi. Lịch đã lưu còn sau khi mở lại app. |
 | Gia hạn/Gói PT | Chọn gói, đổi gói, mở mã, thử thất bại/quay lại, nhấn xác nhận hai lần, thử thoát trong lúc xử lý. | Không yêu cầu chuyển tiền thật. Giá, gói, hạn thẻ/số buổi đúng với lựa chọn; thất bại, thoát trước khi hoàn tất hoặc bấm hai lần không cộng thừa quyền lợi. |
-| Trợ lý | Gửi liên tiếp hai tin, tạo trò chuyện mới khi đang suy nghĩ, sau đó gửi một tin và quay lại ngay. Nhấn ô nhập khi màn trống và khi có nhiều tin, mở/đóng bàn phím. | Có phản hồi riêng đúng câu, không có tin cũ chen vào trò chuyện mới. Ô nhập luôn ngay trên bàn phím, cuộn đến tin gần nhất, gửi không tự đóng bàn phím, đóng bàn phím khôi phục bố cục. |
+| Trợ lý | Gửi liên tiếp hai tin, tạo trò chuyện mới khi đang suy nghĩ, sau đó gửi một tin và quay lại ngay. Nhấn ô nhập khi màn trống và khi có nhiều tin, mở/đóng bàn phím, đưa app ra nền rồi trở lại hoặc thay đổi cửa sổ nếu thiết bị hỗ trợ. | Có phản hồi riêng đúng câu, trạng thái suy nghĩ chuyển nhẹ vào nền, không còn viền cứng; không có tin cũ chen vào trò chuyện mới. Ô nhập luôn ngay trên bàn phím, cuộn đến tin gần nhất, gửi không tự đóng bàn phím, đóng bàn phím khôi phục bố cục. |
 | Trang chủ/Tập luyện/Cá nhân | Kiểm tra Mật độ phòng; bắt đầu, thu nhỏ và tiếp tục tập; mở trang cá nhân. | Đúng nhãn; nút Bắt đầu/Tiếp tục dùng được, không tạo buổi trùng. Trang cá nhân không hiện badge trạng thái cũ. |
 
 ## Đợt tối ưu reveal sau bản OTA thẻ hội viên 06b82d24
@@ -42,6 +43,17 @@ Mã nguồn trước tối ưu ở branch dot: `6d9a010`. Số liệu dưới đ
 - QR: mã PNG đứng yên; một gradient GPU hé mở từ tâm, bo clip bên trong để không cắt bóng ngoài. Kiểm lại quiet zone khoảng bốn module và giải mã model bo góc ở density 1x/2x. Đây chỉ là mô phỏng pixel, không kiểm Surface/TextureView, viền chống răng cưa thật hay camera.
 
 Nghiệm thu bổ sung: quay màn hình từ Bắt đầu/Ask tới màn đích (đặc biệt Android yếu), bấm liên tục, thoát khi hiệu ứng chạy, đưa app ra nền rồi trở lại, bật giảm chuyển động; màn cũ không được lóe giữa hai route, không xuất hiện màn tối mắc kẹt hoặc điều hướng hai lần. Khi thử QR: nhìn rõ bốn góc suốt chuyển động, chờ hết hạn ở nền, làm mới nhiều lần, quét ảnh sau khi veil đã rút hoàn toàn. Chỉ kết luận về độ mượt sau khi thử trên máy thật.
+
+## Vòng tối ưu tiếp theo sau khi người dùng thử OTA 94f16439
+
+Không hồi quy về dựng lại path. Bản dùng keyframe trên (100 path lưu sẵn + tối đa 4 lần nội suy native/frame trong reveal onboarding) vẫn thấy giật trên máy của người dùng; đây là phản hồi thực tế, không phải số liệu profiler.
+
+- Onboarding: thay canvas và cache path bằng 4 dải SVG tĩnh với 2 mép sóng hẹp mỗi dải (8 đường SVG tĩnh + 4 thân View đặc), chỉ cập nhật transform/opacity 4 lớp khi chạy. Bỏ Skia/path interpolation của riêng reveal onboarding. Không có FPS được đo; compositor vẫn phải xử lý các lớp chồng nhau. Kiểm tra hình học thật, gồm trung tâm/kích thước sau transform, mép che phủ trước điều hướng, không tụt khi đang lên và ra hết khung khi kết thúc.
+- Chỉ auth đi qua fluid reveal mới tắt fade của native stack (param `fluid=1`); auth trực tiếp/Bỏ qua vẫn giữ fade. Điều hướng khi lớp đã phủ, giữ lớp đến khi route đổi, rồi mở ra; nếu route không đổi, timeout giải phóng lớp để không khóa thao tác.
+- Khởi động: đợi root layout (có fallback) mới ẩn splash hệ thống. Chỉ bắt đầu logo Phù Sa khi cả nativeReady và dữ liệu hydrate đã sẵn sàng. Hạn chế home/nav/chart/mascot chạy ẩn sau splash. Test React với các adapter native mô phỏng kiểm tra hai cổng, fallback và route options. Thông báo quản trị được trì hoãn để không chen lên hiệu ứng mở app.
+- Trợ lý: bỏ viền cứng của cụm suy nghĩ, dùng gradient chuyển trong suốt; test tĩnh bảo đảm không có borderWidth/borderColor và hai đầu gradient trong suốt.
+
+Nghiệm thu riêng: khởi động lạnh vài lần, có dữ liệu demo đã lưu/chưa đăng nhập, để logo chạy hết rồi thử bỏ qua; không có đốm sáng hoặc màn trắng giữa splash hệ thống → logo Phù Sa → màn đích. Quay màn hình Bắt đầu ở onboarding, kiểm đường sóng lên liên tục, chờ auth xuất hiện rồi dải sóng rời khung; thử Back/gửi app ra nền trong chuyển tiếp, màn không được khóa. Kiểm lại hiệu ứng trợ lý ở trạng thái chờ, nhất là khi mở bàn phím. Không tự phát hành bản đang thử khi người dùng chưa xác nhận kết thúc thử nghiệm.
 
 ## Main, OTA và đường lui
 

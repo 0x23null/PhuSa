@@ -20,7 +20,7 @@ const SOURCE_LABELS = [
   'Xem khung giờ vắng',
   'Đọc thông tin thẻ',
   'Xem giờ hoạt động',
-  'Xem lượng người',
+  'Xem mật độ phòng',
   'Xem tiến độ tuần',
   'Đối chiếu bài tập',
 ];
@@ -112,7 +112,7 @@ export function AssistantThinking({ topic }: { topic: number }) {
   return (
     <LinearGradient
       onLayout={event => { cardWidth.value = Math.max(1, event.nativeEvent.layout.width); }}
-      colors={['#FFF9F3', '#F1DECE', '#FBF4EA']}
+      colors={['#FFF9F300', '#F1DECE70', '#FBF4EA00']}
       start={{ x: 0.04, y: 0.02 }}
       end={{ x: 1, y: 1 }}
       style={styles.card}
@@ -126,7 +126,7 @@ export function AssistantThinking({ topic }: { topic: number }) {
         />
       </Animated.View>
       <View style={styles.gather} pointerEvents="none">
-        <View style={styles.ring} />
+        <LinearGradient colors={['#F9E1C880', '#FFF9F100']} style={styles.halo} />
         {FRAGMENTS.map((fragment, index) => (
           <InformationFragment key={index} fragment={fragment} index={index} phase={phase} reduced={reduced} />
         ))}
@@ -152,28 +152,26 @@ export function AssistantThinking({ topic }: { topic: number }) {
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: 66,
+    minHeight: 60,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    padding: 9,
-    borderRadius: 19,
-    borderWidth: 1,
-    borderColor: '#E7CDB8',
+    gap: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+    borderRadius: 18,
     overflow: 'hidden',
   },
   sheen: { position: 'absolute', left: 0, top: -22, bottom: -22, width: 64 },
   gather: {
     width: 48, height: 48, flexShrink: 0,
-    borderRadius: 15, borderWidth: 1,
-    borderColor: '#FFF9F4',
-    backgroundColor: '#FFF9F1CC',
+    borderRadius: 24,
+    backgroundColor: 'transparent',
     alignItems: 'center', justifyContent: 'center',
   },
-  ring: { position: 'absolute', width: 37, height: 37, borderRadius: 20, borderWidth: 1, borderColor: '#E3D0BF' },
-  fragment: { position: 'absolute', left: '50%', top: '50%', borderWidth: 0.5, borderColor: '#FFFDF4', borderRadius: 3, justifyContent: 'center', paddingHorizontal: 2 },
+  halo: { position: 'absolute', width: 44, height: 44, borderRadius: 22 },
+  fragment: { position: 'absolute', left: '50%', top: '50%', borderRadius: 3, justifyContent: 'center', paddingHorizontal: 2 },
   fragmentLine: { backgroundColor: '#FFFFFFB0', height: 1.2, borderRadius: 1 },
-  core: { width: 15, height: 15, borderRadius: 5, overflow: 'hidden', borderWidth: 1, borderColor: '#FCE1C5', alignItems: 'center', justifyContent: 'center' },
+  core: { width: 15, height: 15, borderRadius: 5, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   coreGlint: { width: 5, height: 1.5, borderRadius: 1, backgroundColor: '#FFF5E3D0' },
   copy: { flex: 1, minWidth: 0, gap: 3 },
   title: { fontFamily: fonts.bodySemiBold, fontSize: 13.5, color: colors.deepEarth },

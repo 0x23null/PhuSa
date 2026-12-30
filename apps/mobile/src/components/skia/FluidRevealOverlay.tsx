@@ -1,10 +1,11 @@
-import { Canvas, Path, Skia, type SkPath } from '@shopify/react-native-skia';
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import {
+import Svg, { Path } from 'react-native-svg';
+import { usePathname } from 'expo-router';
+import Animated, {
   cancelAnimation,
   Easing,
-  useDerivedValue,
+  useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withDelay,
@@ -13,37 +14,17 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { type FluidOrigin, useRevealState } from '@/state/AppStateContext';
-import { FLUID_COVER, FLUID_STEPS, fluidRibbon } from './fluidRevealGeometry';
+import { FLUID_COVER, fluidRibbonTransform, fluidSilhouette } from './fluidRevealGeometry';
 
 const STRATA = ['#41291c', '#cb5c2d', '#f6995d', '#ffddaf'];
-const COVER_DURATION = 420;
-// Allow the native stack's auth fade to finish while the ribbon fully occludes it.
-const ROUTE_HOLD = 340;
-const RELEASE_DURATION = 440;
+const COVER_DURATION = 470;
+const RELEASE_DURATION = 530;
+const ROUTE_FRAME_SETTLE = 50;
+const ROUTE_TIMEOUT = 2500;
 
-function range(t: number, a: number, b: number) {
-  'worklet';
-  return Math.max(0, Math.min(1, (t - a) / (b - a)));
-}
-
-function useRibbonPath(clock: SharedValue<number>, paths: SkPath[]) {
-  return useDerivedValue(() => {
-    const sample = Math.max(0, Math.min(FLUID_STEPS, clock.value * FLUID_STEPS));
-    const lo = Math.floor(sample);
-    const hi = Math.min(FLUID_STEPS, lo + 1);
-    // At keyframes (including the fully covered hold) reuse the cached object.
-    if (sample === lo || lo === hi) return paths[lo];
-    // One native SkPath interpolation replaces ten builder calls in every layer/frame.
-    return paths[hi].interpolate(paths[lo], sample - lo) ?? paths[Math.round(sample)];
-  });
-}
-
-/** Render and allocate paths only for an active onboarding reveal. */
 export function FluidRevealOverlay() {
   const { fluidReveal, clearFluidReveal } = useRevealState();
   const reduced = useReducedMotion();
-
-  // A replacement origin unmounts the previous transaction and cancels its callbacks.
   const generation = useRef({ origin: fluidReveal, key: 0 });
   if (generation.current.origin !== fluidReveal) {
     generation.current = { origin: fluidReveal, key: generation.current.key + 1 };
@@ -58,49 +39,34 @@ function ActiveReveal({ origin, clear, reduced }: {
   reduced: boolean;
 }) {
   const { width, height } = useWindowDimensions();
+  const pathname = usePathname();
+  const fromPath = useRef(pathname);
   const clock = useSharedValue(0);
   const initial = useRef({ width, height });
   const redirected = useRef(false);
+  const alive = useRef(false);
+  const releaseStarted = useRef(false);
+  const [covered, setCovered] = useState(false);
 
-  // Build a fixed set of compatible paths once, and rebuild only on a viewport resize.
-  // Reproject geometry from the original window so orientation changes remain covered.
-  const frames = useMemo(() => {
-    if (reduced) return null;
+  // Reproject measured CTA bounds if the viewport rotates before the reveal completes.
+  const scaled = useMemo(() => {
     const sx = width / Math.max(1, initial.current.width);
     const sy = height / Math.max(1, initial.current.height);
-    const scaled = {
-      x: origin.x * sx, y: origin.y * sy,
-      width: origin.width * sx, height: origin.height * sy,
-    };
-    return STRATA.map((_, layer) =>
-      Array.from({ length: FLUID_STEPS + 1 }, (_, frame) => {
-        const geometry = fluidRibbon(width, height, scaled, frame / FLUID_STEPS, layer);
-        return Skia.Path.MakeFromSVGString(geometry.path)!;
-      })
-    );
-  }, [width, height, origin, reduced]);
+    return { x: origin.x * sx, y: origin.y * sy, width: origin.width * sx, height: origin.height * sy };
+  }, [width, height, origin]);
 
   useEffect(() => {
     let active = true;
+    alive.current = true;
     const navigate = () => {
-      if (!redirected.current) {
-        redirected.current = true;
-        origin.onComplete?.();
-      }
+      if (redirected.current || !active) return;
+      redirected.current = true;
+      origin.onComplete?.();
     };
-    const done = () => {
-      if (active) clear();
-    };
-    const covered = () => {
+    const onCovered = () => {
       if (!active) return;
       navigate();
-      // The UI clock is parked on an actually opaque keyframe during navigation.
-      // No JS midpoint timer can reveal the previous or unmounted route.
-      clock.value = withDelay(ROUTE_HOLD, withTiming(1, {
-        duration: RELEASE_DURATION, easing: Easing.linear,
-      }, finished => {
-        if (finished) scheduleOnRN(done);
-      }));
+      setCovered(true);
     };
     if (reduced) {
       navigate();
@@ -110,38 +76,88 @@ function ActiveReveal({ origin, clear, reduced }: {
       clock.value = withTiming(FLUID_COVER, {
         duration: COVER_DURATION, easing: Easing.linear,
       }, finished => {
-        if (finished) scheduleOnRN(covered);
+        if (finished) scheduleOnRN(onCovered);
       });
     }
     return () => {
       active = false;
+      alive.current = false;
       cancelAnimation(clock);
     };
   }, [origin, reduced, clock, clear]);
 
-  if (!frames) return null;
-  return <View style={[StyleSheet.absoluteFill, styles.wrap]} pointerEvents="auto">
-    <RibbonCanvas clock={clock} frames={frames}/>
+  useEffect(() => {
+    if (!covered || reduced || releaseStarted.current) return;
+    let active = true;
+    const finish = () => {
+      if (alive.current) clear();
+    };
+    const release = () => {
+      if (!active || releaseStarted.current) return;
+      releaseStarted.current = true;
+      // The auth route disables its native fade for this particular transition.
+      // Wait for the route commit and a few composited frames before exposing it.
+      clock.value = withDelay(ROUTE_FRAME_SETTLE, withTiming(1, {
+        duration: RELEASE_DURATION, easing: Easing.linear,
+      }, finished => {
+        if (finished) scheduleOnRN(finish);
+      }));
+    };
+    if (pathname !== fromPath.current) {
+      release();
+    } else {
+      // If navigation is interrupted, don't leave an opaque overlay trapping input.
+      // This timeout recovers the existing screen; it never initiates navigation.
+      const timeout = setTimeout(release, ROUTE_TIMEOUT);
+      return () => {
+        active = false;
+        clearTimeout(timeout);
+      };
+    }
+    return () => {
+      active = false;
+    };
+  }, [covered, pathname, reduced, clock, clear]);
+
+  if (reduced) return null;
+  return <View pointerEvents="auto" style={[StyleSheet.absoluteFill, styles.wrap]}>
+    {STRATA.map((color, layer) => <Ribbon key={color} color={color} layer={layer} width={width} height={height} origin={scaled} clock={clock}/>)}
   </View>;
 }
 
-function RibbonCanvas({ clock, frames }: {clock: SharedValue<number>; frames: SkPath[][]}) {
-  const p0 = useRibbonPath(clock, frames[0]);
-  const p1 = useRibbonPath(clock, frames[1]);
-  const p2 = useRibbonPath(clock, frames[2]);
-  const p3 = useRibbonPath(clock, frames[3]);
-  const o1 = useDerivedValue(() => range(clock.value, .15, .22));
-  const o2 = useDerivedValue(() => range(clock.value, .19, .26));
-  const o3 = useDerivedValue(() => range(clock.value, .23, .30));
+function Ribbon({ color, layer, width, height, origin, clock }: {
+  color: string; layer: number; width: number; height: number;
+  origin: Pick<FluidOrigin, 'x' | 'y' | 'width' | 'height'>;
+  clock: SharedValue<number>;
+}) {
+  const silhouette = useMemo(() => fluidSilhouette(width, height, layer), [width, height, layer]);
+  const motion = useAnimatedStyle(() => {
+    const t = fluidRibbonTransform(width, height, origin, clock.value, layer);
+    return {
+      transform: [{ translateX: t.translateX }, { translateY: t.translateY }, { scaleX: t.scaleX }, { scaleY: t.scaleY }],
+      opacity: t.opacity,
+    };
+  });
+  const { wave, width: spriteWidth, height: spriteHeight, topPath, bottomPath, left, top } = silhouette;
 
-  return <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-    <Path path={p0} color={STRATA[0]}/>
-    <Path path={p1} color={STRATA[1]} opacity={o1}/>
-    <Path path={p2} color={STRATA[2]} opacity={o2}/>
-    <Path path={p3} color={STRATA[3]} opacity={o3}/>
-  </Canvas>;
+  // Unlike a Skia Canvas mounted over the outgoing native stack, these are normal
+  // RN views. Only their render-node transforms change. Each SVG has one static
+  // Bézier path and occupies just a narrow strip, not a full-screen drawing surface.
+  return <Animated.View pointerEvents="none" style={[styles.ribbon, { left, top, width: spriteWidth, height: spriteHeight }, motion]}>
+    <View style={[styles.body, { top: wave - 1, bottom: wave - 1, backgroundColor: color }]}/>
+    <Svg width={spriteWidth} height={wave} style={styles.top} pointerEvents="none">
+      <Path d={topPath} fill={color}/>
+    </Svg>
+    <Svg width={spriteWidth} height={wave} style={styles.bottom} pointerEvents="none">
+      <Path d={bottomPath} fill={color}/>
+    </Svg>
+  </Animated.View>;
 }
 
 const styles = StyleSheet.create({
-  wrap: { zIndex: 88 },
+  wrap: { zIndex: 88, overflow: 'hidden' },
+  ribbon: { position: 'absolute' },
+  body: { position: 'absolute', left: 0, right: 0 },
+  top: { position: 'absolute', left: 0, top: 0 },
+  bottom: { position: 'absolute', left: 0, bottom: 0 },
 });
