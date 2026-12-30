@@ -1,4 +1,5 @@
 import { paymentPending } from './paymentPending.js';
+import { brand } from '../brand/index.js';
 import { workoutBar } from './workoutBar.js';
 import { booking, creditPtSessions, mountBooking, mountClass } from './booking.js';
 import { assistantHub, mountAssistant } from './assistantHub.js';
@@ -1109,8 +1110,14 @@ export const screens = {
           <path d="M-16 140C80 112 164 176 254 136C302 114 330 126 350 118" stroke="#D49A73" stroke-width="1"/>
         </svg>
 
-        <div class="relative flex items-center justify-between">
-          <span class="text-d5-support font-semibold text-natural-clay">Gói Premium</span>
+        <div class="relative flex items-center justify-between gap-3">
+          <span class="shrink-0 text-warm-ivory [&_.phusa-brand]:w-20">${brand}</span>
+          <div class="min-w-0 flex flex-col items-end text-right gap-1">
+            <span class="text-[13px] font-semibold text-natural-clay">Gói Premium</span>
+            <span class="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-soft-sand">
+              <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-sage-green"></span>Còn hiệu lực
+            </span>
+          </div>
         </div>
 
         <div class="relative flex items-center gap-3 tabular-nums">
