@@ -154,7 +154,7 @@ export function bindCenterAssistantPress(centerBtn) {
   centerBtn.addEventListener('pointerleave', pressUp);
 }
 
-// CSS positions the indicator and sibling tabs from the container width.
+// CSS lays out the hit areas. The indicator and glyphs share a spring.
 // No button measurements or per-frame flex layout are needed.
 export function updateAtlasNav(nav, activeTabId, immediate = false) {
   if (!nav) return;

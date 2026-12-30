@@ -1,9 +1,9 @@
 import { LiquidIndicator, useLiquidIndicator, type LiquidShape } from './LiquidIndicator';
+import { pillWidth, tabMotion } from './liquidMotion';
 import * as Haptics from 'expo-haptics';
 import React, { ComponentRef, useRef, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -40,50 +40,41 @@ interface AtlasBottomNavProps {
   onPressAsk: (cx: number, cy: number) => void;
 }
 
-const motion = { duration: 340, easing: Easing.bezier(0.2, 0.82, 0.22, 1) };
-const TabButton = Animated.createAnimatedComponent(Pressable);
 function NavItem({
   tab,
-  active,
+  index,
+  target,
   width,
   x,
   shape,
   onSelectTab,
 }: {
   tab: TabDef;
-  active: boolean;
+  index: number;
+  target: number;
   width: number;
   x: number;
   shape: LiquidShape;
   onSelectTab: AtlasBottomNavProps['onSelectTab'];
 }) {
-  const position = useDerivedValue(() => withTiming(x, motion));
-  const travel = useAnimatedStyle(() => ({ transform: [{ translateX: position.value }] }));
+  const active = index === target;
+  const motion = useDerivedValue(() => tabMotion(shape.value, index, target));
+  const travel = useAnimatedStyle(() => ({
+    transform: [{ translateX: motion.value.offset }],
+  }));
   const lift = useDerivedValue(() =>
     withSpring(active ? 1 : 0, { stiffness: 380, damping: 22, mass: 0.8 })
   );
   const iconStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -1.6 * lift.value }, { scale: 1 + 0.12 * lift.value }],
+    transform: [{ translateY: -lift.value }, { scale: 1 + 0.06 * lift.value }],
   }));
   const label = useAnimatedStyle(() => {
-    const remaining = Math.abs(shape.value.left - x);
-    const reveal = Math.max(0, 1 - remaining / (width * 0.36));
+    const { reveal } = motion.value;
     return { opacity: reveal, transform: [{ translateX: (1 - reveal) * -5 }] };
   });
-  const light = useAnimatedStyle(() => {
-    const center = position.value + (active ? width * 0.25 : width / 2);
-    const { left, w, ax, bx } = shape.value;
-    return {
-      opacity:
-        (center > left && center < left + w) ||
-        Math.abs(center - ax) < 11 ||
-        Math.abs(center - bx) < 7
-          ? 1
-          : 0,
-    };
-  });
+  const onPill = useAnimatedStyle(() => ({ opacity: motion.value.onPill ? 1 : 0 }));
   return (
-    <TabButton
+    <Pressable
       accessibilityRole="tab"
       accessibilityLabel={tab.label}
       accessibilityState={{ selected: active }}
@@ -92,20 +83,22 @@ function NavItem({
         Haptics.selectionAsync().catch(() => {});
         onSelectTab(tab.key);
       }}
-      style={[styles.tabBtn, { width }, travel]}
+      style={[styles.tabBtn, { width, left: x }]}
     >
-      <Animated.View style={iconStyle}>
-        <Icon name={tab.icon} size={20} color="#5c4538" filled={active} />
-        <Animated.View style={[StyleSheet.absoluteFill, light]}>
-          <Icon name={tab.icon} size={20} color={colors.warmIvory} filled={active} />
+      <Animated.View pointerEvents="none" style={[styles.tabContent, travel]}>
+        <Animated.View style={iconStyle}>
+          <Icon name={tab.icon} size={22} color="#FFF2E4" filled={active} />
+          <Animated.View style={[StyleSheet.absoluteFill, onPill]}>
+            <Icon name={tab.icon} size={22} color="#382113" filled={active} />
+          </Animated.View>
         </Animated.View>
+        {active && (
+          <Animated.Text adjustsFontSizeToFit numberOfLines={1} style={[styles.tabLabel, label]}>
+            {tab.label}
+          </Animated.Text>
+        )}
       </Animated.View>
-      {active && (
-        <Animated.Text adjustsFontSizeToFit numberOfLines={1} style={[styles.tabLabel, label]}>
-          {tab.label}
-        </Animated.Text>
-      )}
-    </TabButton>
+    </Pressable>
   );
 }
 
@@ -121,7 +114,7 @@ export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBott
     TABS.findIndex((t) => t.key === activeTab)
   );
   const innerWidth = Math.max(0, groupWidth - 10); // 5px border left & right
-  const slotWidth = Math.min(114, innerWidth * 0.42);
+  const slotWidth = pillWidth(innerWidth);
   const compactWidth = (innerWidth - slotWidth) / (TABS.length - 1);
 
   const shape = useLiquidIndicator(activeIndex, innerWidth);
@@ -156,7 +149,8 @@ export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBott
               <NavItem
                 key={tab.key}
                 tab={tab}
-                active={tab.key === activeTab}
+                index={i}
+                target={activeIndex}
                 width={tab.key === activeTab ? slotWidth : compactWidth}
                 x={i * compactWidth + (i > activeIndex ? slotWidth - compactWidth : 0)}
                 shape={shape}
@@ -211,26 +205,25 @@ const styles = StyleSheet.create({
     borderRadius: 48,
     borderWidth: 5,
     height: 58,
-    borderColor: '#fffaf3',
-    backgroundColor: '#fffaf3',
+    borderColor: colors.deepEarth,
+    backgroundColor: colors.deepEarth,
     position: 'relative',
-    boxShadow: '0 0 0 1px #673e2215, 0 6px 19px -4px #47281232, 0 1px 3px #44231212',
+    ...shadows.floatingNav,
   },
   tabBtn: {
     position: 'absolute',
-    left: 0,
     top: 0,
-    flexDirection: 'row',
-    overflow: 'hidden',
     height: 48,
-    borderRadius: 38,
+  },
+  tabContent: {
+    flexDirection: 'row',
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    zIndex: 1,
   },
   tabLabel: {
-    color: colors.warmIvory,
+    color: '#382113',
     fontFamily: fonts.bodySemiBold,
     fontSize: 13,
     flexShrink: 1,

@@ -19,7 +19,7 @@
 - Đồng bộ luồng web (`src/main.js`, `src/screens/`) và mobile (`apps/mobile/app/`, `apps/mobile/src/components/`). Giữ bốn tab Trang chủ, Tập luyện, Đặt lịch, Cá nhân. Trợ lý có nút riêng. Tiến độ nằm trong Cá nhân. Giữ đường dẫn cũ từ trợ lý và các màn chi tiết.
 - Đặt lịch gồm Lớp nhóm (`#class-schedule`), PT 1:1 (`#pt-booking`) và Lịch của tôi (`#my-bookings`). Khi sửa dữ liệu, kiểm tra đặt trùng, hoàn buổi PT khi hủy và số chỗ khi rời danh sách chờ.
 - Giữ màu đất nung, nền kem, sóng và logo PHUSA. Viết tiếng Việt ngắn, tự nhiên, chỉ rõ thao tác. Tránh lặp thông tin đã hiện trên thẻ hoặc biểu đồ.
-- Thanh Atlas dùng nền chọn nâu `#35251D`, chữ kem `#F8F5EF`, hai giọt nối đuôi và bóng nhẹ. Chỉ làm nhòe lớp chất lỏng. Cho phép đổi đích giữa chuyển động, ổn định sau khoảng 600 ms. Đối chiếu `liquidNav.js` với `LiquidIndicator.tsx`.
+- Thanh Atlas có nền nâu `#35251D`, icon kem `#FFF2E4`. Pill và hai giọt nối đuôi dùng chuyển sắc 125° từ `#F7BD89` sang `#E9A46E`, chữ và icon trên pill màu `#382113`. Chỉ giữ bóng dưới toàn thanh, bỏ bóng và viền sáng của pill. Giữ màu nâu và kem khi đổi tab, tránh đảo màu icon. Chiều rộng pill khi đứng yên bằng 42% vùng trong, tối đa 114 px, giãn tối đa 7% khi trượt. Chỉ làm nhòe lớp chất lỏng. Cho phép đổi đích giữa chuyển động, ổn định sau khoảng 600 ms. Đối chiếu `liquidNav.js` với `LiquidIndicator.tsx`.
 - Màn mở app chỉ chạy lúc khởi động. Nút Bắt đầu trên onboarding khởi phát sóng tại nút, Bỏ qua đi thẳng tới đăng nhập. Khi thu gọn buổi tập, giữ tiêu đề, đồng hồ, thời gian nghỉ, các hiệp và vị trí cuộn khi mở lại.
 
 ## Kiểm tra giao diện khi sửa luồng liên quan

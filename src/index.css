@@ -941,7 +941,6 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
   align-items: center;
   gap: clamp(8px, 3vw, 14px);
   --nav-ask: clamp(50px, 14.5vw, 58px);
-  --move: 380ms cubic-bezier(.2,.82,.22,1);
 }
 .atlas-tab-group {
   container-type: inline-size;
@@ -950,9 +949,9 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
   display: flex;
   align-items: center;
   border-radius: 48px;
-  border: 5px solid #fffaf3;
-  background-color: #fffaf3;
-  box-shadow: 0 0 0 1px #673e2215, 0 6px 19px -4px #47281232, 0 1px 3px #44231212;
+  border: 5px solid #35251d;
+  background-color: #35251d;
+  box-shadow: 0 8px 22px -6px #351c0b59;
   pointer-events: auto;
   --active: min(42cqw, 114px);
   --slot: calc((100cqw - var(--active)) / 3);
@@ -962,64 +961,49 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
   inset:0;
   overflow:visible;
   pointer-events:none;
-  filter: drop-shadow(0 1px 1px #2d170c36) drop-shadow(0 3px 4px #50240930);
 }
 .nav-liquid.flowing .nav-liquid-body { filter:url(#nav-neck); }
 .no-selection .atlas-tab-group { --active:25cqw; }
 .no-selection .nav-liquid { visibility:hidden; }
-.atlas-tab-btn {
+.atlas-ink {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  clip-path: url(#nav-ink);
+  color: #382113;
+}
+.no-selection .atlas-ink { display: none; }
+.atlas-tab-btn { color: #fff2e4; }
+.atlas-tab-btn, .atlas-ink-slot {
   position:relative;
   width:var(--slot);
   height:clamp(44px,12vw,48px);
-  color:#5c4538;
   border-radius:40px;
-  transition:transform var(--move);
+  flex: none;
 }
-.atlas-tab-btn.is-active {color:#f8f5ef;}
-/* Invert glyph contrast at the exact edge of the moving ink. */
-.nav-liquid.flowing ~ .atlas-tab-btn {
-  mix-blend-mode:difference;
-  color:#fff;
-  transition:transform var(--move);
-}
-.no-selection .atlas-tab-btn {color:#5c4538;}
-.atlas-tab-btn.is-active ~ button { transform: translateX(calc(var(--active) - var(--slot))); }
+.atlas-tab-btn.is-active, .atlas-ink-slot.is-active { width:var(--active); }
 .atlas-tab-inner {
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 40px;
   gap: 6px;
+  pointer-events: none;
 }
-.is-active .atlas-tab-inner { width: var(--active); }
-.atlas-tab-btn .material-symbols-outlined {
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
+.atlas-tab-inner .material-symbols-outlined {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: transform .34s cubic-bezier(.22,1.34,.38,1);
 }
-
-.atlas-tab-btn .material-symbols-outlined { transition:transform .38s cubic-bezier(.22,1.52,.38,1); }
-.atlas-tab-btn.is-active .material-symbols-outlined {
-  transform:translateY(-1.6px) scale(1.12);
+.is-active > .atlas-tab-inner .material-symbols-outlined {
+  transform: translateY(-1px) scale(1.06);
   font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
-}
-
-.atlas-tab-btn .atlas-svg-icon {
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.atlas-tab-btn.is-active .bar-fill {
-  fill: currentColor;
 }
 
 .atlas-tab-label {
@@ -1032,11 +1016,8 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
 }
 .is-active .atlas-tab-label {
   display: inline;
-  animation: tab-label .22s .115s both; color:#f8f5ef;
-}
-@keyframes tab-label {
-  from { opacity: 0; transform: translateX(-6px); }
-  to { opacity: 1; transform: none; }
+  opacity: var(--reveal, 1);
+  transform: translateX(calc((var(--reveal, 1) - 1) * 5px));
 }
 .atlas-ask-btn {
   flex: 0 0 var(--nav-ask);

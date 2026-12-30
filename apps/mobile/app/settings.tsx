@@ -11,28 +11,57 @@ import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { prefs, updatePrefs, setIsSignedIn, replaySplash, resetDemoState, showToast } =
+  const { activeWorkout, prefs, updatePrefs, setIsSignedIn, replaySplash, resetDemoState, showToast } =
     useAppState();
-  const [checkingOta, setCheckingOta] = useState(false);
+  const { isChecking, isDownloading, isRestarting, isUpdatePending, isStartupProcedureRunning,
+    checkError, downloadError } = Updates.useUpdates();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const disabled = __DEV__ || !Updates.isEnabled;
+  const working = busy || isChecking || isDownloading || isRestarting || isStartupProcedureRunning;
+  const blocked = disabled || working || (isUpdatePending && !!activeWorkout);
+  const build = Updates.isEmbeddedLaunch ? 'Bản cài sẵn' : 'OTA';
+  const updateId = Updates.updateId ? ' · ' + Updates.updateId.slice(-8) : '';
+  function updateStatus() {
+    if (disabled) return 'Bản cài này chưa bật cập nhật trực tiếp.';
+    if (isRestarting) return 'Đang mở lại ứng dụng…';
+    if (isDownloading) return 'Đang tải bản cập nhật…';
+    if (working) return 'Đang kiểm tra…';
+    if (isUpdatePending && activeWorkout) return 'Hãy lưu buổi tập trước khi mở lại ứng dụng.';
+    if (message) return message;
+    if (isUpdatePending) return 'Đã tải xong bản cập nhật.';
+    if (downloadError) return 'Tải chưa xong. Chạm để thử lại.';
+    if (checkError) return 'Chưa kiểm tra được. Chạm để thử lại.';
+    return '';
+  }
+  const status = updateStatus();
 
   const checkForUpdate = async () => {
-    if (__DEV__ || !Updates.isEnabled) {
-      showToast('Bản build dev không kiểm tra OTA');
-      return;
-    }
-    setCheckingOta(true);
+    if (blocked) return;
+    setBusy(true);
+    setMessage('');
     try {
-      const update = await Updates.checkForUpdateAsync();
-      if (update.isAvailable) {
-        await Updates.fetchUpdateAsync();
+      // Only restart on a separate tap, and never during an active workout.
+      if (isUpdatePending) {
         await Updates.reloadAsync();
-      } else {
-        showToast('Bạn đang dùng bản mới nhất');
+        return;
+      }
+      const update = await Updates.checkForUpdateAsync();
+      if (!update.isAvailable && !update.isRollBackToEmbedded) {
+        setMessage(update.reason === Updates.UpdateCheckResultNotAvailableReason.UPDATE_PREVIOUSLY_FAILED
+          ? 'Bản cập nhật trước không khởi động được. Ứng dụng đang giữ bản ổn định.'
+          : 'Chưa có bản mới phù hợp với thiết bị.');
+        return;
+      }
+      const result = await Updates.fetchUpdateAsync();
+      if (!result.isNew && !result.isRollBackToEmbedded) {
+        setMessage('Chưa có bản mới để áp dụng.');
       }
     } catch {
-      showToast('Không kiểm tra được cập nhật lúc này');
+      setMessage(isUpdatePending ? 'Chưa thể mở lại. Hãy đóng rồi mở ứng dụng.'
+        : 'Không thể cập nhật. Kiểm tra kết nối và thử lại.');
     } finally {
-      setCheckingOta(false);
+      setBusy(false);
     }
   };
 
@@ -79,18 +108,21 @@ export default function SettingsScreen() {
             <Text style={[styles.rowTitle, { flex: 1 }]}>Ngôn ngữ</Text>
             <Text style={styles.rowSub}>Tiếng Việt</Text>
           </View>
-          <PressableScale onPress={checkForUpdate} style={[styles.row, styles.divider]}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.rowTitle}>Cập nhật trực tiếp (OTA)</Text>
+          <PressableScale onPress={checkForUpdate} disabled={blocked}
+            accessibilityRole="button" accessibilityState={{ disabled: blocked, busy: working }}
+            style={[styles.row, styles.divider]}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.rowTitle}>
+                {isUpdatePending ? 'Mở lại để cập nhật' : 'Kiểm tra cập nhật'}
+              </Text>
               <Text style={[styles.rowSub, tabularNums]}>
-                Phiên bản {Constants.expoConfig?.version || '1.0.0'} · Kênh {Updates.channel || 'preview'}
+                {Updates.runtimeVersion || Constants.expoConfig?.version} · {Updates.channel || 'Chưa có kênh'}
+                {'\n'}{build}{updateId}
               </Text>
             </View>
             <Icon name="cloud_download" size={20} color={colors.alluvialBrown} />
           </PressableScale>
-          {checkingOta ? (
-            <Text style={styles.otaNote}>Đang kiểm tra bản cập nhật...</Text>
-          ) : null}
+          {status ? <Text accessibilityLiveRegion="polite" style={styles.otaNote}>{status}</Text> : null}
         </View>
 
         <Text style={styles.sectionTitle}>Xem nhanh trạng thái demo</Text>

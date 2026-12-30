@@ -9,8 +9,6 @@ import {
   LinearGradient,
   Paint,
   RoundedRect,
-  Shadow,
-  vec,
 } from '@shopify/react-native-skia';
 import {
   type FrameCallback,
@@ -68,61 +66,22 @@ export function LiquidIndicator({ width, shape }: { width: number; shape: Liquid
   const y = useDerivedValue(() => shape.value.top);
   const w = useDerivedValue(() => shape.value.w);
   const h = useDerivedValue(() => shape.value.h);
+  const start = useDerivedValue(() => shape.value.start);
+  const end = useDerivedValue(() => shape.value.end);
   const radius = useDerivedValue(() => shape.value.h / 2);
-  const rimX = useDerivedValue(() => shape.value.left + 1.25);
-  const rimY = useDerivedValue(() => shape.value.top + 1.25);
-  const rimW = useDerivedValue(() => shape.value.w - 2.5);
-  const rimH = useDerivedValue(() => shape.value.h - 2.5);
   return (
     <Canvas pointerEvents="none" style={[styles.canvas, { width: width + 24 }]}>
       <Group transform={[{ translateX: 12 }, { translateY: 12 }]}>
-        {/* Composite once, then shadow the union, never the separate circles. */}
-        <Group
-          layer={
-            <Paint>
-              <Shadow dx={0} dy={3} blur={3.5} color="#50240932" />
-            </Paint>
-          }
-        >
-          <Group
-            layer={
-              <Paint>
-                <Shadow dx={0} dy={1} blur={1} color="#2d170c36" />
-              </Paint>
-            }
-          >
-            <Group
-              layer={
-                <Paint>
-                  <ColorMatrix matrix={threshold} />
-                </Paint>
-              }
-            >
-              <Group
-                layer={
-                  <Paint>
-                    <Blur blur={3.7} />
-                  </Paint>
-                }
-              >
-                <Circle cx={ax} cy={27.36} r={13} color={colors.deepEarth} />
-                <Circle cx={bx} cy={19.68} r={9} color={colors.deepEarth} />
-                <RoundedRect x={x} y={y} width={w} height={h} r={radius} color={colors.deepEarth} />
-              </Group>
+        <Group layer={<Paint><ColorMatrix matrix={threshold} /></Paint>}>
+          <Group layer={<Paint><Blur blur={3.7} /></Paint>}>
+            <Group>
+              <LinearGradient start={start} end={end} colors={[colors.copperGlow, colors.copperBright]} />
+              <Circle cx={ax} cy={27.36} r={13} />
+              <Circle cx={bx} cy={19.68} r={9} />
+              <RoundedRect x={x} y={y} width={w} height={h} r={radius} />
             </Group>
           </Group>
         </Group>
-        <RoundedRect
-          x={rimX}
-          y={rimY}
-          width={rimW}
-          height={rimH}
-          r={radius}
-          style="stroke"
-          strokeWidth={1.3}
-        >
-          <LinearGradient start={vec(0, 0)} end={vec(0, 24)} colors={['#ffdab05c', '#ffdab000']} />
-        </RoundedRect>
       </Group>
     </Canvas>
   );

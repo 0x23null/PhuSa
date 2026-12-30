@@ -32,12 +32,17 @@ function limit(value: number, low: number, high: number) {
   return Math.min(high, Math.max(low, value));
 }
 
+export function pillWidth(width: number) {
+  'worklet';
+  return Math.min(width * 0.42, 114);
+}
+
 export function liquidShape(state: LiquidState, width: number, height: number) {
   'worklet';
-  const pill = Math.min(width * 0.42, 114);
+  const pill = pillWidth(width);
   const half = pill * 0.5;
   const step = (width - pill) / 3;
-  const stretch = Math.min(0.17, Math.abs(state.v) * 0.011);
+  const stretch = Math.min(0.07, Math.abs(state.v) * 0.006);
   const w = pill * (1 + stretch);
   const h = height * (1 - stretch * 0.8);
   const cx = limit(half + step * state.x, w / 2 - 1.8, width - w / 2 + 1.8);
@@ -49,5 +54,26 @@ export function liquidShape(state: LiquidState, width: number, height: number) {
   const offsetB = limit(lagB * 2.4, -1, 1) * limit(1.95 - Math.abs(lagB), 0, 1);
   const ax = limit(half + state.a * step - half * 0.77 * offsetA, 14, width - 14);
   const bx = limit(half + state.b * step - half * 0.99 * offsetB, 9, width - 9);
-  return { left: cx - w / 2, top: (height - h) / 2, w, h, ax, bx };
+  // Match the original 125° copper gradient in both SVG and Skia.
+  const halfLine = (w * 0.81915 + h * 0.57358) / 2;
+  const dx = halfLine * 0.81915;
+  const dy = halfLine * 0.57358;
+  const start = { x: cx - dx, y: height / 2 - dy };
+  const end = { x: cx + dx, y: height / 2 + dy };
+  return { left: cx - w / 2, top: (height - h) / 2, w, h, ax, bx, pill, step, index: state.x, start, end };
+}
+
+// Keep touch targets at their final positions. Only the contents glide as the
+// spring transfers the expanded part of the selected slot to its neighbour.
+export function tabMotion(shape: ReturnType<typeof liquidShape>, i: number, target: number) {
+  'worklet';
+  const { index, step, pill, left, w, ax, bx } = shape;
+  const before = limit(i - index, 0, 1);
+  const extra = pill - step;
+  const offset = extra * (before - (i > target ? 1 : 0));
+  const center = i * step + extra * before + step / 2;
+  const onPill = (center > left && center < left + w) ||
+    Math.abs(center - ax) < 12 || Math.abs(center - bx) < 8;
+  const reveal = limit(1 - Math.abs(target - index) * 2.5, 0, 1);
+  return { offset, onPill, reveal };
 }
