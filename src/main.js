@@ -1,6 +1,7 @@
 import './index.css';
+import { brand } from './screens/onboarding.js';
 import gsap from 'gsap';
-import { SCREENS, SCREEN_LIST } from './screens/registry.js';
+import { SCREENS, SCREEN_LIST, loadScreenGroup } from './screens/registry.js';
 import {
   animateScreenEnter,
   animateBars,
@@ -54,7 +55,7 @@ let activeCleanups = [];
 let isFirstRender = true;
 let minimizedWorkout = null;
 let workoutPillInterval = null;
-let mascotController = { setState: () => {}, dispose: () => {} };
+let mascotController;
 
 function resolveInitialNavVariant() {
   try {
@@ -226,7 +227,7 @@ function buildAppShell() {
   root.innerHTML = `
     <div class="phusa-stage">
       <!-- Desktop Screen Index Panel -->
-      <aside id="phusa-index" class="phusa-index is-collapsed" aria-label="Danh mục màn hình trình diễn">
+      <aside id="phusa-index" class="phusa-index is-collapsed" inert aria-label="Danh mục màn hình trình diễn">
         <div class="shrink-0 p-4 border-b border-light-outline flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -272,14 +273,14 @@ function buildAppShell() {
 
       <!-- Main Presentation Canvas -->
       <div class="phusa-canvas">
-        <button
-          type="button"
-          id="reopen-index-btn"
-          title="Mở danh mục màn hình"
-          class="index-reopen-btn absolute top-4 left-4 z-30 h-10 px-3.5 rounded-full bg-light-surface border border-light-outline shadow-sm text-[13px] font-semibold text-light-on-surface inline-flex items-center gap-2 hover:bg-light-surface-container/60"
-        >
-          <span class="material-symbols-outlined text-[18px]">menu</span>
-          <span>Danh mục (${SCREEN_LIST.length})</span>
+        <div class="stage-brand">${brand}</div>
+        <button type="button" id="reopen-index-btn" class="index-reopen-btn"
+          aria-label="Mở danh mục màn hình" aria-controls="phusa-index" aria-expanded="false">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <rect x="1" y="1" width="6" height="6" rx="1.6"/><rect x="11" y="1" width="6" height="6" rx="1.6"/>
+            <rect x="1" y="11" width="6" height="6" rx="1.6"/><rect x="11" y="11" width="6" height="6" rx="1.6"/>
+          </svg>
+          Danh mục <span>${SCREEN_LIST.length}</span>
         </button>
 
         <!-- Device Frame: Morphs between iPhone Mockup (Member) and Browser Window (Admin) -->
@@ -353,9 +354,9 @@ function buildAppShell() {
 
             <!-- Persistent Bottom Navigation (Variant A: Atlas Floating Pebbles | Variant B: Capsule Pill Fallback) -->
             <div id="persistent-bottom-nav" class="phusa-bottom-nav-wrap" hidden>
-              <!-- Variant A: Atlas-style Isolated Floating Pebbles + Far-Right Ask! Button -->
+              <!-- Variant A: Sliding tab indicator and assistant -->
               <div id="atlas-bottom-nav" class="atlas-bottom-nav" role="navigation" aria-label="Điều hướng chính">
-                <div class="atlas-tab-group" role="tablist" aria-label="Chuyển màn hình">
+                <div class="atlas-tab-group" role="group" aria-label="Chuyển màn hình">
                   <button type="button" data-atlas-tab="home-d5" class="atlas-tab-btn" aria-label="Trang chủ" title="Trang chủ">
                     <span class="atlas-tab-inner">
                       <span class="material-symbols-outlined" aria-hidden="true">home</span>
@@ -389,7 +390,21 @@ function buildAppShell() {
                 </div>
 
                 <button type="button" id="atlas-ask-btn" class="atlas-ask-btn" aria-label="Hỏi trợ lý Phù Sa (Ask!)" title="Ask!">
-                  <span class="atlas-ask-label font-display">Ask!</span>
+                  <svg viewBox="0 0 44 44" width="43" height="43" aria-hidden="true">
+                    <g class="mascot-body">
+                      <rect x="8" y="14" width="28" height="17" rx="8" fill="#ffc790"/>
+                      <g fill="#e58650">
+                        <rect x="4" y="16" width="7" height="13" rx="3.5"/>
+                        <rect x="33" y="16" width="7" height="13" rx="3.5"/>
+                      </g>
+                      <g class="mascot-eyes" fill="#382116">
+                        <ellipse cx="16.5" cy="21.5" rx="1.6" ry="2.1"/>
+                        <ellipse cx="27.5" cy="21.5" rx="1.6" ry="2.1"/>
+                      </g>
+                      <path class="mascot-mouth" fill="none" stroke="#382116" stroke-linecap="round" stroke-width="1.5" d="M19.5 24.4Q22 26.2 24.5 24.4"/>
+                    </g>
+                    <path fill="#fff2bf" d="M32 3q.7 4.3 5 5-4.3.7-5 5-.7-4.3-5-5 4.3-.7 5-5"/>
+                  </svg>
                 </button>
               </div>
 
@@ -447,19 +462,6 @@ function buildAppShell() {
         </div>
       </div>
 
-      <!-- Mobile-only Calm Notice Toast (< 768px) -->
-      <div id="mobile-admin-notice" class="mobile-admin-notice" role="status" aria-live="polite" hidden>
-        <span class="material-symbols-outlined text-[18px] text-natural-clay" aria-hidden="true">laptop_mac</span>
-        <span class="text-[12.5px] font-medium leading-snug">Giao diện quản trị chỉ xem được trên máy tính</span>
-        <button
-          type="button"
-          id="mobile-admin-notice-close"
-          aria-label="Đóng thông báo"
-          class="w-6 h-6 rounded-full inline-flex items-center justify-center text-soft-sand/85 hover:bg-white/10 shrink-0"
-        >
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
-        </button>
-      </div>
     </div>
   `;
 
@@ -506,7 +508,7 @@ function buildAppShell() {
     replaySplashBtn.addEventListener('click', () => {
       const deviceScreen = document.getElementById('device-screen');
       navigate('onboarding', '', { navType: 'index' });
-      playAppOpenSplash(deviceScreen, { targetId: 'onboarding' });
+      activeCleanups.push(playAppOpenSplash(deviceScreen));
     });
   }
 
@@ -528,13 +530,26 @@ function buildAppShell() {
   // Wire collapse/reopen sidebar
   const indexEl = document.getElementById('phusa-index');
   const reopenBtn = document.getElementById('reopen-index-btn');
-  document.getElementById('collapse-index-btn').addEventListener('click', () => {
-    indexEl.classList.add('is-collapsed');
-    reopenBtn.hidden = false;
+  const collapseBtn = document.getElementById('collapse-index-btn');
+  function toggleIndex(open) {
+    indexEl.classList.toggle('is-collapsed', !open);
+    indexEl.inert = !open;
+    reopenBtn.setAttribute('aria-expanded', String(open));
+    reopenBtn.hidden = open;
+    (open ? collapseBtn : reopenBtn).focus({ preventScroll: true });
+  }
+  collapseBtn.addEventListener('click', () => toggleIndex(false));
+  reopenBtn.addEventListener('click', () => toggleIndex(true));
+  document.addEventListener('pointerdown', (event) => {
+    if (!indexEl.inert && !indexEl.contains(event.target)) toggleIndex(false);
   });
-  reopenBtn.addEventListener('click', () => {
-    indexEl.classList.remove('is-collapsed');
-    reopenBtn.hidden = true;
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !indexEl.inert) toggleIndex(false);
+  });
+  indexEl.addEventListener('click', (event) => {
+    if (event.target.closest('[data-index-screen], [data-quick-nav], #replay-splash-btn, #mode-btn-admin, #mode-btn-member')) {
+      toggleIndex(false);
+    }
   });
 
   // Wire Persistent Bottom Nav (both Variant A Atlas & Variant B Pill)
@@ -563,12 +578,13 @@ function buildAppShell() {
   });
 
   const atlasAskBtn = document.getElementById('atlas-ask-btn');
-  mascotController = bindAtlasMascot(atlasAskBtn);
+  mascotController = bindAtlasMascot(navVariant === 'atlas' ? atlasAskBtn : null);
   if (atlasAskBtn) {
     atlasAskBtn.addEventListener('click', () => {
       const deviceScreen = document.getElementById('device-screen');
       mascotController.setState('thinking');
       playAskRipple(deviceScreen, atlasAskBtn, () => {
+        if (navWrap.hidden || !SCREENS[currentScreenId]?.hasNav) return;
         navigate('assistant-hub', '', { navType: 'forward' });
       });
     });
@@ -586,7 +602,7 @@ function buildAppShell() {
         gsap.set(pillWrap, { clearProps: 'transform,opacity' });
         navigate('active-workout', '', { navType: 'expand-workout' });
       };
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (motionMql.matches) {
         goExpand();
       } else {
         gsap.to(pillWrap, {
@@ -601,115 +617,34 @@ function buildAppShell() {
     });
   }
 
-  // Wire mobile-only admin notice & gate actions
+  // Mobile-only admin gate
   const gateBackBtn = document.getElementById('mobile-admin-gate-back');
   if (gateBackBtn) {
     gateBackBtn.addEventListener('click', () => {
       navigate('home-d5', '', { navType: 'index' });
     });
   }
-  const noticeEl = document.getElementById('mobile-admin-notice');
-  const noticeCloseBtn = document.getElementById('mobile-admin-notice-close');
-  if (noticeCloseBtn) {
-    noticeCloseBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      dismissMobileAdminNotice();
-    });
-  }
-  if (noticeEl) {
-    noticeEl.addEventListener('click', () => dismissMobileAdminNotice());
-  }
 
-  // Recalculate bottom nav layout on resize
-  window.addEventListener('resize', () => {
-    const meta = SCREENS[currentScreenId];
-    if (meta && meta.hasNav) {
-      if (navVariant === 'atlas') {
-        updateAtlasNav(navWrap.querySelector('#atlas-bottom-nav'), meta.navTab, true);
-      } else {
-        updateBottomNavPill(navWrap.querySelector('.phusa-bottom-nav'), meta.navTab, true);
-      }
-    }
-  });
+  if (navVariant === 'pill') {
+    const pillNav = navWrap.querySelector('.phusa-bottom-nav');
+    new ResizeObserver(() => {
+      if (!navWrap.hidden) updateBottomNavPill(pillNav, SCREENS[currentScreenId].navTab, true);
+    }).observe(pillNav);
+  }
 }
 
-let mobileNoticeShowTimer = null;
-let mobileNoticeHideTimer = null;
+const motionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobileMql = window.matchMedia('(max-width: 767px)');
 
-function dismissMobileAdminNotice() {
-  if (mobileNoticeShowTimer) {
-    window.clearTimeout(mobileNoticeShowTimer);
-    mobileNoticeShowTimer = null;
-  }
-  if (mobileNoticeHideTimer) {
-    window.clearTimeout(mobileNoticeHideTimer);
-    mobileNoticeHideTimer = null;
-  }
-  const noticeEl = document.getElementById('mobile-admin-notice');
-  if (!noticeEl || noticeEl.hidden) return;
-  gsap.killTweensOf(noticeEl);
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    noticeEl.hidden = true;
-    return;
-  }
-  gsap.to(noticeEl, {
-    y: -10,
-    opacity: 0,
-    duration: 0.24,
-    ease: 'power2.in',
-    onComplete: () => {
-      noticeEl.hidden = true;
-      gsap.set(noticeEl, { clearProps: 'transform,opacity' });
-    },
-  });
+function syncMascotVisibility() {
+  const nav = document.getElementById('persistent-bottom-nav');
+  mascotController.setVisible?.(!nav.hidden && !document.hidden);
 }
 
 function syncMobileAdminGate(screen) {
   const gate = document.getElementById('mobile-admin-gate');
   if (!gate || !screen) return;
   gate.hidden = !(screen.mode === 'admin' && mobileMql.matches);
-}
-
-function maybeShowMobileAdminNotice() {
-  if (!mobileMql.matches) {
-    dismissMobileAdminNotice();
-    return;
-  }
-  if (SCREENS[currentScreenId]?.mode === 'admin') {
-    dismissMobileAdminNotice();
-    return;
-  }
-  try {
-    if (sessionStorage.getItem('phusa_mobile_admin_notice_seen') === '1') return;
-    sessionStorage.setItem('phusa_mobile_admin_notice_seen', '1');
-  } catch {
-    // ignore storage errors
-  }
-
-  const noticeEl = document.getElementById('mobile-admin-notice');
-  if (!noticeEl) return;
-
-  if (mobileNoticeShowTimer) window.clearTimeout(mobileNoticeShowTimer);
-  mobileNoticeShowTimer = window.setTimeout(() => {
-    mobileNoticeShowTimer = null;
-    if (!mobileMql.matches || SCREENS[currentScreenId]?.mode === 'admin') return;
-    noticeEl.hidden = false;
-    gsap.killTweensOf(noticeEl);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      gsap.set(noticeEl, { opacity: 1, y: 0 });
-    } else {
-      gsap.fromTo(
-        noticeEl,
-        { y: -14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.32, ease: 'power3.out', clearProps: 'transform,opacity' }
-      );
-    }
-    mobileNoticeHideTimer = window.setTimeout(() => {
-      mobileNoticeHideTimer = null;
-      dismissMobileAdminNotice();
-    }, 4800);
-  }, 550);
 }
 
 function syncChromeUI(screen) {
@@ -753,16 +688,18 @@ function syncChromeUI(screen) {
   // Show/hide persistent floating bottom nav
   const wasHidden = navWrap.hidden;
   navWrap.hidden = !screen.hasNav;
+  syncMascotVisibility();
   syncNavVariantUI();
   gsap.set(navWrap, { clearProps: 'transform,opacity' });
   if (screen.hasNav) {
-    requestAnimationFrame(() => {
-      if (navVariant === 'atlas') {
-        updateAtlasNav(navWrap.querySelector('#atlas-bottom-nav'), screen.navTab, wasHidden);
-      } else {
+    if (navVariant === 'atlas') {
+      updateAtlasNav(navWrap.querySelector('#atlas-bottom-nav'), screen.navTab);
+    } else {
+      const frame = requestAnimationFrame(() => {
         updateBottomNavPill(navWrap.querySelector('.phusa-bottom-nav'), screen.navTab, wasHidden);
-      }
-    });
+      });
+      activeCleanups.push(() => cancelAnimationFrame(frame));
+    }
   }
 
   // Show/hide persistent mini-workout pill over live screens when minimized
@@ -845,9 +782,9 @@ function wireScreenPolishHooks(screen, viewport) {
     activeCleanups.push(dispose);
   }
 
-  // Onboarding: smooth clay progress bar scaleX + strata hero settle + sediment grains
+  // Onboarding gestures and illustration choreography
   if (screen.id === 'onboarding') {
-    const dispose = bindOnboardingMotion(viewport);
+    const dispose = bindOnboardingMotion(viewport, () => navigate('auth'));
     activeCleanups.push(dispose);
   }
 
@@ -877,7 +814,7 @@ function wireScreenPolishHooks(screen, viewport) {
         }
       }
       navigate(dest, '', { pushHistory: false, navType: 'back' });
-      if (pillWrap && !pillWrap.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (pillWrap && !pillWrap.hidden && !motionMql.matches) {
         gsap.fromTo(
           pillWrap,
           { y: 18, scale: 0.96, opacity: 0 },
@@ -897,7 +834,7 @@ function wireScreenPolishHooks(screen, viewport) {
     }
   }
 
-  // Sync Atlas dumbbell mascot mood based on screen context
+  // Sync the Atlas mascot with the active tab
   if (screen.id === 'home-d5') {
     mascotController.setState('crowded');
   } else if (screen.id === 'progress-tab') {
@@ -941,7 +878,7 @@ function wireScreenPolishHooks(screen, viewport) {
           });
           if (detailEl) {
             detailEl.textContent = `${hour} · ${count} lượt · ${note}`;
-            gsap.fromTo(detailEl, { opacity: 0.4, y: 3 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out' });
+            if (!motionMql.matches) gsap.fromTo(detailEl, { opacity: 0.4, y: 3 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out' });
           }
           mascotController.setState(hour === '18:00' ? 'crowded' : 'idle');
         });
@@ -956,7 +893,7 @@ function wireScreenPolishHooks(screen, viewport) {
     if (trendBars) {
       const obs = new MutationObserver(() => {
         animateBars(trendBars);
-        if (trendCurrent) {
+        if (trendCurrent && !motionMql.matches) {
           gsap.fromTo(
             trendCurrent,
             { opacity: 0.5, y: 4 },
@@ -984,7 +921,7 @@ function wireScreenPolishHooks(screen, viewport) {
             icon.classList.toggle('text-light-on-surface-muted', !on);
           }
         });
-        if (slotPanel) {
+        if (slotPanel && !motionMql.matches) {
           gsap.fromTo(
             slotPanel,
             { opacity: 0.65, y: 6 },
@@ -1133,10 +1070,33 @@ function goBack() {
   }
 }
 
-function navigate(screenId, search = '', options = {}) {
+let navigationId = 0;
+async function navigate(screenId, search = '', options = {}) {
   const { pushHistory = true, updateHash = true } = options;
-  const screen = SCREENS[screenId] || SCREENS['home-d5'];
-  if (!screen) return;
+  const request = ++navigationId;
+  const meta = SCREENS[screenId] || SCREENS['home-d5'];
+  const viewport = document.getElementById('screen-viewport');
+  document.getElementById('route-retry')?.remove();
+  viewport.removeAttribute('aria-busy');
+  if (!meta.html) {
+    viewport.setAttribute('aria-busy', 'true');
+    try {
+      await loadScreenGroup(meta.mode);
+    } catch {
+      if (request !== navigationId) return;
+      const retry = document.createElement('button');
+      retry.id = 'route-retry';
+      retry.textContent = 'Không tải được màn hình. Chạm để thử lại';
+      retry.onclick = () => navigate(screenId, search, options);
+      viewport.parentElement.append(retry);
+      return;
+    } finally {
+      if (request === navigationId) viewport.removeAttribute('aria-busy');
+    }
+    // A more recent tap always wins, even when a previous chunk loads late.
+    if (request !== navigationId) return;
+  }
+  const screen = SCREENS[meta.id];
 
   const prevId = currentScreenId;
   const prevIdx = TAB_ORDER.indexOf(prevId);
@@ -1154,6 +1114,7 @@ function navigate(screenId, search = '', options = {}) {
   runCleanups();
 
   const deviceScreen = document.getElementById('device-screen');
+  if (screen.id !== 'assistant-hub') deviceScreen?.querySelector('.ask-ripple-overlay')?.remove();
   deviceScreen?.querySelectorAll('.sediment-reveal-overlay').forEach((el) => el.remove());
 
   currentScreenId = screen.id;
@@ -1168,7 +1129,6 @@ function navigate(screenId, search = '', options = {}) {
 
   syncChromeUI(screen);
 
-  const viewport = document.getElementById('screen-viewport');
   viewport.scrollTop = 0;
   viewport.innerHTML = applyMemberName(screen.html);
 
@@ -1177,12 +1137,13 @@ function navigate(screenId, search = '', options = {}) {
   executeScreenScript(screen, viewport);
   wireScreenPolishHooks(screen, viewport);
 
-  animateScreenEnter(viewport, {
+  const entrance = gsap.context(() => animateScreenEnter(viewport, {
     isAdmin: screen.mode === 'admin',
     navType: screen.id === 'qr-pass' ? 'qr-custom' : inferredNavType,
     direction,
     isFirstLoad: isFirstRender,
-  });
+  }), viewport);
+  activeCleanups.push(() => entrance.kill());
   isFirstRender = false;
 }
 
@@ -1208,27 +1169,26 @@ function parseInitialHash() {
 
 // Boot
 buildAppShell();
+motionMql.addEventListener('change', syncMascotVisibility);
+document.addEventListener('visibilitychange', syncMascotVisibility);
+new MutationObserver(syncMascotVisibility).observe(document.getElementById('persistent-bottom-nav'), {
+  attributes: true, attributeFilter: ['hidden'],
+});
 const initial = parseInitialHash();
 navigate(initial.id, initial.search, { pushHistory: false, updateHash: false, navType: 'forward' });
 
 if (initial.isBareOpen) {
   const deviceScreen = document.getElementById('device-screen');
-  playAppOpenSplash(deviceScreen, {
-    targetId: initial.id,
-    onDone: () => maybeShowMobileAdminNotice(),
-  });
-} else {
-  maybeShowMobileAdminNotice();
+  activeCleanups.push(playAppOpenSplash(deviceScreen));
 }
 
 mobileMql.addEventListener('change', () => {
   syncMobileAdminGate(SCREENS[currentScreenId]);
-  maybeShowMobileAdminNotice();
 });
 
 window.addEventListener('hashchange', () => {
   const next = parseInitialHash();
-  if (next.id !== currentScreenId || next.search !== currentSearch) {
+  if (next.id !== currentScreenId || next.search !== currentSearch || document.querySelector('#screen-viewport[aria-busy]')) {
     navigate(next.id, next.search, { pushHistory: false, updateHash: false });
   }
 });
