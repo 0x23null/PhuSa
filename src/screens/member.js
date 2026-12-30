@@ -1647,7 +1647,7 @@ export const screens = {
       <section class="shrink-0 flex items-center justify-between gap-gutter-md">
         <div class="flex items-center gap-gutter-md">
           <img
-            src="./images/member_avatar_hai.webp"
+            src="./images/member_avatar_hai.jpg"
             alt="Ảnh đại diện Hải"
             class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0"
           >
@@ -2492,7 +2492,7 @@ export const screens = {
     <main class="app-main px-gutter-lg pb-8 flex flex-col justify-between gap-gutter-xl">
       <form id="edit-profile-form" class="flex flex-col gap-gutter-md">
         <div class="flex items-center gap-4 pb-2">
-          <img src="./images/member_avatar_hai.webp" alt="Ảnh đại diện Hải" class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0">
+          <img src="./images/member_avatar_hai.jpg" alt="Ảnh đại diện Hải" class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0">
           <div class="flex flex-col">
             <span class="font-section text-[16px] text-light-on-surface">Hải</span>
             <span class="text-[13px] text-light-on-surface-muted tabular-nums">ID: PS-2026-0842 · Premium</span>
@@ -2566,7 +2566,7 @@ export const screens = {
           class="w-11 h-11 rounded-full overflow-hidden border border-light-outline shrink-0"
         >
           <img
-            src="./images/member_avatar_hai.webp"
+            src="./images/member_avatar_hai.jpg"
             alt="Ảnh đại diện thành viên"
             class="w-full h-full object-cover"
           >
@@ -2580,7 +2580,7 @@ export const screens = {
       <section class="relative flex flex-col">
         <div class="gym-photo rounded-lg overflow-hidden h-60">
           <img
-            src="./images/abcgym_strength_workout.webp"
+            src="./images/abcgym_strength_workout.jpg"
             alt="Không gian tập tạ tại Phù Sa"
             class="w-full h-full object-cover"
           >
