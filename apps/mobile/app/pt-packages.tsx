@@ -1,4 +1,5 @@
 import { Payment } from '@/components/Payment';
+import { BenefitCarousel, PaywallEmblem, PaywallHeader, PaywallOptions, PaywallPerks } from '@/components/PaywallDesign';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -38,62 +39,24 @@ export default function PtPackagesScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.header}>
-        <Text style={styles.tier}>Gói PT 1:1</Text>
-        <PressableScale onPress={() => router.back()} style={styles.closeBtn}>
-          <Icon name="close" size={20} color={colors.warmIvory} />
-        </PressableScale>
-      </View>
-
+      <PaywallHeader label="Gói PT 1:1" close={() => router.back()} />
       <ScrollView contentContainerStyle={styles.content}>
+        <PaywallEmblem />
         <Text style={styles.title}>Tập cùng huấn luyện viên</Text>
         <Text style={[styles.sub, tabularNums]}>Bạn còn {ptRemaining} buổi PT</Text>
-
-        <View style={styles.packGrid}>
-          {PACKS.map((p) => {
-            const active = p.id === selectedId;
-            return (
-              <PressableScale
-                key={p.id}
-                onPress={() => setSelectedId(p.id)}
-                style={[styles.packCard, active && styles.packCardActive]}
-              >
-                <Text style={[styles.pill, active && { color: colors.deepEarth }]}>{p.pill}</Text>
-                <Text style={[styles.count, tabularNums, active && { color: colors.deepEarth }]}>
-                  {p.count} <Text style={styles.unit}>buổi</Text>
-                </Text>
-                <Text style={[styles.price, tabularNums, active && { color: colors.deepEarth }]}>
-                  {p.price}
-                </Text>
-                <Text style={[styles.per, tabularNums, active && { color: colors.mutedText }]}>
-                  {p.per}
-                </Text>
-              </PressableScale>
-            );
-          })}
-        </View>
-
-        <View style={styles.rowBetween}>
-          <Text style={styles.incTitle}>Bao gồm trong gói PT</Text>
-          <PressableScale onPress={() => setCompareOpen(true)}>
-            <Text style={styles.incLink}>So sánh gói</Text>
-          </PressableScale>
-        </View>
-
-        {[
+        <BenefitCarousel benefits={[
+          { icon: 'assignment', text: 'Đánh giá chỉ số cơ thể và giáo án cá nhân hóa' },
+          { icon: 'accessibility_new', text: 'Chỉnh tư thế Squat, Deadlift an toàn từng hiệp' },
+          { icon: 'event_available', text: 'Đặt lịch linh hoạt với huấn luyện viên yêu thích' },
+          { icon: 'pause_circle', text: 'Bảo lưu buổi tập tối đa 30 ngày khi bận' },
+        ]} />
+        <PaywallOptions selected={selectedId} onSelect={setSelectedId} options={PACKS.map(p => ({ ...p, amount: String(p.count), unit: 'buổi', popular: p.id === '10b', pill: p.id === '10b' ? '-9%' : p.pill }))} />
+        <PaywallPerks heading="Bao gồm trong gói PT" onCompare={() => setCompareOpen(true)} items={[
           'Mỗi buổi 60 phút kèm trực tiếp 1:1',
           'Đổi lịch miễn phí trước giờ tập 2 tiếng',
           `Hạn sử dụng ${pack.days} · Bảo lưu tối đa 30 ngày`,
-        ].map((t) => (
-          <View key={t} style={styles.incRow}>
-            <Icon name="check_circle" size={18} color={colors.sageGreen} filled />
-            <Text style={styles.incText}>{t}</Text>
-          </View>
-        ))}
-
-        <Text style={[styles.finePrint, tabularNums]}>
-          VietQR · {pack.price} một lần
-        </Text>
+        ]} />
+        <Text style={[styles.finePrint, tabularNums]}>VietQR · {pack.price} một lần</Text>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -123,14 +86,6 @@ export default function PtPackagesScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.deepEarth },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-  },
-  tier: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.naturalClay },
   closeBtn: {
     width: 38,
     height: 38,
@@ -140,33 +95,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   content: { paddingHorizontal: 20, paddingBottom: 24, gap: 15 },
-  title: { fontFamily: fonts.displayBold, fontSize: 28, color: colors.warmIvory },
-  sub: { fontFamily: fonts.bodyMedium, fontSize: 13.5, color: colors.softSand },
-  benefits: { gap: 10 },
-  benefitRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  benefitText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.warmIvory },
-  packGrid: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  packCard: {
-    flex: 1,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.richSoil,
-    backgroundColor: 'rgba(80, 54, 38, 0.55)',
-    padding: 12,
-    gap: 5,
-  },
-  packCardActive: { backgroundColor: colors.warmIvory, borderColor: colors.warmIvory },
-  pill: { fontFamily: fonts.bodySemiBold, fontSize: 10.5, color: colors.naturalClay },
-  count: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.warmIvory },
-  unit: { fontFamily: fonts.bodyMedium, fontSize: 12 },
-  price: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.warmIvory },
-  per: { fontFamily: fonts.bodyRegular, fontSize: 11, color: colors.softSand },
+  title: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 32, textAlign: 'center', color: colors.warmIvory },
+  sub: { fontFamily: fonts.bodyMedium, fontSize: 13.5, color: colors.softSand, textAlign: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
   incTitle: { fontFamily: fonts.displayBold, fontSize: 15, color: colors.warmIvory },
-  incLink: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.naturalClay },
-  incRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  incText: { fontFamily: fonts.bodyRegular, fontSize: 13.5, color: colors.softSand },
-  finePrint: { fontFamily: fonts.bodyRegular, fontSize: 12, color: 'rgba(233,216,197,0.7)' },
+  finePrint: { fontFamily: fonts.bodyRegular, fontSize: 12, textAlign: 'center', color: 'rgba(233,216,197,0.7)' },
   footer: { paddingHorizontal: 20, paddingBottom: 16, paddingTop: 6 },
   ctaBtn: {
     minHeight: 52,

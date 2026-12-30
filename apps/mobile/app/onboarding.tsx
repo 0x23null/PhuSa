@@ -20,7 +20,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { G, Path, Rect } from 'react-native-svg';
+import Svg, { Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { AssistantDot } from '@/components/AssistantDot';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/MotionPrimitives';
@@ -94,19 +94,26 @@ export default function OnboardingScreen() {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const nextBtnRef = useRef<ComponentRef<typeof View>>(null);
   const [index, setIndex] = useState(0);
+  const currentIndex = useRef(0);
+  const finishing = useRef(false);
+  useEffect(() => { scrollRef.current?.scrollTo({ x: currentIndex.current * width, animated: false }); }, [width]);
 
   const onMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const nextIdx = Math.round(e.nativeEvent.contentOffset.x / Math.max(1, width));
-    setIndex(Math.max(0, Math.min(SLIDES.length - 1, nextIdx)));
+    currentIndex.current = Math.max(0, Math.min(SLIDES.length - 1, nextIdx));
+    setIndex(currentIndex.current);
   };
 
   const finishOnboarding = (withFluid: boolean) => {
+    if (finishing.current) return;
+    finishing.current = true;
     setHasOnboarded(true);
-    if (!withFluid || !nextBtnRef.current) {
+    if (!withFluid || reduced || !nextBtnRef.current) {
       router.replace('/auth');
       return;
     }
     nextBtnRef.current?.measureInWindow((x, y, w, h) => {
+      if (w <= 0 || h <= 0) { router.replace('/auth'); return; }
       triggerFluidReveal({
         x,
         y,
@@ -119,11 +126,19 @@ export default function OnboardingScreen() {
 
   const goSlide = (idx: number) => {
     scrollRef.current?.scrollTo({ x: idx * width, animated: !reduced });
+    currentIndex.current = idx;
     setIndex(idx);
   };
 
   return (
     <SafeAreaView style={styles.safe}>
+      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Defs><RadialGradient id="warmGlow" cx="50%" cy="36%" rx="45%" ry="32%">
+          <Stop offset="0" stopColor="#f4d1b1" stopOpacity={1} />
+          <Stop offset="1" stopColor="#f4d1b1" stopOpacity={0} />
+        </RadialGradient></Defs>
+        <Rect x={0} y={0} width="100%" height="100%" fill="url(#warmGlow)" />
+      </Svg>
       <View style={styles.header}>
         <PhusaLogo width={104} color={colors.deepEarth} />
         <PressableScale onPress={() => finishOnboarding(false)} style={styles.skipBtn}>
@@ -139,19 +154,21 @@ export default function OnboardingScreen() {
         onMomentumScrollEnd={onMomentumScrollEnd}
         style={{ flex: 1 }}
       >
-        {SLIDES.map((s) => (
+        {SLIDES.map((s, slideIndex) => (
           <View key={s.key} style={[styles.slide, { width }]}>
             <View style={[styles.heroStage, { transform: [{ scale }] }]}>
-              <Animated.View style={[styles.art, float]}>
-                {[236, 298, 364].map((d) => (
+              <Animated.View style={[styles.art, slideIndex === index && float]}>
+                {[273, 315, 350].map((d) => (
                   <View
                     key={d}
                     style={[styles.orbitRing, { width: d, height: d, borderRadius: d / 2 }]}
                   />
                 ))}
+                <View style={[styles.grain, { top: -105, left: -130, backgroundColor: '#D49A73' }]} />
+                <View style={[styles.grain, { bottom: -105, right: -125, backgroundColor: '#99BFB1', width: 9, height: 9 }]} />
                 {s.key === 'qr' ? (
                   <View style={styles.passStack}>
-                    <View style={styles.passBack} />
+                    <LinearGradient colors={['#a57350','#543425','#2e1b13']} style={styles.passBack} />
                     <LinearGradient
                       colors={['#ffe6bd', '#f4a46c', '#ce6839']}
                       style={styles.passFace}
@@ -236,7 +253,7 @@ export default function OnboardingScreen() {
             <Text style={styles.nextText}>
               {index === SLIDES.length - 1 ? 'Bắt đầu' : 'Tiếp tục'}
             </Text>
-            <Icon name="arrow_forward" size={19} color={colors.warmIvory} />
+            <Icon name="arrow_forward" size={22} color={colors.warmIvory} />
           </PressableScale>
         </View>
       </View>
@@ -256,6 +273,8 @@ const styles = StyleSheet.create({
   },
   skipBtn: {
     paddingHorizontal: 14,
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 8,
     borderRadius: radius.full,
   },
@@ -283,9 +302,9 @@ const styles = StyleSheet.create({
     height: 260,
     borderRadius: 130,
     borderWidth: 1,
-    borderColor: 'rgba(213, 135, 82, 0.22)',
-    backgroundColor: 'rgba(249, 182, 118, 0.09)',
+    borderColor: 'rgba(255,253,245,0.8)',
   },
+  grain: { position: 'absolute', width: 6, height: 6, borderRadius: 8 },
   passStack: {
     position: 'relative',
     alignItems: 'center',

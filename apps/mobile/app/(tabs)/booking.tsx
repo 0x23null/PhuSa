@@ -1,12 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   FadeInRight,
   FadeInLeft,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -33,15 +34,16 @@ function Slider({
   calendar?: boolean;
 }) {
   const track = useSharedValue(0);
+  const activeIndex = useSharedValue(index);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    activeIndex.value = reduced ? index : withTiming(index, {
+      duration: calendar ? 260 : 240, easing: curve,
+    });
+  }, [activeIndex, calendar, index, reduced]);
   const position = useAnimatedStyle(() => ({
     width: track.value / count,
-    transform: [
-      {
-        translateX:
-          (track.value / count) *
-          withTiming(index, { duration: calendar ? 420 : 370, easing: curve }),
-      },
-    ],
+    transform: [{ translateX: (track.value / count) * activeIndex.value }],
   }));
   return (
     <View
@@ -73,6 +75,7 @@ export default function Booking() {
     (c) => c.dayIndex === day && (!category || c.category === sports[category])
   );
   const enter = selected < previous ? FadeInLeft : FadeInRight;
+  const reduced = useReducedMotion();
   return (
     <SafeAreaView edges={['top']} style={styles.page}>
       <View style={styles.header}>
@@ -107,8 +110,8 @@ export default function Booking() {
       <Animated.View
         key={selected}
         style={{ flex: 1 }}
-        entering={enter
-          .duration(370)
+        entering={reduced ? undefined : enter
+          .duration(240)
           .easing(curve)
           .withInitialValues({
             opacity: 0.45,
@@ -140,13 +143,13 @@ export default function Booking() {
                 viewBox="0 0 350 140"
                 preserveAspectRatio="none"
               >
-                {Array.from({ length: 36 }, (_, i) => (
+                {Array.from({ length: 18 }, (_, i) => (
                   <Ellipse
                     key={i}
                     cx="385"
                     cy="216"
-                    rx={i * 11 + 10}
-                    ry={i * 8 + 8}
+                    rx={i * 22 + 10}
+                    ry={i * 16 + 8}
                     stroke="#ffbd8326"
                     fill="none"
                   />
@@ -204,7 +207,7 @@ export default function Booking() {
               {items.map((c, i) => {
                 const [start, end] = c.time.split(' – ');
                 return (
-                  <FadeSlideIn key={c.id} delay={i * 38} offsetY={9}>
+                  <FadeSlideIn key={c.id} delay={Math.min(i * 22, 88)} offsetY={6}>
                     <PressableScale
                       accessibilityRole="button"
                       scaleTo={0.985}

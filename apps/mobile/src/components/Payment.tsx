@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -12,81 +12,32 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Rect } from 'react-native-svg';
 import { colors, fonts, tabularNums } from '@/theme/tokens';
 import { Icon } from './Icon';
 import { PressableScale } from './MotionPrimitives';
 import { PhusaLogo } from './PhusaLogo';
 
-function MiniVietQr() {
-  return (
-    <Svg width={150} height={150} viewBox="0 0 120 120" fill={colors.deepEarth}>
-      <Rect
-        x={6}
-        y={6}
-        width={30}
-        height={30}
-        rx={5}
-        fill="none"
-        stroke={colors.deepEarth}
-        strokeWidth={5}
-      />
-      <Rect x={14} y={14} width={14} height={14} rx={2} />
-      <Rect
-        x={84}
-        y={6}
-        width={30}
-        height={30}
-        rx={5}
-        fill="none"
-        stroke={colors.deepEarth}
-        strokeWidth={5}
-      />
-      <Rect x={92} y={14} width={14} height={14} rx={2} />
-      <Rect
-        x={6}
-        y={84}
-        width={30}
-        height={30}
-        rx={5}
-        fill="none"
-        stroke={colors.deepEarth}
-        strokeWidth={5}
-      />
-      <Rect x={14} y={92} width={14} height={14} rx={2} />
-      <Rect x={46} y={10} width={10} height={10} />
-      <Rect x={62} y={10} width={12} height={10} />
-      <Rect x={46} y={28} width={18} height={10} />
-      <Rect x={10} y={48} width={14} height={10} />
-      <Rect x={34} y={48} width={22} height={10} />
-      <Rect x={64} y={48} width={14} height={18} />
-      <Rect x={88} y={48} width={24} height={10} />
-      <Rect x={46} y={70} width={18} height={12} />
-      <Rect x={72} y={78} width={14} height={12} />
-      <Rect x={94} y={74} width={18} height={18} />
-      <Rect x={46} y={96} width={20} height={12} />
-      <Rect x={76} y={98} width={36} height={10} />
-    </Svg>
-  );
+function DemoQr() {
+  return <Image source={require('../../assets/qr/payment-demo.png')} style={{ width: 166, height: 166 }} resizeMode="contain" accessibilityLabel="Mã QR thử nghiệm, không chuyển tiền" />;
 }
 
-function Orbit({ inner = false }: { inner?: boolean }) {
+function Orbit() {
   const angle = useSharedValue(0);
   const reduced = useReducedMotion();
   useEffect(() => {
     if (reduced) return;
     angle.value = withRepeat(
-      withTiming(inner ? -360 : 360, {
-        duration: inner ? 1900 : 1320,
+      withTiming(360, {
+        duration: 1000,
         easing: Easing.linear,
       }),
       -1,
       false
     );
     return () => cancelAnimation(angle);
-  }, [angle, reduced, inner]);
+  }, [angle, reduced]);
   const motion = useAnimatedStyle(() => ({ transform: [{ rotate: angle.value + 'deg' }] }));
-  return <Animated.View style={[s.ring, inner ? s.inner : s.outer, motion]} />;
+  return <Animated.View style={[s.ring, s.outer, motion]} />;
 }
 
 type Props = { price: string; reference: string; onBack: () => void; onConfirm: () => void };
@@ -94,14 +45,16 @@ type Props = { price: string; reference: string; onBack: () => void; onConfirm: 
 export function Payment({ price, reference, onBack, onConfirm }: Props) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const settled = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const confirm = () => {
-    if (timer.current || pending) return;
+    if (timer.current || pending || settled.current) return;
     setPending(true);
     // Only the demo transfer is simulated. Native upgrades use the existing EAS runtime.
-    timer.current = setTimeout(onConfirm, 1900);
+    timer.current = setTimeout(() => { timer.current = null; settled.current = true; onConfirm(); }, 1100);
   };
   const back = () => {
+    if (settled.current) return true;
     if (timer.current) {
       clearTimeout(timer.current);
       timer.current = null;
@@ -131,7 +84,6 @@ export function Payment({ price, reference, onBack, onConfirm }: Props) {
         <View accessibilityLiveRegion="polite" style={s.wait}>
           <View style={s.halo}>
             <Orbit />
-            <Orbit inner />
             <LinearGradient
               style={s.coin}
               colors={['#ffe9bb', '#ffaa6a', '#d96232']}
@@ -152,12 +104,16 @@ export function Payment({ price, reference, onBack, onConfirm }: Props) {
               <Text style={s.value}>{price}</Text>
             </View>
             <View style={s.qr}>
-              <MiniVietQr />
+              <DemoQr />
               <Text style={s.caption}>Mã minh họa · Không chuyển tiền thật</Text>
             </View>
             <View style={s.row}>
               <Text style={s.label}>Ngân hàng</Text>
-              <Text style={s.value}>Techcombank</Text>
+              <Text style={s.value}>Techcombank (demo)</Text>
+            </View>
+            <View style={s.row}>
+              <Text style={s.label}>Mã giao dịch</Text>
+              <Text style={s.value}>DEMO-0842</Text>
             </View>
             <View style={s.row}>
               <Text style={s.label}>Nội dung</Text>
@@ -213,7 +169,6 @@ const s = StyleSheet.create({
   },
   ring: { position: 'absolute', borderColor: '#ffcb9d33', borderWidth: 2, borderRadius: 80 },
   outer: { width: 158, height: 158, borderTopColor: '#ffc38c' },
-  inner: { width: 134, height: 134, borderBottomColor: '#ffb16d' },
   title: { fontFamily: fonts.displayBold, fontSize: 23, color: '#fff6e9', textAlign: 'center' },
   price: { fontFamily: fonts.bodySemiBold, fontSize: 18, color: '#efbb91' },
   page: { padding: 20, gap: 20 },

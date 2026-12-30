@@ -330,9 +330,10 @@ const styles = StyleSheet.create({
     color: colors.warmIvory,
   },
   heroCta: {
-    alignSelf: 'flex-start',
+    alignSelf: 'stretch',
+    justifyContent: 'center',
     marginTop: 4,
-    minHeight: 46,
+    minHeight: 48,
     paddingHorizontal: 22,
     borderRadius: radius.full,
     backgroundColor: colors.warmIvory,
