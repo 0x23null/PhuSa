@@ -1111,6 +1111,7 @@ body {
    MOBILE ADMIN GATE
    ============================================================ */
 .mobile-admin-gate { display: none; }
+.mobile-admin-gate[hidden] { display: none !important; }
 
 @media (max-width: 767px) {
   .mobile-admin-gate {
