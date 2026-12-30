@@ -469,8 +469,8 @@ const initialScreens = {
       </section>
 
       <!-- 03C — Live Gym Occupancy Module (Aligned with Stitch AssistantHub & WorkoutTab data) -->
-      <section aria-label="Mức đông tại phòng" data-gsap-card class="rounded-lg border border-light-outline bg-light-surface p-4 flex flex-col gap-3">
-        <h3 class="font-section text-[15px] text-light-on-surface">Mức đông</h3>
+      <section aria-label="Lượng người theo giờ" data-gsap-card class="rounded-lg border border-light-outline bg-light-surface p-4 flex flex-col gap-3">
+        <h3 class="font-section text-[15px] text-light-on-surface">Lượng người theo giờ</h3>
         <div id="occ-bars" class="grid grid-cols-5 gap-2 items-end h-16 pt-1" aria-label="Lượt vào theo giờ">
           <button type="button" data-occ-hour="06:00" data-occ-count="18" data-occ-note="Vắng" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer">
             <div class="w-full rounded-t-[4px] bg-light-surface-container transition-colors" data-bar-grow style="height: 43%;"></div>

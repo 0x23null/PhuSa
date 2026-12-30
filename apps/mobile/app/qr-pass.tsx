@@ -2,7 +2,7 @@ import { Canvas, Circle as SkiaCircle, Group as SkiaGroup, Path as SkiaPath, Ski
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { G, Path, Rect } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/MotionPrimitives';
 import { PhusaLogo } from '@/components/PhusaLogo';
@@ -159,33 +159,7 @@ export default function QrPassScreen() {
                   style={[styles.qrBox, expired && { opacity: 0.2 }]}
                   accessibilityLabel="Chạm mã để thử check-in"
                 >
-                  <Svg width={206} height={206} viewBox="0 0 210 210" fill={colors.inkDark}>
-                    {/* Corner finders */}
-                    <Rect x={10} y={10} width={54} height={54} rx={8} fill="none" stroke={colors.inkDark} strokeWidth={9} />
-                    <Rect x={25} y={25} width={24} height={24} rx={4} />
-                    <Rect x={146} y={10} width={54} height={54} rx={8} fill="none" stroke={colors.inkDark} strokeWidth={9} />
-                    <Rect x={161} y={25} width={24} height={24} rx={4} />
-                    <Rect x={10} y={146} width={54} height={54} rx={8} fill="none" stroke={colors.inkDark} strokeWidth={9} />
-                    <Rect x={25} y={161} width={24} height={24} rx={4} />
-                    {/* Modules matching web demo */}
-                    <Rect x={74} y={10} width={9} height={18} /><Rect x={92} y={10} width={18} height={9} /><Rect x={119} y={10} width={18} height={9} />
-                    <Rect x={83} y={28} width={18} height={9} /><Rect x={110} y={28} width={9} height={18} /><Rect x={128} y={28} width={9} height={9} />
-                    <Rect x={74} y={46} width={9} height={18} /><Rect x={92} y={46} width={9} height={9} /><Rect x={119} y={46} width={18} height={9} />
-                    <Rect x={10} y={74} width={18} height={9} /><Rect x={37} y={74} width={9} height={18} /><Rect x={55} y={74} width={18} height={9} />
-                    <Rect x={137} y={74} width={18} height={9} /><Rect x={164} y={74} width={9} height={18} /><Rect x={182} y={74} width={18} height={9} />
-                    <Rect x={19} y={92} width={9} height={18} /><Rect x={37} y={101} width={27} height={9} /><Rect x={146} y={92} width={18} height={9} /><Rect x={173} y={101} width={27} height={9} />
-                    <Rect x={10} y={119} width={27} height={9} /><Rect x={46} y={119} width={18} height={9} /><Rect x={137} y={119} width={18} height={9} /><Rect x={164} y={119} width={18} height={9} /><Rect x={191} y={119} width={9} height={18} />
-                    <Rect x={74} y={146} width={18} height={9} /><Rect x={101} y={146} width={9} height={18} /><Rect x={119} y={146} width={27} height={9} /><Rect x={155} y={146} width={18} height={9} /><Rect x={182} y={146} width={18} height={9} />
-                    <Rect x={83} y={173} width={9} height={9} /><Rect x={101} y={173} width={18} height={9} /><Rect x={128} y={173} width={18} height={9} /><Rect x={155} y={173} width={9} height={18} /><Rect x={182} y={173} width={9} height={9} />
-                    <Rect x={74} y={191} width={18} height={9} /><Rect x={101} y={191} width={9} height={9} /><Rect x={119} y={191} width={18} height={9} /><Rect x={146} y={191} width={9} height={9} /><Rect x={164} y={191} width={18} height={9} /><Rect x={191} y={191} width={9} height={9} />
-                    {/* Center emblem */}
-                    <Rect x={81} y={81} width={48} height={48} rx={10} fill="#FFFAF0" />
-                    <G transform="translate(88, 88)" fill="none" stroke={colors.inkDark} strokeWidth={2.75} strokeLinecap="round">
-                      <Path d="M4 11C9 7 14 7 17 11C20 15 25 15 30 11" />
-                      <Path d="M4 18C9 14 14 14 17 18C20 22 25 22 30 18" />
-                      <Path d="M8.5 24.5C11.5 22.3 14.3 22.3 17 24.5C19.7 26.7 22.5 26.7 25.5 24.5" />
-                    </G>
-                  </Svg>
+                  <Image source={require('../assets/qr/member-demo.png')} style={{ width: 206, height: 206 }} resizeMode="contain" accessibilityLabel="Mã QR hội viên thử nghiệm" />
                 </PressableScale>
 
                 {expired ? (
@@ -194,7 +168,7 @@ export default function QrPassScreen() {
                       <Icon name="schedule" size={24} color={colors.naturalClay} />
                     </View>
                     <Text style={styles.expiredTitle}>Mã đã hết hạn</Text>
-                    <Text style={styles.expiredSub}>Tạo lại mã mới để tiếp tục vào cửa.</Text>
+                    <Text style={styles.expiredSub}>Làm mới mã thử để tiếp tục demo.</Text>
                     <PressableScale onPress={handleRefresh} style={styles.retryBtn}>
                       <Icon name="refresh" size={18} color={colors.deepEarth} />
                       <Text style={styles.retryText}>Thử lại</Text>
@@ -208,7 +182,7 @@ export default function QrPassScreen() {
                   <Text style={styles.memberName}>{member.name}</Text>
                   <Text style={[styles.memberId, tabularNums]}>{member.memberId}</Text>
                 </View>
-                <Text style={styles.tapHint}>Chạm mã để thử</Text>
+                <Text style={styles.tapHint}>QR demo · Chạm để thử</Text>
               </View>
             </LinearGradient>
           </Animated.View>

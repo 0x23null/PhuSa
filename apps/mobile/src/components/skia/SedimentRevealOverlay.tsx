@@ -36,7 +36,7 @@ function buildWavePath(
   const drift = t * 4.8;
 
   path.moveTo(0, h + 8);
-  const steps = 48;
+  const steps = 28;
   for (let i = 0; i <= steps; i++) {
     const u = i / steps;
     const x = u * w;
@@ -84,18 +84,18 @@ export function SedimentRevealOverlay() {
     checkEnd.value = 0;
     contentP.value = 0;
 
-    t.value = withTiming(1, { duration: 1480, easing: Easing.inOut(Easing.sin) });
+    t.value = withTiming(1, { duration: 960, easing: Easing.inOut(Easing.sin) });
     discP.value = withDelay(
-      1020,
-      withTiming(1, { duration: 460, easing: Easing.inOut(Easing.sin) })
+      610,
+      withTiming(1, { duration: 320, easing: Easing.inOut(Easing.sin) })
     );
     checkEnd.value = withDelay(
-      1280,
-      withTiming(1, { duration: 260, easing: Easing.out(Easing.quad) })
+      810,
+      withTiming(1, { duration: 190, easing: Easing.out(Easing.quad) })
     );
     contentP.value = withDelay(
-      1020,
-      withTiming(1, { duration: 360, easing: Easing.out(Easing.cubic) })
+      610,
+      withTiming(1, { duration: 240, easing: Easing.out(Easing.cubic) })
     );
   }, [sedimentReveal, reduced, overlayOpacity, t, discP, checkEnd, contentP]);
 
@@ -111,8 +111,8 @@ export function SedimentRevealOverlay() {
     const amp = 5.5 * Math.sin(p * Math.PI);
     const drift = p * 5.2;
     path.moveTo(0, 68);
-    for (let i = 0; i <= 24; i++) {
-      const u = i / 24;
+    for (let i = 0; i <= 16; i++) {
+      const u = i / 16;
       const x = u * 64;
       const y = baseY + Math.sin(u * Math.PI * 2 + drift) * amp;
       path.lineTo(x, y);

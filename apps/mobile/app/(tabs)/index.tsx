@@ -158,7 +158,7 @@ export default function HomeScreen() {
 
           {/* 03C — Live Gym Occupancy Skia Bar Chart */}
           <FadeSlideIn delay={140} style={styles.occCard}>
-            <Text style={styles.occTitle}>Mức đông</Text>
+            <Text style={styles.occTitle}>Lượng người theo giờ</Text>
             <SkiaBarChart
               height={64}
               gap={8}

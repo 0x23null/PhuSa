@@ -96,9 +96,6 @@ export default function ProfileTabScreen() {
               <PhusaLogo width={80} color={colors.warmIvory} />
               <Text style={styles.memberPlan}>Gói {member.planName}</Text>
             </View>
-            <View style={styles.activeBadge}>
-              <Text style={styles.activeBadgeText}>Đang hoạt động</Text>
-            </View>
           </View>
 
           <View style={styles.daysRow}>
@@ -403,17 +400,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodySemiBold,
     fontSize: 12.5,
     color: colors.naturalClay,
-  },
-  activeBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-    backgroundColor: 'rgba(168, 185, 154, 0.22)',
-  },
-  activeBadgeText: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 11,
-    color: colors.sageGreen,
   },
   daysRow: {
     flexDirection: 'row',

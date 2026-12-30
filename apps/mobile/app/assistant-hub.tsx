@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import React, { ComponentRef, useRef, useState } from 'react';
+import React, { ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AssistantDot } from '@/components/AssistantDot';
 import { Icon } from '@/components/Icon';
@@ -23,8 +24,32 @@ interface ChatTurn {
   id: string;
   question: string;
   answer: string;
+  pending: boolean;
   ctaLabel?: string;
   ctaRoute?: string;
+}
+
+function ThinkingIndicator() {
+  const phase = useSharedValue(0);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (!reduced) phase.value = withRepeat(withTiming(1, { duration: 1100, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(phase);
+  }, [phase, reduced]);
+  return (
+    <View accessibilityRole="text" accessibilityLabel="Đang suy nghĩ" accessibilityLiveRegion="polite" style={styles.thinking}>
+      <Text style={styles.thinkingText}>Đang suy nghĩ</Text>
+      {[0, 1, 2].map(i => <ThinkingDot key={i} index={i} phase={phase} reduced={reduced} />)}
+    </View>
+  );
+}
+
+function ThinkingDot({ index, phase, reduced }: { index: number; phase: { value: number }; reduced: boolean }) {
+  const motion = useAnimatedStyle(() => {
+    const pulse = reduced ? 1 : 0.5 + 0.5 * Math.sin((phase.value - index * 0.15) * Math.PI * 2);
+    return { opacity: 0.35 + pulse * 0.65, transform: [{ translateY: reduced ? 0 : -3 * pulse }] };
+  });
+  return <Animated.View style={[styles.thinkingDot, motion]} />;
 }
 
 const TOPIC_PATTERNS = [
@@ -53,6 +78,17 @@ export default function AssistantHubScreen() {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [input, setInput] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const nextTurn = useRef(0);
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current.clear();
+  };
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    timers.current.clear();
+  }, []);
+  const resetChat = () => { clearTimers(); setTurns([]); };
 
   const estMin = Math.max(20, todayPlan.exercises.length * 7 + 3);
 
@@ -64,7 +100,7 @@ export default function AssistantHubScreen() {
     },
     {
       text: 'Sau 20:30 phòng thường vắng hơn, khoảng 15 lượt so với 42 lượt lúc 18:00.',
-      ctaLabel: 'Xem mức đông',
+      ctaLabel: 'Xem lượng người theo giờ',
       ctaRoute: '/',
     },
     {
@@ -79,7 +115,7 @@ export default function AssistantHubScreen() {
     },
     {
       text: '18:00 là giờ cao điểm. Bạn có thể tập sau 20:30 để đỡ phải chờ máy.',
-      ctaLabel: 'Xem mức đông',
+      ctaLabel: 'Xem lượng người theo giờ',
       ctaRoute: '/',
     },
     {
@@ -107,10 +143,12 @@ export default function AssistantHubScreen() {
       idx = TOPIC_PATTERNS.findIndex((re) => re.test(normalized));
     }
     const res = idx >= 0 ? responses[idx] : undefined;
+    const id = `t-${++nextTurn.current}`;
     setTurns((prev) => [
       ...prev,
       {
-        id: `t-${Date.now()}-${prev.length}`,
+        id,
+        pending: true,
         question: trimmed,
         answer:
           res?.text ??
@@ -121,7 +159,10 @@ export default function AssistantHubScreen() {
     ]);
     setInput('');
     setSheetOpen(false);
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
+    timers.current.set(id, setTimeout(() => {
+      timers.current.delete(id);
+      setTurns(prev => prev.map(turn => turn.id === id ? { ...turn, pending: false } : turn));
+    }, 850));
   };
 
   return (
@@ -135,7 +176,7 @@ export default function AssistantHubScreen() {
             <Icon name="arrow_back" size={20} color="#39261D" />
           </PressableScale>
           <Text style={styles.headerTitle}>Trợ lý Phù Sa</Text>
-          <PressableScale onPress={() => setTurns([])} style={styles.iconCircle}>
+          <PressableScale onPress={resetChat} style={styles.iconCircle}>
             <Icon name="edit_square" size={20} color="#39261D" />
           </PressableScale>
         </View>
@@ -146,6 +187,7 @@ export default function AssistantHubScreen() {
         >
           <ScrollView
             ref={scrollRef}
+            onContentSizeChange={() => { if (turns.length) scrollRef.current?.scrollToEnd({ animated: true }); }}
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -211,8 +253,8 @@ export default function AssistantHubScreen() {
                     <View style={styles.replyRow}>
                       <AssistantDot size={38} playful instanceId={turn.id} />
                       <View style={{ flex: 1, gap: 6 }}>
-                        <Text style={styles.replyText}>{turn.answer}</Text>
-                        {turn.ctaLabel && turn.ctaRoute ? (
+                        {turn.pending ? <ThinkingIndicator /> : <Text style={styles.replyText}>{turn.answer}</Text>}
+                        {!turn.pending && turn.ctaLabel && turn.ctaRoute ? (
                           <PressableScale
                             onPress={() => router.push(turn.ctaRoute as never)}
                             style={styles.replyLink}
@@ -384,6 +426,9 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   askText: { fontFamily: fonts.bodyMedium, fontSize: 14.5, color: '#39261D' },
+  thinking: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 26 },
+  thinkingText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.mutedText, marginRight: 3 },
+  thinkingDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.alluvialBrown },
   replyRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   replyText: { fontFamily: fonts.bodyRegular, fontSize: 15, lineHeight: 22, color: '#39261D' },
   replyLink: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 6 },

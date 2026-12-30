@@ -1111,7 +1111,6 @@ export const screens = {
 
         <div class="relative flex items-center justify-between">
           <span class="text-d5-support font-semibold text-natural-clay">Gói Premium</span>
-          <span class="px-2.5 py-1 rounded-full bg-sage-green/20 text-sage-green text-[12px] font-semibold">Đang hoạt động</span>
         </div>
 
         <div class="relative flex items-center gap-3 tabular-nums">
@@ -1838,7 +1837,7 @@ export const screens = {
           </div>
           <div class="py-3.5 flex items-center justify-between gap-3">
             <div class="flex flex-col gap-0.5">
-              <span class="font-body text-d5-body text-light-on-surface">Mức đông phòng tập</span>
+              <span class="font-body text-d5-body text-light-on-surface">Lượng người theo giờ</span>
               <span class="text-[13px] text-light-on-surface-muted">Báo giờ vắng</span>
             </div>
             <button type="button" role="switch" aria-checked="true" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
