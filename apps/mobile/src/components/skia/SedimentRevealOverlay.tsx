@@ -1,6 +1,6 @@
 import { Canvas, Circle, Group, Path, Skia } from '@shopify/react-native-skia';
-import React, { useEffect, useMemo, useRef } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -11,47 +11,21 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import { type SedimentRevealConfig, useAppState } from '@/state/AppStateContext';
+import { scheduleOnRN } from 'react-native-worklets';
+import { type SedimentRevealConfig, useRevealState } from '@/state/AppStateContext';
 import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 import { PressableScale } from '../MotionPrimitives';
+import { sedimentTiming, sedimentWaveGeometry, sedimentWaveTransform } from './sedimentMotion';
 
-function buildWavePath(
-  w: number,
-  h: number,
-  t: number,
-  start: number,
-  span: number,
-  freq: number,
-  phase: number,
-  maxAmp: number,
-  steps: number
-) {
-  'worklet';
+// Allocate paths only when the viewport dimensions change, never on animation frames.
+function staticWavePath(width: number, height: number, amplitude: number, frequency: number, phase: number, drift: number) {
+  const geometry = sedimentWaveGeometry(width, height, amplitude, frequency, phase, drift);
   const path = Skia.PathBuilder.Make();
-  const raw = (t - start) / span;
-  const p = Math.max(0, Math.min(1, raw));
-  if (p <= 0) return path.detach();
-  // Once this stratum has crossed the viewport, no wave samples are visible.
-  if (p >= 1) {
-    path.addRect(Skia.XYWHRect(0, -32, w, h + 40));
-    return path.detach();
-  }
-
-  const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-  const baseY = h + 32 - eased * (h + 64);
-  const amp = maxAmp * Math.sin(p * Math.PI);
-  const drift = t * 4.8;
-
-  path.moveTo(0, h + 8);
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    const x = u * w;
-    const wave1 = Math.sin(u * Math.PI * 2 * freq + phase + drift);
-    const wave2 = 0.35 * Math.sin(u * Math.PI * 4 * freq - drift * 0.7 + phase);
-    const y = baseY + (wave1 + wave2) * amp;
-    path.lineTo(x, y);
-  }
-  path.lineTo(w, h + 8);
+  const first = geometry.points[0];
+  path.moveTo(first.x, first.y);
+  for (const point of geometry.points.slice(1)) path.lineTo(point.x, point.y);
+  path.lineTo(geometry.right, geometry.bottom);
+  path.lineTo(geometry.left, geometry.bottom);
   path.close();
   return path.detach();
 }
@@ -62,7 +36,7 @@ function buildWavePath(
  * fluid-filled checkmark disc, and stroke draw on the UI thread via Reanimated + Skia.
  */
 export function SedimentRevealOverlay() {
-  const { sedimentReveal, dismissSedimentReveal } = useAppState();
+  const { sedimentReveal, dismissSedimentReveal } = useRevealState();
   return sedimentReveal
     ? <ActiveReveal config={sedimentReveal} dismiss={dismissSedimentReveal} />
     : null;
@@ -72,79 +46,81 @@ function ActiveReveal({ config: sedimentReveal, dismiss: dismissSedimentReveal }
   config: SedimentRevealConfig;
   dismiss: (runCta?: boolean) => void;
 }) {
-  const { width, height } = useWindowDimensions();
+  // Measure the actual root overlay (including Android edge-to-edge insets).
+  const [viewport, setViewport] = useState<{ width: number; height: number } | null>(null);
+  const width = viewport?.width ?? 0;
+  const height = viewport?.height ?? 0;
+  const laidOut = width > 0 && height > 0;
+  const measure = useCallback((event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    if (width > 0 && height > 0) setViewport(prev => prev?.width === width && prev?.height === height ? prev : { width, height });
+  }, []);
   const reduced = useReducedMotion();
   const closing = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const generation = useRef(0);
   // Only the payment flow needs the shorter variant; QR check-in keeps the original signature reveal.
   const compact = sedimentReveal.motion === 'compact';
 
   const overlayOpacity = useSharedValue(1);
-  const t = useSharedValue(0);
-  const discP = useSharedValue(0);
-  const checkEnd = useSharedValue(0);
-  const contentP = useSharedValue(0);
+  const t = useSharedValue(reduced ? 1 : 0);
+  const discP = useSharedValue(reduced ? 1 : 0);
+  const checkEnd = useSharedValue(reduced ? 1 : 0);
+  const contentP = useSharedValue(reduced ? 1 : 0);
+  const [filled, setFilled] = useState(reduced);
+  const [ready, setReady] = useState(reduced);
+  const markFilled = useCallback((id: number) => {
+    if (generation.current === id) setFilled(true);
+  }, []);
+  const markReady = useCallback((id: number) => {
+    if (generation.current === id) setReady(true);
+  }, []);
+  const finishDismiss = useCallback((id: number) => {
+    if (generation.current === id && closing.current) dismissSedimentReveal(true);
+  }, [dismissSedimentReveal]);
 
   useEffect(() => {
+    if (!laidOut && !reduced) return;
+    const id = ++generation.current;
     closing.current = false;
-    if (reduced) {
-      overlayOpacity.value = 1;
-      t.value = 1;
-      discP.value = 1;
-      checkEnd.value = 1;
-      contentP.value = 1;
-      return;
-    }
+    setFilled(reduced);
+    setReady(reduced);
 
     overlayOpacity.value = 1;
-    t.value = 0;
-    discP.value = 0;
-    checkEnd.value = 0;
-    contentP.value = 0;
+    t.value = reduced ? 1 : 0;
+    discP.value = reduced ? 1 : 0;
+    checkEnd.value = reduced ? 1 : 0;
+    contentP.value = reduced ? 1 : 0;
 
-    t.value = withTiming(1, { duration: compact ? 960 : 1480, easing: Easing.inOut(Easing.sin) });
-    discP.value = withDelay(
-      compact ? 610 : 1020,
-      withTiming(1, { duration: compact ? 320 : 460, easing: Easing.inOut(Easing.sin) })
-    );
-    checkEnd.value = withDelay(
-      compact ? 810 : 1280,
-      withTiming(1, { duration: compact ? 190 : 260, easing: Easing.out(Easing.quad) })
-    );
-    contentP.value = withDelay(
-      compact ? 610 : 1020,
-      withTiming(1, { duration: compact ? 240 : 360, easing: Easing.out(Easing.cubic) })
-    );
-  }, [sedimentReveal, compact, reduced, overlayOpacity, t, discP, checkEnd, contentP]);
-
-  useEffect(() => () => {
-    if (timer.current !== null) clearTimeout(timer.current);
-    [overlayOpacity, t, discP, checkEnd, contentP].forEach(value => cancelAnimation(value));
-  }, [sedimentReveal, overlayOpacity, t, discP, checkEnd, contentP]);
-
-  const layer1 = useDerivedValue(() => buildWavePath(width, height, t.value, 0.0, 0.72, 1.5, 0.4, 34, compact ? 28 : 48));
-  const layer2 = useDerivedValue(() => buildWavePath(width, height, t.value, 0.13, 0.74, 1.85, 2.1, 30, compact ? 28 : 48));
-  const layer3 = useDerivedValue(() => buildWavePath(width, height, t.value, 0.26, 0.74, 1.35, 3.8, 26, compact ? 28 : 48));
-
-  const discWavePath = useDerivedValue(() => {
-    const path = Skia.PathBuilder.Make();
-    const p = discP.value;
-    const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-    const baseY = 66 - eased * 72;
-    const amp = 5.5 * Math.sin(p * Math.PI);
-    const drift = p * 5.2;
-    path.moveTo(0, 68);
-    const samples = compact ? 16 : 24;
-    for (let i = 0; i <= samples; i++) {
-      const u = i / samples;
-      const x = u * 64;
-      const y = baseY + Math.sin(u * Math.PI * 2 + drift) * amp;
-      path.lineTo(x, y);
+    if (!reduced) {
+      const timing = sedimentTiming(compact);
+      t.value = withTiming(1, { duration: timing.waves, easing: Easing.inOut(Easing.sin) }, done => {
+        if (!done) return;
+        // The last stratum now covers every pixel. Swap the canvas for a solid backdrop
+        // in one React commit, and start the small disc/text animation on the UI thread.
+        scheduleOnRN(markFilled, id);
+        discP.value = withTiming(1, { duration: timing.disc, easing: Easing.inOut(Easing.sin) });
+        checkEnd.value = withDelay(timing.checkDelay, withTiming(1, { duration: timing.check, easing: Easing.out(Easing.quad) }));
+        contentP.value = withTiming(1, { duration: timing.content, easing: Easing.out(Easing.cubic) }, done => {
+          if (done) scheduleOnRN(markReady, id);
+        });
+      });
     }
-    path.lineTo(64, 68);
-    path.close();
-    return path.detach();
-  });
+
+    return () => {
+      generation.current++;
+      [overlayOpacity, t, discP, checkEnd, contentP].forEach(value => cancelAnimation(value));
+    };
+  }, [sedimentReveal, compact, reduced, laidOut, overlayOpacity, t, discP, checkEnd, contentP, markFilled, markReady]);
+
+  const wave1 = useMemo(() => laidOut && !filled ? staticWavePath(width, height, 34, 1.5, 0.4, 16) : null, [width, height, laidOut, filled]);
+  const wave2 = useMemo(() => laidOut && !filled ? staticWavePath(width, height, 30, 1.85, 2.1, -18) : null, [width, height, laidOut, filled]);
+  const wave3 = useMemo(() => laidOut && !filled ? staticWavePath(width, height, 26, 1.35, 3.8, 12) : null, [width, height, laidOut, filled]);
+  const discWave = useMemo(() => staticWavePath(64, 64, 5.5, 1, 0, 4), []);
+
+  const layer1 = useDerivedValue(() => sedimentWaveTransform(height, 34, 16, t.value / 0.72));
+  const layer2 = useDerivedValue(() => sedimentWaveTransform(height, 30, -18, (t.value - 0.13) / 0.74));
+  const layer3 = useDerivedValue(() => sedimentWaveTransform(height, 26, 12, (t.value - 0.26) / 0.74));
+  const discTransform = useDerivedValue(() => sedimentWaveTransform(64, 5.5, 4, discP.value));
 
   const checkPath = useMemo(
     () => Skia.Path.MakeFromSVGString('M21 33.5 L28.5 41 L44 25.5')!,
@@ -165,26 +141,28 @@ function ActiveReveal({ config: sedimentReveal, dismiss: dismissSedimentReveal }
   }));
 
   const handleCta = () => {
-    if (closing.current) return;
+    if (!ready || closing.current) return;
     closing.current = true;
     if (reduced) {
       dismissSedimentReveal(true);
       return;
     }
-    overlayOpacity.value = withTiming(0, { duration: 200, easing: Easing.out(Easing.quad) });
-    timer.current = setTimeout(() => dismissSedimentReveal(true), 210);
+    const id = generation.current;
+    overlayOpacity.value = withTiming(0, { duration: 200, easing: Easing.out(Easing.quad) }, done => {
+      if (done) scheduleOnRN(finishDismiss, id);
+    });
   };
 
   return (
-    <Animated.View style={[styles.overlay, rootStyle]} accessibilityRole="alert" accessibilityViewIsModal>
-      <Canvas style={StyleSheet.absoluteFill}>
-        <Path path={layer1} color="#D49A73" />
-        <Path path={layer2} color="#986446" />
-        <Path path={layer3} color="#35251D" />
-      </Canvas>
+    <Animated.View style={[styles.overlay, filled && styles.filled, rootStyle]} onLayout={measure} accessibilityRole="alert" accessibilityViewIsModal>
+      {!filled && wave1 && wave2 && wave3 && <Canvas style={StyleSheet.absoluteFill}>
+        <Group transform={layer1}><Path path={wave1} color="#D49A73" /></Group>
+        <Group transform={layer2}><Path path={wave2} color="#986446" /></Group>
+        <Group transform={layer3}><Path path={wave3} color={colors.deepEarth} /></Group>
+      </Canvas>}
 
-      <View style={styles.content}>
-        <Animated.View style={[styles.discWrap, itemStyle]}>
+      <Animated.View style={[styles.content, itemStyle]} pointerEvents={ready ? 'auto' : 'none'} accessibilityElementsHidden={!ready} importantForAccessibility={ready ? 'auto' : 'no-hide-descendants'}>
+        <View style={styles.discWrap}>
           <Canvas style={styles.discCanvas}>
             <Circle cx={32} cy={32} r={30} color="#503626" />
             <Circle
@@ -196,7 +174,7 @@ function ActiveReveal({ config: sedimentReveal, dismiss: dismissSedimentReveal }
               color="rgba(212, 154, 115, 0.42)"
             />
             <Group clip={discClip}>
-              <Path path={discWavePath} color="#D49A73" />
+              <Group transform={discTransform}><Path path={discWave} color="#D49A73" /></Group>
             </Group>
             <Path
               path={checkPath}
@@ -209,20 +187,20 @@ function ActiveReveal({ config: sedimentReveal, dismiss: dismissSedimentReveal }
               end={checkEnd}
             />
           </Canvas>
-        </Animated.View>
+        </View>
 
-        <Animated.View style={[styles.textBlock, itemStyle]}>
+        <View style={styles.textBlock}>
           <Text style={styles.badge}>{sedimentReveal.badge}</Text>
           <Text style={styles.title}>{sedimentReveal.title}</Text>
           <Text style={[styles.desc, tabularNums]}>{sedimentReveal.description}</Text>
-        </Animated.View>
+        </View>
 
-        <Animated.View style={[styles.ctaWrap, itemStyle]}>
+        <View style={styles.ctaWrap}>
           <PressableScale onPress={handleCta} style={styles.cta}>
             <Text style={styles.ctaText}>{sedimentReveal.ctaLabel}</Text>
           </PressableScale>
-        </Animated.View>
-      </View>
+        </View>
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -234,6 +212,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  filled: { backgroundColor: colors.deepEarth },
   content: {
     width: '100%',
     maxWidth: 320,

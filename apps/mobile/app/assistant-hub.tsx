@@ -2,7 +2,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React, { ComponentRef, memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView,
+  Keyboard,
+  type KeyboardEvent,
+  type KeyboardMetrics,
+  type LayoutChangeEvent,
   Platform,
   ScrollView,
   StyleSheet,
@@ -10,9 +13,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useReducedMotion } from 'react-native-reanimated';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AssistantDot } from '@/components/AssistantDot';
+import { AssistantThinking, THINKING_DURATION_MS } from '@/components/AssistantThinking';
 import { Icon } from '@/components/Icon';
 import { BottomSheetModal, FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
 import { SkiaMiniCrowdChart } from '@/components/skia/SkiaBarChart';
@@ -28,29 +32,6 @@ interface ChatTurn {
   pending: boolean;
   ctaLabel?: string;
   ctaRoute?: string;
-}
-
-function ThinkingIndicator() {
-  const phase = useSharedValue(0);
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    if (!reduced) phase.value = withRepeat(withTiming(1, { duration: 1100, easing: Easing.linear }), -1, false);
-    return () => cancelAnimation(phase);
-  }, [phase, reduced]);
-  return (
-    <View style={styles.thinking}>
-      <Text style={styles.thinkingText}>Đang suy nghĩ</Text>
-      {[0, 1, 2].map(i => <ThinkingDot key={i} index={i} phase={phase} reduced={reduced} />)}
-    </View>
-  );
-}
-
-function ThinkingDot({ index, phase, reduced }: { index: number; phase: { value: number }; reduced: boolean }) {
-  const motion = useAnimatedStyle(() => {
-    const pulse = reduced ? 1 : 0.5 + 0.5 * Math.sin((phase.value - index * 0.15) * Math.PI * 2);
-    return { opacity: 0.35 + pulse * 0.65, transform: [{ translateY: reduced ? 0 : -3 * pulse }] };
-  });
-  return <Animated.View style={[styles.thinkingDot, motion]} />;
 }
 
 const ChatReply = memo(function ChatReply({ turn, latest }: { turn: ChatTurn; latest: boolean }) {
@@ -69,7 +50,11 @@ const ChatReply = memo(function ChatReply({ turn, latest }: { turn: ChatTurn; la
             accessibilityLiveRegion="polite"
             accessibilityLabel={turn.pending ? 'Đang suy nghĩ' : turn.answer}
           >
-            {turn.pending ? <ThinkingIndicator /> : <Text style={styles.replyText}>{turn.answer}</Text>}
+            {turn.pending ? <AssistantThinking topic={turn.topic} /> : (
+              <FadeSlideIn offsetY={3}>
+                <Text style={styles.replyText}>{turn.answer}</Text>
+              </FadeSlideIn>
+            )}
           </View>
           {!turn.pending && turn.ctaLabel && turn.ctaRoute ? (
             <PressableScale
@@ -105,6 +90,22 @@ function stripVietnamese(input: string): string {
     .replace(/đ/g, 'd');
 }
 
+/**
+ * Keep the composer above the docked keyboard even on Android edge-to-edge
+ * windows that do not resize. Subtract any inset the host already applied;
+ * the measured outer body never includes our own padding.
+ */
+function keyboardInset(
+  keyboardHeight: number,
+  normalHeight: number,
+  currentHeight: number,
+  normalBottomInset: number,
+  ios: boolean,
+): number {
+  const needed = Math.max(0, keyboardHeight - (ios ? normalBottomInset : 0));
+  return Math.max(0, Math.min(currentHeight, needed - (normalHeight - currentHeight)));
+}
+
 export default function AssistantHubScreen() {
   const router = useRouter();
   const { member, todayPlan, completedThisWeek, weeklyGoal } = useAppState();
@@ -116,6 +117,89 @@ export default function AssistantHubScreen() {
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const nextTurn = useRef(0);
   const reduced = useReducedMotion();
+  const { bottom: safeBottom } = useSafeAreaInsets();
+  const [keyboardPadding, setKeyboardPadding] = useState(0);
+  const bodyHeight = useRef(0);
+  const normalBodyHeight = useRef(0);
+  const closedSafeBottom = useRef(safeBottom);
+  const keyboard = useRef<KeyboardMetrics | null>(null);
+  const focused = useRef(false);
+  const hasTurns = useRef(false);
+  hasTurns.current = turns.length > 0;
+  const scrollFrame = useRef<number | null>(null);
+
+  const scrollForKeyboard = useCallback(() => {
+    if (scrollFrame.current !== null) cancelAnimationFrame(scrollFrame.current);
+    scrollFrame.current = requestAnimationFrame(() => {
+      scrollFrame.current = null;
+      if (keyboard.current && hasTurns.current) {
+        // The viewport has just changed. Jump once instead of starting a second
+        // independent animation competing with the keyboard.
+        scrollRef.current?.scrollToEnd({ animated: false });
+      }
+    });
+  }, []);
+
+  const updateKeyboardPadding = useCallback(() => {
+    const frame = keyboard.current;
+    const height = bodyHeight.current;
+    if (!frame || height <= 0) {
+      setKeyboardPadding(0);
+      return;
+    }
+    setKeyboardPadding(keyboardInset(
+      frame.height,
+      normalBodyHeight.current || height,
+      height,
+      closedSafeBottom.current,
+      Platform.OS === 'ios',
+    ));
+  }, []);
+
+  const onBodyLayout = useCallback((event: LayoutChangeEvent) => {
+    const height = event.nativeEvent.layout.height;
+    bodyHeight.current = height;
+    if (!keyboard.current) {
+      // adjustResize can fire onLayout before keyboardDidShow. Keep the
+      // pre-focus baseline instead of mistaking the shrunken body for normal.
+      normalBodyHeight.current = focused.current
+        ? Math.max(normalBodyHeight.current, height)
+        : height;
+      if (!focused.current) closedSafeBottom.current = safeBottom;
+    }
+    updateKeyboardPadding();
+  }, [safeBottom, updateKeyboardPadding]);
+
+  useEffect(() => {
+    const show = (event: KeyboardEvent) => {
+      keyboard.current = event.endCoordinates;
+      if (!reduced && Platform.OS === 'ios') Keyboard.scheduleLayoutAnimation(event);
+      updateKeyboardPadding();
+      scrollForKeyboard();
+    };
+    const hide = (event: KeyboardEvent) => {
+      keyboard.current = null;
+      if (!reduced && Platform.OS === 'ios') Keyboard.scheduleLayoutAnimation(event);
+      setKeyboardPadding(0);
+      if (scrollFrame.current !== null) {
+        cancelAnimationFrame(scrollFrame.current);
+        scrollFrame.current = null;
+      }
+    };
+    const ios = Platform.OS === 'ios';
+    const subscriptions = [
+      Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', show),
+      Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', hide),
+    ];
+    keyboard.current = Keyboard.metrics() ?? null;
+    updateKeyboardPadding();
+    return () => {
+      subscriptions.forEach(subscription => subscription.remove());
+      if (scrollFrame.current !== null) cancelAnimationFrame(scrollFrame.current);
+      scrollFrame.current = null;
+    };
+  }, [reduced, scrollForKeyboard, updateKeyboardPadding]);
+
   const clearTimers = useCallback(() => {
     timers.current.forEach(clearTimeout);
     timers.current.clear();
@@ -202,7 +286,7 @@ export default function AssistantHubScreen() {
     timers.current.set(id, setTimeout(() => {
       timers.current.delete(id);
       setTurns(prev => prev.map(turn => turn.id === id ? { ...turn, pending: false } : turn));
-    }, 850));
+    }, THINKING_DURATION_MS));
   };
 
   return (
@@ -221,117 +305,129 @@ export default function AssistantHubScreen() {
           </PressableScale>
         </View>
 
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={{ flex: 1 }}
-        >
-          <ScrollView
-            ref={scrollRef}
-            onContentSizeChange={() => { if (turns.length) scrollRef.current?.scrollToEnd({ animated: !reduced && turns.length > 1 }); }}
-            contentContainerStyle={styles.scrollContent}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            {turns.length === 0 ? (
-              <FadeSlideIn style={styles.homeBlock}>
-                <AssistantDot size={148} playful instanceId="hub-hero" />
-                <Text style={styles.greeting}>Chào {member.name}!</Text>
-                <Text style={styles.subtitle}>Mình giúp gì cho buổi tập hôm nay?</Text>
+        <View style={styles.chatViewport} onLayout={onBodyLayout}>
+          <View style={[styles.chatViewport, { paddingBottom: keyboardPadding }]}>
+            <ScrollView
+              ref={scrollRef}
+              style={styles.threadScroll}
+              onLayout={() => { if (keyboard.current) scrollForKeyboard(); }}
+              onContentSizeChange={() => { if (turns.length) scrollRef.current?.scrollToEnd({ animated: !keyboard.current && !reduced && turns.length > 1 }); }}
+              contentContainerStyle={styles.scrollContent}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              {turns.length === 0 ? (
+                <FadeSlideIn style={styles.homeBlock}>
+                  <AssistantDot size={148} playful instanceId="hub-hero" />
+                  <Text style={styles.greeting}>Chào {member.name}!</Text>
+                  <Text style={styles.subtitle}>Mình giúp gì cho buổi tập hôm nay?</Text>
 
-                <View style={styles.ideas}>
-                  <PressableScale
-                    onPress={() => askQuestion(ASSISTANT_QUESTIONS[0].text, 0)}
-                    style={[styles.ideaCard, styles.ideaToday]}
-                  >
-                    <View style={styles.ideaTop}>
-                      <Text style={styles.ideaTodayTag}>Buổi tập hôm nay</Text>
-                      <Icon name="arrow_forward" size={16} color="#FFC698" />
-                    </View>
-                    <Text style={styles.ideaTodayTitle}>{todayPlan.title}</Text>
-                    <Text style={[styles.ideaTodayMeta, tabularNums]}>
-                      {todayPlan.exercises.length} bài · {estMin} phút
-                    </Text>
-                  </PressableScale>
+                  <View style={styles.ideas}>
+                    <PressableScale
+                      onPress={() => askQuestion(ASSISTANT_QUESTIONS[0].text, 0)}
+                      style={[styles.ideaCard, styles.ideaToday]}
+                    >
+                      <View style={styles.ideaTop}>
+                        <Text style={styles.ideaTodayTag}>Buổi tập hôm nay</Text>
+                        <Icon name="arrow_forward" size={16} color="#FFC698" />
+                      </View>
+                      <Text style={styles.ideaTodayTitle}>{todayPlan.title}</Text>
+                      <Text style={[styles.ideaTodayMeta, tabularNums]}>
+                        {todayPlan.exercises.length} bài · {estMin} phút
+                      </Text>
+                    </PressableScale>
 
-                  <PressableScale
-                    onPress={() => askQuestion(ASSISTANT_QUESTIONS[1].text, 1)}
-                    style={[styles.ideaCard, styles.ideaQuiet]}
-                  >
-                    <View style={styles.ideaTop}>
-                      <Text style={styles.ideaQuietTag}>Giờ vắng</Text>
-                      <Icon name="arrow_forward" size={16} color="#38472B" />
-                    </View>
-                    <Text style={[styles.ideaQuietTitle, tabularNums]}>20:30</Text>
-                    <Text style={styles.ideaQuietMeta}>Khoảng 15 lượt</Text>
-                    <View style={{ marginTop: 'auto' }}>
-                      <SkiaMiniCrowdChart width={128} height={36} />
-                    </View>
-                  </PressableScale>
+                    <PressableScale
+                      onPress={() => askQuestion(ASSISTANT_QUESTIONS[1].text, 1)}
+                      style={[styles.ideaCard, styles.ideaQuiet]}
+                    >
+                      <View style={styles.ideaTop}>
+                        <Text style={styles.ideaQuietTag}>Giờ vắng</Text>
+                        <Icon name="arrow_forward" size={16} color="#38472B" />
+                      </View>
+                      <Text style={[styles.ideaQuietTitle, tabularNums]}>20:30</Text>
+                      <Text style={styles.ideaQuietMeta}>Khoảng 15 lượt</Text>
+                      <View style={{ marginTop: 'auto' }}>
+                        <SkiaMiniCrowdChart width={128} height={36} />
+                      </View>
+                    </PressableScale>
+                  </View>
+
+                  <View style={styles.quickList}>
+                    {[2, 5, 6].map((qi, i) => (
+                      <PressableScale
+                        key={qi}
+                        onPress={() => askQuestion(ASSISTANT_QUESTIONS[qi].text, qi)}
+                        style={[styles.qaRow, i > 0 && styles.qaDivider]}
+                      >
+                        <Icon name={ASSISTANT_QUESTIONS[qi].icon} size={20} color="#99502C" />
+                        <Text style={styles.qaText}>{ASSISTANT_QUESTIONS[qi].text}</Text>
+                        <Icon name="arrow_forward" size={17} color="#806956" />
+                      </PressableScale>
+                    ))}
+                  </View>
+                </FadeSlideIn>
+              ) : (
+                <View style={styles.thread}>
+                  {turns.map((turn, i) => (
+                    <ChatReply key={turn.id} turn={turn} latest={i === turns.length - 1} />
+                  ))}
                 </View>
+              )}
+            </ScrollView>
 
-                <View style={styles.quickList}>
-                  {[2, 5, 6].map((qi, i) => (
+            <View style={styles.composerWrap}>
+              {turns.length > 0 ? (
+                <ScrollView
+                  horizontal
+                  style={styles.followUpsScroll}
+                  keyboardShouldPersistTaps="handled"
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.followUps}
+                >
+                  {[0, 1, 4, 2, 5].filter(i => i !== turns[turns.length - 1].topic).slice(0, 3).map((qi) => (
                     <PressableScale
                       key={qi}
                       onPress={() => askQuestion(ASSISTANT_QUESTIONS[qi].text, qi)}
-                      style={[styles.qaRow, i > 0 && styles.qaDivider]}
+                      style={styles.followChip}
                     >
-                      <Icon name={ASSISTANT_QUESTIONS[qi].icon} size={20} color="#99502C" />
-                      <Text style={styles.qaText}>{ASSISTANT_QUESTIONS[qi].text}</Text>
-                      <Icon name="arrow_forward" size={17} color="#806956" />
+                      <Text style={styles.followChipText}>{ASSISTANT_QUESTIONS[qi].text}</Text>
                     </PressableScale>
                   ))}
-                </View>
-              </FadeSlideIn>
-            ) : (
-              <View style={styles.thread}>
-                {turns.map((turn, i) => (
-                  <ChatReply key={turn.id} turn={turn} latest={i === turns.length - 1} />
-                ))}
+                </ScrollView>
+              ) : null}
+
+              <View style={styles.formBar}>
+                <PressableScale accessibilityRole="button" accessibilityLabel="Gợi ý câu hỏi" onPress={() => setSheetOpen(true)} style={styles.attachBtn}>
+                  <Icon name="add" size={22} color="#39261D" />
+                </PressableScale>
+                <TextInput
+                  value={input}
+                  onChangeText={setInput}
+                  accessibilityLabel="Hỏi Phù Sa"
+                  placeholder="Hỏi Phù Sa…"
+                  placeholderTextColor="#928479"
+                  maxLength={400}
+                  returnKeyType="send"
+                  submitBehavior="submit"
+                  onFocus={() => {
+                    if (!keyboard.current && !focused.current) {
+                      normalBodyHeight.current = Math.max(normalBodyHeight.current, bodyHeight.current);
+                      closedSafeBottom.current = safeBottom;
+                    }
+                    focused.current = true;
+                  }}
+                  onBlur={() => { focused.current = false; }}
+                  onSubmitEditing={() => askQuestion(input)}
+                  style={styles.input}
+                />
+                <PressableScale accessibilityRole="button" accessibilityLabel="Gửi câu hỏi" onPress={() => askQuestion(input)} style={styles.sendBtn}>
+                  <Icon name="arrow_upward" size={20} color={colors.white} />
+                </PressableScale>
               </View>
-            )}
-          </ScrollView>
-
-          <View style={styles.composerWrap}>
-            {turns.length > 0 ? (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.followUps}
-              >
-                {[0, 1, 4, 2, 5].filter(i => i !== turns[turns.length - 1].topic).slice(0, 3).map((qi) => (
-                  <PressableScale
-                    key={qi}
-                    onPress={() => askQuestion(ASSISTANT_QUESTIONS[qi].text, qi)}
-                    style={styles.followChip}
-                  >
-                    <Text style={styles.followChipText}>{ASSISTANT_QUESTIONS[qi].text}</Text>
-                  </PressableScale>
-                ))}
-              </ScrollView>
-            ) : null}
-
-            <View style={styles.formBar}>
-              <PressableScale accessibilityRole="button" accessibilityLabel="Gợi ý câu hỏi" onPress={() => setSheetOpen(true)} style={styles.attachBtn}>
-                <Icon name="add" size={22} color="#39261D" />
-              </PressableScale>
-              <TextInput
-                value={input}
-                onChangeText={setInput}
-                accessibilityLabel="Hỏi Phù Sa"
-                placeholder="Hỏi Phù Sa…"
-                placeholderTextColor="#928479"
-                maxLength={400}
-                returnKeyType="send"
-                onSubmitEditing={() => askQuestion(input)}
-                style={styles.input}
-              />
-              <PressableScale accessibilityRole="button" accessibilityLabel="Gửi câu hỏi" onPress={() => askQuestion(input)} style={styles.sendBtn}>
-                <Icon name="arrow_upward" size={20} color={colors.white} />
-              </PressableScale>
             </View>
           </View>
-        </KeyboardAvoidingView>
+        </View>
 
         <BottomSheetModal visible={sheetOpen} onClose={() => setSheetOpen(false)}>
           <View style={styles.sheetHead}>
@@ -359,6 +455,9 @@ export default function AssistantHubScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  chatViewport: { flex: 1, minHeight: 0 },
+  threadScroll: { flex: 1, minHeight: 0 },
+  followUpsScroll: { flexGrow: 0, flexShrink: 0 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -448,14 +547,12 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   askText: { fontFamily: fonts.bodyMedium, fontSize: 14.5, color: '#39261D' },
-  thinking: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 26 },
-  thinkingText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.mutedText, marginRight: 3 },
-  thinkingDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.alluvialBrown },
   replyRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   replyText: { fontFamily: fonts.bodyRegular, fontSize: 15, lineHeight: 22, color: '#39261D' },
   replyLink: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 6 },
   replyLinkText: { fontFamily: fonts.bodySemiBold, fontSize: 13.5, color: '#99431E' },
   composerWrap: {
+    flexShrink: 0,
     paddingHorizontal: 16,
     paddingBottom: 12,
     paddingTop: 6,

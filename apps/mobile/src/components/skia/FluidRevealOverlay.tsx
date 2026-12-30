@@ -1,146 +1,147 @@
-import { Canvas, Path, Skia } from '@shopify/react-native-skia';
-import React, { useEffect } from 'react';
-import { StyleSheet, useWindowDimensions } from 'react-native';
-import Animated, {
+import { Canvas, Path, Skia, type SkPath } from '@shopify/react-native-skia';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  cancelAnimation,
   Easing,
-  useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
-import { useAppState } from '@/state/AppStateContext';
+import { scheduleOnRN } from 'react-native-worklets';
+import { type FluidOrigin, useRevealState } from '@/state/AppStateContext';
+import { FLUID_COVER, FLUID_STEPS, fluidRibbon } from './fluidRevealGeometry';
 
 const STRATA = ['#41291c', '#cb5c2d', '#f6995d', '#ffddaf'];
-
-function clamp01(v: number) {
-  'worklet';
-  return Math.max(0, Math.min(1, v));
-}
-
-function easeOutCubic(t: number) {
-  'worklet';
-  return 1 - Math.pow(1 - clamp01(t), 3);
-}
+const COVER_DURATION = 420;
+// Allow the native stack's auth fade to finish while the ribbon fully occludes it.
+const ROUTE_HOLD = 340;
+const RELEASE_DURATION = 440;
 
 function range(t: number, a: number, b: number) {
   'worklet';
-  return clamp01((t - a) / (b - a));
+  return Math.max(0, Math.min(1, (t - a) / (b - a)));
 }
 
-function mix(a: number, b: number, p: number) {
-  'worklet';
-  return a + (b - a) * p;
+function useRibbonPath(clock: SharedValue<number>, paths: SkPath[]) {
+  return useDerivedValue(() => {
+    const sample = Math.max(0, Math.min(FLUID_STEPS, clock.value * FLUID_STEPS));
+    const lo = Math.floor(sample);
+    const hi = Math.min(FLUID_STEPS, lo + 1);
+    // At keyframes (including the fully covered hold) reuse the cached object.
+    if (sample === lo || lo === hi) return paths[lo];
+    // One native SkPath interpolation replaces ten builder calls in every layer/frame.
+    return paths[hi].interpolate(paths[lo], sample - lo) ?? paths[Math.round(sample)];
+  });
 }
 
-function buildRibbonPath(
-  w: number,
-  h: number,
-  left: number,
-  y0: number,
-  btnH: number,
-  t: number,
-  layerIndex: number
-) {
-  'worklet';
-  const path = Skia.PathBuilder.Make();
-  const open = easeOutCubic(range(t, 0.045, 0.21));
-  const x = mix(left, -4, open);
-  const r = (btnH / 2) * (1 - open);
-  const lower = easeOutCubic(range(t, 0.33, 1.03));
-  const base = mix(y0 + btnH, h + 6, open) - lower * (h * 1.18 + 6);
-  const tail = Math.sin(lower * Math.PI) * h * 0.11;
-
-  const p = easeOutCubic(range(t, 0.09 + layerIndex * 0.054, 0.79 + layerIndex * 0.054));
-  const y = mix(y0, -h * 0.18, p);
-  const swell = Math.sin(p * Math.PI) * (0.14 * h) * open;
-  const phase = p * 5 + layerIndex * 1.24;
-  const a = y + swell * Math.sin(phase);
-  const b = y - swell * Math.cos(phase);
-
-  path.moveTo(x, y + r);
-  path.quadTo(x, y, x + r, y);
-  path.cubicTo(w * 0.28, a, w * 0.31, b, w * 0.5, y);
-  path.cubicTo(w * 0.69, y, w * 0.8, y, w - x - r, y);
-  path.quadTo(w - x, y, w - x, y + r);
-  path.lineTo(w - x, base - r);
-  path.quadTo(w - x, base, w - x - r, base);
-  path.cubicTo(w * 0.63, base - tail, w * 0.29, base + tail, x + r, base);
-  path.quadTo(x, base, x, base - r);
-  path.close();
-  return path.detach();
-}
-
-/**
- * Skia Fluid Reveal ported from src/animations/fluidReveal.js.
- * Expands the onboarding CTA button into a 4-strata alluvial wave ribbon.
- */
+/** Render and allocate paths only for an active onboarding reveal. */
 export function FluidRevealOverlay() {
-  const { width, height } = useWindowDimensions();
+  const { fluidReveal, clearFluidReveal } = useRevealState();
   const reduced = useReducedMotion();
-  const { fluidReveal, clearFluidReveal } = useAppState();
+
+  // A replacement origin unmounts the previous transaction and cancels its callbacks.
+  const generation = useRef({ origin: fluidReveal, key: 0 });
+  if (generation.current.origin !== fluidReveal) {
+    generation.current = { origin: fluidReveal, key: generation.current.key + 1 };
+  }
+  if (!fluidReveal) return null;
+  return <ActiveReveal key={generation.current.key} origin={fluidReveal} clear={clearFluidReveal} reduced={reduced}/>;
+}
+
+function ActiveReveal({ origin, clear, reduced }: {
+  origin: FluidOrigin;
+  clear: () => void;
+  reduced: boolean;
+}) {
+  const { width, height } = useWindowDimensions();
   const clock = useSharedValue(0);
-  const opacity = useSharedValue(1);
+  const initial = useRef({ width, height });
+  const redirected = useRef(false);
+
+  // Build a fixed set of compatible paths once, and rebuild only on a viewport resize.
+  // Reproject geometry from the original window so orientation changes remain covered.
+  const frames = useMemo(() => {
+    if (reduced) return null;
+    const sx = width / Math.max(1, initial.current.width);
+    const sy = height / Math.max(1, initial.current.height);
+    const scaled = {
+      x: origin.x * sx, y: origin.y * sy,
+      width: origin.width * sx, height: origin.height * sy,
+    };
+    return STRATA.map((_, layer) =>
+      Array.from({ length: FLUID_STEPS + 1 }, (_, frame) => {
+        const geometry = fluidRibbon(width, height, scaled, frame / FLUID_STEPS, layer);
+        return Skia.Path.MakeFromSVGString(geometry.path)!;
+      })
+    );
+  }, [width, height, origin, reduced]);
 
   useEffect(() => {
-    if (!fluidReveal) return;
-    if (reduced) {
-      fluidReveal.onComplete?.();
-      clearFluidReveal();
-      return;
-    }
-
-    clock.value = 0;
-    opacity.value = 1;
-    clock.value = withTiming(1.03, { duration: 1020, easing: Easing.linear });
-
-    const mid = setTimeout(() => {
-      fluidReveal.onComplete?.();
-    }, 520);
-    const done = setTimeout(() => {
-      opacity.value = withTiming(0, { duration: 180 });
-      setTimeout(clearFluidReveal, 190);
-    }, 1000);
-
-    return () => {
-      clearTimeout(mid);
-      clearTimeout(done);
+    let active = true;
+    const navigate = () => {
+      if (!redirected.current) {
+        redirected.current = true;
+        origin.onComplete?.();
+      }
     };
-  }, [fluidReveal, reduced, clock, opacity, clearFluidReveal]);
+    const done = () => {
+      if (active) clear();
+    };
+    const covered = () => {
+      if (!active) return;
+      navigate();
+      // The UI clock is parked on an actually opaque keyframe during navigation.
+      // No JS midpoint timer can reveal the previous or unmounted route.
+      clock.value = withDelay(ROUTE_HOLD, withTiming(1, {
+        duration: RELEASE_DURATION, easing: Easing.linear,
+      }, finished => {
+        if (finished) scheduleOnRN(done);
+      }));
+    };
+    if (reduced) {
+      navigate();
+      clear();
+    } else {
+      clock.value = 0;
+      clock.value = withTiming(FLUID_COVER, {
+        duration: COVER_DURATION, easing: Easing.linear,
+      }, finished => {
+        if (finished) scheduleOnRN(covered);
+      });
+    }
+    return () => {
+      active = false;
+      cancelAnimation(clock);
+    };
+  }, [origin, reduced, clock, clear]);
 
-  const left = fluidReveal?.x ?? width / 2 - 70;
-  const y0 = fluidReveal?.y ?? height - 96;
-  const btnH = fluidReveal?.height ?? 52;
+  if (!frames) return null;
+  return <View style={[StyleSheet.absoluteFill, styles.wrap]} pointerEvents="auto">
+    <RibbonCanvas clock={clock} frames={frames}/>
+  </View>;
+}
 
-  const p0 = useDerivedValue(() => buildRibbonPath(width, height, left, y0, btnH, clock.value, 0));
-  const p1 = useDerivedValue(() => buildRibbonPath(width, height, left, y0, btnH, clock.value, 1));
-  const p2 = useDerivedValue(() => buildRibbonPath(width, height, left, y0, btnH, clock.value, 2));
-  const p3 = useDerivedValue(() => buildRibbonPath(width, height, left, y0, btnH, clock.value, 3));
+function RibbonCanvas({ clock, frames }: {clock: SharedValue<number>; frames: SkPath[][]}) {
+  const p0 = useRibbonPath(clock, frames[0]);
+  const p1 = useRibbonPath(clock, frames[1]);
+  const p2 = useRibbonPath(clock, frames[2]);
+  const p3 = useRibbonPath(clock, frames[3]);
+  const o1 = useDerivedValue(() => range(clock.value, .15, .22));
+  const o2 = useDerivedValue(() => range(clock.value, .19, .26));
+  const o3 = useDerivedValue(() => range(clock.value, .23, .30));
 
-  const o1 = useDerivedValue(() => range(clock.value, 0.19, 0.26));
-  const o2 = useDerivedValue(() => range(clock.value, 0.23, 0.30));
-  const o3 = useDerivedValue(() => range(clock.value, 0.27, 0.34));
-
-  const wrapStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-  }));
-
-  if (!fluidReveal) return null;
-
-  return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.wrap, wrapStyle]}>
-      <Canvas style={StyleSheet.absoluteFill}>
-        <Path path={p0} color={STRATA[0]} />
-        <Path path={p1} color={STRATA[1]} opacity={o1} />
-        <Path path={p2} color={STRATA[2]} opacity={o2} />
-        <Path path={p3} color={STRATA[3]} opacity={o3} />
-      </Canvas>
-    </Animated.View>
-  );
+  return <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Path path={p0} color={STRATA[0]}/>
+    <Path path={p1} color={STRATA[1]} opacity={o1}/>
+    <Path path={p2} color={STRATA[2]} opacity={o2}/>
+    <Path path={p3} color={STRATA[3]} opacity={o3}/>
+  </Canvas>;
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    zIndex: 88,
-  },
+  wrap: { zIndex: 88 },
 });

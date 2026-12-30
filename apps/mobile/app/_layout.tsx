@@ -61,7 +61,8 @@ function AppShell() {
         <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
         <Stack.Screen name="auth" options={{ animation: 'fade' }} />
-        <Stack.Screen name="qr-pass" options={{ contentStyle: { backgroundColor: colors.deepEarthDarker } }} />
+        {/* QR owns its ticket entrance. Avoid animating the entire route at the same time. */}
+        <Stack.Screen name="qr-pass" options={{ animation: 'none', contentStyle: { backgroundColor: colors.deepEarthDarker } }} />
         <Stack.Screen name="renewal" options={{ contentStyle: { backgroundColor: colors.deepEarth } }} />
         <Stack.Screen name="pt-packages" options={{ contentStyle: { backgroundColor: colors.deepEarth } }} />
         <Stack.Screen name="assistant-hub" options={{ animation: 'fade' }} />
