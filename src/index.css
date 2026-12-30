@@ -828,8 +828,8 @@ body {
 }
 
 .atlas-bottom-nav {
-  --nav-tab: clamp(40px, 11.5vw, 48px);
-  --nav-ask: clamp(48px, 13.5vw, 58px);
+  --nav-tab: clamp(44px, 12.5vw, 52px);
+  --nav-ask: clamp(52px, 14.5vw, 62px);
   --nav-gap: clamp(4px, 1.8vw, 8px);
   width: 100%;
   display: flex;
