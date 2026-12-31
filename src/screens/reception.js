@@ -62,7 +62,7 @@ export const reception = `
     </main>
   </div>`;
 
-export function mountReception(viewport, { member, navigate, search, remember }) {
+export function mountReception(viewport, { member, navigate, search, remember, rights }) {
   const get = selector => viewport.querySelector(selector);
   const action = get('#result-primary-btn');
   const panel = get('#result-panel');
@@ -102,7 +102,9 @@ export function mountReception(viewport, { member, navigate, search, remember })
     text('expiry',m.plan==='Chưa có gói'?'—':date(m.expiry));
     get('#weekly').hidden = m.id!=='0842';
     get('.gate-actions a').href='../admin-member-detail/AdminMemberDetail.html'+profile;
-    action.disabled = eligible(m)&&signed;
+    const canOpen=rights.includes('members');
+    get('.gate-actions a').hidden=!canOpen;
+    action.disabled = eligible(m)?signed:!canOpen||(!m.frozen&&!rights.includes('sales'));
     action.textContent = m.frozen?'Mở lại thẻ':!eligible(m)?'Mua gói / gia hạn':signed?'Đã xác nhận':'Xác nhận mở cổng';
     action.onclick = () => {
       if(!eligible(m)) return navigate('admin-member-detail',profile+(m.frozen?'&scan=frozen':'&renew=1'));

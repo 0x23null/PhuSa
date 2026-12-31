@@ -5,6 +5,7 @@ import { schedule, mountSchedule } from './adminSchedule.js';
 import { staff, mountStaff } from './adminStaff.js';
 import { mountDesk } from './admin/desk.js';
 import './admin/desk.css';
+import { withPermissions } from './admin/preview.js';
 
 const links = [
   ['dashboard', 'dashboard', 'Tổng quan'],
@@ -41,7 +42,7 @@ function sidebar(active) {
 function route(id, active = id, content = '<main class="desk-page"></main>', mount) {
   return {...SCREENS['admin-'+id],
     html:`<div class="min-h-full flex bg-light-surface">${sidebar(active)}${content}</div>`,
-    mount: mount || ((viewport, ctx) => mountDesk(viewport,ctx,id))};
+    mount: withPermissions(id, mount || ((viewport, ctx) => mountDesk(viewport,ctx,id)))};
 }
 
 export const screens = {
@@ -52,5 +53,5 @@ export const screens = {
   'admin-sales': route('sales'),
   'admin-staff': route('staff','staff',staff,mountStaff),
   'admin-schedule': route('schedule','schedule',schedule,mountSchedule),
-  'admin-qr-scanner': {...SCREENS['admin-qr-scanner'],html:reception,mount:mountReception},
+  'admin-qr-scanner': {...SCREENS['admin-qr-scanner'],html:reception,mount:withPermissions('qr-scanner',mountReception)},
 };

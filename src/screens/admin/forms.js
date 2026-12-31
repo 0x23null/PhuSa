@@ -72,6 +72,10 @@ export function formFor(db,staff,action,key) {
   return ['Cấp tủ',select('Tủ trống','locker',locker? [[locker.id,locker.id]]:available.map(l=>[l.id,l.id]),locker?.id)+chooseMember(clients,m?.id)+maintain,'Xác nhận cấp tủ','assign'];
  }
  case 'maintenance':return ['Bảo trì tủ '+key,hidden('locker',key)+pair('Trạng thái mới','Bảo trì'),'Xác nhận','repair'];
+ case 'book':
+  return ['Đặt lịch PT hôm nay',chooseMember(db.members.filter(r=>r.credits>0&&eligible(r)))+
+   select('Huấn luyện viên','coach',staff.filter(r=>[0,1].includes(r.role)&&!r.paused&&r.end>='19:30').map(r=>[r.id,r.name]),undefined,'Chọn HLV')+
+   select('Giờ bắt đầu · 60 phút','time',['18:30','19:00','19:30','20:00','20:30'].map(t=>[t,t])), 'Đặt lịch'];
  case 'future':
   return ['Buổi PT sắp tới',pair('Hội viên',profileLink(member('0842')))+pair('Lịch',esc(key)), 'Huỷ & hoàn buổi'];
  case 'session': {
@@ -80,9 +84,9 @@ export function formFor(db,staff,action,key) {
   const open=['Đã đến','Đã đặt'].includes(slot.state);
   const fields=hidden('session',key)+pair('Hội viên',profileLink(client))+pair('HLV',esc(byId(staff,slot.coach)?.name||'—'))+
   pair('Trạng thái',state(slot.state))+pair('Số buổi còn lại',client.credits)+(open?button('cancel','Huỷ lịch',key,'link'):'');
-  return ['PT 1:1 · '+slot.id,fields,!open?'':slot.state==='Đã đặt'?'Xác nhận đã đến':'Hoàn thành · trừ 1 buổi',slot.state==='Đã đặt'?'arrive':'complete'];
+  return ['PT 1:1 · '+(slot.time||slot.id),fields,!open?'':slot.state==='Đã đặt'?'Xác nhận đã đến':'Hoàn thành · trừ 1 buổi',slot.state==='Đã đặt'?'arrive':'complete'];
  }
- case 'cancel':return ['Huỷ lịch PT',hidden('session',key)+pair('Hội viên',esc(member(slot.member).name))+pair('Giờ hẹn',key),'Xác nhận huỷ'];
+ case 'cancel':return ['Huỷ lịch PT',hidden('session',key)+pair('Hội viên',esc(member(slot.member).name))+pair('Giờ hẹn',slot.time||key),'Xác nhận huỷ'];
  default:return fallback();
  }
 }

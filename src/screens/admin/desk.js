@@ -15,6 +15,7 @@ const success = {
 const tabs=['contracts','due','receipts','products'];
 export function mountDesk(viewport,ctx,view){
  const root=viewport.querySelector('main');
+ const sales=ctx.rights.includes('sales');
  const params=new URLSearchParams(ctx.search);
  const id=params.get('id')??'0842';
  const selected=params.get('tab');
@@ -35,9 +36,9 @@ export function mountDesk(viewport,ctx,view){
   timer=setTimeout(()=>notice.textContent='',2500);
  }
  function paint(){
-  if(view==='schedule') {renderSessions(root,db,staff);return;}
+  if(view==='schedule') {renderSessions(root,db,staff);ctx.drawClasses(db,staff);return;}
   if(view==='dashboard') {root.innerHTML=dashboard(db,staff);return;}
-  if(view==='member-detail') {root.innerHTML=memberDetail(db,byId(db.members,id));return;}
+  if(view==='member-detail') {root.innerHTML=memberDetail(db,byId(db.members,id),sales);return;}
   root.innerHTML=directory(view,tab,filter,query);
   const search=root.querySelector('input'),select=root.querySelector('select');
   function apply(){
@@ -71,6 +72,9 @@ export function mountDesk(viewport,ctx,view){
   dialog.innerHTML=`<form novalidate><header><h2 id="op-heading">${title}</h2><button aria-label="Đóng" type="button" data-action="close">${icon('close')}</button></header>
   ${fields}<p role="alert"></p>${submit?`<button type="submit" class="op-btn solid">${submit}</button>`:''}</form>`;
   const form=dialog.querySelector('form');
+  if(!ctx.rights.includes('members')){
+   for(const link of form.querySelectorAll('[data-action=profile]')) link.replaceWith(link.textContent);
+  }
   bindTotals(form,db,action);
   form.onsubmit=e=>{
    e.preventDefault();
@@ -94,12 +98,13 @@ export function mountDesk(viewport,ctx,view){
    dialog.close();
    if(command==='create') return go('member-detail','?id='+result.ref);
    paint();
-   if(command==='contract') open('order',result.ref);
+   if(command==='book') open('session',result.ref);
+   else if(command==='contract') open('order',result.ref);
    else if(command==='pay'||command==='sell') open('receipt',db.receipts[0].id);
    else toast(success[command]);
   };
   if(!dialog.open) dialog.showModal();
-  else dialog.querySelector('button').focus();
+  (dialog.querySelector('input:not([type=hidden]),select')||dialog.querySelector('button')).focus({preventScroll:true});
  }
  function click(e){
   const el=e.target.closest('[data-action]');
@@ -123,16 +128,17 @@ export function mountDesk(viewport,ctx,view){
  }
  function refresh(e){
   if(e.key!==storeKey && e.key!==staffKey && e.key!==null)return;
-  if(dialog.open){
-   dialog.querySelector('[role=alert]').textContent='Dữ liệu đã thay đổi. Đóng để cập nhật.';
-   dialog.querySelector('[type=submit]')?.setAttribute('disabled','');
-   dialog.addEventListener('close',load,{once:true});
+  const openDialog=viewport.querySelector('dialog[open]');
+  if(openDialog){
+   openDialog.querySelector('[role=alert]').textContent='Dữ liệu đã thay đổi. Đóng để cập nhật.';
+   openDialog.querySelectorAll('[type=submit],#save-attendance,#admin-cancel-class-btn').forEach(b=>b.disabled=true);
+   openDialog.addEventListener('close',()=>{openDialog.querySelectorAll('button').forEach(b=>b.disabled=false);load();},{once:true});
   }else load();
  }
  viewport.addEventListener('click',click);
  window.addEventListener('storage',refresh);
  if(load()){
-  if(params.get('renew')==='1'&&view==='member-detail'&&byId(db.members,id))open('contract',id);
+  if(sales&&params.get('renew')==='1'&&view==='member-detail'&&byId(db.members,id))open('contract',id);
   if(params.get('scan')==='frozen'&&view==='member-detail'&&byId(db.members,id)?.frozen)open('freeze',id);
  }
  return ()=>{

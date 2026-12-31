@@ -84,3 +84,48 @@ test('Invalid storage is preserved',()=>{
  assert.throws(read);
  assert.equal(storage.getItem(storeKey),'{}');
 });
+
+import { allAreas,grants,permitted,permissionsValid } from '../src/screens/admin/access.js';
+import { roster } from '../src/screens/admin/attendance.js';
+
+test('Staff permissions include linked routes and respect suspension and expiry',()=>{
+ const staff=initial[0];
+ assert.deepEqual(grants(staff),['schedule']);
+ assert.equal(permitted(grants(staff),'sales'),false);
+ assert.equal(permitted(grants(initial[5]),'lockers'),true);
+ assert.equal(permitted(grants(initial[5]),'member-detail'),true);
+ assert.equal(permitted(allAreas,'dashboard'),true);
+ assert.equal(permissionsValid(['invalid']),false);
+ assert.equal(permissionsValid(['sales','sales']),false);
+ assert.deepEqual(grants({...staff,access:allAreas,paused:true}),[]);
+ assert.deepEqual(grants(initial[6]),[]);
+});
+test('PT bookings check the whole shift, overlapping bookings, and remaining sessions',()=>{
+ const {read,apply}=desk();
+ const args={member:'0911',coach:'3',time:'18:30'};
+ assert.throws(()=>apply('book',args),/đã có lịch/);
+ assert.throws(()=>apply('book',{...args,time:'19:30'}),/60 phút/);
+ const {ref}=apply('book',{...args,coach:'1'});
+ assert.throws(()=>apply('book',{...args,coach:'1',member:'0520',time:'19:00'}));
+ apply('arrive',{session:ref});
+ apply('complete',{session:ref});
+ assert.equal(byId(read().members,'0911').credits,3);
+});
+test('Roster separates wait list and permits only real bookings for attendance',()=>{
+ const {storage,read}=desk();
+ const enrolled=new Set(['3-1']);
+ const slot={key:'3-1',date:3,capacity:12,full:true};
+ const {booked,waiting}=roster(slot,enrolled);
+ assert.equal(booked.length,12);
+ assert.equal(waiting.length,4);
+ assert.ok(waiting.includes('0842'));
+ assert.equal(new Set([...booked,...waiting]).size,16);
+ const save=(slot,data)=>commit(storage,read(),'attendance',data,[],{slot,enrolled});
+ assert.throws(()=>save(slot,{}),/ngày/);
+ const yoga={key:'1-2',date:1,capacity:12,spotsLeft:5};
+ const ids=roster(yoga,enrolled).booked;
+ const values=Object.fromEntries(ids.map(id=>[id,'present']));
+ assert.throws(()=>save(yoga,{...values,'0308':'absent'}));
+ save(yoga,values);
+ assert.deepEqual(read().attendance['1-2'],values);
+});

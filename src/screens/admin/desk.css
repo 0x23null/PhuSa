@@ -127,3 +127,37 @@ button.op-row:hover,.op-panel>button:hover,.pt-appointment:hover{background:#fbf
 @container (width >= 1120px){
  .is-admin .screen-viewport aside{position:sticky;top:0;align-self:start;height:min(776px,calc(100dvh - 152px));overflow-y:auto}
 }
+
+.op-grants, .op-preview,.team-permissions fieldset label,.op-pt-tools,.op-roll label {
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.op-grants {border-top:1px solid #e8dece;margin-top:16px;padding-top:10px}
+.op-grants button {font-weight:600;font-size:13px;display:flex;align-items:center;min-height:36px;color:#89401f}
+.op-grants button:disabled{opacity:.45}
+.op-preview {padding:10px 22px;background:#f1e3d1;color:#41291b;font-size:13px}
+.op-preview b{overflow-wrap:anywhere}
+.op-preview button {text-decoration:underline;font-weight:600;min-width:max-content}
+.op-preview-pane{flex:1;min-width:0}
+.team-permissions fieldset label{flex-direction:row-reverse;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
+.team-permissions fieldset input[type=checkbox]{min-height:18px;width:18px;height:18px;color:#a85529;border-radius:5px;margin:0;padding:0}
+.team-permissions fieldset input[type=checkbox]:checked{background-color:#a85529}
+.op-pt-tools{margin:14px 16px 0}
+.op-pt-tools select{margin:0;flex:1;min-width:0}
+.op-pt-tools button{min-width:max-content;border-color:#ded3c6;font-size:13px}
+.class-dialog{width:min(455px,92vw);max-height:90dvh}
+.class-dialog .op-roll {max-height:37dvh;overflow:auto;overscroll-behavior:contain;margin-top:14px}
+.op-roll label{min-height:48px;border-top:1px solid #e9dece;font-size:13px;font-weight:600;padding-right:5px}
+.op-roll label span{font-size:12px;color:#785538}
+.op-roll select{font-size:13px;border-color:#deccbc;border-radius:12px;padding-block:6px;background-color:#fffaf3}
+.class-dialog #save-attendance{background:#39271e;color:#fffaf3;border-radius:26px;width:100%;min-height:44px;margin-top:16px;font-weight:600}
+.class-dialog [role=alert]:not(:empty){color:#9b371b;margin-top:8px}
+.class-dialog #save-attendance:not([hidden])+#admin-cancel-class-btn{background:transparent;color:#993b1e;margin-top:4px;min-height:34px}
+.pt-appointment span:not(.op-tag),.team-pass h2,.agenda-row small{overflow-wrap:anywhere}
+@container (width < 840px) {
+ .op-columns .op-panel>button{padding-block:10px}
+ .op-columns .op-traffic{margin-top:10px;padding-block:11px}
+ .op-columns .op-panel h2{padding-block:10px}
+}
+@media (width < 768px) {
+ .device-frame.is-admin #screen-viewport[inert]{visibility:hidden}
+}

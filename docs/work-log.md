@@ -202,3 +202,9 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Review only on `codex/admin-cris`. Fetched main `3cdf0cb` and dot `4d7dfe9`. The restored workspace was clean at local `c35bf7c` with all earlier admin changes committed, including the session storage adjustment. Based the branch on origin/main and merged that local checkpoint, retaining both work-log entries, Reset, the progress caption and prototype disclosure.
 - The earlier instruction to push main is superseded. Do not publish to main, Pages or Expo. Team lead owns rollback and release.
 - Pending on this baseline: validate Reset, fix scanner and narrow desktop fit, finish attendance and staff permissions, verify linked desk transactions, modal focus and return paths. Run a clean build and regression tests and retain screenshots. Previous test results apply only to the earlier checkpoint. Browser-local simulation only.
+
+## 2027-01-01 · 05:35 ICT · Admin workflow checkpoint
+
+- Branch `codex/admin-cris`, sync checkpoint `6c77ae6`. Reset passed on the new baseline. The scanner controls have 54 px clearance at 1366×768 and 768×768, and 79 px at 1440×1000. Inspected the phone gate at 320×568 and the 768 px desktop screens in Chromium.
+- Implemented role defaults and per-person grants in the existing staff editor, a tab-local preview with route denials, class rosters and attendance, and PT scheduling against shifts and conflicting appointments. Nine desk domain tests passed. The first Chromium journey passed member onboarding, partial and final receipts, lockers, inventory sale and dashboard totals. Fixed a test that read the hidden class dialog instead of the active PT validation message.
+- Still verifying the remaining Chromium paths, dialog return focus, short/narrow layouts, clean build and full regressions. Permissions are a demo of UI access by domain. No real user identity or server-side authorization. Do not release this intermediate checkpoint.

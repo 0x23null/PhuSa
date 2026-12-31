@@ -1,3 +1,4 @@
+import { applyAttendance } from './attendance.js';
 import { STAFF_DEMO_DATE as today, remainingDays, shiftStatus } from '../staffMetrics.js';
 
 export const storeKey = 'phusa_riverside_desk_v1';
@@ -29,6 +30,7 @@ export function seed(name) {
   ['0518','Đỗ Gia Hưng','0902519408','2027-06-18','26/12 · 17:55',0],
   ['0624','Trần Quốc Bảo','0905460890','2027-01-29','Hôm nay · 16:53',8],
   ['0824','Phạm Gia Huy','0988723014','2027-03-12','Hôm qua · 18:23',5],
+  ...['Vũ Mai Chi','Ngô Phương Anh','Nguyễn Hồng Vân','Dương Bảo Trâm','Trần Thanh Tùng','Đỗ Khánh Vân','Lê Trúc Linh','Lưu Việt Anh','Hồ Xuân Khang'].map((n,i)=>['021'+(i+1),n,'098003100'+i,'2027-03-18','28/12 · 17:40',0,i%2]),
  ].map(([id,name,phone,expiry,last,credits,basic])=>({id,name,phone,expiry,last,credits,plan:basic?'Tiêu chuẩn':'Premium',frozen:id==='0308'}));
  const orders = [
   ['HD-104','0520','P3',today],
@@ -51,7 +53,7 @@ export function seed(name) {
   ['09:00','0842',3,'Hoàn thành'],['10:30','0520',2,'Đã đến'],
   ['17:00','0624',1,'Đã đến'],['18:30','0824',3,'Đã đặt'],
  ].map(([id,member,coach,state])=>({id,member,coach,state}));
- return {version:0, members, orders, receipts, lockers, products, sessions, entries:[]};
+ return {version:0, members, orders, receipts, lockers, products, sessions, entries:[], attendance:{}};
 }
 
 function check(ok,text) { if (!ok) throw new Error(text); }
@@ -60,6 +62,9 @@ export function readDesk(storage,name) {
  if(raw===null) return seed(name);
  const db=JSON.parse(raw);
  check(Number.isSafeInteger(db.version) && ['members','orders','receipts','lockers','products','sessions','entries'].every(k=>Array.isArray(db[k])) && db.members.length && db.members.every(m=>m.name && typeof m.phone==='string' && Number.isFinite(remainingDays(m.expiry))), 'Dữ liệu không hợp lệ.');
+ db.attendance ??= {};
+ const known=new Set(db.members.map(m=>m.id));
+ for(const m of seed(name).members) if(!known.has(m.id))db.members.push(m);
  return db;
 }
 function extend(expiry,months) {
@@ -89,7 +94,7 @@ function collect(db,order,amount,method) {
 }
 
 // Apply to a fresh snapshot. Publish only after the entire command is valid and saved.
-export function commit(storage,view,action,data,staff=[]) {
+export function commit(storage,view,action,data,staff=[],booking) {
  const db=readDesk(storage,byId(view.members,"0842").name);
  check(db.version===view.version,'Dữ liệu đã thay đổi. Tải lại trang để tiếp tục.');
  const m=byId(db.members,data.member);
@@ -157,6 +162,25 @@ export function commit(storage,view,action,data,staff=[]) {
    check(m && eligible(m),'Thẻ chưa hoạt động.');
    check(!db.entries.includes(m.id),'Đã xác nhận lượt vào.');
    db.entries.push(m.id); m.last='Hôm nay · 18:02'; break;
+  case 'attendance':
+   applyAttendance(db,booking.slot,booking.enrolled,data);
+   break;
+  case 'book': {
+   const coach=byId(staff,Number(data.coach));
+   const time=data.time;
+   check(['18:30','19:00','19:30','20:00','20:30'].includes(time),'Chọn giờ tập.');
+   const end=String(Number(time.slice(0,2))+1)+time.slice(2);
+   check(coach && [0,1].includes(coach.role) && shiftStatus(coach,today,time)==='on' && end<=coach.end,'HLV không có đủ 60 phút trong ca.');
+   check(m && eligible(m) && m.credits>0,'Chọn hội viên còn buổi PT và thẻ hoạt động.');
+   const active=db.sessions.filter(s=>['Đã đặt','Đã đến'].includes(s.state));
+   check(active.filter(s=>s.member===m.id).length<m.credits,'Đã đặt hết số buổi PT.');
+   const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
+   check(!active.some(s=>(s.member===m.id||s.coach===coach.id)&&Math.abs(mins(s.time||s.id)-mins(time))<60),'HLV hoặc hội viên đã có lịch trong giờ này.');
+   ref='LH-'+(db.sessions.length+1);
+   db.sessions.push({id:ref,time,member:m.id,coach:coach.id,state:'Đã đặt'});
+   db.sessions.sort((a,b)=>(a.time||a.id).localeCompare(b.time||b.id));
+   break;
+  }
   case 'arrive':
   case 'complete':
   case 'cancel': {
@@ -165,7 +189,7 @@ export function commit(storage,view,action,data,staff=[]) {
    if(action==='cancel') {slot.state='Đã huỷ'; break;}
    check(eligible(client),'Cần thẻ đang hoạt động.');
    const coach=byId(staff,slot.coach);
-   check(coach && [0,1].includes(coach.role) && shiftStatus(coach,today,slot.id)==='on','HLV không có ca phù hợp.');
+   check(coach && [0,1].includes(coach.role) && shiftStatus(coach,today,slot.time||slot.id)==='on','HLV không có ca phù hợp.');
    if(action==='arrive') {
     check(slot.state==='Đã đặt','Đã ghi nhận hội viên.');
     slot.state='Đã đến';

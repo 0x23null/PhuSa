@@ -24,7 +24,7 @@ export function receiptRow(db,r){
  return entry('receipt',r.id,`<span><strong>${esc(r.id)} · ${esc(r.order)}</strong><small>${esc(o.title)}</small></span><span>${esc(byId(db.members,o.member).name)}</span><span><strong>${money(r.amount)}</strong><small>${date(r.date)}</small></span><span>${esc(r.method)}</span>`);
 }
 
-export function memberDetail(db,m){
+export function memberDetail(db,m,sales){
  if(!m) return button('back','Quay lại')+empty('Không tìm thấy hồ sơ.');
  const locker=db.lockers.find(l=>l.member===m.id);
  const orders=db.orders.filter(o=>o.member===m.id);
@@ -32,16 +32,16 @@ export function memberDetail(db,m){
  const due=orders.reduce((n,o)=>n+balance(db,o),0);
  const sessions=db.sessions.filter(s=>s.member===m.id);
  return `<header>${button('back',icon('arrow_back')+'Quay lại','','link')}
- <div>${button('edit',icon('edit')+'Sửa hồ sơ',m.id)}${m.expiry>=today?button('freeze',m.frozen?'Mở lại thẻ':'Bảo lưu',m.id):''}${button('contract',icon('add')+(m.plan==='Chưa có gói'?'Tạo hợp đồng':'Gia hạn / mua gói'),m.id,'solid')}</div></header>
+ <div>${button('edit',icon('edit')+'Sửa hồ sơ',m.id)}${m.expiry>=today?button('freeze',m.frozen?'Mở lại thẻ':'Bảo lưu',m.id):''}${sales?button('contract',icon('add')+(m.plan==='Chưa có gói'?'Tạo hợp đồng':'Gia hạn / mua gói'),m.id,'solid'):''}</div></header>
  <section class="op-identity tile-card">
  <div>${person(m)}${state(cardState(m))}<span>${esc(m.phone)}</span></div>
  <div class="op-facts"><div>Gói tập<strong>${esc(m.plan)}</strong></div><div>Hạn thẻ<strong>${m.plan==='Chưa có gói'?'—':date(m.expiry)}</strong></div>
- <div>Buổi PT còn lại<strong>${m.credits}</strong></div><div>Còn phải thu<strong>${money(due)}</strong></div>
+ <div>Buổi PT còn lại<strong>${m.credits}</strong></div>${sales?`<div>Còn phải thu<strong>${money(due)}</strong></div>`:''}
  <div>Tủ đồ${button(locker?'locker':'chooseLocker',(locker?.id||'Cấp tủ')+icon('chevron_right'),locker?.id||m.id,'link')}</div></div></section>
  <div class="op-history"><div><span>Vào gần nhất</span><b>${esc(m.last)}</b></div>
- ${sessions.map(s=>`<div><span>PT · ${s.id}</span><b>${s.state}</b></div>`).join('')}</div>
- <h2>Hợp đồng & đơn hàng</h2>
+ ${sessions.map(s=>`<div><span>PT · ${s.time||s.id}</span><b>${s.state}</b></div>`).join('')}</div>
+ ${sales?`<h2>Hợp đồng & đơn hàng</h2>
  <section class="op-list">${orders.map(o=>ledgerRow(db,o)).join('')||empty('Chưa có giao dịch.')}</section>
  <h2>Phiếu thu</h2>
- <section class="op-list">${receipts.map(r=>receiptRow(db,r)).join('')||empty('Chưa có phiếu thu.')}</section>`;
+ <section class="op-list">${receipts.map(r=>receiptRow(db,r)).join('')||empty('Chưa có phiếu thu.')}</section>`:''}`;
 }

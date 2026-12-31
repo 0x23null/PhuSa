@@ -1,3 +1,4 @@
+import { areas, allAreas, defaults, grants, previewKey } from './admin/access.js';
 import './adminStaff.css';
 import {
   STAFF_DEMO_TIME, isFreelance as free, needsRenewal as issue, contractStatus as status,
@@ -64,15 +65,24 @@ export const staff = `<main class="team">
   <footer><button type="button" data-cancel>Huỷ</button><button class="team-primary">Lưu hồ sơ</button></footer>
  </form>
 </div>
+<dialog class="op-dialog team-permissions" aria-labelledby="access-heading">
+  <form><header><h2 id="access-heading">Phân quyền</h2><button type="button" aria-label="Đóng" data-action="close">${icon('close')}</button></header>
+    <strong></strong>
+    <fieldset>${allAreas.map(id=>`<label><input type="checkbox" name="grant" value="${id}">${areas[id]}</label>`).join('')}</fieldset>
+    <p role="alert"></p>
+    <button class="op-btn solid">Lưu quyền</button>
+  </form>
+</dialog>
 <p role="status"></p>
 </main>`;
 
-export function mountStaff(viewport) {
+export function mountStaff(viewport, ctx) {
   const root = viewport.querySelector('.team'),
     get = (s) => root.querySelector(s);
-  const form = get('form'),
+  const form = get('.team-editor form'),
     field = (name) => form.elements.namedItem(name),
     editor = get('.team-editor');
+  const access = get('.team-permissions');
   const search = get('#team-search'),
     detail = get('.team-detail'),
     message = get('[role=status]');
@@ -85,6 +95,7 @@ export function mountStaff(viewport) {
   // Read on every mutation to avoid replacing newer changes made in another tab.
   function replaceRows(next) {
     const selectedId = active?.id;
+    if(access.open) access.close();
     rows = next;
     active = rows.find((r) => r.id === selectedId) || rows[0];
   }
@@ -94,6 +105,7 @@ export function mountStaff(viewport) {
   } catch {
     invalidStorage = true;
   }
+  active = rows.find(r=>String(r.id)===new URLSearchParams(ctx.search).get('staff')) || active;
   function showMessage(text) {
     clearTimeout(timer);
     message.style.transform = `translateY(${viewport.scrollTop}px)`;
@@ -146,7 +158,9 @@ export function mountStaff(viewport) {
        ${r.note ? `<dt>Phụ trách</dt><dd>${esc(r.note)}</dd>` : ''}
      </dl>
      <div class="team-actions"><button class="team-primary" data-edit>${icon('edit_note')}Sửa hồ sơ</button>
-       <button data-pause>${r.paused ? 'Kích hoạt lại' : 'Tạm ngưng'}</button></div>`;
+       <button data-pause>${r.paused ? 'Kích hoạt lại' : 'Tạm ngưng'}</button></div>
+     <div class="op-grants"><button data-permissions>Phân quyền · ${grants(r).length}/${allAreas.length}</button>
+      <button data-preview ${grants(r).length?'':'disabled'}>Xem thử ${icon('chevron_right')}</button></div>`;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       detail.firstElementChild.animate(
         [
@@ -187,9 +201,10 @@ export function mountStaff(viewport) {
   }
   const phoneKey = (phone) => phone.replace(/^\+84/, '0').replace(/[\s.-]/g, '');
   const equalRecord = (a, b) => a && b &&
-    ['id', 'name', 'phone', 'role', 'start', 'end', 'expiry', 'note', 'paused'].every((k) => a[k] === b[k]);
+    ['id', 'name', 'phone', 'role', 'start', 'end', 'expiry', 'note', 'paused'].every((k) => a[k] === b[k]) && JSON.stringify(a.access)===JSON.stringify(b.access);
   function reportError(text) {
-    if (!editor.hidden) get('[role=alert]').textContent = text;
+    if(access.open) access.querySelector('[role=alert]').textContent=text;
+    else if (!editor.hidden) get('[role=alert]').textContent = text;
     else showMessage(text);
   }
   function save(record, expected) {
@@ -220,6 +235,7 @@ export function mountStaff(viewport) {
       reportError('Không lưu được hồ sơ.');
       return;
     }
+    if(access.open) access.close();
     rows = next;
     active = r;
     if (!editor.hidden) {
@@ -228,6 +244,7 @@ export function mountStaff(viewport) {
       filter = 0;
     }
     render();
+    get('[data-staff="'+r.id+'"]')?.focus({preventScroll:true});
     showMessage('Đã cập nhật ' + r.name);
   }
   function syncRows(event) {
@@ -263,6 +280,27 @@ export function mountStaff(viewport) {
   root.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.hasAttribute('data-permissions')) {
+      const current=active;
+      access.querySelector('strong').textContent=current.name+' · '+roles[current.role];
+      access.querySelector('[role=alert]').textContent='';
+      const selected=current.access??defaults(current.role);
+      for(const box of access.querySelectorAll('input'))box.checked=selected.includes(box.value);
+      access.querySelector('[data-action=close]').onclick=()=>access.close();
+      access.querySelector('form').onsubmit=event=>{
+        event.preventDefault();
+        const choices=new FormData(event.target).getAll('grant');
+        save({...current,access:choices},current);
+      };
+      access.showModal();
+    }
+    if(b.hasAttribute('data-preview')){
+      const rights=grants(active);
+      if(!rights.length)return;
+      try { sessionStorage.setItem(previewKey,String(active.id)); }
+      catch {showMessage('Không thể mở chế độ xem thử.'); return;}
+      ctx.navigate('admin-'+rights[0]);
+    }
     if (b.hasAttribute('data-new')) open(null);
     if (b.hasAttribute('data-edit')) open(active);
     if (b.hasAttribute('data-cancel')) close();
@@ -313,6 +351,7 @@ export function mountStaff(viewport) {
       expiry: data.get('expiry') || '',
       note: data.get('note').trim(),
       paused: editing?.paused ?? false,
+      access: editing?.role === Number(data.get("role")) ? editing.access : undefined,
     }, editing);
   };
   render();

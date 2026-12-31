@@ -20,7 +20,7 @@ export function dashboard(db,staff) {
  </div>
  <div class="op-columns">
  <section class="op-panel tile-card"><h2>Buổi PT hôm nay${button('schedule','Xem lịch'+icon('chevron_right'),'','link')}</h2>
- ${db.sessions.map(s=>`<button data-action="session" data-key="${s.id}"><time>${s.id}</time><span><strong>${esc(byId(db.members,s.member).name)}</strong><small>${esc(byId(staff,s.coach)?.name||'Chưa có HLV')}</small></span>${state(s.state)}</button>`).join('')}</section>
+ ${db.sessions.map(s=>`<button data-action="session" data-key="${s.id}"><time>${s.time||s.id}</time><span><strong>${esc(byId(db.members,s.member).name)}</strong><small>${esc(byId(staff,s.coach)?.name||'Chưa có HLV')}</small></span>${state(s.state)}</button>`).join('')}</section>
  <div><section class="op-panel tile-card">
  <button data-action="expiring"><span><strong>Thẻ sắp hết hạn</strong><small>Trong 7 ngày</small></span><b>${expiring.length}</b>${icon('chevron_right')}</button>
  <button data-action="lockers"><strong>Tủ trống</strong><b>${db.lockers.filter(l=>lockerState(l)==='Trống').length}</b>${icon('chevron_right')}</button>
