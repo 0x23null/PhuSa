@@ -175,3 +175,7 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Compared the supplied Android and web screenshots of the weekly activity card. The web placed the week label and monthly summary next to one another at wide widths, while Android showed the month below. In `src/screens/activity.css`, stack and left-align both lines with a 6 px gap, without changing any labels, shared metrics, ring geometry, animation, or mobile files.
 - Clean Vite build passed. Chromium checks at 320×568, 390×844, 1366×768 and 1440×1000 confirmed stacked captions, no overflow, the default 78% and three rings, 16 monthly sessions and 12 hours 40 minutes. Verified the resulting screenshot against the Android reference. Added a responsive layout assertion to `scripts/verify-web-demo.py` using untransformed DOM layout coordinates.
 - Full Chromium demo regression passed, including the progress assertions during navigation at 390 px and 320 px.
+
+## 2027-01-01 · Progress caption release checkpoint
+
+- [PR #11](https://github.com/0x23null/PhuSa/pull/11) merged to main at `34a9b97` with user approval. [GitHub Pages](https://github.com/0x23null/PhuSa/actions/runs/53026030489) passed. Rollback is `backup/pre-progress-caption-7c0651b`. No mobile OTA was triggered; Android remains `bf814f4e`.
