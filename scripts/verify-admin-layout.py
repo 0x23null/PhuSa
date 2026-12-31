@@ -41,6 +41,10 @@ def capture(page, name):
             return r.left>=0 && r.right<=innerWidth+1 && r.top>=0 && r.bottom<=innerHeight+1 &&
                    el.contains(document.activeElement)
         })"""),(size,name,'dialog bounds/focus')
+        edge = {'dashboard':'.op-columns','products':'.op-results','staff':'.op-grants'}.get(name)
+        if edge:
+            assert page.evaluate('''sel=>document.querySelector(sel).getBoundingClientRect().bottom <=
+              document.querySelector('#screen-viewport').getBoundingClientRect().bottom''',edge),(size,name,'below fold')
         if name=='qr-scanner':
             assert page.evaluate("""()=>{
               const r=document.querySelector('#screen-viewport').getBoundingClientRect()

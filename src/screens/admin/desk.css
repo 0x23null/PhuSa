@@ -927,3 +927,95 @@ button.op-row:hover,
     }
   }
 }
+
+/* Keep the desk actions in sight even in the shorter presentation frame. */
+.team-detail:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+.team-detail .team-actions {
+  flex-direction: row;
+  margin-top: 12px;
+  gap: 6px;
+}
+.team-detail .team-actions button {
+  padding-inline: 6px;
+}
+.team-detail .op-grants {
+  margin: 8px 6px 0;
+  padding-top: 5px;
+}
+.team-detail dl {
+  order: 1;
+  padding: 14px 6px 10px;
+  gap: 14px 8px;
+  border-top: 1px solid #e8dece;
+  margin-top: 5px;
+}
+@media (max-height: 850px) {
+  .team .team-pass {
+    padding: 12px 14px;
+  }
+  .team-pass h2 {
+    margin-top: 10px;
+    font-size: 20px;
+  }
+  .team-detail dl {
+    padding-block: 10px 4px;
+    row-gap: 9px;
+  }
+  .team-detail .team-actions button {
+    min-height: 38px;
+  }
+  .team > header, .team-overview {
+    margin-bottom: 14px;
+  }
+  .team-overview {
+    padding-block: 9px;
+  }
+  .is-admin main.team {
+    padding-top: 18px;
+  }
+  .desk-page > header {
+    margin-bottom: 16px;
+  }
+  .op-row:not(.op-head) {
+    min-height: 60px;
+    padding-block: 8px;
+  }
+  @container (width < 840px) {
+    .op-overview {
+      margin-bottom: 10px;
+    }
+    .op-columns .op-panel > button {
+      min-height: 48px;
+      padding-block: 8px;
+    }
+    .desk-page:has(.op-overview) {
+      padding-block: 14px;
+    }
+    .desk-page:has(.op-search) > header {
+      margin-bottom: 10px;
+    }
+    .op-tabs button {
+      padding-bottom: 8px;
+    }
+    .op-head {
+      min-height: 35px;
+      padding-block: 6px;
+    }
+    .op-search {
+      margin-block: 10px;
+    }
+    .op-row:not(.op-head) {
+      min-height: 54px;
+      padding-block: 6px;
+    }
+    .op-row small {
+      margin-top: 0;
+    }
+    .team-overview {
+      gap: 4px;
+    }
+  }
+}
