@@ -1,4 +1,4 @@
-import { readDesk, commit, eligible, byId } from './admin/records.js';
+import { traffic, readDesk, commit, eligible, byId } from './admin/records.js';
 import { date,esc } from './admin/ui.js';
 import { brand } from '../brand/index.js';
 import './reception.css';
@@ -82,7 +82,7 @@ export function mountReception(viewport, { member, navigate, search, remember, r
     const key=eligible(m)?'allowed':m.frozen?'frozen':'expired';
     const signed=db.entries.includes(m.id);
     const profile='?id='+m.id;
-    get('.reception header strong').textContent=142+db.entries.length;
+    get('.reception header strong').textContent=traffic(db).visits;
     select.innerHTML=db.members.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${esc(r.id)}</option>`).join('');
     select.value=m.id;
     remember(new URLSearchParams({id:m.id}));

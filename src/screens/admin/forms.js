@@ -55,6 +55,46 @@ export function formFor(db, staff, action, key) {
       'Chọn hội viên',
     );
   switch (action) {
+    case 'expense':
+      return [
+        'Ghi chi · demo',
+        '<label>Nội dung<input name="title" maxlength="65" required></label><label>Số tiền (đ)<input name="amount" type="number" min="1" step="1" required></label>' +
+          method,
+        'Ghi chi',
+      ];
+    case 'transaction': {
+      const row = receipt || byId(db.expenses, key);
+      const order = byId(db.orders, row.order);
+      return [
+        'Đối soát · ' + row.id,
+        hidden('transaction', key) +
+          pair(date(row.date), esc(row.method)) +
+          pair(order ? 'Thu' : 'Chi', money(row.amount)) +
+          (order
+            ? pair('Hội viên', esc(member(order.member).name)) + button('receipt', 'Xem phiếu thu', key)
+            : pair('Nội dung', esc(row.title))) +
+          (row.reconciledOn
+            ? state('Đã đối soát · ' + date(row.reconciledOn))
+            : '<small>Demo · Xác nhận đã khớp số tiền và hình thức.</small>'),
+        row.reconciledOn ? '' : 'Xác nhận đối soát',
+        'reconcile',
+      ];
+    }
+    case 'commission': {
+      const done = db.sessions.filter((s) => s.state === 'Hoàn thành');
+      const coaches = [...new Set(db.sessions.map((s) => s.coach))];
+      return [
+        'Hoa hồng PT hôm nay',
+        pair(done.length + ' buổi hoàn thành', money(done.length * 100000)) +
+          coaches
+            .map((id) => {
+              const n = done.filter((s) => s.coach === id).length;
+              return pair(esc(byId(staff, id)?.name || '—'), n + ' buổi · ' + money(n * 100000));
+            })
+            .join('') +
+          '<small>Demo · Ước tính 100.000đ mỗi buổi hoàn thành, chưa ghi chi.</small>',
+      ];
+    }
     case 'create':
     case 'edit':
       return [

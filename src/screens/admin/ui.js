@@ -16,7 +16,7 @@ export const button = (action, label, id = '', style = '') =>
   `<button type="button" class="op-btn ${style}" data-action="${action}" data-key="${esc(id)}">${label}</button>`;
 export const empty = (label) => `<p class="op-empty">${label}</p>`;
 export const state = (label) => {
-  const tone = ['Đã thu đủ', 'Hoạt động', 'Còn hàng', 'Trống', 'Hoàn thành'].includes(label)
+  const tone = ['Đã đối soát', 'Đã thu đủ', 'Hoạt động', 'Còn hàng', 'Trống', 'Hoàn thành'].includes(label)
     ? 'good'
     : ['Hết hạn', 'Hết hàng', 'Đã huỷ', 'Bảo trì', 'Bảo lưu'].includes(label)
       ? 'mute'

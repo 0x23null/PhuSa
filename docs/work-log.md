@@ -238,3 +238,9 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - Added Standard plans, new vs renewal terms, independent simulated signature and collection, upgrade confirmation (10,000 VND per remaining day including today), holds and transfer of the whole remaining card with PT credits. Receipt ownership stays with the buyer. The demo clock stays at 2026-12-29. Legacy paid orders are marked applied without replay.
 - Desk and lifecycle tests passed 14/14. Vite built and the six existing admin browser scenarios passed during integration. The remaining work is the dashboard, reconciliation, CRM and a full final rerun including screenshots. No real signing, charging or notification delivery.
+
+### Bento and ledger checkpoint · follows b9fd144
+
+- Restored the tall Riverside gym photo, receipt sparkline, active-plan ring, VietQR review and striped hourly bars. Each KPI opens its source or desk action. New-member and active-card filters use member records. Front desk traffic starts at a simulated mid-shift snapshot including walk-ins, then updates with admissions.
+- Added monthly and daily reporting in Kinh doanh, with cash, card and VietQR filters, transaction review, expense entry and one-time reconciliation. PT estimates count completed sessions only and do not post expenses. Earlier December receipts populate the chart in fresh contexts only.
+- The first 1366 and 768 captures exposed a flex sizing issue on the shortcut arrows. Corrected it and inspected new captures. Vite build and 15 admin tests passed. Layout suite in progress. CRM reminders, browser coverage for the new paths and final evidence remain.

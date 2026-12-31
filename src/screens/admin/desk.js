@@ -2,13 +2,17 @@ import { pt } from '../bookingState.js';
 import { readDesk, commit, storeKey, byId } from './records.js';
 import { key as staffKey, readRows } from './staffDirectory.js';
 import { memberDetail, button, empty, icon } from './ui.js';
-import { dashboard, directory, results } from './views.js';
+import { transactions } from './report.js';
+import { dashboard } from './dashboard.js';
+import { directory, results } from './views.js';
 import { formFor, bindTotals, cartData } from './forms.js';
 import { renderSessions } from './sessions.js';
 
 const success = {
   create: 'Đã thêm hội viên',
   edit: 'Đã lưu hồ sơ',
+  reconcile: 'Đã đối soát',
+  expense: 'Đã ghi chi',
   transfer: 'Đã chuyển quyền lợi',
   freeze: 'Đã cập nhật thẻ',
   contract: 'Đã tạo hợp đồng',
@@ -22,7 +26,7 @@ const success = {
   complete: 'Đã hoàn thành buổi PT',
   cancel: 'Đã huỷ lịch',
 };
-const tabs = ['contracts', 'due', 'receipts', 'products'];
+const tabs = ['contracts', 'due', 'receipts', 'products', 'report'];
 export function mountDesk(viewport, ctx, view) {
   const root = viewport.querySelector('main');
   const sales = ctx.rights.includes('sales');
@@ -32,6 +36,8 @@ export function mountDesk(viewport, ctx, view) {
   const tab = view === 'sales' ? (tabs.includes(selected) ? selected : 'contracts') : view;
   let query = params.get('q') || '',
     filter = params.get('filter') || '';
+  let period = params.get('period') === 'day' ? 'day' : 'month',
+    status = params.get('status') || '';
   let db, staff, timer, origin;
   function restoreFocus() {
     const buttons = [...root.querySelectorAll('[data-action]')];
@@ -72,13 +78,24 @@ export function mountDesk(viewport, ctx, view) {
     root.innerHTML = directory(view, tab, filter, query);
     const search = root.querySelector('input'),
       select = root.querySelector('select');
+    const range = root.querySelector('[name=period]'),
+      state = root.querySelector('[name=status]');
+    if (range) {
+      range.value = period;
+      state.value = status;
+      range.onchange = state.onchange = apply;
+    }
     function apply() {
+      if (range) {
+        period = range.value;
+        status = state.value;
+      }
       filter = select.value;
       query = search.value;
-      const [count, html] = results(db, tab, filter, query);
+      const [count, html] = results(db, tab, filter, query, period, status);
       root.querySelector('[role=status]').textContent = count + ' kết quả';
       root.querySelector('.op-results').innerHTML = html;
-      ctx.remember?.(new URLSearchParams({ tab, filter, q: query }));
+      ctx.remember?.(new URLSearchParams({ tab, filter, q: query, ...(range ? { period, status } : {}) }));
     }
     search.oninput = select.onchange = apply;
     apply();
@@ -168,6 +185,16 @@ export function mountDesk(viewport, ctx, view) {
         return go('qr-scanner');
       case 'lockers':
         return go('lockers');
+      case 'active':
+        return go('members', '?filter=Thẻ còn hạn');
+      case 'newMembers':
+        return go('members', '?filter=Khách mới tháng 12');
+      case 'reconcileList':
+        return go(
+          'sales',
+          '?tab=report&filter=VietQR&status=' +
+            (transactions(db).some((r) => r.method === 'VietQR' && !r.reconciledOn) ? 'pending' : 'done'),
+        );
       case 'expiring':
         return go('members', '?filter=Sắp hết hạn');
       case 'tab':

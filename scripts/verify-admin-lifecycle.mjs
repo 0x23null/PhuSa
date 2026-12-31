@@ -97,3 +97,22 @@ test('Legacy signed orders never grant duplicate credits or extend twice', () =>
   assert.equal(member('0520').expiry, '2027-04-03');
   assert.equal(member('0911').credits, 4);
 });
+test('Reconciliation never creates receipts or changes totals. Expenses are separate.', () => {
+  const { read, run } = desk();
+  const gross = () =>
+    read()
+      .receipts.filter((r) => r.date === today)
+      .reduce((n, r) => n + r.amount, 0);
+  assert.equal(gross(), 4050000);
+  for (const transaction of ['PT-502', 'PT-504', 'PC-1']) {
+    run('reconcile', { transaction });
+    assert.throws(() => run('reconcile', { transaction }));
+  }
+  const args = { title: 'Vệ sinh', method: 'Thẻ', amount: 290000 };
+  for (const amount of [-1, 0, Infinity, 5.5]) assert.throws(() => run('expense', { ...args, amount }));
+  const { ref } = run('expense', args);
+  run('reconcile', { transaction: ref });
+  assert.equal(read().expenses.length, 2);
+  assert.equal(gross(), 4050000);
+  assert.equal(read().expenses[0].reconciledOn, today);
+});

@@ -1,5 +1,5 @@
-import gym from '../../../apps/mobile/assets/images/abcgym_strength_workout.webp';
-import { balance, byId, cardState, paymentState, sum, today } from './records.js';
+import { report, thisMonth } from './report.js';
+import { methods, eligible, balance, byId, cardState, paymentState, today } from './records.js';
 import {
   button,
   icon,
@@ -17,47 +17,12 @@ import {
   stockState,
 } from './ui.js';
 
-export function dashboard(db, staff) {
-  const due = db.orders.filter((o) => balance(db, o));
-  const expiring = db.members.filter((m) => cardState(m) === 'Sắp hết hạn');
-  const collected = sum(
-    db.receipts.filter((r) => r.date === today),
-    'amount',
-  );
-  const count = 38 + db.entries.length;
-  const card = (
-    label,
-    value,
-    action,
-    key,
-    hint,
-  ) => `<button class="op-stat tile-card" data-action="${action}" data-key="${key}">
- <span>${label}${icon('north_east')}</span><strong>${value}</strong><small>${hint}</small></button>`;
-  return `<header><div><h1>Tổng quan</h1><small>Thứ Ba, ${date(today)} · 18:02</small></div>
- <div>${button('contract', icon('add') + 'Tạo hợp đồng')}${button('scan', icon('qr_code_scanner') + 'Quét QR', '', 'solid')}</div></header>
- <div class="op-overview">
- <section class="op-cover tile-card" style="background-image:linear-gradient(90deg,#291910e8,#311f1380 64%,#29191026),url(${gym})">
- <span>Phù Sa Riverside</span><strong>${count}<em> / 50</em></strong><span>Đang tập · ${142 + db.entries.length} lượt vào</span>
- </section>
- ${card('Đã thu hôm nay', money(collected), 'tab', 'receipts', 'Xem phiếu thu')}
- ${card('Còn phải thu', money(due.reduce((n, o) => n + balance(db, o), 0)), 'tab', 'due', due.length + ' hợp đồng')}
- </div>
- <div class="op-columns">
- <section class="op-panel tile-card"><h2>Buổi PT hôm nay${button('schedule', 'Xem lịch' + icon('chevron_right'), '', 'link')}</h2>
- ${db.sessions.map((s) => `<button data-action="session" data-key="${s.id}"><time>${s.time || s.id}</time><span><strong>${esc(byId(db.members, s.member).name)}</strong><small>${esc(byId(staff, s.coach)?.name || 'Chưa có HLV')}</small></span>${state(s.state)}</button>`).join('')}</section>
- <div><section class="op-panel tile-card">
- <button data-action="expiring"><span><strong>Thẻ sắp hết hạn</strong><small>Trong 7 ngày</small></span><b>${expiring.length}</b>${icon('chevron_right')}</button>
- <button data-action="lockers"><strong>Tủ trống</strong><b>${db.lockers.filter((l) => lockerState(l) === 'Trống').length}</b>${icon('chevron_right')}</button>
- <button data-action="tab" data-key="stock"><strong>Sản phẩm sắp hết</strong><b>${db.products.filter((p) => p.stock <= 5).length}</b>${icon('chevron_right')}</button>
- </section>
- <section class="op-traffic tile-card"><h2>Mức đông theo giờ</h2><div>${[15, 11, 19, count, 28, 12].map((v, i) => `<span><i style="height:${v * 1.05}px"></i>${['06', '10', '14', '18', '20', '21'][i]}h</span>`).join('')}</div></section>
- </div></div>`;
-}
 const tabs = [
   ['contracts', 'Hợp đồng'],
   ['due', 'Cần thu'],
   ['receipts', 'Phiếu thu'],
   ['products', 'Sản phẩm'],
+  ['report', 'Đối soát'],
 ];
 export function directory(view, tab, filter, query) {
   const sales = view === 'sales';
@@ -69,7 +34,17 @@ export function directory(view, tab, filter, query) {
         ['lockers', 'Tủ đồ'],
       ];
   const filters = {
-    members: ['Hoạt động', 'Sắp hết hạn', 'Bảo lưu', 'Hết hạn', 'Chưa có gói', 'Đã chuyển'],
+    report: methods,
+    members: [
+      'Thẻ còn hạn',
+      'Khách mới tháng 12',
+      'Hoạt động',
+      'Sắp hết hạn',
+      'Bảo lưu',
+      'Hết hạn',
+      'Chưa có gói',
+      'Đã chuyển',
+    ],
     lockers: ['Trống', 'Đang dùng', 'Bảo trì'],
     contracts: ['Chưa thu', 'Thu một phần', 'Đã thu đủ', 'Đã ký', 'Chưa ký'],
     due: ['Chưa thu', 'Thu một phần'],
@@ -81,29 +56,47 @@ export function directory(view, tab, filter, query) {
       members: 'Tên, mã hoặc điện thoại',
       lockers: 'Mã tủ hoặc hội viên',
       products: 'Tên hoặc mã sản phẩm',
+      report: 'Giao dịch hoặc hội viên',
       receipts: 'Mã phiếu, đơn hoặc hội viên',
     }[tab] || 'Hợp đồng, gói hoặc hội viên';
-  const primary = sales
-    ? tab === 'products'
-      ? button('sell', icon('shopping_bag') + 'Bán hàng', '', 'solid')
-      : tab === 'receipts' || tab === 'due'
-        ? button('pay', icon('add') + 'Ghi nhận thu', '', 'solid')
-        : button('contract', icon('add') + 'Tạo hợp đồng', '', 'solid')
-    : tab === 'members'
-      ? button('create', icon('add') + 'Thêm hội viên', '', 'solid')
-      : button('chooseLocker', icon('add') + 'Cấp tủ', '', 'solid');
+  const primary =
+    tab === 'report'
+      ? button('commission', 'Hoa hồng PT') + button('expense', icon('add') + 'Ghi chi', '', 'solid')
+      : sales
+        ? tab === 'products'
+          ? button('sell', icon('shopping_bag') + 'Bán hàng', '', 'solid')
+          : tab === 'receipts' || tab === 'due'
+            ? button('pay', icon('add') + 'Ghi nhận thu', '', 'solid')
+            : button('contract', icon('add') + 'Tạo hợp đồng', '', 'solid')
+        : tab === 'members'
+          ? button('create', icon('add') + 'Thêm hội viên', '', 'solid')
+          : button('chooseLocker', icon('add') + 'Cấp tủ', '', 'solid');
   return `<header><h1>${title}</h1><div>${tab === 'products' ? button('stock', 'Nhập hàng') : ''}${primary}</div></header>
  <div class="op-tabs">${nav.map(([key, label]) => `<button aria-pressed="${tab === key}" data-action="tab" data-key="${key}">${label}</button>`).join('')}</div>
  <div class="op-search"><label>${icon('search')}<input type="search" aria-label="Tìm kiếm" value="${esc(query)}" placeholder="${hint}"></label>
  <select aria-label="Bộ lọc"><option value="">Tất cả</option>${filters.map((f) => `<option ${filter === f ? 'selected' : ''}>${f}</option>`).join('')}</select>
+ ${
+   tab === 'report'
+     ? `<select aria-label="Kỳ báo cáo" name="period"><option value="month">Tháng 12</option><option value="day">Hôm nay</option></select>
+ <select aria-label="Đối soát" name="status"><option value="">Mọi trạng thái</option><option value="pending">Chờ đối soát</option><option value="done">Đã đối soát</option></select>`
+     : ''
+ }
  <span role="status"></span></div><div class="op-results"></div>`;
 }
 
-export function results(db, tab, filter, query) {
+export function results(db, tab, filter, query, period, status) {
+  if (tab === 'report') return report(db, filter, query, period, status);
   let rows, columns, render;
   const matches = (text, status) => fold(text).includes(fold(query)) && (!filter || filter === status);
   if (tab === 'members') {
-    rows = db.members.filter((m) => matches([m.name, 'PS-2026-' + m.id, m.phone].join(' '), cardState(m)));
+    rows = db.members.filter((m) =>
+      matches(
+        [m.name, 'PS-2026-' + m.id, m.phone].join(' '),
+        (filter === 'Thẻ còn hạn' && eligible(m)) || (filter === 'Khách mới tháng 12' && thisMonth(m.joined))
+          ? filter
+          : cardState(m),
+      ),
+    );
     columns = ['Hội viên', 'Gói tập', 'Hạn thẻ', 'Trạng thái'];
     render = (m) =>
       entry(

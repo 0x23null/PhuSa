@@ -14,6 +14,10 @@ import { applyAttendance } from './attendance.js';
 import { STAFF_DEMO_DATE as today, remainingDays, shiftStatus } from '../staffMetrics.js';
 
 export const storeKey = 'phusa_riverside_desk_v1';
+// The front desk starts mid-shift. Historical traffic includes walk-ins outside the CRM sample.
+export function traffic(db) {
+  return { inside: 38 + db.entries.length, visits: 142 + db.entries.length };
+}
 export const methods = ['Tiền mặt', 'VietQR', 'Thẻ'];
 export const cardState = (m) =>
   m.transferredTo
@@ -59,7 +63,7 @@ export function seed(name) {
     id,
     name,
     phone,
-    expiry,
+    expiry: { '0212': '2027-03-03', '0211': '2027-03-08', '0214': '2027-03-28' }[id] || expiry,
     last,
     credits,
     plan: basic ? 'Tiêu chuẩn' : 'Premium',
@@ -73,6 +77,11 @@ export function seed(name) {
     ['HD-102', '0911', 'T5', today],
     ['HD-101', '0842', 'P3', '2026-10-19'],
     ['HD-100', '0842', 'P3', '2026-07-19'],
+    ['HD-99', '0212', 'S3', '2026-12-03'],
+    ['HD-98', '0214', 'S3', '2026-12-28'],
+    ['HD-97', '0518', 'P6', '2026-12-18'],
+    ['HD-96', '0824', 'P3', '2026-12-12'],
+    ['HD-95', '0211', 'P3', '2026-12-08'],
   ].map(([id, member, plan, date]) => ({
     id,
     member,
@@ -94,6 +103,18 @@ export function seed(name) {
         ]
       : [],
   );
+  for (const [i, o] of orders.slice(5).entries()) {
+    receipts.push({
+      id: 'PT-' + (499 - i),
+      order: o.id,
+      date: o.date,
+      method: methods[i % 3],
+      amount: o.total,
+      reconciledOn: o.date,
+    });
+  }
+  receipts.sort((a, b) => b.date.localeCompare(a.date));
+  orders.sort((a, b) => b.date.localeCompare(a.date));
   const products = [
     ['SP01', 'Nước khoáng 500 ml', 15000, 36],
     ['SP02', 'Khăn tập Phù Sa', 120000, 3],
@@ -122,6 +143,7 @@ export function seed(name) {
     products,
     sessions,
     entries: [],
+    expenses: [{ id: 'PC-1', title: 'Bảo dưỡng máy chạy', method: 'Tiền mặt', date: today, amount: 350000 }],
     attendance: {},
   });
 }
@@ -142,6 +164,7 @@ export function readDesk(storage, name) {
     'Dữ liệu không hợp lệ.',
   );
   db.attendance ??= {};
+  db.expenses ??= [];
   // Migrate only the original ten-person snapshot, never replace edits.
   if (!db.members.some((m) => m.id === '0211')) {
     const known = new Set(db.members.map((m) => m.id));
@@ -226,6 +249,24 @@ export function commit(storage, view, action, data, staff = [], booking) {
       const order = byId(db.orders, data.order);
       check(order && balance(db, order) > 0, 'Khoản này đã thu đủ.');
       ref = collect(db, order, Number(data.amount), data.method).id;
+      break;
+    }
+    case 'expense': {
+      const amount = Number(data.amount);
+      const title = data.title?.trim();
+      check(title && title.length <= 65, 'Nhập nội dung chi.');
+      check(
+        methods.includes(data.method) && Number.isSafeInteger(amount) && amount > 0 && amount <= 999999999,
+        'Kiểm tra số tiền và hình thức chi.',
+      );
+      ref = 'PC-' + (db.expenses.length + 1);
+      db.expenses.unshift({ id: ref, title, amount, method: data.method, date: today });
+      break;
+    }
+    case 'reconcile': {
+      const row = byId([...db.expenses, ...db.receipts], data.transaction);
+      check(row && !row.reconciledOn, 'Giao dịch không tồn tại hoặc đã đối soát.');
+      row.reconciledOn = today;
       break;
     }
     case 'stock': {
