@@ -1518,3 +1518,23 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
   27% { opacity: 1; }
   100% { opacity: 0; transform: scale(1.38,2.4); }
 }
+
+/* Reset feedback sits outside the device preview; never intercept its controls. */
+.demo-reset-notice {
+  position: fixed;
+  z-index: 150;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  width: max-content;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: #38271e;
+  color: #fffbf4;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 8px 20px #34180433;
+  pointer-events: none;
+}
