@@ -201,7 +201,7 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   mockFluid=null;mount();await pause();
   assert.equal(find(rootHost,'Mascot').props.awake,true,'mascot resumes when fluid is gone');
   function hasText(n,text){return n.value===text||(n.children||[]).some(c=>hasText(c,text));}
-  function button(n,label){if(n.type==='Button'&&hasText(n,label))return n;for(const c of n.children||[]){const result=button(c,label);if(result)return result;}}
+  function button(n,label){if(n.type==='Button'&&(n.props.accessibilityLabel===label||hasText(n,label)))return n;for(const c of n.children||[]){const result=button(c,label);if(result)return result;}}
   const demo=button(rootHost,'Đăng nhập demo');
   assert.ok(demo,'actual auth demo button');
   sync(()=>demo.props.onPress());mount();await pause();
@@ -213,5 +213,29 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   assert.equal(replaced.filter(p=>p==='/onboarding').length,1,'no reset redirect on login');
   unmount();
   console.log('PASS launch gate: fonts → layout/hide → nativeReady + hydration + content → reveal, layout/fallback handoff once-only, Settings replay twice, skip, reduced motion, fresh preview redirect, auth handoff and demo login to Home');
+
+  // Mount the actual Workout tab and sheet boundary, replacing only the chart host.
+  mocks['react-native'].Modal='Modal';
+  mocks['react-native-safe-area-context'].useSafeAreaInsets=()=>({bottom:0});
+  animated.default.createAnimatedComponent=component=>component;
+  animated.Easing.bezier=()=>null;
+  mocks['@/components/MotionPrimitives'].BottomSheetModal=load('src/components/MotionPrimitives.tsx').BottomSheetModal;
+  mocks['@/components/skia/SkiaBarChart']={SkiaBarChart:'Chart'};
+  mocks['@/data/demoData'].WEEK_SCHEDULE_ITEMS=[{day:'Thứ 7',label:'Hôm nay'}];
+  const Workout=load('app/(tabs)/workout.tsx').default;
+  sync(()=>r.updateContainer(e(Workout),root,null));
+  assert.ok(hasText(rootHost,'Bài tập'));
+  assert.equal(find(rootHost,'Chart'),undefined);
+  assert.equal(find(rootHost,'Modal'),undefined);
+  sync(()=>button(rootHost,'Lịch tập tuần').props.onPress());
+  const chart=find(find(rootHost,'Modal'),'Chart');
+  assert.ok(chart);
+  sync(()=>chart.props.onSelectBar(1));
+  assert.equal(chart.props.selectedIndex,1);
+  sync(()=>find(rootHost,'Modal').props.onRequestClose());
+  assert.equal(find(rootHost,'Chart'),undefined);
+  assert.equal(find(rootHost,'Modal'),undefined);
+  unmount();
+  console.log('PASS Workout mounts hourly traffic only inside the weekly schedule and releases it on close');
   process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1);});

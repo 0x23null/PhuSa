@@ -129,7 +129,7 @@ for (const name of ['FluidRevealOverlay.tsx','SedimentRevealOverlay.tsx','AskRip
   });
 }
 
-test('assistant thinking has translucent edges and no hard borders on its component styles', async () => {
+test('assistant thinking runs on one finite clock without card effects', async () => {
   const name='AssistantThinking.tsx';
   const content=await readFile(new URL('../'+name,directory),'utf8');
   const source=ts.createSourceFile(name,content,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
@@ -139,11 +139,23 @@ test('assistant thinking has translucent edges and no hard borders on its compon
       assert.ok(!/^border(?:Top|Right|Bottom|Left|Start|End)?(?:Width|Color)$/.test(prop), 'hard edge in thinking card: '+prop);
     }
   });
-  // The gradient on styles.card has transparent outer stops. Its borderRadius
-  // is allowed for clipping the moving highlight; this is not a GTK/RN stroke.
-  const card=content.match(/<LinearGradient\b[\s\S]*?style=\{styles\.card\}/);
-  assert.ok(card);
-  const stops=card[0].match(/colors=\{\[([^\]]+)\]\}/)?.[1].match(/#[0-9A-Fa-f]{8}/g);
-  assert.ok(stops&&stops.length>=3);
-  assert.ok(stops[0].endsWith('00')&&stops.at(-1).endsWith('00'),'gradient must fade into chat background');
+  assert.doesNotMatch(content,/LinearGradient|onLayout|withRepeat/);
+  assert.equal(content.match(/useSharedValue\(/g)?.length,1);
+  assert.match(content,/cancelAnimation\(clock\)/);
+});
+
+test('lighter crests keep rising while a delayed route stays fully covered', () => {
+  for (const [w,h] of frames) {
+    const origin={ x:20, y:h-90, width:w-40, height:54 };
+    let previous=Infinity;
+    for(let i=0;i<=10;i++){
+      const crest=.5+.171*i/10;
+      const base=fluidRibbonTransform(w,h,origin,FLUID_COVER,0,crest);
+      const top=fluidRibbonTransform(w,h,origin,FLUID_COVER,3,crest);
+      const {wave}=fluidSilhouette(w,h,0);
+      assert.ok(base.top <= -wave && base.bottom >= h+wave);
+      assert.ok(top.top < previous && top.bottom >= h+wave);
+      previous=top.top;
+    }
+  }
 });

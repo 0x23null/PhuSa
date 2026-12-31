@@ -1,5 +1,6 @@
 import { LiquidIndicator, useLiquidIndicator, type LiquidShape } from './LiquidIndicator';
 import { pillWidth, tabMotion } from './liquidMotion';
+import { useIsFocused } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import React, { ComponentRef, useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -109,6 +110,7 @@ export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBott
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const { mascotMood, setMascotMood, splashVisible, hydrated } = useAppState();
+  const focused = useIsFocused();
   const launchReady = hydrated && !splashVisible;
   const launchProgress = useSharedValue(reduced || launchReady ? 1 : 0);
   useEffect(() => {
@@ -184,7 +186,7 @@ export function AtlasBottomNav({ activeTab, onSelectTab, onPressAsk }: AtlasBott
             accessibilityLabel="Hỏi trợ lý Phù Sa"
           >
             <Animated.View style={[styles.askBtn, askScaleStyle]}>
-              <AssistantDot size={54} mood={mascotMood} instanceId="atlas-nav" awake={launchReady} />
+              <AssistantDot size={54} mood={mascotMood} instanceId="atlas-nav" awake={focused && launchReady} />
             </Animated.View>
           </Pressable>
         </View>

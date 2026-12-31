@@ -8,35 +8,36 @@
 .booking h1 {
   font-size: 32px;
   line-height: 40px;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 .booking-tabs {
   display: flex;
   position: relative;
-  border-radius: 30px;
-  background: #ede6dc;
-  padding: 4px;
+  border-bottom: 1px solid #e1d6c9;
 }
 .booking-tabs a {
   flex: 1;
-  position: relative;
   display: grid;
   place-items: center;
-  font-size: 13px;
-  font-weight: 600;
-  height: 42px;
-  color: #715e52;
+  height: 48px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #73665e;
+  white-space: nowrap;
 }
 .booking-tabs a[aria-current] {
-  color: #35251d;
+  font-weight: 700;
+  color: #9c401a;
 }
 .booking-tabs i {
-  background: #fffcf7;
-  width: calc((100% - 8px) / 3);
-  height: 42px;
   position: absolute;
-  box-shadow: 0 2px 7px #40230e15;
-  border-radius: 24px;
+  bottom: -1px;
+  left: 0;
+  width: calc(100% / 3);
+  height: 3px;
+  background: #b54d20;
+  border-radius: 2px;
+  pointer-events: none;
 }
 .booking main {
   padding-inline: 20px;
@@ -251,6 +252,6 @@
     font-size: 11px;
   }
   .booking-tabs a {
-    font-size: 12px;
+    font-size: 13.5px;
   }
 }

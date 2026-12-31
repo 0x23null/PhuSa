@@ -111,30 +111,28 @@ export function FadeSlideIn({
 /**
  * Bottom sheet modal animating strictly scrim opacity + panel translateY.
  */
-export function BottomSheetModal({
-  visible,
-  onClose,
-  children,
-  dark = false,
-}: {
+type SheetProps = {
   visible: boolean;
   onClose: () => void;
   children: React.ReactNode;
   dark?: boolean;
-}) {
+};
+
+export function BottomSheetModal(props: SheetProps) {
+  return props.visible ? <OpenSheet {...props} /> : null;
+}
+
+function OpenSheet({ onClose, children, dark = false }: SheetProps) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
-  const progress = useSharedValue(0);
+  const progress = useSharedValue(reduced ? 1 : 0);
 
   useEffect(() => {
-    if (visible) {
-      progress.value = reduced
-        ? 1
-        : withTiming(1, { duration: 260, easing: Easing.bezier(0.2, 0.85, 0.25, 1) });
-    } else {
-      progress.value = 0;
-    }
-  }, [visible, reduced, progress]);
+    progress.value = reduced
+      ? 1
+      : withTiming(1, { duration: 260, easing: Easing.bezier(0.2, 0.85, 0.25, 1) });
+    return () => cancelAnimation(progress);
+  }, [reduced, progress]);
 
   const scrimStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
@@ -146,7 +144,7 @@ export function BottomSheetModal({
   }));
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.sheetRoot}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, scrimStyle]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Đóng" />

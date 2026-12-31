@@ -1,0 +1,262 @@
+.profile-head,
+.profile-info,
+.pass-top,
+.pass-actions,
+.pass-expiry,
+.profile-list > * {
+  display: flex;
+  align-items: center;
+}
+.profile-head {
+  flex: none;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f8f5ef;
+  gap: 8px;
+  padding: 14px 20px 12px;
+}
+.profile-head h1 {
+  margin-right: auto;
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.8px;
+}
+.profile-head a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  position: relative;
+  border: 1px solid #d8cfc4;
+  border-radius: 50%;
+}
+.profile-head .material-symbols-outlined {
+  font-size: 20px;
+}
+#profile-unread {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cb5c2d;
+}
+.profile-content {
+  gap: 18px;
+  padding-inline: 20px;
+}
+.profile-content > * {
+  flex-shrink: 0;
+}
+.profile-info {
+  gap: 14px;
+}
+.profile-info img {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border: 1px solid #d8cfc4;
+  border-radius: 50%;
+}
+.profile-info > div {
+  flex: 1;
+  min-width: 0;
+}
+.profile-info h2 {
+  font-size: 20px;
+  line-height: 1.25;
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+}
+.profile-info > a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #d8cfc4;
+  background: #fffaf4;
+  font-weight: 600;
+  font-size: 13px;
+}
+.profile-metrics,
+.profile-list small {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #73665e;
+  font-variant-numeric: tabular-nums;
+}
+.profile-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.profile-metrics i {
+  width: 1px;
+  height: 12px;
+  background: #d8cfc4;
+}
+.profile-pass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  padding: 20px;
+  gap: 16px;
+  border-radius: 22px;
+  background: #35251d;
+  color: #f8f5ef;
+  box-shadow: 0 6px 14px #35251d14;
+}
+.profile-pass > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.pass-top {
+  justify-content: space-between;
+}
+.pass-top .phusa-brand {
+  width: 80px;
+}
+.pass-top > span:last-child {
+  font-size: 13px;
+  font-weight: 600;
+  color: #d49a73;
+}
+.pass-expiry {
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e9d8c5;
+}
+.pass-expiry b {
+  font-size: 48px;
+  line-height: 52px;
+  color: #f8f5ef;
+}
+.pass-expiry small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #e9d8c5c7;
+}
+.pass-actions {
+  gap: 10px;
+}
+.pass-actions a,
+.profile-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 6px;
+}
+.pass-actions a {
+  flex: 1;
+  background: #f8f5ef;
+  color: #35251d;
+  white-space: nowrap;
+}
+.pass-actions a:last-child {
+  background: #f7bd89;
+}
+.pass-actions .material-symbols-outlined,
+.profile-logout .material-symbols-outlined {
+  font-size: 18px;
+}
+.profile-history h3 {
+  margin-bottom: 8px;
+  font-size: 17px;
+}
+.profile-list {
+  border: 1px solid #d8cfc4;
+  background: #fffaf4;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.profile-list > * {
+  padding: 14px 16px;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.profile-list > * + * {
+  border-top: 1px solid #e5dbcd;
+}
+.profile-list > * > span:first-child {
+  flex: 1;
+}
+.profile-list small {
+  display: block;
+  margin-top: 2px;
+}
+.profile-list .material-symbols-outlined {
+  font-size: 19px;
+  color: #73665e;
+}
+.profile-list .receipt-total {
+  font-size: 14px;
+  color: #35251d;
+}
+.profile-logout {
+  background: #f9e5de;
+  border: 1px solid #a3371547;
+  color: #a33715;
+  gap: 8px;
+}
+.profile-list :is(a, button):active {
+  background: #f6ece1;
+}
+#edit-profile-form .goal-chip[aria-pressed='true'] {
+  background: #35251d;
+  color: #f8f5ef;
+  border-color: #35251d;
+}
+#edit-profile-form .goal-chip[aria-pressed='false'] {
+  background: #f8f5ef;
+  color: #191816;
+  border: 1px solid #d8cfc4;
+}
+@media (max-width: 767px) and (max-height: 640px) {
+  .profile-pass {
+    padding: 16px;
+    gap: 10px;
+  }
+}
+@media (max-width: 359px) {
+  .pass-actions a:last-child {
+    flex: 1.18;
+  }
+  .profile-list > * {
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  .profile-metrics {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pass-actions a {
+    transition: transform 0.19s ease-out;
+  }
+  .pass-actions a:active {
+    transform: scale(0.97);
+  }
+}
+
+.setting-toggle[aria-checked='false'] {
+  justify-content: flex-start;
+  background: #d8cfc4;
+}
+@media (min-width: 768px) {
+  .profile-list .mobile-admin-info { display: none; }
+}

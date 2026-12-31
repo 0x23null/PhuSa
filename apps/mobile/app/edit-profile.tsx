@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { parseMetric } from '@/components/memberMetrics';
 import { Icon } from '@/components/Icon';
 import { LazyMedia } from '@/components/LazyMedia';
 import { PressableScale } from '@/components/MotionPrimitives';
@@ -22,8 +23,8 @@ export default function EditProfileScreen() {
   const handleSave = () => {
     updateMember({
       name: name.trim() || member.name,
-      heightCm: Math.max(120, Math.min(230, Number(height) || member.heightCm)),
-      weightKg: Math.max(30, Math.min(200, Number(weight) || member.weightKg)),
+      heightCm: parseMetric('height', height, member.heightCm),
+      weightKg: parseMetric('weight', weight, member.weightKg),
       goal,
     });
     showToast('Đã lưu thông tin hồ sơ.');

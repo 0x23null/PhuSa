@@ -11,7 +11,11 @@ const npm = createRequire(path.join(mobile, 'package.json'));
 const react = npm('react');
 const ts = npm('typescript');
 const absoluteFillObject = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
+const ringsModule = { exports: {} };
+const source = fs.readFileSync(path.join(mobile, 'src/components/memberRings.ts'), 'utf8');
+vm.runInNewContext(ts.transpile(source, { module: ts.ModuleKind.CommonJS }), { exports: ringsModule.exports });
 const adapters = {
+  './memberRings': ringsModule.exports,
   react,
   'react-native': { View: 'View', StyleSheet: { absoluteFillObject, absoluteFill: absoluteFillObject } },
   'react-native-svg': {

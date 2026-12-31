@@ -41,7 +41,10 @@ function Slider({
   }, [activeIndex, calendar, index, reduced]);
   const position = useAnimatedStyle(() => ({
     width: track.value / count,
-    transform: [{ translateX: (track.value / count) * activeIndex.value }],
+    transform: [
+      { translateX: (track.value / count) * activeIndex.value },
+      { scaleX: calendar ? 1 : 0.46 + 0.28 * Math.abs(activeIndex.value - 1) },
+    ],
   }));
   return (
     <View
@@ -51,7 +54,7 @@ function Slider({
         track.value = e.nativeEvent.layout.width;
       }}
     >
-      <Animated.View style={[styles.indicator, position]}>
+      <Animated.View style={[calendar ? styles.indicator : styles.underline, position]}>
         {calendar && (
           <LinearGradient colors={['#ffd3a7', '#f4a96d']} style={StyleSheet.absoluteFill} />
         )}
@@ -93,7 +96,7 @@ export default function Booking() {
       <View style={styles.header}>
         <Text style={styles.heading}>Đặt lịch</Text>
         <View style={styles.rail}>
-          <View style={styles.row}>
+          <View style={[styles.row, styles.tabs]}>
             <Slider count={sections.length} index={selected} />
             {sections.map((label, i) => (
               <Pressable
@@ -101,12 +104,12 @@ export default function Booking() {
                 style={styles.tab}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: i === selected }}
-                onPress={() => router.setParams({ section: String(i) })}
+                onPress={() => { if (i !== selected) router.setParams({ section: String(i) }); }}
               >
                 <Text
                   numberOfLines={1}
                   adjustsFontSizeToFit
-                  style={[styles.label, { color: selected === i ? colors.deepEarth : '#715e52' }]}
+                  style={[styles.label, width < 360 && { fontSize: 13.5 }, selected === i && styles.selectedLabel]}
                 >
                   {label}
                 </Text>
@@ -253,9 +256,13 @@ export default function Booking() {
     </SafeAreaView>
   );
 }
-// Keep the native scroll views laid out so switching sections doesn't discard
-// scroll position or the partially selected PT slot. Only one pane is interactive.
+// Defer each pane until its first visit, then preserve the scroll position and PT selection.
 function BookingPane({ active, children }: { active: boolean; children: React.ReactNode }) {
+  const visited = useRef(false);
+  useLayoutEffect(() => {
+    if (active) visited.current = true;
+  }, [active]);
+  if (!active && !visited.current) return null;
   return (
     <View
       style={[StyleSheet.absoluteFill, !active && styles.hidden]}
@@ -272,14 +279,16 @@ const styles = StyleSheet.create({
   panels: { flex: 1, overflow: 'hidden' },
   hidden: { opacity: 0 },
   page: { flex: 1, backgroundColor: '#f9f6f0' },
-  header: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 18, gap: 20 },
+  header: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 18, gap: 10 },
   heading: {
     fontFamily: fonts.displayExtra,
     fontSize: 32,
     letterSpacing: -1.25,
     color: colors.deepEarth,
   },
-  rail: { padding: 4, borderRadius: 30, backgroundColor: '#ede6dc' },
+  rail: { borderBottomWidth: 1, borderBottomColor: '#E1D6C9' },
+  tabs: { height: 48 },
+  underline: { position: 'absolute', bottom: -1, height: 3, borderRadius: 2, backgroundColor: '#B54D20' },
   row: { flexDirection: 'row', alignItems: 'center' },
   indicator: {
     borderRadius: 24,
@@ -288,8 +297,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#fffcf7',
     boxShadow: '0 2px 7px #40230e15',
   },
-  tab: { flex: 1, height: 42, justifyContent: 'center', alignItems: 'center' },
-  label: { fontFamily: fonts.bodySemiBold, fontSize: 13 },
+  tab: { flex: 1, height: 48, justifyContent: 'center', alignItems: 'center' },
+  label: { fontFamily: fonts.bodyMedium, fontSize: 14.5, color: '#73665E' },
+  selectedLabel: { fontFamily: fonts.bodyBold, color: '#9C401A' },
   calendar: {
     overflow: 'hidden',
     borderRadius: 25,

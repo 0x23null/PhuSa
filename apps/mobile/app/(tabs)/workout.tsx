@@ -9,6 +9,49 @@ import { ExerciseItem, OCCUPANCY_DATA, WEEK_SCHEDULE_ITEMS } from '@/data/demoDa
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, shadows, spacing, tabularNums } from '@/theme/tokens';
 
+function ScheduleTraffic() {
+  const [selectedOcc, setSelectedOcc] = useState(4);
+  return (
+    <View style={styles.occCard}>
+      <View style={styles.sectionHead}>
+        <Text style={styles.sectionTitleSm}>Lượt vào theo giờ</Text>
+        <Text style={styles.sampleBadge}>Dữ liệu mẫu</Text>
+      </View>
+      <SkiaBarChart
+        height={68}
+        gap={8}
+        topRadius={5}
+        selectedIndex={selectedOcc}
+        onSelectBar={setSelectedOcc}
+        maxValue={1}
+        data={OCCUPANCY_DATA.map((item, idx) => {
+          const active = idx === selectedOcc;
+          return {
+            label: item.hour,
+            value: item.ratio,
+            color: active
+              ? item.isQuiet
+                ? colors.darkOlive
+                : colors.alluvialBrown
+              : item.isQuiet
+              ? colors.sageGreen
+              : colors.softSand,
+            labelColor: active
+              ? item.isQuiet
+                ? colors.darkOlive
+                : colors.alluvialBrown
+              : colors.mutedText,
+            labelBold: active,
+          };
+        })}
+      />
+      <Text style={[styles.occNote, tabularNums]}>
+        {OCCUPANCY_DATA[selectedOcc].hour} · {OCCUPANCY_DATA[selectedOcc].count} lượt · {OCCUPANCY_DATA[selectedOcc].note}
+      </Text>
+    </View>
+  );
+}
+
 export default function WorkoutTabScreen() {
   const router = useRouter();
   const { activeWorkout, todayPlan, saveRoutine, startWorkout, showToast } = useAppState();
@@ -18,7 +61,6 @@ export default function WorkoutTabScreen() {
   const [editSets, setEditSets] = useState('3');
   const [editReps, setEditReps] = useState('10');
   const [editWeight, setEditWeight] = useState('0');
-  const [selectedOcc, setSelectedOcc] = useState(4);
 
   const totalSets = todayPlan.exercises.reduce((s, e) => s + e.sets, 0);
   const estMin = Math.max(20, todayPlan.exercises.length * 7 + 3);
@@ -128,45 +170,6 @@ export default function WorkoutTabScreen() {
             ))}
           </View>
         </FadeSlideIn>
-
-        {/* Hourly Crowd Card */}
-        <FadeSlideIn delay={160} style={styles.occCard}>
-          <View style={styles.sectionHead}>
-            <Text style={styles.sectionTitleSm}>Lượt vào theo giờ</Text>
-            <Text style={styles.sampleBadge}>Dữ liệu mẫu</Text>
-          </View>
-          <SkiaBarChart
-            height={68}
-            gap={8}
-            topRadius={5}
-            selectedIndex={selectedOcc}
-            onSelectBar={setSelectedOcc}
-            maxValue={1}
-            data={OCCUPANCY_DATA.map((item, idx) => {
-              const active = idx === selectedOcc;
-              return {
-                label: item.hour,
-                value: item.ratio,
-                color: active
-                  ? item.isQuiet
-                    ? colors.darkOlive
-                    : colors.alluvialBrown
-                  : item.isQuiet
-                  ? colors.sageGreen
-                  : colors.softSand,
-                labelColor: active
-                  ? item.isQuiet
-                    ? colors.darkOlive
-                    : colors.alluvialBrown
-                  : colors.mutedText,
-                labelBold: active,
-              };
-            })}
-          />
-          <Text style={[styles.occNote, tabularNums]}>
-            {OCCUPANCY_DATA[selectedOcc].hour} · {OCCUPANCY_DATA[selectedOcc].count} lượt · Ít lượt vào hơn lúc 20:30
-          </Text>
-        </FadeSlideIn>
       </ScrollView>
 
       {/* Weekly Schedule Sheet */}
@@ -177,31 +180,34 @@ export default function WorkoutTabScreen() {
             <Icon name="close" size={20} color={colors.charcoal} />
           </PressableScale>
         </View>
-        <View style={styles.weekList}>
-          {WEEK_SCHEDULE_ITEMS.map((item, i) => (
-            <View
-              key={item.day}
-              style={[
-                styles.weekRow,
-                i > 0 && styles.exDivider,
-                item.today && styles.weekRowToday,
-              ]}
-            >
-              <Text style={[styles.weekDay, item.today && { color: colors.alluvialBrown }]}>
-                {item.day}
-              </Text>
-              <Text
+        <ScrollView contentContainerStyle={{ gap: 14 }} showsVerticalScrollIndicator={false}>
+          <View style={styles.weekList}>
+            {WEEK_SCHEDULE_ITEMS.map((item, i) => (
+              <View
+                key={item.day}
                 style={[
-                  styles.weekLabel,
-                  item.done && { color: colors.darkOlive, fontFamily: fonts.bodySemiBold },
-                  item.today && { color: colors.deepEarth, fontFamily: fonts.bodySemiBold },
+                  styles.weekRow,
+                  i > 0 && styles.exDivider,
+                  item.today && styles.weekRowToday,
                 ]}
               >
-                {item.label}
-              </Text>
-            </View>
-          ))}
-        </View>
+                <Text style={[styles.weekDay, item.today && { color: colors.alluvialBrown }]}>
+                  {item.day}
+                </Text>
+                <Text
+                  style={[
+                    styles.weekLabel,
+                    item.done && { color: colors.darkOlive, fontFamily: fonts.bodySemiBold },
+                    item.today && { color: colors.deepEarth, fontFamily: fonts.bodySemiBold },
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </View>
+            ))}
+          </View>
+          <ScheduleTraffic />
+        </ScrollView>
       </BottomSheetModal>
 
       {/* Edit Exercise Sheet */}
@@ -460,7 +466,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 13,
+    paddingVertical: 9,
     paddingHorizontal: 8,
     borderRadius: radius.sm,
   },
