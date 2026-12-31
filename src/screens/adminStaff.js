@@ -1,9 +1,12 @@
 import './adminStaff.css';
+import {
+  STAFF_DEMO_TIME, isFreelance as free, needsRenewal as issue, contractStatus as status,
+  validShift, shiftStatus, shiftSummary,
+} from './staffMetrics.js';
 
 const key = 'phusa_staff_riverside_v1';
 const roles = ['PT tự do', 'PT nội bộ', 'Huấn luyện viên lớp', 'Lễ tân', 'Kỹ thuật', 'Quản lý', 'Vệ sinh'];
 // Same demo clock and people as the reception and schedule views.
-const today = '2026-12-29';
 const initial = [
   ['Lê Đức Thắng', 0, '14:00', '21:30', '2027-01-04', 'Sức mạnh · PT 1:1'],
   ['Nguyễn Mai Linh', 1, '07:00', '15:00', '', 'Phục hồi · PT 1:1'],
@@ -40,21 +43,27 @@ const initials = (s) =>
     .join('')
     .toUpperCase();
 const code = (r) => 'PS-' + String(r.id).padStart(3, '0');
-const free = (r) => r.role === 0;
-const issue = (r) => free(r) && r.expiry <= '2027-01-05' && !r.paused;
-const status = (r) =>
-  r.paused ? 'Tạm ngưng' : free(r) && r.expiry < today ? 'Hết hạn' : issue(r) ? 'Sắp hết hạn' : 'Hoạt động';
 const filters = [
   ['Tất cả', () => true],
   ['PT tự do', free],
   ['Nhân viên', (r) => !free(r)],
-  ['Cần gia hạn', issue],
+  ['Cần gia hạn', (r) => issue(r)],
+  ['Trong ca', (r) => shiftStatus(r) === 'on'],
+  ['Ngoài ca', (r) => shiftStatus(r) === 'off'],
+  ['Không xếp ca', (r) => shiftStatus(r) === 'unavailable'],
 ];
 const icon = (n) => `<span aria-hidden="true" class="material-symbols-outlined">${n}</span>`;
 const badge = (r) => `<span class="team-badge" data-state="${status(r)}">${status(r)}</span>`;
 export const staff = `<main class="team">
 <header><div><h1>Nhân sự</h1><p>Phù Sa Riverside · 29/12/2026</p></div>
 <button class="team-primary" data-new>${icon('add')}Thêm nhân sự</button></header>
+<section class="team-overview" aria-label="Tổng quan ca làm dự kiến">
+  <div class="team-overview-heading">
+    <span>CA LÀM HÔM NAY</span>
+    <strong>${STAFF_DEMO_TIME} <small>· Theo lịch demo</small></strong>
+  </div>
+  <div class="team-overview-stats" role="group" aria-label="Lọc theo ca làm"></div>
+</section>
 <div class="team-grid">
 <section class="team-directory">
   <input id="team-search" type="search" placeholder="Tìm tên, mã hoặc số điện thoại" aria-label="Tìm nhân sự">
@@ -96,15 +105,33 @@ export function mountStaff(viewport) {
     editing,
     focus,
     timer;
+  // Read on every mutation to avoid replacing newer changes made in another tab.
+  function readRows() {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return initial;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || !parsed.length ||
+        !parsed.every((r) => r && Number.isSafeInteger(r.id) && r.id > 0 &&
+          Number.isInteger(r.role) && roles[r.role] &&
+          typeof r.name === 'string' && r.name.trim() &&
+          typeof r.phone === 'string' && typeof r.expiry === 'string' &&
+          typeof r.note === 'string' && typeof r.paused === 'boolean' && validShift(r.start, r.end)) ||
+        new Set(parsed.map((r) => r.id)).size !== parsed.length) {
+      throw new Error('Invalid saved staff data');
+    }
+    return parsed;
+  }
+  function replaceRows(next) {
+    const selectedId = active?.id;
+    rows = next;
+    active = rows.find((r) => r.id === selectedId) || rows[0];
+  }
+  let invalidStorage = false;
   try {
-    const parsed = JSON.parse(localStorage.getItem(key) || 'null');
-    if (
-      Array.isArray(parsed) &&
-      parsed.length &&
-      parsed.every((r) => r && roles[r.role] && typeof r.name === 'string' && typeof r.expiry === 'string')
-    )
-      rows = parsed;
-  } catch {}
+    replaceRows(readRows());
+  } catch {
+    invalidStorage = true;
+  }
   function showMessage(text) {
     clearTimeout(timer);
     message.style.transform = `translateY(${viewport.scrollTop}px)`;
@@ -112,7 +139,15 @@ export function mountStaff(viewport) {
     timer = setTimeout(() => (message.textContent = ''), 2600);
   }
   function render() {
+    const totals = shiftSummary(rows);
+    const metrics = [
+      ['on', 'Trong ca', 4], ['off', 'Ngoài ca', 5], ['unavailable', 'Không xếp ca', 6],
+    ];
+    get('.team-overview-stats').innerHTML = metrics.map(([state, label, index]) =>
+      `<button type="button" data-shift-team="${index}" data-shift-state="${state}" aria-pressed="${filter === index}">
+        <b>${totals[state]}</b><span>${label}</span></button>`).join('');
     get('.team-filters').innerHTML = filters
+      .slice(0, 4)
       .map(
         ([label, test], i) =>
           `<button data-filter-team="${i}" aria-pressed="${i === filter}">${label} <b>${rows.filter(test).length}</b></button>`,
@@ -144,6 +179,7 @@ export function mountStaff(viewport) {
      <dl>
        <dt>Điện thoại</dt><dd>${esc(r.phone)}</dd>
        <dt>${free(r) ? 'Giờ huấn luyện' : 'Ca làm việc'}</dt><dd>${esc(r.start)} – ${esc(r.end)}</dd>
+       <dt>Ca dự kiến · ${STAFF_DEMO_TIME}</dt><dd>${{on:'Trong ca',off:'Ngoài ca',unavailable:'Không xếp ca'}[shiftStatus(r)]}</dd>
        ${free(r) ? `<dt>Hạn hợp tác</dt><dd class="${issue(r) ? 'due' : ''}">${esc(r.expiry.split('-').reverse().join('/'))}</dd>` : ''}
        ${r.note ? `<dt>Phụ trách</dt><dd>${esc(r.note)}</dd>` : ''}
      </dl>
@@ -177,25 +213,49 @@ export function mountStaff(viewport) {
     editor.style.transform = `translateY(${viewport.scrollTop}px)`;
     editor.hidden = false;
     for (const child of root.parentElement.children) if (child !== root) child.inert = true;
-    get('header').inert = get('.team-grid').inert = true;
+    get('header').inert = get('.team-grid').inert = get('.team-overview').inert = true;
     field('fullname').focus({ preventScroll: true });
   }
   function close() {
     editor.hidden = true;
     viewport.style.removeProperty('overflow-y');
     for (const child of root.parentElement.children) child.inert = false;
-    get('header').inert = get('.team-grid').inert = false;
+    get('header').inert = get('.team-grid').inert = get('.team-overview').inert = false;
     focus?.focus({ preventScroll: true });
   }
-  function save(r) {
-    const next = rows.some((item) => item.id === r.id)
-      ? rows.map((item) => (item.id === r.id ? r : item))
-      : [r, ...rows];
+  const phoneKey = (phone) => phone.replace(/^\+84/, '0').replace(/[\s.-]/g, '');
+  const equalRecord = (a, b) => a && b &&
+    ['id', 'name', 'phone', 'role', 'start', 'end', 'expiry', 'note', 'paused'].every((k) => a[k] === b[k]);
+  function reportError(text) {
+    if (!editor.hidden) get('[role=alert]').textContent = text;
+    else showMessage(text);
+  }
+  function save(record, expected) {
+    let current;
+    try {
+      current = readRows();
+    } catch {
+      reportError('Dữ liệu đã lưu không hợp lệ. Chưa ghi đè.');
+      return;
+    }
+    const existing = expected && current.find((item) => item.id === expected.id);
+    // Keep the user's unsaved form, but do not overwrite a profile another tab edited.
+    if (expected && !equalRecord(existing, expected)) {
+      replaceRows(current);
+      render();
+      reportError('Hồ sơ đã được cập nhật ở tab khác. Mở lại hồ sơ rồi thử lại.');
+      return;
+    }
+    const r = { ...record, id: expected?.id ?? Math.max(0, ...current.map((item) => item.id)) + 1 };
+    if (current.some((item) => item.id !== r.id && phoneKey(item.phone) === phoneKey(r.phone))) {
+      reportError('Số điện thoại đã có trong danh sách.');
+      return;
+    }
+    const next = expected ? current.map((item) => item.id === r.id ? r : item) : [r, ...current];
     try {
       localStorage.setItem(key, JSON.stringify(next));
     } catch {
-      if (!editor.hidden) get('[role=alert]').textContent = 'Không lưu được hồ sơ.';
-      else showMessage('Không lưu được hồ sơ.');
+      reportError('Không lưu được hồ sơ.');
       return;
     }
     rows = next;
@@ -208,6 +268,16 @@ export function mountStaff(viewport) {
     render();
     showMessage('Đã cập nhật ' + r.name);
   }
+  function syncRows(event) {
+    if (event.key !== key && event.key !== null) return;
+    try {
+      replaceRows(readRows());
+      render();
+    } catch {
+      reportError('Dữ liệu đã lưu không hợp lệ. Chưa ghi đè.');
+    }
+  }
+  window.addEventListener('storage', syncRows);
   field('role').onchange = expiryField;
   search.oninput = render;
   editor.onkeydown = (e) => {
@@ -234,7 +304,13 @@ export function mountStaff(viewport) {
     if (b.hasAttribute('data-new')) open(null);
     if (b.hasAttribute('data-edit')) open(active);
     if (b.hasAttribute('data-cancel')) close();
-    if (b.hasAttribute('data-pause')) save({ ...active, paused: !active.paused });
+    if (b.hasAttribute('data-pause')) save({ ...active, paused: !active.paused }, active);
+    if (b.dataset.shiftTeam !== undefined) {
+      const index = Number(b.dataset.shiftTeam);
+      filter = filter === index ? 0 : index;
+      render();
+      get('[data-shift-team="' + index + '"]').focus({ preventScroll: true });
+    }
     if (b.dataset.filterTeam !== undefined) {
       filter = Number(b.dataset.filterTeam);
       render();
@@ -262,18 +338,11 @@ export function mountStaff(viewport) {
       error.textContent = 'Kiểm tra số điện thoại.';
       return;
     }
-    if (
-      rows.some((r) => r.id !== editing?.id && r.phone.replace(/^\+84/, '0') === phone.replace(/^\+84/, '0'))
-    ) {
-      error.textContent = 'Số điện thoại đã có trong danh sách.';
-      return;
-    }
-    if (start >= end) {
-      error.textContent = 'Giờ kết thúc phải sau giờ bắt đầu.';
+    if (!validShift(start, end)) {
+      error.textContent = 'Giờ kết thúc phải sau giờ bắt đầu, trong khung 05:30–22:00.';
       return;
     }
     save({
-      id: editing?.id ?? Math.max(...rows.map((r) => r.id)) + 1,
       name,
       phone,
       role: Number(data.get('role')),
@@ -282,11 +351,15 @@ export function mountStaff(viewport) {
       expiry: data.get('expiry') || '',
       note: data.get('note').trim(),
       paused: editing?.paused ?? false,
-    });
+    }, editing);
   };
   render();
+  if (invalidStorage) showMessage('Dữ liệu đã lưu không hợp lệ. Chưa ghi đè.');
   return () => {
+    window.removeEventListener('storage', syncRows);
     clearTimeout(timer);
     viewport.style.removeProperty('overflow-y');
+    for (const child of root.parentElement?.children ?? []) child.inert = false;
+    if (!editor.hidden) get('header').inert = get('.team-grid').inert = get('.team-overview').inert = false;
   };
 }
