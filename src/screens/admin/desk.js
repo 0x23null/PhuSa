@@ -2,7 +2,6 @@ import { pt } from '../bookingState.js';
 import { readDesk, commit, storeKey, byId } from './records.js';
 import { key as staffKey, readRows } from './staffDirectory.js';
 import { memberDetail, button, empty, icon } from './ui.js';
-import { transactions } from './report.js';
 import { dashboard } from './dashboard.js';
 import { directory, results } from './views.js';
 import { formFor, bindTotals, cartData } from './forms.js';
@@ -193,12 +192,9 @@ export function mountDesk(viewport, ctx, view) {
         return go('members', '?filter=Thẻ còn hạn');
       case 'newMembers':
         return go('members', '?filter=Khách mới tháng 12');
-      case 'reconcileList':
-        return go(
-          'sales',
-          '?tab=report&filter=VietQR&status=' +
-            (transactions(db).some((r) => r.method === 'VietQR' && !r.reconciledOn) ? 'pending' : 'done'),
-        );
+      case 'classRoster':
+        ctx.remember(new URLSearchParams({ focus: 'class' }));
+        return go('schedule', '?slot=' + encodeURIComponent(key));
       case 'expiring':
         return go('members', '?filter=Sắp hết hạn');
       case 'tab':
@@ -230,6 +226,8 @@ export function mountDesk(viewport, ctx, view) {
   viewport.addEventListener('click', click);
   window.addEventListener('storage', refresh);
   if (load()) {
+    if (view === 'dashboard' && ctx.previous === 'admin-schedule' && params.get('focus') === 'class')
+      root.querySelector('.ps-class').focus({ preventScroll: true });
     if (
       !viewport.inert &&
       sales &&

@@ -58,10 +58,12 @@ def exercise(p, width, motion):
     go('dashboard','.ps-members')
     action('newMembers')
     assert p.locator('.op-list button').count()==3
-    go('dashboard','.ps-qr')
-    p.focus('.ps-qr')
-    p.keyboard.press('Enter')
+    go('dashboard','.ps-class')
+    p.locator('aside a[href="#admin-sales"]').press('Enter')
+    p.locator('.op-tabs [data-key="report"]').press('Enter')
     p.wait_for_selector('.op-summary')
+    p.select_option('[aria-label="Bộ lọc"]','VietQR')
+    select('status','pending')
     assert p.input_value('[name=status]')=='pending'
     assert p.inner_text('.op-summary').count('3.250.000đ')==2
     snap('vietqr')
@@ -73,8 +75,9 @@ def exercise(p, width, motion):
     action('transaction','PT-502')
     submit()
     p.wait_for_selector('.op-empty')
-    go('dashboard','.ps-qr')
-    assert 'Đã đối soát hết' in p.inner_text('.ps-qr')
+    select('status','done')
+    assert 'Đã đối soát' in p.inner_text('.op-results [data-key="PT-502"]')
+    go('dashboard','.ps-class')
     action('tab','report')
     p.wait_for_selector('.op-summary')
     snap('report')

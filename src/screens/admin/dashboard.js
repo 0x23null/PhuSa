@@ -1,8 +1,48 @@
 import './dashboard.css';
 import gym from '../../../apps/mobile/assets/images/abcgym_strength_workout.webp';
 import { balance, eligible, cardState, sum, today, traffic } from './records.js';
-import { button, icon, date, money, lockerState } from './ui.js';
+import { button, icon, date, money, lockerState, esc } from './ui.js';
 import { thisMonth, transactions } from './report.js';
+import schedule from '../../../apps/mobile/src/data/schedule.json';
+import { classes, enrolled, cancelled } from '../bookingState.js';
+import { STAFF_DEMO_TIME } from '../staffMetrics.js';
+import { classCounts, deskDay, featuredClass } from './groupClasses.js';
+
+function classTile(db) {
+  const slot = featuredClass(classes, deskDay(schedule.days), cancelled);
+  const header = `<span>Lớp hôm nay ${icon('north_east')}</span>`;
+  const open = `<button class="tile-card ps-class bento-petal-bg" data-action="classRoster"
+    data-key="${slot?.key ?? ''}">${header}`;
+  if (!slot)
+    return `${open}<strong>Không có lớp</strong><footer>Xem lịch tuần ${icon('chevron_right')}</footer></button>`;
+
+  const { title, time, room, capacity, key } = slot;
+  const [start, end] = time.split(' – ');
+  const heading = `<div><strong>${esc(title)}</strong>${start} · ${esc(room)}</div>`;
+  if (cancelled.has(key)) return `${open}${heading}<footer>Đã huỷ ${icon('chevron_right')}</footer></button>`;
+
+  const { booked, waiting, present } = classCounts(slot, enrolled, db.attendance);
+  const status = waiting
+    ? waiting + ' chờ'
+    : booked >= capacity
+      ? 'Đã đầy'
+      : end <= STAFF_DEMO_TIME
+        ? 'Đã kết thúc'
+        : start <= STAFF_DEMO_TIME
+          ? 'Đang học'
+          : '';
+  const detail = db.attendance[key]
+    ? present + ' có mặt' + (waiting ? ' · ' + waiting + ' chờ' : '')
+    : status;
+  const seats = Array.from({ length: capacity }, (_, i) =>
+    i < booked ? '<i class="taken"></i>' : '<i></i>',
+  ).join('');
+  return `${open}${heading}
+    <div class="ps-seats">
+      <div aria-hidden="true">${seats}</div>
+      <footer><b>${booked}/${capacity} đã đặt</b>${detail}</footer>
+    </div></button>`;
+}
 
 // Six consecutive intervals, five days each through the demo date.
 function sparkline(receipts) {
@@ -28,13 +68,12 @@ export function dashboard(db) {
   const due = db.orders.reduce((n, o) => n + balance(db, o), 0);
   const month = transactions(db);
   const receipts = month.filter((r) => r.order);
-  const pending = month.filter((r) => r.method === 'VietQR' && !r.reconciledOn);
   const { inside: count, visits } = traffic(db);
   const sessions = db.sessions.filter((s) => s.state !== 'Đã huỷ');
   const arrow = icon('north_east');
   const stripe = (action, label, value, key = '') =>
     `<button data-action="${action}" data-key="${key}">${label}<b>${value}</b>${icon('chevron_right')}</button>`;
-  return `<header><div><h1>Tổng quan</h1><small>Thứ Ba, ${date(today)} · 18:02</small></div>
+  return `<header><div><h1>Tổng quan</h1><small>Thứ Ba, ${date(today)} · ${STAFF_DEMO_TIME}</small></div>
  <div>${button('contract', icon('add') + 'Tạo hợp đồng')}${button('scan', icon('qr_code_scanner') + 'Quét QR', '', 'solid')}</div></header>
  <div class="op-overview ps-bento">
  <button class="tile-card ps-hero" data-action="scan" style="background-image:linear-gradient(0deg,#23140cf5,transparent 67%),url(${gym})">
@@ -53,9 +92,7 @@ export function dashboard(db) {
  <div class="ps-share"><div style="--share:${(premium / Math.max(1, active.length)) * 100}%"><strong>${active.length}</strong></div>
  <div><span>Premium<b>${premium}</b></span><span>Tiêu chuẩn<b>${active.length - premium}</b></span></div></div></button>
  <button data-action="newMembers"><span>Khách mới tháng 12 <b>+${incoming}</b></span></button></section>
- <button class="tile-card ps-qr bento-petal-bg" data-action="reconcileList"><span>Đối soát VietQR ${arrow}</span>
- <div><strong>${money(sum(pending, 'amount'))}</strong>${pending.length ? pending.length + ' giao dịch chờ đối soát' : 'Đã đối soát hết'}</div>
- <footer>Xem giao dịch ${icon('chevron_right')}</footer></button>
+ ${classTile(db)}
  <section class="tile-card ps-alerts"><button data-action="expiring"><span>Thẻ sắp hết hạn ${arrow}</span>
  <div><strong>${expiring.length}</strong>trong 7 ngày</div></button>
  <button data-action="tab" data-key="due"><span>Còn phải thu ${arrow}</span><strong>${money(due)}</strong></button></section>

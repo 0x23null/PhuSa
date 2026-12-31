@@ -105,7 +105,7 @@
 }
 .ps-income > button + button span,
 .ps-chart b,
-.ps-qr footer {
+.ps-class footer {
   font-size: 12px;
   color: #f6c5a2;
 }
@@ -162,17 +162,32 @@
 .ps-bento .ps-members > button + button {
   flex: none;
 }
-.ps-qr div {
+.ps-class > div {
   color: #f2b585;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
-.ps-qr strong {
+.ps-class strong {
   margin-bottom: 5px;
   color: #fff7ef;
 }
-.ps-qr footer {
-  border-top: 1px solid #fff1dc30;
-  padding-top: 9px;
+.ps-seats > div {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 7px;
+}
+.ps-seats i {
+  flex: 1;
+  height: 6px;
+  border-radius: 2px;
+  background: #fff1dc38;
+}
+.ps-seats .taken {
+  background: #f2b585;
+}
+.ps-seats b {
+  color: #fff5e9;
+  font-weight: 550;
 }
 .ps-bento .ps-alerts {
   background: #ecdbc7;
