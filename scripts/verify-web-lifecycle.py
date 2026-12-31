@@ -188,7 +188,9 @@ def exercise(p, width, motion):
     assert db()['members'][0]['credits']==0
     assert next(m for m in db()['members'] if m['id']=='0675')['credits']==5
     if width==768:
-        assert p.evaluate("document.querySelector('.op-notice').getBoundingClientRect().top > document.querySelector('aside').getBoundingClientRect().bottom")
+        notice=p.locator('#screen-viewport .op-notice').bounding_box()
+        nav=p.locator('#screen-viewport aside nav').bounding_box()
+        assert notice['y']>nav['y']+nav['height'], (notice,nav)
     p.click('main .op-events summary')
     snap('history')
     action('back')
