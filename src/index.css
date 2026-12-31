@@ -1468,7 +1468,6 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
   .profile-shell .app-main { gap: 14px; }
   .profile-shell .progress-link { padding-block: 10px; }
   .profile-shell .weekly-dial { width: 76px; }
-  .profile-shell .app-main > section.bg-light-surface-dark { padding: 16px; gap: 10px; }
 }
 @keyframes dial-enter {
   from { opacity: 0; transform: rotate(-24deg) scale(.88); }

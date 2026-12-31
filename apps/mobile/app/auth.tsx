@@ -21,8 +21,6 @@ import { FirstFrame } from '@/components/skia/AppSplashOverlay';
 import { useAppState, useRevealState } from '@/state/AppStateContext';
 import { colors, fonts, radius } from '@/theme/tokens';
 
-const AuthMascot = React.memo(AssistantDot);
-
 function GoogleMark() {
   return (
     <Svg width={18} height={18} viewBox="0 0 18 18">
@@ -52,7 +50,7 @@ export default function AuthScreen() {
   const router = useRouter();
   const pathname = usePathname();
   const { fluidReveal, reportFluidDestinationReady } = useRevealState();
-  const [laidOut, setLaidOut] = useState(false);
+  const laidOut = React.useRef(false);
   const { setIsSignedIn, showToast, splashVisible } = useAppState();
   const [loginOpen, setLoginOpen] = useState(false);
   const [phone, setPhone] = useState('');
@@ -60,13 +58,14 @@ export default function AuthScreen() {
   const [showPwd, setShowPwd] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const reportReady = React.useCallback(() => {
     // A pathname update is not a native layout. Report only this transaction
     // and only when the destination is current (including a reused auth route).
-    if (laidOut && pathname === '/auth' && fluidReveal) {
+    if (laidOut.current && pathname === '/auth' && fluidReveal) {
       reportFluidDestinationReady(fluidReveal);
     }
-  }, [laidOut, pathname, fluidReveal, reportFluidDestinationReady]);
+  }, [pathname, fluidReveal, reportFluidDestinationReady]);
+  useEffect(reportReady, [reportReady]);
 
   const submitLogin = () => {
     const cleaned = phone.replace(/\s+/g, '');
@@ -85,7 +84,7 @@ export default function AuthScreen() {
   };
 
   return (
-    <View style={styles.root} onLayout={() => { reportFrame('/auth'); setLaidOut(true); }}>
+    <View style={styles.root} onLayout={() => { laidOut.current = true; reportFrame('/auth'); reportReady(); }}>
       <View style={styles.sky}>
         <Alluvium />
         <SafeAreaView edges={['top']} style={styles.skySafe}>
@@ -96,10 +95,10 @@ export default function AuthScreen() {
             </PressableScale>
           </View>
           <View style={styles.artWrap}>
-            <AuthMascot
+            <AssistantDot
               size={Math.min(224, Math.max(100, (height - 455) * 0.65))}
               playful
-              awake={!splashVisible && !fluidReveal}
+              awake={pathname === '/auth' && !splashVisible && !fluidReveal && !loginOpen}
               instanceId="auth-dot"
             />
           </View>

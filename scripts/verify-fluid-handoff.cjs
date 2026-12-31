@@ -86,7 +86,13 @@ function start(label){
 }
 function coverAnimations(){return timings.filter(t=>t.value===.5);}
 function releases(){return timings.filter(t=>t.value===1);}
-function latestCover(){const current=coverAnimations().at(-1);assert.ok(current);assert.equal(current.duration,470);return current;}
+function latestCover(){
+  const current=coverAnimations().at(-1);
+  assert.ok(current);
+  assert.equal(current.duration,470);
+  assert.equal(timings.filter(t=>t.value===.671).at(-1)?.duration,631);
+  return current;
+}
 function latestRelease(){const current=releases().at(-1);assert.ok(current);assert.equal(current.duration,530);assert.equal(current.delay,32);return current;}
 function completeUI(animation,finished=true){assert.equal(typeof animation.done,'function');animation.done(finished);}
 async function flushRN(){

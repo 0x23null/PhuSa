@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { formatMetric, parseMetric } from '@/components/memberMetrics';
 import { Icon } from '@/components/Icon';
 import { LazyMedia } from '@/components/LazyMedia';
 import { BottomSheetModal, FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
@@ -14,9 +15,20 @@ import { colors, fonts, radius, shadows, spacing, tabularNums } from '@/theme/to
 
 const AVATAR_IMG = require('../../assets/images/member_avatar_hai.webp');
 
+function BodyMetrics({ heightCm, weightKg }: { heightCm: number; weightKg: number }) {
+  return (
+    <View style={styles.metrics} accessible accessibilityLabel={`Chiều cao ${formatMetric(heightCm)} cm, cân nặng ${formatMetric(weightKg)} kg`}>
+      <Text style={[styles.meta, tabularNums]}>{formatMetric(heightCm)} cm</Text>
+      <View style={styles.metricDivider} />
+      <Text style={[styles.meta, tabularNums]}>{formatMetric(weightKg)} kg</Text>
+    </View>
+  );
+}
+
 export default function ProfileTabScreen() {
   const router = useRouter();
-  const compact = useWindowDimensions().height <= 640;
+  const { width, height } = useWindowDimensions();
+  const compact = height <= 640;
   const { activeWorkout, completedThisWeek, weeklyGoal, member, unreadCount, prefs, updateMember, updatePrefs, setIsSignedIn, showToast } =
     useAppState();
 
@@ -30,8 +42,8 @@ export default function ProfileTabScreen() {
 
   const saveMetrics = () => {
     updateMember({
-      heightCm: Math.max(120, Math.min(230, Number(heightInput) || member.heightCm)),
-      weightKg: Math.max(30, Math.min(200, Number(weightInput) || member.weightKg)),
+      heightCm: parseMetric('height', heightInput, member.heightCm),
+      weightKg: parseMetric('weight', weightInput, member.weightKg),
     });
     setMetricsOpen(false);
     showToast('Đã cập nhật chỉ số cơ thể');
@@ -66,16 +78,10 @@ export default function ProfileTabScreen() {
           <LazyMedia source={AVATAR_IMG} style={styles.avatar} eager />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.name}>{member.name}</Text>
-            <Text style={[styles.meta, tabularNums]}>
-              {member.heightCm} cm · {member.weightKg} kg
-            </Text>
+            <BodyMetrics heightCm={member.heightCm} weightKg={member.weightKg} />
           </View>
           <PressableScale
-            onPress={() => {
-              setHeightInput(String(member.heightCm));
-              setWeightInput(String(member.weightKg));
-              router.push('/edit-profile');
-            }}
+            onPress={() => router.push('/edit-profile')}
             style={styles.editPill}
           >
             <Text style={styles.editPillText}>Sửa</Text>
@@ -115,10 +121,10 @@ export default function ProfileTabScreen() {
               accessibilityRole="button"
               accessibilityLabel="Hiện mã QR"
               onPress={() => router.push('/qr-pass')}
-              style={styles.qrBtn}
+              style={[styles.qrBtn, width < 360 && { flex: 1.18 }]}
             >
-              <Icon name="qr_code_2" size={18} color={colors.softSand} />
-              <Text style={styles.qrBtnText}>Hiện mã QR</Text>
+              <Icon name="qr_code_2" size={18} color={colors.deepEarth} />
+              <Text style={styles.qrBtnText} numberOfLines={1} adjustsFontSizeToFit>Hiện mã QR</Text>
             </PressableScale>
           </View>
         </FadeSlideIn>
@@ -163,11 +169,13 @@ export default function ProfileTabScreen() {
             </View>
             <Icon name="chevron_right" size={19} color={colors.mutedText} />
           </PressableScale>
-          <PressableScale onPress={() => setMetricsOpen(true)} style={[styles.row, styles.divider]}>
+          <PressableScale onPress={() => {
+            setHeightInput(String(member.heightCm));
+            setWeightInput(String(member.weightKg));
+            setMetricsOpen(true);
+          }} style={[styles.row, styles.divider]}>
             <Text style={[styles.rowTitle, { flex: 1 }]}>Chỉ số cơ thể</Text>
-            <Text style={[styles.rowSub, tabularNums]}>
-              {member.heightCm} cm · {member.weightKg} kg
-            </Text>
+            <BodyMetrics heightCm={member.heightCm} weightKg={member.weightKg} />
             <Icon name="chevron_right" size={19} color={colors.mutedText} />
           </PressableScale>
           <PressableScale onPress={() => router.push('/admin-dashboard')} style={[styles.row, styles.divider]}>
@@ -368,6 +376,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: colors.charcoal,
   },
+  metrics: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  metricDivider: { width: 1, height: 12, backgroundColor: colors.outline },
   meta: {
     fontFamily: fonts.bodyRegular,
     fontSize: 12.5,
@@ -450,17 +460,18 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 48,
     borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.richSoil,
+    backgroundColor: colors.copperGlow,
+    paddingHorizontal: 6,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
   qrBtnText: {
+    flexShrink: 1,
     fontFamily: fonts.bodySemiBold,
     fontSize: 14,
-    color: colors.softSand,
+    color: colors.deepEarth,
   },
   feedback: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
   feedbackIcon: {

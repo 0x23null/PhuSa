@@ -434,7 +434,11 @@ function buildAppShell() {
       if (!target) return;
       e.preventDefault();
       e.stopPropagation();
-      if (target.id === 'active-workout' && !target.search && !document.getElementById('global-workout-pill').hidden) {
+      if (a.hasAttribute('data-sign-out')) {
+        localStorage.removeItem('phusa_demo_signed_in');
+        historyStack.length = 0;
+        navigate('auth', '', { pushHistory: false });
+      } else if (target.id === 'active-workout' && !target.search && !document.getElementById('global-workout-pill').hidden) {
         document.getElementById('global-workout-pill-btn').click();
       } else if (target.back || (a.hasAttribute('data-progress-back') && historyStack.length)) {
         goBack();
@@ -714,8 +718,16 @@ function wireScreenPolishHooks(screen, viewport, previous) {
   const navWrap = document.getElementById('persistent-bottom-nav');
   const pillWrap = document.getElementById('global-workout-pill');
 
+  // Keep editable names out of the HTML and inline script interpolation above.
+  let member = activeMember;
+  const labels = viewport.querySelectorAll('[data-profile-name]');
+  if (labels.length) {
+    const name = localStorage.getItem('phusa_demo_name') || activeMember.name;
+    member = { ...activeMember, name };
+    labels.forEach(label => { label.textContent = name; });
+  }
   if (screen.mount) {
-    const cleanup = screen.mount(viewport, { navigate, previous, search: currentSearch, member: activeMember });
+    const cleanup = screen.mount(viewport, { navigate, previous, search: currentSearch, member });
     if (cleanup) activeCleanups.push(cleanup);
   }
 

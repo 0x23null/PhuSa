@@ -107,3 +107,16 @@
 
 .reply [data-play] { position:relative; align-self:start; }
 .reply .dot-spark { font-size:14px; }
+
+.ai-thinking {
+  display:flex; align-items:center; gap:4px; min-height:38px;
+  font-size:13.5px; font-weight:500; color:#795440;
+}
+.ai-thinking i { width:4px; height:4px; border-radius:50%; background:#b25427; opacity:.48; }
+.ai-thinking i:first-child { margin-left:4px; }
+@media (prefers-reduced-motion:no-preference) {
+  .ai-thinking i { animation:thinking-lift 420ms ease-in-out 2; }
+  .ai-thinking i:nth-child(2) { animation-delay:80ms; }
+  .ai-thinking i:nth-child(3) { animation-delay:160ms; }
+}
+@keyframes thinking-lift { 50% { transform:translateY(-3px); opacity:1; } }

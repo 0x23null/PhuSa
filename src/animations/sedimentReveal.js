@@ -69,7 +69,7 @@ export function playSedimentReveal(hostContainer, options = {}) {
       <div data-sed-item class="flex flex-col gap-1.5">
         <span class="text-[13px] font-semibold text-sage-green">${badge}</span>
         <h2 class="font-section text-[26px] leading-tight font-bold text-light-on-surface-dark">${title}</h2>
-        <p class="font-body text-d5-support font-medium text-soft-sand tabular-nums">${description}</p>
+        <p data-sed-description class="font-body text-d5-support font-medium text-soft-sand tabular-nums"></p>
       </div>
       <button type="button" data-sed-item data-sed-cta class="w-full min-h-[48px] mt-1 rounded-full bg-light-surface text-light-surface-dark font-label text-d5-button inline-flex items-center justify-center hover:bg-light-surface-container cursor-pointer">
         ${ctaLabel}
@@ -77,6 +77,7 @@ export function playSedimentReveal(hostContainer, options = {}) {
     </div>
   `;
 
+  overlay.querySelector('[data-sed-description]').textContent = description;
   hostContainer.appendChild(overlay);
 
   const ctaBtn = overlay.querySelector('[data-sed-cta]');

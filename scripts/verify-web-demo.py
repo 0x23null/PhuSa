@@ -104,6 +104,61 @@ def check_progress(page):
     check_frame(page, 390, 844)
 
 
+def check_profile_and_chat(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    page.set_default_timeout(7000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(BASE + "#profile-tab")
+    page.click("#admin-notice button")
+    page.evaluate("localStorage.setItem('phusa_demo_goal', '7')")
+    page.click('.profile-head a[href="#settings"]')
+    page.click('button[data-pref="workoutReminder"]')
+    page.click('a[aria-label="Quay lại"]')
+    page.click('#open-notif-btn')
+    assert not page.is_checked('input[data-pref="workoutReminder"]')
+    page.click('#notif-sheet .close-sheet')
+    page.click('.profile-info a')
+    page.fill('#ep-name', 'An')
+    page.fill('#ep-weight', '67.5')
+    page.click('[data-goal="Giữ dáng"]')
+    page.click('#edit-profile-form [type=submit]')
+    page.locator('.profile-info').wait_for()
+    assert page.inner_text('[data-profile-name]') == 'An'
+    assert page.evaluate("localStorage.getItem('phusa_demo_goal')") == "7"
+    assert page.evaluate("localStorage.getItem('phusa_demo_profile_goal')") == "Giữ dáng"
+    assert page.locator('.profile-metrics [data-weight]').all_text_contents() == ['67,5 kg'] * 2
+    page.click('#open-edit-btn')
+    assert page.input_value('#input-weight') == '67.5'
+    page.fill('#input-weight', '68')
+    page.click('#save-profile-btn')
+    page.reload()
+    page.wait_for_selector('.profile-info')
+    assert page.locator('.profile-metrics [data-weight]').all_text_contents() == ['68 kg'] * 2
+    page.click('[data-receipt="0"]')
+    assert 'DEMO-0842' in page.inner_text('#receipt-body')
+    page.click('#receipt-sheet .close-sheet')
+    check_frame(page, 320, 568)
+    qr = page.locator('.pass-actions a[href="#qr-pass"]')
+    assert qr.evaluate('e => e.offsetHeight >= 48 && e.scrollWidth <= e.clientWidth')
+    qr.click()
+    assert page.inner_text('[data-profile-name]') == 'An'
+    check_qr(page, "#demo-qr-btn", MEMBER)
+    page.evaluate("location.hash = 'assistant-hub'")
+    page.click('.idea.today')
+    page.click('#follow-ups button:first-child')
+    assert page.locator('.ai-thinking').count() == 2
+    page.click('#reset-chat-btn')
+    page.emulate_media(reduced_motion="no-preference")
+    page.click('.idea.quiet')
+    page.wait_for_selector('.ai-thinking')
+    page.wait_for_selector('.reply a')
+    assert page.locator('#assistant-thread article').count() == 1
+    assert page.locator('.ai-thinking').count() == 0
+    assert not errors, errors
+    page.close()
+
+
 def check_feedback(browser):
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
     page.set_default_timeout(8000)
@@ -333,6 +388,7 @@ if __name__ == "__main__":
     with sync_playwright() as app:
         browser = app.chromium.launch(executable_path=environ.get("PHUSA_CHROMIUM") or which("chromium"))
         try:
+            check_profile_and_chat(browser)
             check_launch(browser)
             check_demo(browser)
             check_feedback(browser)
@@ -340,4 +396,4 @@ if __name__ == "__main__":
             check_staff_two_tabs(browser)
         finally:
             browser.close()
-    print("PASS launch gates, activity, staff management, feedback, web frames, member QR, expiry, offline/retry, payment demo codes and admin switch")
+    print("PASS profile, assistant, launch gates, activity, staff management, feedback, web frames, member QR, expiry, offline/retry, payment demo codes and admin switch")

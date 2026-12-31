@@ -177,3 +177,13 @@ test('onboarding headings preserve native Vietnamese glyph bounds and shared ass
   assert.ok(native.includes(copy) && web.includes(copy));
   assert.ok(!native.includes('Hỏi nhanh giờ ít người') && !web.includes('Hỏi nhanh giờ ít người'));
 });
+
+test('profile measurements share decimal formatting, bounds and empty-input behavior', async () => {
+  const {parseMetric, formatMetric} = await sourceModule('components/memberMetrics.ts');
+  assert.equal(formatMetric(68), '68');
+  assert.equal(formatMetric(parseMetric('weight', '68,5', 60)), '68,5');
+  assert.equal(parseMetric('weight', '68.5', 60), 68.5);
+  assert.equal(parseMetric('height', '270', 174), 230);
+  assert.equal(parseMetric('height', '', 174), 174);
+  assert.equal(parseMetric('weight', 'NaN', 68), 68);
+});

@@ -1,3 +1,4 @@
+import { THINKING_DURATION_MS } from '../../apps/mobile/src/components/assistantTiming.ts';
 import { readProgress } from './progress.js';
 import { assistantDot, makeCompanionPlayful } from './assistantDot.js';
 import './assistantHub.css';
@@ -28,7 +29,7 @@ export const assistantHub = `
           <i class="ob-grain sage"></i><i class="ob-grain copper"></i>
           <i class="ob-glint"></i><i class="ob-glint small"></i>
         </button>
-        <h2 class="font-display">Chào Hải!</h2>
+        <h2 class="font-display">Chào <span data-profile-name>Hải</span>!</h2>
         <p>Mình giúp gì cho buổi tập hôm nay?</p>
         <div class="ideas">
           <button class="idea today" data-question="0">
@@ -96,6 +97,12 @@ export function mountAssistant(viewport) {
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let frame;
   const reactions = [];
+  const pending = new Set();
+  function cancelReplies() {
+    pending.forEach(id => clearTimeout(id));
+    pending.clear();
+    cancelAnimationFrame(frame);
+  }
   function answer(text, index) {
     const response = responses[index];
     const first = thread.hidden;
@@ -105,11 +112,23 @@ export function mountAssistant(viewport) {
     input.value = '';
     const turn = document.createElement('article');
     turn.innerHTML = `<p class="ask"></p><div class="reply"><button type="button" data-play aria-label="Chơi cùng trợ lý">${assistantDot('turn'+thread.childElementCount)}</button>
+      <span class="ai-thinking" role="status">Đang suy nghĩ<i></i><i></i><i></i></span>
       <div><p></p>${response ? `<a href="#${response[2]}">${response[1]} ${icon('arrow_forward')}</a>` : ''}</div></div>`;
     turn.querySelector('.ask').textContent = text;
     turn.querySelector('.reply p').textContent = response?.[0] || 'Mình chưa có thông tin này. Bạn thử hỏi về giờ vắng, lịch tập hoặc hạn thẻ nhé.';
     reactions.push(makeCompanionPlayful(turn.querySelector('[data-play]')));
+    const reply = turn.querySelector('.reply > div');
+    reply.remove();
     thread.append(turn);
+    const timer = setTimeout(() => {
+      pending.delete(timer);
+      turn.querySelector('.ai-thinking').replaceWith(reply);
+      if (!reduced()) reply.animate([{opacity:0,translate:'0 3px'},{opacity:1,translate:'0 0'}], {duration:180});
+      if (turn === thread.lastElementChild) {
+        scroll.scrollTo({top:scroll.scrollHeight, behavior:reduced() ? 'instant' : 'smooth'});
+      }
+    }, THINKING_DURATION_MS);
+    pending.add(timer);
     follow.innerHTML = [0,1,4,2,5].filter(i=>i!==index).slice(0,3).map(quick).join('');
     follow.scrollLeft = 0;
     if (!reduced()) turn.animate([{ opacity:0, translate:'0 14px' },{ opacity:1, translate:'0 0' }],{duration:360,easing:'ease-out'});
@@ -134,6 +153,7 @@ export function mountAssistant(viewport) {
   get('#quick-attach-btn').onclick = () => { sheet.hidden = false; };
   sheet.querySelector('button').onclick = () => { sheet.hidden = true; };
   get('#reset-chat-btn').onclick = () => {
+    cancelReplies();
     hub.classList.remove('chatting');
     reactions.splice(0).forEach(dispose => dispose());
     thread.replaceChildren();
@@ -142,7 +162,7 @@ export function mountAssistant(viewport) {
     scroll.scrollTop = 0;
   };
   return () => {
+    cancelReplies();
     reactions.forEach(dispose => dispose());
-    cancelAnimationFrame(frame);
   };
 }

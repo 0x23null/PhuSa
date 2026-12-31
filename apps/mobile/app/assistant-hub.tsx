@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import React, { ComponentRef, memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
@@ -16,7 +16,8 @@ import {
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AssistantDot } from '@/components/AssistantDot';
-import { AssistantThinking, THINKING_DURATION_MS } from '@/components/AssistantThinking';
+import { THINKING_DURATION_MS } from '@/components/assistantTiming';
+import { AssistantThinking } from '@/components/AssistantThinking';
 import { Icon } from '@/components/Icon';
 import { BottomSheetModal, FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
 import { SkiaMiniCrowdChart } from '@/components/skia/SkiaBarChart';
@@ -50,7 +51,7 @@ const ChatReply = memo(function ChatReply({ turn, latest }: { turn: ChatTurn; la
             accessibilityLiveRegion="polite"
             accessibilityLabel={turn.pending ? 'Đang suy nghĩ' : turn.answer}
           >
-            {turn.pending ? <AssistantThinking topic={turn.topic} /> : (
+            {turn.pending ? <AssistantThinking /> : (
               <FadeSlideIn offsetY={3}>
                 <Text style={styles.replyText}>{turn.answer}</Text>
               </FadeSlideIn>
@@ -112,7 +113,15 @@ export default function AssistantHubScreen() {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const [turns, setTurns] = useState<ChatTurn[]>([]);
-  const [input, setInput] = useState('');
+  const screenFocused = useIsFocused();
+  // Native editing keeps Vietnamese composition local and avoids rendering
+  // the entire thread, suggestions and chart on every keystroke.
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const draft = useRef('');
+  const clearDraft = () => {
+    draft.current = '';
+    inputRef.current?.clear();
+  };
   const [sheetOpen, setSheetOpen] = useState(false);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const nextTurn = useRef(0);
@@ -208,7 +217,7 @@ export default function AssistantHubScreen() {
   const resetChat = () => {
     clearTimers();
     setTurns([]);
-    setInput('');
+    clearDraft();
     setSheetOpen(false);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   };
@@ -281,7 +290,7 @@ export default function AssistantHubScreen() {
         ctaRoute: res?.ctaRoute,
       },
     ]);
-    setInput('');
+    clearDraft();
     setSheetOpen(false);
     timers.current.set(id, setTimeout(() => {
       timers.current.delete(id);
@@ -318,7 +327,7 @@ export default function AssistantHubScreen() {
             >
               {turns.length === 0 ? (
                 <FadeSlideIn style={styles.homeBlock}>
-                  <AssistantDot size={148} playful instanceId="hub-hero" />
+                  <AssistantDot size={148} playful awake={screenFocused} instanceId="hub-hero" />
                   <Text style={styles.greeting}>Chào {member.name}!</Text>
                   <Text style={styles.subtitle}>Mình giúp gì cho buổi tập hôm nay?</Text>
 
@@ -370,7 +379,7 @@ export default function AssistantHubScreen() {
               ) : (
                 <View style={styles.thread}>
                   {turns.map((turn, i) => (
-                    <ChatReply key={turn.id} turn={turn} latest={i === turns.length - 1} />
+                    <ChatReply key={turn.id} turn={turn} latest={screenFocused && i === turns.length - 1} />
                   ))}
                 </View>
               )}
@@ -402,8 +411,8 @@ export default function AssistantHubScreen() {
                   <Icon name="add" size={22} color="#39261D" />
                 </PressableScale>
                 <TextInput
-                  value={input}
-                  onChangeText={setInput}
+                  ref={inputRef}
+                  onChangeText={text => { draft.current = text; }}
                   accessibilityLabel="Hỏi Phù Sa"
                   placeholder="Hỏi Phù Sa…"
                   placeholderTextColor="#928479"
@@ -418,10 +427,10 @@ export default function AssistantHubScreen() {
                     focused.current = true;
                   }}
                   onBlur={() => { focused.current = false; }}
-                  onSubmitEditing={() => askQuestion(input)}
+                  onSubmitEditing={event => askQuestion(event.nativeEvent.text)}
                   style={styles.input}
                 />
-                <PressableScale accessibilityRole="button" accessibilityLabel="Gửi câu hỏi" onPress={() => askQuestion(input)} style={styles.sendBtn}>
+                <PressableScale accessibilityRole="button" accessibilityLabel="Gửi câu hỏi" onPress={() => askQuestion(draft.current)} style={styles.sendBtn}>
                   <Icon name="arrow_upward" size={20} color={colors.white} />
                 </PressableScale>
               </View>

@@ -51,7 +51,7 @@ const SPARK_GLYPHS = ['✦', '✧', '♥'];
  * Exact Phù Sa companion mascot ported from src/assistant.svg & assistantDot.js.
  * Animates strictly transform and opacity via Reanimated.
  */
-export function AssistantDot({
+export const AssistantDot = React.memo(function AssistantDot({
   size = 56,
   mood = 'idle',
   playful = false,
@@ -355,7 +355,7 @@ export function AssistantDot({
       </Animated.View>
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   wrap: {

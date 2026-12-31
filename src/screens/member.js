@@ -1,3 +1,4 @@
+import { metrics, memberCard, profileList, mountProfile, mountEditProfile, mountSettings } from './profile.js';
 import avatar from '../../apps/mobile/assets/images/member_avatar_hai.webp';
 import gymPhoto from '../../apps/mobile/assets/images/abcgym_strength_workout.webp';
 import paymentQr from '../../apps/mobile/assets/qr/payment-demo.png';
@@ -951,37 +952,19 @@ export const screens = {
   "profile-tab": {
     ...{"id":"profile-tab","dir":"profile-tab","file":"ProfileTab.html","label":"Cá nhân","group":"Tài khoản & Thanh toán","mode":"member","hasNav":true,"navTab":"profile-tab","url":"phusa.vn/ca-nhan"},
     html: `<div class="profile-shell app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
-
-    <!-- Header -->
-    <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <h1 class="font-display text-d5-greeting text-light-on-surface">Cá nhân</h1>
-      <a
-        href="../notifications/Notifications.html"
-        aria-label="Thông báo"
-        class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline bg-light-surface text-light-on-surface hover:bg-light-surface-container"
-      >
-        <span class="material-symbols-outlined text-d5-workout" aria-hidden="true">notifications</span>
-      </a>
+    <header class="profile-head">
+      <h1 class="font-display">Cá nhân</h1>
+      <a href="#settings" aria-label="Cài đặt"><span class="material-symbols-outlined" aria-hidden="true">settings</span></a>
+      <a href="#notifications" aria-label="Thông báo"><span class="material-symbols-outlined" aria-hidden="true">notifications</span><i id="profile-unread" hidden></i></a>
     </header>
-
-    <main class="app-main px-gutter-lg pb-nav-clearance flex flex-col gap-gutter-xl">
-
-      <!-- Member Info Row -->
-      <section class="shrink-0 flex items-center justify-between gap-gutter-md">
-        <div class="flex items-center gap-gutter-md">
-          <img
-            src="${avatar}"
-            alt="Ảnh đại diện Hải"
-            class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0"
-          >
-          <div class="flex flex-col gap-0.5">
-            <h2 class="font-section text-[22px] font-bold text-light-on-surface">Hải</h2>
-            <span id="body-metrics-label" class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">174 cm · 68 kg</span>
-          </div>
+    <main class="app-main profile-content pb-nav-clearance flex flex-col">
+      <section class="profile-info">
+        <img src="${avatar}" alt="">
+        <div>
+          <h2 class="font-display" data-profile-name>Hải</h2>
+          ${metrics}
         </div>
-        <button type="button" id="open-edit-btn" class="min-h-[40px] px-3.5 rounded-full border border-light-outline text-[13px] font-semibold text-light-on-surface hover:bg-light-surface-container">
-          Sửa
-        </button>
+        <a href="#edit-profile">Sửa</a>
       </section>
 
       <a class="progress-link" href="#progress-tab">
@@ -997,103 +980,14 @@ export const screens = {
         </svg>
       </a>
 
-      <!-- Membership Plan Card -->
-      <section class="shrink-0 relative overflow-hidden bg-light-surface-dark text-light-on-surface-dark rounded-lg p-gutter-lg flex flex-col gap-gutter-md shadow-md">
-        <svg aria-hidden="true" viewBox="0 0 330 200" fill="none" class="absolute inset-0 w-full h-full pointer-events-none opacity-60">
-          <path d="M-16 40C68 14 142 74 228 36C282 14 316 28 350 18" stroke="#503626" stroke-width="1.5"/>
-          <path d="M-16 140C80 112 164 176 254 136C302 114 330 126 350 118" stroke="#D49A73" stroke-width="1"/>
-        </svg>
-
-        <div class="relative flex items-center justify-between gap-3">
-          <span class="shrink-0 text-warm-ivory [&_.phusa-brand]:w-20">${brand}</span>
-          <span class="min-w-0 text-right text-[13px] font-semibold text-natural-clay">Premium</span>
-        </div>
-
-        <div class="relative flex items-center gap-3 tabular-nums">
-          <span class="font-display text-d5-hero text-light-on-surface-dark leading-none">24</span>
-          <div id="profile-expiry-text" class="flex flex-col gap-0.5">
-            <span class="text-[15px] font-semibold text-light-on-surface-dark leading-tight">ngày còn lại</span>
-            <span class="text-[13px] font-medium text-soft-sand/85 leading-tight">Hạn 19/01/2027</span>
-          </div>
-        </div>
-
-        <div class="relative flex items-center gap-3 pt-1">
-          <a
-            href="../renewal/Renewal.html"
-            class="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 bg-light-surface text-light-surface-dark rounded-full px-5 font-label text-d5-button hover:bg-light-surface-container"
-          >
-            <span>Gia hạn</span>
-          </a>
-          <a
-            href="../qr-pass/QRPass.html"
-            class="flex-1 min-h-[48px] px-4 inline-flex items-center justify-center gap-2 rounded-full border border-light-surface-soil text-soft-sand font-label text-d5-button hover:bg-light-surface-soil"
-          >
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_2</span>
-            <span>Hiện mã QR</span>
-          </a>
-        </div>
-      </section>
+      ${memberCard}
 
       <a class="fb-entry" href="#feedback">
         <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
         Góp ý &amp; báo lỗi
         <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
       </a>
-      <!-- Payment History (Tap to Receipt Detail) -->
-      <section class="shrink-0 flex flex-col gap-gutter-sm">
-        <h3 class="font-section text-d5-section text-light-on-surface">Lịch sử thanh toán</h3>
-        <div class="flex flex-col divide-y divide-light-outline/70">
-          <button type="button" data-receipt="0" class="receipt-row w-full py-3.5 flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container/30">
-            <div class="flex flex-col gap-0.5">
-              <span class="font-body text-d5-body text-light-on-surface">Gói Premium · 3 tháng</span>
-              <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">19/10/2026 · VietQR</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="font-semibold text-light-on-surface tabular-nums">2.400.000đ</span>
-              <span class="material-symbols-outlined text-light-on-surface-muted text-[20px]" aria-hidden="true">chevron_right</span>
-            </div>
-          </button>
-
-          <button type="button" data-receipt="1" class="receipt-row w-full py-3.5 flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container/30">
-            <div class="flex flex-col gap-0.5">
-              <span class="font-body text-d5-body text-light-on-surface">Gói Premium · 1 tháng</span>
-              <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">19/09/2026 · VietQR</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="font-semibold text-light-on-surface tabular-nums">900.000đ</span>
-              <span class="material-symbols-outlined text-light-on-surface-muted text-[20px]" aria-hidden="true">chevron_right</span>
-            </div>
-          </button>
-        </div>
-      </section>
-
-      <!-- Account Actions -->
-      <section class="shrink-0 flex flex-col divide-y divide-light-outline/70 border-t border-light-outline/70">
-        <div class="md:hidden min-h-[52px] flex items-center justify-between gap-2">
-          <span class="text-d5-body">Quản trị</span>
-          <span class="flex items-center gap-1.5 text-d5-support text-light-on-surface-muted">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">laptop_mac</span>
-            Chỉ trên máy tính
-          </span>
-        </div>
-        <button type="button" id="open-visits-btn" class="w-full min-h-[52px] py-3 flex items-center justify-between text-left hover:bg-light-surface-container/30">
-          <span class="font-body text-d5-body text-light-on-surface">Lịch sử ra vào</span>
-          <span class="material-symbols-outlined text-light-on-surface-muted" aria-hidden="true">chevron_right</span>
-        </button>
-        <button type="button" id="open-notif-btn" class="w-full min-h-[52px] py-3 flex items-center justify-between text-left hover:bg-light-surface-container/30">
-          <span class="font-body text-d5-body text-light-on-surface">Cài đặt thông báo</span>
-          <span class="material-symbols-outlined text-light-on-surface-muted" aria-hidden="true">chevron_right</span>
-        </button>
-        <div class="min-h-[52px] py-3 flex items-center justify-between">
-          <span class="font-body text-d5-body text-light-on-surface">Giờ mở cửa</span>
-          <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">05:30 – 22:00</span>
-        </div>
-        <a href="../auth/Auth.html" class="min-h-[52px] py-3 flex items-center justify-between text-light-primary font-semibold hover:bg-light-surface-container/30">
-          <span>Đăng xuất</span>
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
-        </a>
-      </section>
-
+      ${profileList}
     </main>
 
     <!-- Edit Profile Sheet -->
@@ -1106,11 +1000,11 @@ export const screens = {
         <div class="grid grid-cols-2 gap-3">
           <label class="flex flex-col gap-1">
             <span class="text-[13px] font-medium text-light-on-surface-muted">Chiều cao (cm)</span>
-            <input id="input-height" type="number" value="174" class="min-h-[46px] px-3 rounded-sm border border-light-outline bg-light-surface font-semibold tabular-nums">
+            <input id="input-height" type="number" step="any" value="174" class="min-h-[46px] px-3 rounded-sm border border-light-outline bg-light-surface font-semibold tabular-nums">
           </label>
           <label class="flex flex-col gap-1">
             <span class="text-[13px] font-medium text-light-on-surface-muted">Cân nặng (kg)</span>
-            <input id="input-weight" type="number" value="68" class="min-h-[46px] px-3 rounded-sm border border-light-outline bg-light-surface font-semibold tabular-nums">
+            <input id="input-weight" type="number" step="any" value="68" class="min-h-[46px] px-3 rounded-sm border border-light-outline bg-light-surface font-semibold tabular-nums">
           </label>
         </div>
         <button type="button" id="save-profile-btn" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-d5-button">Lưu thông tin</button>
@@ -1124,11 +1018,7 @@ export const screens = {
           <h2 class="font-section text-d5-section text-light-on-surface">Lịch sử ra vào</h2>
           <button type="button" class="close-sheet w-10 h-10 rounded-full hover:bg-light-surface-container flex items-center justify-center"><span class="material-symbols-outlined">close</span></button>
         </div>
-        <div class="flex flex-col divide-y divide-light-outline/70 text-[15px] tabular-nums">
-          <div class="py-3 flex justify-between"><span class="font-medium">Thứ 6, 25/12/2026</span><span class="text-dark-olive font-semibold">Vào 18:02</span></div>
-          <div class="py-3 flex justify-between"><span class="font-medium">Thứ 4, 23/12/2026</span><span class="text-dark-olive font-semibold">Vào 17:45</span></div>
-          <div class="py-3 flex justify-between"><span class="font-medium">Thứ 2, 21/12/2026</span><span class="text-dark-olive font-semibold">Vào 18:15</span></div>
-        </div>
+        <div id="visit-list" class="profile-list"></div>
       </div>
     </div>
 
@@ -1152,15 +1042,15 @@ export const screens = {
         </div>
         <label class="py-2 flex items-center justify-between cursor-pointer">
           <span class="font-body text-d5-body">Nhắc lịch tập hằng ngày</span>
-          <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary focus:ring-0">
+          <input type="checkbox" data-pref="workoutReminder" checked class="w-5 h-5 rounded text-light-primary focus:ring-0">
         </label>
         <label class="py-2 flex items-center justify-between cursor-pointer">
           <span class="font-body text-d5-body">Thông báo bảo trì phòng tập</span>
-          <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary focus:ring-0">
+          <input type="checkbox" data-pref="maintenanceAlerts" checked class="w-5 h-5 rounded text-light-primary focus:ring-0">
         </label>
         <label class="py-2 flex items-center justify-between cursor-pointer">
           <span class="font-body text-d5-body">Nhắc gia hạn trước 7 ngày</span>
-          <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary focus:ring-0">
+          <input type="checkbox" data-pref="renewalReminder" checked class="w-5 h-5 rounded text-light-primary focus:ring-0">
         </label>
       </div>
     </div>
@@ -1168,7 +1058,7 @@ export const screens = {
 
 
   </div>`,
-    script: "const receipts = [\n      { title: 'Gói Premium · 3 tháng', date: '19/10/2026', code: 'PS-QR-77210', amount: '2.400.000đ', method: 'VietQR' },\n      { title: 'Gói Premium · 1 tháng', date: '19/09/2026', code: 'PS-QR-61804', amount: '900.000đ', method: 'VietQR' },\n    ];\n\n    const hStored = localStorage.getItem('phusa_demo_height') || '174';\n    const wStored = localStorage.getItem('phusa_demo_weight') || '68';\n    document.getElementById('input-height').value = hStored;\n    document.getElementById('input-weight').value = wStored;\n    document.getElementById('body-metrics-label').textContent = `${hStored} cm · ${wStored} kg`;\n\n    document.querySelectorAll('.close-sheet').forEach(btn => {\n      btn.addEventListener('click', () => {\n        btn.closest('.sheet-scrim').hidden = true;\n      });\n    });\n\n    document.getElementById('open-edit-btn').addEventListener('click', () => { document.getElementById('edit-sheet').hidden = false; });\n    document.getElementById('save-profile-btn').addEventListener('click', () => {\n      const h = document.getElementById('input-height').value || '174';\n      const w = document.getElementById('input-weight').value || '68';\n      localStorage.setItem('phusa_demo_height', h);\n      localStorage.setItem('phusa_demo_weight', w);\n      document.getElementById('body-metrics-label').textContent = `${h} cm · ${w} kg`;\n      document.getElementById('edit-sheet').hidden = true;\n    });\n\n    document.getElementById('open-visits-btn').addEventListener('click', () => { document.getElementById('visits-sheet').hidden = false; });\n    document.getElementById('open-notif-btn').addEventListener('click', () => { document.getElementById('notif-sheet').hidden = false; });\n\n    document.querySelectorAll('.receipt-row').forEach(row => {\n      row.addEventListener('click', () => {\n        const r = receipts[parseInt(row.dataset.receipt, 10)];\n        document.getElementById('receipt-body').innerHTML = `\n          <div class=\"flex justify-between\"><span class=\"text-light-on-surface-muted\">Gói</span><span class=\"font-semibold\">${r.title}</span></div>\n          <div class=\"flex justify-between\"><span class=\"text-light-on-surface-muted\">Ngày</span><span class=\"font-semibold\">${r.date}</span></div>\n          <div class=\"flex justify-between\"><span class=\"text-light-on-surface-muted\">Mã giao dịch</span><span class=\"font-semibold\">${r.code}</span></div>\n          <div class=\"flex justify-between\"><span class=\"text-light-on-surface-muted\">Phương thức</span><span class=\"font-semibold\">${r.method}</span></div>\n          <div class=\"flex justify-between pt-2 border-t border-light-outline\"><span class=\"text-light-on-surface-muted\">Tổng cộng</span><span class=\"font-bold\">${r.amount}</span></div>\n        `;\n        document.getElementById('receipt-sheet').hidden = false;\n      });\n    });"
+    mount: mountProfile,
   },
   "renewal": {
     ...{"id":"renewal","dir":"renewal","file":"Renewal.html","label":"Gia hạn (VietQR)","group":"Tài khoản & Thanh toán","mode":"member","hasNav":false,"url":"phusa.vn/gia-han"},
@@ -1707,7 +1597,7 @@ export const screens = {
               <span class="font-body text-d5-body text-light-on-surface">Nhắc lịch tập</span>
               <span class="text-[13px] text-light-on-surface-muted">Trước giờ tập 30 phút</span>
             </div>
-            <button type="button" role="switch" aria-checked="true" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
+            <button type="button" role="switch" aria-checked="true" aria-label="Nhắc lịch tập" data-pref="workoutReminder" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
               <span class="w-5 h-5 rounded-full bg-light-surface"></span>
             </button>
           </div>
@@ -1716,7 +1606,7 @@ export const screens = {
               <span class="font-body text-d5-body text-light-on-surface">Mật độ phòng</span>
               <span class="text-[13px] text-light-on-surface-muted">Báo giờ vắng</span>
             </div>
-            <button type="button" role="switch" aria-checked="true" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
+            <button type="button" role="switch" aria-checked="true" aria-label="Mật độ phòng" data-pref="crowdAlerts" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
               <span class="w-5 h-5 rounded-full bg-light-surface"></span>
             </button>
           </div>
@@ -1725,7 +1615,7 @@ export const screens = {
               <span class="font-body text-d5-body text-light-on-surface">Gia hạn &amp; hóa đơn</span>
               <span class="text-[13px] text-light-on-surface-muted">Trước hạn 7 ngày</span>
             </div>
-            <button type="button" role="switch" aria-checked="true" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
+            <button type="button" role="switch" aria-checked="true" aria-label="Gia hạn và hóa đơn" data-pref="renewalReminder" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
               <span class="w-5 h-5 rounded-full bg-light-surface"></span>
             </button>
           </div>
@@ -1741,7 +1631,7 @@ export const screens = {
               <span class="font-body text-d5-body text-light-on-surface">Giờ yên lặng</span>
               <span class="text-[13px] text-light-on-surface-muted tabular-nums">22:00 – 06:30</span>
             </div>
-            <button type="button" role="switch" aria-checked="true" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
+            <button type="button" role="switch" aria-checked="true" aria-label="Giờ yên lặng" data-pref="quietHours" class="setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors">
               <span class="w-5 h-5 rounded-full bg-light-surface"></span>
             </button>
           </div>
@@ -1754,14 +1644,14 @@ export const screens = {
 
       <!-- Logout -->
       <section class="pt-2">
-        <a href="../auth/Auth.html" class="w-full min-h-[48px] rounded-full border border-light-outline bg-light-surface text-light-primary font-label text-d5-button inline-flex items-center justify-center hover:bg-light-surface-container">
+        <a data-sign-out href="../auth/Auth.html" class="w-full min-h-[48px] rounded-full border border-light-outline bg-light-surface text-light-primary font-label text-d5-button inline-flex items-center justify-center hover:bg-light-surface-container">
           Đăng xuất
         </a>
       </section>
     </main>
 
   </div>`,
-    script: "document.querySelectorAll('.setting-toggle').forEach(btn => {\n      btn.addEventListener('click', () => {\n        const on = btn.getAttribute('aria-checked') === 'true';\n        btn.setAttribute('aria-checked', String(!on));\n        btn.className = !on\n          ? 'setting-toggle w-12 h-7 rounded-full bg-light-surface-dark p-1 flex items-center justify-end transition-colors'\n          : 'setting-toggle w-12 h-7 rounded-full bg-light-outline p-1 flex items-center justify-start transition-colors';\n      });\n    });\n    document.getElementById('lang-btn').addEventListener('click', () => {\n      const el = document.getElementById('lang-val');\n      el.textContent = el.textContent === 'Tiếng Việt' ? 'English' : 'Tiếng Việt';\n    });"
+    mount: mountSettings,
   },
   "edit-profile": {
     ...{"id":"edit-profile","dir":"edit-profile","file":"EditProfile.html","label":"Sửa hồ sơ","group":"Tài khoản & Thanh toán","mode":"member","hasNav":false,"url":"phusa.vn/sua-ho-so"},
@@ -1780,7 +1670,7 @@ export const screens = {
         <div class="flex items-center gap-4 pb-2">
           <img src="${avatar}" alt="Ảnh đại diện Hải" class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0">
           <div class="flex flex-col">
-            <span class="font-section text-[16px] text-light-on-surface">Hải</span>
+            <span data-profile-name class="font-section text-[16px] text-light-on-surface">Hải</span>
             <span class="text-[13px] text-light-on-surface-muted tabular-nums">ID: PS-2026-0842 · Premium</span>
           </div>
         </div>
@@ -1793,11 +1683,11 @@ export const screens = {
         <div class="grid grid-cols-2 gap-3">
           <div class="flex flex-col gap-1.5">
             <label for="ep-height" class="text-d5-support font-medium text-light-on-surface">Chiều cao (cm)</label>
-            <input id="ep-height" type="number" min="120" max="220" value="174" class="w-full min-h-[48px] px-4 rounded-md border border-light-outline bg-light-surface text-light-on-surface text-d5-body tabular-nums focus:border-light-primary focus:ring-0">
+            <input id="ep-height" type="number" step="any" min="120" max="230" value="174" class="w-full min-h-[48px] px-4 rounded-md border border-light-outline bg-light-surface text-light-on-surface text-d5-body tabular-nums focus:border-light-primary focus:ring-0">
           </div>
           <div class="flex flex-col gap-1.5">
             <label for="ep-weight" class="text-d5-support font-medium text-light-on-surface">Cân nặng (kg)</label>
-            <input id="ep-weight" type="number" min="35" max="200" value="68" class="w-full min-h-[48px] px-4 rounded-md border border-light-outline bg-light-surface text-light-on-surface text-d5-body tabular-nums focus:border-light-primary focus:ring-0">
+            <input id="ep-weight" type="number" step="any" min="30" max="200" value="68" class="w-full min-h-[48px] px-4 rounded-md border border-light-outline bg-light-surface text-light-on-surface text-d5-body tabular-nums focus:border-light-primary focus:ring-0">
           </div>
         </div>
 
@@ -1810,7 +1700,6 @@ export const screens = {
           </div>
         </div>
 
-        <p id="ep-saved" hidden class="text-[13px] font-semibold text-dark-olive">Đã lưu thông tin hồ sơ.</p>
 
         <button type="submit" class="w-full min-h-[48px] mt-3 rounded-full bg-light-surface-dark text-light-on-surface-dark font-label text-d5-button hover:bg-light-surface-soil">
           Lưu thay đổi
@@ -1819,7 +1708,7 @@ export const screens = {
     </main>
 
   </div>`,
-    script: "document.querySelectorAll('.goal-chip').forEach(btn => {\n      btn.addEventListener('click', () => {\n        document.querySelectorAll('.goal-chip').forEach(b => {\n          const on = b === btn;\n          b.className = on\n            ? 'goal-chip min-h-[44px] px-3 rounded-full bg-light-surface-dark text-light-on-surface-dark text-[13px] font-semibold'\n            : 'goal-chip min-h-[44px] px-3 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-[13px] font-medium';\n        });\n      });\n    });\n\n    document.getElementById('edit-profile-form').addEventListener('submit', function (e) {\n      e.preventDefault();\n      document.getElementById('ep-saved').hidden = false;\n    });"
+    mount: mountEditProfile,
   },
   "home-edge-states": {
     ...{"id":"home-edge-states","dir":"home-edge-states","file":"HomeEdgeStates.html","label":"Trạng thái thẻ & lịch tập","group":"Tài khoản & Thanh toán","mode":"member","hasNav":true,"navTab":"home-d5","url":"phusa.vn/trang-thai-the"},
@@ -1837,7 +1726,7 @@ export const screens = {
 
     <!-- Header -->
     <header class="shrink-0 px-gutter-lg pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <h1 class="font-display text-d5-greeting text-light-on-surface">Chào Hải.</h1>
+      <h1 class="font-display text-d5-greeting text-light-on-surface">Chào <span data-profile-name>Hải</span>.</h1>
       <div class="flex items-center gap-gutter-sm">
         <a
           href="../notifications/Notifications.html"

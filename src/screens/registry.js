@@ -372,7 +372,7 @@ const initialScreens = {
         data-component-variant="display"
         data-design-text-token="d5-greeting"
         class="font-display text-d5-greeting text-light-on-surface"
-      >Chào Hải.</h1>
+      >Chào <span data-profile-name>Hải</span>.</h1>
       <div class="flex items-center gap-gutter-sm">
         <a
           href="../notifications/Notifications.html"
@@ -679,7 +679,7 @@ const initialScreens = {
         <!-- Bottom Member Row -->
         <div class="shrink-0 flex items-end justify-between gap-3 pt-2 border-t border-[#14100D]/15">
           <div class="flex flex-col">
-            <span class="font-section text-[15px] font-bold leading-tight text-[#14100D]">Hải</span>
+            <span data-profile-name class="font-section text-[15px] font-bold leading-tight text-[#14100D]">Hải</span>
             <span class="text-[12px] font-semibold text-[#14100D]/75 tabular-nums">PS-2026-0842</span>
           </div>
           <span class="text-[11px] font-semibold text-[#14100D]/65">Chạm mã để thử</span>

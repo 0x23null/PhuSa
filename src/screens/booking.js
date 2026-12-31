@@ -61,12 +61,15 @@ const mine = `
   <div class="past"><b>Yoga sáng</b>22/12 · 07:00</div>
   <div class="past"><b>Pilates thảm</b>20/12 · 09:30</div>`;
 
+// Center the mark under each label. Keep it shorter for the PT abbreviation.
+const underline = index => `translateX(${index * 100}%) scaleX(${index === 1 ? 0.46 : 0.74})`;
+
 export function booking(index) {
   return `<div class="app-shell flex flex-col booking">
     <header>
       <h1 class="font-display">Đặt lịch</h1>
       <nav class="booking-tabs" aria-label="Đặt lịch">
-        <i style="transform:translateX(${index * 100}%)" aria-hidden="true"></i>
+        <i style="transform:${underline(index)}" aria-hidden="true"></i>
         ${tabs.map(([route, label], i) => `<a href="#${route}" ${index === i ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
       </nav>
     </header>
@@ -80,10 +83,10 @@ export function mountBooking(viewport, { previous }) {
   const selected = [...book.querySelectorAll('nav a')].findIndex((a) => a.hasAttribute('aria-current'));
   const old = tabs.findIndex(([id]) => id === previous);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const timing = { duration: 370, easing: 'cubic-bezier(.2,.82,.22,1)' };
+  const timing = { duration: 240, easing: 'cubic-bezier(.2,.82,.22,1)' };
   if (old >= 0 && old !== selected && !motion.matches) {
     get('nav i').animate(
-      [{ transform: `translateX(${100 * old}%)` }, { transform: `translateX(${100 * selected}%)` }],
+      [{ transform: underline(old) }, { transform: underline(selected) }],
       timing
     );
     get('main').animate(

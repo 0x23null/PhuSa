@@ -1,0 +1,1 @@
+export const THINKING_DURATION_MS = 1000;
