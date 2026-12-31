@@ -79,7 +79,7 @@ export default function HomeScreen() {
           {/* 02 — Signature Overlapping Hero */}
           <FadeSlideIn ready={entranceReady} delay={55} offsetY={18} style={styles.heroSection}>
             <View style={[styles.heroPhotoWrap, { height: Math.min(231, Math.max(165, height * .26)) }]}>
-              <LazyMedia source={HERO_IMG} style={styles.heroPhoto} eager onSettled={reportFrame} />
+              <LazyMedia source={HERO_IMG} style={styles.heroPhoto} eager onSettled={() => reportFrame('/')} />
             </View>
 
             <View style={[styles.passCard, width <= 365 && { marginHorizontal: 6, padding: 16 }]}>

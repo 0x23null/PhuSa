@@ -1,4 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookingItem,
@@ -15,6 +17,7 @@ import {
   WorkoutRoutine,
 } from '@/data/demoData';
 import { feedbackKey } from '@/data/feedback';
+import { DEMO_STATE_KEY as STORAGE_KEY, demoRevision, readDemoState } from './demoRevision';
 
 export type MascotMood = 'idle' | 'thinking' | 'success' | 'crowded';
 
@@ -87,8 +90,6 @@ interface PersistedState {
   prefs: NotificationPrefs;
 }
 
-const STORAGE_KEY = 'phusa_mobile_demo_state_v1';
-
 const DEFAULT_MEMBER: MemberProfile = {
   name: 'Hải',
   fullName: 'Nguyễn Minh Hải',
@@ -139,6 +140,7 @@ const DEFAULT_PERSISTED: PersistedState = {
 
 interface AppStateContextValue extends RevealActions {
   hydrated: boolean;
+  demoResetOnLaunch: boolean;
   member: MemberProfile;
   hasOnboarded: boolean;
   isSignedIn: boolean;
@@ -292,6 +294,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 function PersistedAppStateProvider({ children }: { children: React.ReactNode }) {
   const revealActions = useContext(RevealActionsContext)!;
   const [hydrated, setHydrated] = useState(false);
+  const [demoResetOnLaunch, setDemoResetOnLaunch] = useState(false);
   const [state, setState] = useState<PersistedState>(DEFAULT_PERSISTED);
   const [mascotMood, setMascotMood] = useState<MascotMood>('idle');
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkoutState | null>(null);
@@ -305,9 +308,17 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
   // Hydrate persisted state from AsyncStorage
   useEffect(() => {
     let mounted = true;
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
+    const revision = demoRevision({
+      channel: Updates.channel,
+      updateId: Updates.updateId,
+      runtimeVersion: Updates.runtimeVersion,
+      nativeBuild: Constants.platform?.android?.versionCode ?? Constants.platform?.ios?.buildNumber ?? null,
+      emergency: Updates.isEmergencyLaunch,
+    });
+    readDemoState(AsyncStorage, revision)
+      .then(({ raw, reset }) => {
         if (!mounted) return;
+        setDemoResetOnLaunch(reset);
         if (raw) {
           try {
             const parsed = JSON.parse(raw) as Partial<PersistedState>;
@@ -687,6 +698,7 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
     <AppStateContext.Provider
       value={{
         hydrated,
+        demoResetOnLaunch,
         member: state.member,
         hasOnboarded: state.hasOnboarded,
         isSignedIn: state.isSignedIn,

@@ -72,7 +72,7 @@ export default function AuthScreen() {
   };
 
   return (
-    <View style={styles.root} onLayout={reportFrame}>
+    <View style={styles.root} onLayout={() => reportFrame('/auth')}>
       <View style={styles.sky}>
         <Alluvium />
         <SafeAreaView edges={['top']} style={styles.skySafe}>

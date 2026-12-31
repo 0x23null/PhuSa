@@ -68,6 +68,8 @@ test('renewal extends the saved calendar expiry and clamps short/leap months', a
   // Only the pure export is called; isolate the native persistence adapter.
   const {renewalPeriod} = await sourceModule('state/AppStateContext.tsx', {
     '@react-native-async-storage/async-storage': 'data:text/javascript,export default {}',
+    'expo-constants': 'data:text/javascript,export default {}',
+    'expo-updates': 'data:text/javascript,export const channel=null,updateId=null,runtimeVersion=null,isEmergencyLaunch=false',
   });
   for (const [previous, months, expiry, days] of [
     ['31/01/2027', 1, '28/02/2027', 28],

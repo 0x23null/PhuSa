@@ -20,17 +20,18 @@ maySuspendCommit:()=>false,preloadInstance:()=>true,getInstanceFromNode:()=>null
 const rootHost=node('root',{});const fail=err=>{throw err};const root=r.createContainer(rootHost,1,null,false,null,'',fail,fail,fail,noop);
 const vm = require('node:vm');
 const sync = fn => r.flushSyncFromReconciler(fn);
-let hideCalls=0, resolveHide, fontReady=true, hydrated=false, splashVisible=true;
-let timingCalls=0, dismissed=0, prevented=0;
+let hideCalls=0, resolveHide, fontReady=true, hydrated=false, splashVisible=true, demoResetOnLaunch=false, pathname='/onboarding';
+let replaced=[];
+let timingCalls=0, dismissed=0, prevented=0, fadeCompletion, fadeReaction, reducedMotion=false;
 let id=0, timers=new Map();
 const later=(fn,ms)=>{timers.set(++id,{fn,ms});return id;};
 const cancel=i=>timers.delete(i);
-const dismissSplash=()=>dismissed++;
+const dismissSplash=()=>{dismissed++;splashVisible=false;};
 const showToast=noop;
-const router={replace:noop};
+const router={replace:path=>replaced.push(path)};
 const StyleSheet={create:x=>x,absoluteFill:{}};
 const state={
-  get hydrated(){return hydrated;}, get splashVisible(){return splashVisible;},
+  get hydrated(){return hydrated;}, get splashVisible(){return splashVisible;}, get demoResetOnLaunch(){return demoResetOnLaunch;},
   hasOnboarded:false,isSignedIn:false,dismissSplash,showToast,
 };
 const mockState={AppStateProvider:({children})=>children,useAppState:()=>state};
@@ -42,17 +43,17 @@ const Stack=({children})=>{
 Stack.Screen=props=>e('ScreenConfig',props);
 const animated={
   __esModule:true,default:{View:'Animated.View',Image:'Animated.Image'},
-  useAnimatedReaction:noop,
+  useAnimatedReaction:(_,reaction)=>{fadeReaction=reaction;},
   useSharedValue:value=>react.useRef({value}).current,useAnimatedStyle:fn=>fn(),
-  useReducedMotion:()=>false,cancelAnimation:noop,
-  withTiming:(value)=>{timingCalls++;return value;},
+  useReducedMotion:()=>reducedMotion,cancelAnimation:noop,
+  withTiming:(value,options,done)=>{timingCalls++;if(value===0&&done)fadeCompletion=done;return value;},
   withDelay:(_,value)=>value,withSequence:(...values)=>values.at(-1),
   Easing:{inOut:()=>null,sin:()=>null,poly:()=>null},
 };
 const mocks={
   'react':react,'react-native':{StyleSheet,Pressable:'Pressable'},
   'react-native-reanimated':animated,'react-native-worklets':{scheduleOnRN:fn=>fn()},
-  'expo-font':{useFonts:()=>[fontReady,null]},'expo-router':{Stack,useRouter:()=>router,usePathname:()=>'/onboarding'},
+  'expo-font':{useFonts:()=>[fontReady,null]},'expo-router':{Stack,useRouter:()=>router,usePathname:()=>pathname},
   'expo-splash-screen':{
     preventAutoHideAsync:async()=>{prevented++;},
     hideAsync:()=>{hideCalls++;return new Promise(resolve=>{resolveHide=resolve;});},
@@ -114,12 +115,43 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   hydrated=true;mount();await pause();
   assert.equal(timingCalls,0,'do not reveal before the initial route is laid out');
   assert.equal(find(rootHost,'Pressable').props.disabled,true);
-  sync(()=>{reportFrame();reportFrame();});await pause();
+  sync(()=>{reportFrame('/onboarding');reportFrame('/onboarding');});await pause();
   assert.ok(timingCalls>0,'native splash, hydration and first frame are ready');
   assert.equal(timers.size,0,'readiness cancels the missing-asset timeout');
   assert.equal(find(rootHost,'Pressable').props.disabled,false);
   assert.equal(dismissed,0,'animation callbacks are not auto-completed by this mock');
+  // A real Settings replay flips splashVisible to true after the opening
+  // mark finished. Artwork/copy wait for this flag to fall again.
+  const firstMark=find(rootHost,'Animated.Image');
+  const oldFade=fadeCompletion,oldReaction=fadeReaction;
+  sync(()=>fadeReaction(true,false));mount();await pause();
+  assert.equal(splashVisible,false,'underlying artwork is released during the fade');
+  assert.equal(find(rootHost,'Animated.Image'),firstMark,'mark stays mounted until its fade ends');
+  sync(()=>fadeCompletion(true));mount();await pause();
+  assert.equal(find(rootHost,'Animated.Image'),undefined);
+  for(let i=0;i<2;i++){
+    const previousCalls=timingCalls;
+    splashVisible=true;mount();await pause();await pause();
+    assert.ok(find(rootHost,'Animated.Image'),'replay mounts a fresh mark, even after initial finish');
+    assert.notEqual(find(rootHost,'Animated.Image'),firstMark);
+    assert.ok(timingCalls>previousCalls,'replay starts the animation again');
+    assert.equal(find(rootHost,'Pressable').props.disabled,false);
+    const replayFade=fadeCompletion;
+    sync(()=>{oldFade(true);oldReaction(true,false);});mount();await pause();
+    assert.equal(splashVisible,true,'stale callbacks cannot end a fresh replay');
+    if(i===0){sync(()=>fadeReaction(true,false));mount();await pause();assert.equal(splashVisible,false);}
+    else {sync(()=>find(rootHost,'Pressable').props.onPress());assert.notEqual(fadeCompletion,replayFade,'skip uses a fresh completion callback');}
+    sync(()=>fadeCompletion(true));mount();await pause();
+    assert.equal(splashVisible,false,'replay completion releases hidden introduction artwork');
+    assert.equal(find(rootHost,'Animated.Image'),undefined);
+  }
+  reducedMotion=true;
+  splashVisible=true;mount();await pause();mount();await pause();
+  assert.equal(splashVisible,false,'reduced-motion replay releases artwork without waiting for an animation');
+  assert.equal(find(rootHost,'Animated.Image'),undefined);
+  reducedMotion=false;
   unmount();await pause();
+  splashVisible=true;
   timers.clear();
   hideCalls=0;timingCalls=0;
   mount();await pause();
@@ -131,9 +163,23 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   const assetTimeout=[...timers.values()].find(x=>x.ms===1200);
   assert.ok(assetTimeout,'asset timeout starts only when the native splash hands off');
   sync(assetTimeout.fn);await pause();assert.ok(timingCalls>0);
-  const calls=timingCalls;sync(reportFrame);await pause();
+  const calls=timingCalls;sync(()=>reportFrame('/onboarding'));await pause();
   assert.equal(timingCalls,calls,'late image events cannot replay the zoom');
+  unmount();await pause();
+  timers.clear();timingCalls=0;hideCalls=0;replaced=[];
+  // Fresh release can reopen a previously saved/deep-linked route; redirect and
+  // hold the startup mark until the new introduction reports its first layout.
+  demoResetOnLaunch=true;splashVisible=true;pathname='/settings';mount();await pause();
+  assert.deepEqual(replaced,['/onboarding'],'new demo launch forces introduction from settings');
+  sync(()=>find(rootHost,'RootView').props.onLayout());resolveHide();await pause();
+  sync(()=>reportFrame('/'));await pause();
+  assert.equal(timingCalls,0,'stale Home image cannot release an update reset splash');
+  pathname='/onboarding';mount();await pause();
+  assert.equal(timingCalls,0,'new onboarding layout must be ready');
+  sync(()=>reportFrame('/onboarding'));await pause();
+  assert.ok(timingCalls>0);
+  assert.deepEqual(replaced,['/onboarding'],'redirect once');
   unmount();
-  console.log('PASS launch gate: fonts → layout/hide → nativeReady + hydration + content → reveal, layout/fallback handoff once-only');
+  console.log('PASS launch gate: fonts → layout/hide → nativeReady + hydration + content → reveal, layout/fallback handoff once-only, Settings replay twice, skip, reduced motion and fresh preview redirect');
   process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1);});

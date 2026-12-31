@@ -20,33 +20,56 @@ import { PhusaLogo } from '../PhusaLogo';
 
 // Report from the actual first screen. A cached URI alone does not guarantee
 // the hero has decoded or the initial native layout exists.
-export const FirstFrame = createContext<() => void>(() => {});
+type StartScreen = '/' | '/onboarding' | '/auth';
+export const FirstFrame = createContext<(screen: StartScreen) => void>(() => {});
 
 export function AppSplashOverlay({ nativeReady, children }: {
   nativeReady: boolean;
   children: React.ReactNode;
 }) {
-  const { hydrated, dismissSplash } = useAppState();
+  const { hydrated, demoResetOnLaunch, splashVisible, dismissSplash } = useAppState();
   const path = usePathname();
-  const [painted, setPainted] = useState(false);
+  const [painted, setPainted] = useState<Partial<Record<StartScreen, boolean>>>({});
+  const [prepared, setPrepared] = useState(false);
   const [finished, setFinished] = useState(false);
-  const report = useCallback(() => setPainted(true), []);
+  const [cycle, setCycle] = useState(0);
+  const previousSplash = useRef(splashVisible);
+  useEffect(() => {
+    const replay = splashVisible && !previousSplash.current;
+    previousSplash.current = splashVisible;
+    if (replay) {
+      // Settings can replay the introduction without restarting the app.
+      // Remount only the mark, never the navigation tree or first-frame cache.
+      setFinished(false);
+      setCycle(value => value + 1);
+    }
+  }, [splashVisible]);
+  const report = useCallback((screen: StartScreen) => setPainted(previous => previous[screen] ? previous : { ...previous, [screen]: true }), []);
   const finish = useCallback(() => {
     dismissSplash(); // Also handles reduced motion, when there is no fade.
     setFinished(true);
   }, [dismissSplash]);
-  const waiting = !painted && (path === '/' || path === '/onboarding' || path === '/auth');
+  // Gate the first reveal on the actual target route. A reset may start
+  // with a restored settings/deep-link path or a stale Home image callback.
+  const target = demoResetOnLaunch ? '/onboarding' : path;
+  const routeWaiting = demoResetOnLaunch && path !== '/onboarding';
+  const contentWaiting = (target === '/' || target === '/onboarding' || target === '/auth') && !painted[target];
   useEffect(() => {
-    if (!nativeReady || !hydrated || !waiting) return;
-    // Image errors normally report immediately. Never block on a missing event.
-    const timer = setTimeout(report, 1200);
+    if (!nativeReady || !hydrated || prepared) return;
+    if (!routeWaiting && !contentWaiting) {
+      setPrepared(true);
+      return;
+    }
+    // Bounded fallback for a missing route/image event. Once ready, latch
+    // until app reload; a replay or navigation must not cancel the zoom.
+    const timer = setTimeout(() => setPrepared(true), 1200);
     return () => clearTimeout(timer);
-  }, [nativeReady, hydrated, waiting, report]);
+  }, [nativeReady, hydrated, prepared, routeWaiting, contentWaiting]);
   return (
     <FirstFrame.Provider value={report}>
       {children}
       {!finished && (
-        <OpeningMark ready={nativeReady && hydrated && !waiting} reveal={dismissSplash} dismiss={finish} />
+        <OpeningMark key={cycle} ready={nativeReady && hydrated && prepared} reveal={dismissSplash} dismiss={finish} />
       )}
     </FirstFrame.Provider>
   );
@@ -117,14 +140,18 @@ function OpeningMark({ ready, reveal, dismiss }: { ready: boolean; reveal: () =>
     };
   }, [ready, reduced, dismissOnce, scale, opacity, handoff]);
 
+  const revealIfMounted = useCallback(() => {
+    if (mounted.current && !dismissed.current) reveal();
+  }, [reveal]);
+
   // Begin the screen's own entrance as soon as it becomes visible (~650ms),
   // while the logo finishes fading, just like the web reveal event.
   useAnimatedReaction(
     () => opacity.value < 1,
     (fading, previous) => {
-      if (fading && !previous) scheduleOnRN(reveal);
+      if (fading && !previous) scheduleOnRN(revealIfMounted);
     },
-    [reveal]
+    [revealIfMounted]
   );
 
   const rootStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));

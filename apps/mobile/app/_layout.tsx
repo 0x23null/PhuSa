@@ -26,7 +26,7 @@ import { colors } from '@/theme/tokens';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function LaunchRoute() {
-  const { hydrated, hasOnboarded, isSignedIn, splashVisible, showToast } = useAppState();
+  const { hydrated, demoResetOnLaunch, hasOnboarded, isSignedIn, splashVisible, showToast } = useAppState();
   const router = useRouter();
   const pathname = usePathname();
   const launched = React.useRef(false);
@@ -34,10 +34,16 @@ function LaunchRoute() {
   useEffect(() => {
     if (!hydrated || launched.current) return;
     launched.current = true;
+    // A freshly applied preview release deliberately starts from the demo
+    // introduction even if the router restored the previous screen/deep link.
+    if (demoResetOnLaunch) {
+      if (pathname !== '/onboarding') router.replace('/onboarding');
+      return;
+    }
     if (pathname !== '/' || isSignedIn) return;
     if (!hasOnboarded) router.replace('/onboarding');
     else router.replace('/auth');
-  }, [hydrated, hasOnboarded, isSignedIn, router, pathname]);
+  }, [hydrated, demoResetOnLaunch, hasOnboarded, isSignedIn, router, pathname]);
   useEffect(() => {
     if (!hydrated || splashVisible || notified.current) return;
     notified.current = true;

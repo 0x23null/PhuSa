@@ -10,7 +10,7 @@
 ## Chạy và kiểm tra
 
 - Web dùng Vite, Tailwind và GSAP. Từ thư mục gốc, chạy `npm ci`, `npm run dev`. Kiểm tra bản phát hành với `npm run build` rồi `npm run preview`.
-- Mobile dùng Expo Router, React Native, Reanimated và Skia. Trong `apps/mobile`, chạy `npm ci`, `npm run typecheck` và `npm start`. Giữ giao diện native và dữ liệu đã lưu trong `AppStateContext.tsx` khi nâng cấp.
+- Mobile dùng Expo Router, React Native, Reanimated và Skia. Trong `apps/mobile`, chạy `npm ci`, `npm run typecheck` và `npm start`. Giữ giao diện native. Bản preview phục vụ demo chủ động reset dữ liệu đúng một lần khi ID bản chạy thay đổi; mở lại cùng phiên bản vẫn giữ dữ liệu.
 - GitHub Pages dùng Node 22 và chỉ cài gói ở thư mục gốc. Khi sửa cấu hình hoặc mã dùng chung, thử build trong một bản sao sạch chưa cài gói mobile. Giữ `base: './'` để tài nguyên chạy dưới `/PhuSa/`.
 - Web dùng chung `liquidMotion.ts`, `weeklyDial.ts` trong `apps/mobile/src/components/` và `apps/mobile/src/data/schedule.json`. Giữ phép tính chuyển động độc lập với DOM và API native, giữ chỉ thị `'worklet'`. Cấu hình esbuild của Vite cho phép biên dịch tệp này khi chưa cài Expo.
 - Khi push lên `main`, kiểm tra workflow Pages. Nếu có thay đổi trong `apps/mobile/**`, kiểm tra thêm EAS Update trên kênh `preview`. OTA cần bản cài cùng kênh và runtime tương thích. Thay đổi mã native cần build lại ứng dụng.
@@ -31,7 +31,7 @@
 
 ## Mở app và dữ liệu đã lưu
 
-- Trên native, tải font song song với đọc AsyncStorage. Giữ lớp logo khi chuyển từ splash hệ thống. Chờ dữ liệu, bố cục màn đầu hoặc ảnh chính đã giải mã. Trên web, chờ route, font và ảnh đang hiển thị. Giới hạn chờ phụ cho tài nguyên là 1.200 ms. Giữ đường thoát khi ảnh lỗi và chế độ giảm chuyển động. Kiểm tra mở mới, mở lại và cập nhật với hồ sơ đã lưu. Tránh xóa cache, ghi lại toàn bộ dữ liệu ngay khi đọc hoặc chặn khởi động để chờ mạng OTA.
+- Trên native, tải font song song với đọc AsyncStorage. Giữ lớp logo khi chuyển từ splash hệ thống. Chờ dữ liệu, bố cục màn đầu hoặc ảnh chính đã giải mã. Trên web, chờ route, font và ảnh đang hiển thị. Giới hạn chờ phụ cho tài nguyên là 1.200 ms. Giữ đường thoát khi ảnh lỗi và chế độ giảm chuyển động. Kiểm tra mở mới, mở lại cùng phiên bản và áp dụng OTA mới. Với kênh preview, mỗi bản chạy mới reset dữ liệu demo và đi lại splash → onboarding → đăng nhập; không reset khi chỉ tải OTA, mở lại cùng phiên bản, dev/production hoặc emergency fallback. Dùng ID bản chạy và marker riêng, chỉ xóa khóa dữ liệu demo và phản hồi. Tránh xóa cache, ghi lại toàn bộ dữ liệu ngay khi đọc hoặc chặn khởi động để chờ mạng OTA.
 - Onboarding dùng bốn dải SVG tĩnh. Giữ chuyển động trên transform và opacity, điều hướng một lần khi sóng đã phủ màn hình. Tách trạng thái hiệu ứng khỏi dữ liệu hội viên trong `AppStateContext.tsx`.
 - Ảnh Trang chủ và ảnh đại diện hội viên lấy từ `apps/mobile/assets/images/` để Vite đổi URL theo nội dung khi phát hành. QR hội viên và thanh toán dùng chung ảnh thử trong `apps/mobile/assets/qr/`. Kiểm tra hạn vé theo đồng hồ thực khi quay lại từ nền. Mã thử không cấp quyền ra vào và không chuyển tiền.
 
@@ -40,5 +40,5 @@
 - Thử cửa sổ 1366 × 768 và 1440 × 1000, điện thoại 390 × 844 và 320 × 568. Đổi kích thước ngay khi đang mở app. Kiểm tra cả `#admin-schedule` nếu thay đổi khung.
 - Thử `?nav=atlas#home-d5` và `?nav=pill#home-d5`, đổi tab liên tiếp rồi kiểm tra tab cuối, vùng chạm và độ tương phản. Thử lại với chế độ giảm chuyển động. Kiểm tra đường quay lại khi đang chờ thanh toán.
 - Khi báo kết quả, phân biệt kiểm tra web bằng mô phỏng kích thước, kiểm tra TypeScript và chạy app trên thiết bị thật.
-- Chạy `node --test scripts/verify-mobile-parity.mjs scripts/verify-reveal-motion.mjs`, `node scripts/verify-reveal-provider.cjs` và `node scripts/verify-launch-gate.cjs` từ thư mục gốc sau khi cài gói cho cả hai dự án.
+- Chạy `node --test scripts/verify-mobile-parity.mjs scripts/verify-reveal-motion.mjs`, `node scripts/verify-reveal-provider.cjs` và `node scripts/verify-launch-gate.cjs`, `node --test scripts/verify-demo-revision.mjs` và `node scripts/verify-member-backdrop.cjs` từ thư mục gốc sau khi cài gói cho cả hai dự án.
 - Chạy `python3 scripts/verify-demo-qr.py` và `python3 scripts/verify-web-demo.py` (sau build, để `npm run preview` chạy tại cổng 4173 hoặc truyền URL làm đối số). Chỉ môi trường kiểm thử cần Python với `opencv-python-headless`, `numpy`, `playwright` và Chromium.

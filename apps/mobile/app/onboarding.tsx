@@ -78,7 +78,7 @@ export default function OnboardingScreen() {
       <PhusaLogo width={117} color="#35251d"/>
       <PressableScale accessibilityRole="button" onPress={()=>finish(false)} style={styles.skip}><Text style={styles.skipText}>Bỏ qua</Text></PressableScale>
     </View>
-    <View style={styles.stage} onLayout={reportFrame}>
+    <View style={styles.stage} onLayout={() => reportFrame('/onboarding')}>
       <GestureDetector key={slide.key} gesture={verticalScroll}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent} bounces={false} directionalLockEnabled>
         <GestureDetector gesture={gesture}>
