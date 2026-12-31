@@ -13,21 +13,8 @@ const icon = (name) => `<span aria-hidden="true" class="material-symbols-outline
 const dateLabel = (i) => weekdays[i] + ' · ' + schedule.days[i];
 let day = 3;
 let category = 0;
-const enrolled = new Set(['3-2']);
-const pt = new Set(['09:00, T7 · 02/01 với Trần Quốc Anh']);
-let ptCredits = 7;
-const remaining = () => ptCredits - pt.size;
-export function creditPtSessions(count) {
-  if (Number.isInteger(count) && count > 0) ptCredits += count;
-}
-const classes = schedule.week.flatMap((ids, date) =>
-  ids.map((i) => ({
-    ...schedule.classes[i],
-    date,
-    key: date + '-' + i,
-    full: date === 3 && i === 1,
-  }))
-);
+import { classes, enrolled, pt, remaining, cancelled } from './bookingState.js';
+export { creditPtSessions } from './bookingState.js';
 const status = (item) =>
   enrolled.has(item.key)
     ? item.full
@@ -105,7 +92,7 @@ export function mountBooking(viewport, { previous }) {
     const list = get('#upcoming');
     function render() {
       const rows = classes
-        .filter((item) => enrolled.has(item.key))
+        .filter((item) => !cancelled.has(item.key) && enrolled.has(item.key))
         .map((item) => ({
           title: item.title,
           time: dateLabel(item.date) + ' · ' + item.time,
@@ -152,7 +139,7 @@ export function mountBooking(viewport, { previous }) {
       .querySelectorAll('[data-category]')
       .forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === category)));
     const items = classes.filter(
-      (c) => c.date === day && (!category || c.category === categories[category])
+      (c) => !cancelled.has(c.key) && c.date === day && (!category || c.category === categories[category])
     );
     const list = get('#cs-class-list');
     list.innerHTML =
@@ -207,12 +194,12 @@ export function mountClass(viewport, { search }) {
     get('[data-class=' + field + ']').textContent = item[field];
   get('[data-class=time]').textContent = dateLabel(day) + ' · ' + item.time;
   function update() {
-    const booked = enrolled.has(item.key);
+    const booked = !cancelled.has(item.key) && enrolled.has(item.key);
     get('#cd-confirmed-banner').hidden = get('#cd-my-bookings-link').hidden = !booked;
-    get('#cd-book-btn').hidden = booked;
+    get('#cd-book-btn').hidden = booked || cancelled.has(item.key);
     get('#cd-book-btn').textContent = item.full ? 'Vào danh sách chờ' : 'Đặt chỗ';
     get('[data-class=confirmed]').textContent = item.full ? 'Đang chờ chỗ' : 'Đã đặt chỗ';
-    get('#cd-spots-badge').textContent = item.full
+    get('#cd-spots-badge').textContent = cancelled.has(item.key) ? 'Đã huỷ lớp' : item.full
       ? 'Đã đầy'
       : `Còn ${item.spotsLeft - Number(booked)}/${item.capacity} chỗ`;
   }
@@ -230,7 +217,7 @@ export function mountClass(viewport, { search }) {
 // Reuse the same in-memory bookings as class details and My bookings.
 export function assistantSchedule() {
   return {
-    slots: classes.map(c => ({
+    slots: classes.filter(c => !cancelled.has(c.key)).map(c => ({
       ...c, id:c.key, dayIndex:c.date, dayLabel:dateLabel(c.date),
       isBooked:enrolled.has(c.key), isFull:c.full,
     })),
@@ -240,7 +227,7 @@ export function assistantSchedule() {
 
 export function confirmAssistantClass(id) {
   const slot = classes.find(c => c.key === id);
-  if (!slot || slot.full || !slot.spotsLeft || enrolled.has(id)) return false;
+  if (cancelled.has(id) || !slot || slot.full || !slot.spotsLeft || enrolled.has(id)) return false;
   enrolled.add(id);
   return true;
 }

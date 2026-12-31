@@ -1,33 +1,11 @@
+import { areas, allAreas, defaults, grants, previewKey } from './admin/access.js';
 import './adminStaff.css';
 import {
   STAFF_DEMO_TIME, isFreelance as free, needsRenewal as issue, contractStatus as status,
   validShift, shiftStatus, shiftSummary,
 } from './staffMetrics.js';
 
-const key = 'phusa_staff_riverside_v1';
-const roles = ['PT tự do', 'PT nội bộ', 'Huấn luyện viên lớp', 'Lễ tân', 'Kỹ thuật', 'Quản lý', 'Vệ sinh'];
-// Same demo clock and people as the reception and schedule views.
-const initial = [
-  ['Lê Đức Thắng', 0, '14:00', '21:30', '2027-01-04', 'Sức mạnh · PT 1:1'],
-  ['Nguyễn Mai Linh', 1, '07:00', '15:00', '', 'Phục hồi · PT 1:1'],
-  ['Trần Quốc Anh', 0, '09:00', '20:00', '2027-03-31', 'Kỹ thuật squat · PT 1:1'],
-  ['Phạm Thảo Vy', 2, '08:00', '16:00', '', 'Pilates'],
-  ['Nguyễn Minh Anh', 2, '14:00', '21:30', '', 'Yoga'],
-  ['Vũ Khánh An', 3, '14:00', '22:00', '', 'Quầy lễ tân'],
-  ['Phan Tuấn Kiệt', 0, '07:00', '12:00', '2026-12-20', 'Thể lực · PT 1:1'],
-  ['Trần Hoàng Nam', 4, '12:00', '20:00', '', 'Bảo trì thiết bị'],
-  ['Lý Bảo Ngọc', 2, '16:00', '21:00', '', 'Zumba'],
-].map(([name, role, start, end, expiry, note], i) => ({
-  id: i + 1,
-  name,
-  role,
-  start,
-  end,
-  expiry,
-  note,
-  phone: '09000000' + (10 + i),
-  paused: false,
-}));
+import { initial, key, roles, readRows } from './admin/staffDirectory.js';
 const esc = (s) =>
   String(s)
     .replaceAll('&', '&amp;')
@@ -87,15 +65,24 @@ export const staff = `<main class="team">
   <footer><button type="button" data-cancel>Huỷ</button><button class="team-primary">Lưu hồ sơ</button></footer>
  </form>
 </div>
+<dialog class="op-dialog team-permissions" aria-labelledby="access-heading">
+  <form><header><h2 id="access-heading">Phân quyền</h2><button type="button" aria-label="Đóng" data-action="close">${icon('close')}</button></header>
+    <strong></strong>
+    <fieldset>${allAreas.map(id=>`<label><input type="checkbox" name="grant" value="${id}">${areas[id]}</label>`).join('')}</fieldset>
+    <p role="alert"></p>
+    <button class="op-btn solid">Lưu quyền</button>
+  </form>
+</dialog>
 <p role="status"></p>
 </main>`;
 
-export function mountStaff(viewport) {
+export function mountStaff(viewport, ctx) {
   const root = viewport.querySelector('.team'),
     get = (s) => root.querySelector(s);
-  const form = get('form'),
+  const form = get('.team-editor form'),
     field = (name) => form.elements.namedItem(name),
     editor = get('.team-editor');
+  const access = get('.team-permissions');
   const search = get('#team-search'),
     detail = get('.team-detail'),
     message = get('[role=status]');
@@ -106,23 +93,9 @@ export function mountStaff(viewport) {
     focus,
     timer;
   // Read on every mutation to avoid replacing newer changes made in another tab.
-  function readRows() {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return initial;
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || !parsed.length ||
-        !parsed.every((r) => r && Number.isSafeInteger(r.id) && r.id > 0 &&
-          Number.isInteger(r.role) && roles[r.role] &&
-          typeof r.name === 'string' && r.name.trim() &&
-          typeof r.phone === 'string' && typeof r.expiry === 'string' &&
-          typeof r.note === 'string' && typeof r.paused === 'boolean' && validShift(r.start, r.end)) ||
-        new Set(parsed.map((r) => r.id)).size !== parsed.length) {
-      throw new Error('Invalid saved staff data');
-    }
-    return parsed;
-  }
   function replaceRows(next) {
     const selectedId = active?.id;
+    if(access.open) access.close();
     rows = next;
     active = rows.find((r) => r.id === selectedId) || rows[0];
   }
@@ -132,6 +105,7 @@ export function mountStaff(viewport) {
   } catch {
     invalidStorage = true;
   }
+  active = rows.find(r=>String(r.id)===new URLSearchParams(ctx.search).get('staff')) || active;
   function showMessage(text) {
     clearTimeout(timer);
     message.style.transform = `translateY(${viewport.scrollTop}px)`;
@@ -184,7 +158,9 @@ export function mountStaff(viewport) {
        ${r.note ? `<dt>Phụ trách</dt><dd>${esc(r.note)}</dd>` : ''}
      </dl>
      <div class="team-actions"><button class="team-primary" data-edit>${icon('edit_note')}Sửa hồ sơ</button>
-       <button data-pause>${r.paused ? 'Kích hoạt lại' : 'Tạm ngưng'}</button></div>`;
+       <button data-pause>${r.paused ? 'Kích hoạt lại' : 'Tạm ngưng'}</button></div>
+     <div class="op-grants"><button data-permissions>Phân quyền · ${grants(r).length}/${allAreas.length}</button>
+      <button data-preview ${grants(r).length?'':'disabled'}>Xem thử ${icon('chevron_right')}</button></div>`;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       detail.firstElementChild.animate(
         [
@@ -225,9 +201,10 @@ export function mountStaff(viewport) {
   }
   const phoneKey = (phone) => phone.replace(/^\+84/, '0').replace(/[\s.-]/g, '');
   const equalRecord = (a, b) => a && b &&
-    ['id', 'name', 'phone', 'role', 'start', 'end', 'expiry', 'note', 'paused'].every((k) => a[k] === b[k]);
+    ['id', 'name', 'phone', 'role', 'start', 'end', 'expiry', 'note', 'paused'].every((k) => a[k] === b[k]) && JSON.stringify(a.access)===JSON.stringify(b.access);
   function reportError(text) {
-    if (!editor.hidden) get('[role=alert]').textContent = text;
+    if(access.open) access.querySelector('[role=alert]').textContent=text;
+    else if (!editor.hidden) get('[role=alert]').textContent = text;
     else showMessage(text);
   }
   function save(record, expected) {
@@ -258,6 +235,7 @@ export function mountStaff(viewport) {
       reportError('Không lưu được hồ sơ.');
       return;
     }
+    if(access.open) access.close();
     rows = next;
     active = r;
     if (!editor.hidden) {
@@ -266,6 +244,7 @@ export function mountStaff(viewport) {
       filter = 0;
     }
     render();
+    get('[data-staff="'+r.id+'"]')?.focus({preventScroll:true});
     showMessage('Đã cập nhật ' + r.name);
   }
   function syncRows(event) {
@@ -301,6 +280,27 @@ export function mountStaff(viewport) {
   root.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.hasAttribute('data-permissions')) {
+      const current=active;
+      access.querySelector('strong').textContent=current.name+' · '+roles[current.role];
+      access.querySelector('[role=alert]').textContent='';
+      const selected=current.access??defaults(current.role);
+      for(const box of access.querySelectorAll('input'))box.checked=selected.includes(box.value);
+      access.querySelector('[data-action=close]').onclick=()=>access.close();
+      access.querySelector('form').onsubmit=event=>{
+        event.preventDefault();
+        const choices=new FormData(event.target).getAll('grant');
+        save({...current,access:choices},current);
+      };
+      access.showModal();
+    }
+    if(b.hasAttribute('data-preview')){
+      const rights=grants(active);
+      if(!rights.length)return;
+      try { sessionStorage.setItem(previewKey,String(active.id)); }
+      catch {showMessage('Không thể mở chế độ xem thử.'); return;}
+      ctx.navigate('admin-'+rights[0]);
+    }
     if (b.hasAttribute('data-new')) open(null);
     if (b.hasAttribute('data-edit')) open(active);
     if (b.hasAttribute('data-cancel')) close();
@@ -351,6 +351,7 @@ export function mountStaff(viewport) {
       expiry: data.get('expiry') || '',
       note: data.get('note').trim(),
       paused: editing?.paused ?? false,
+      access: editing?.role === Number(data.get("role")) ? editing.access : undefined,
     }, editing);
   };
   render();

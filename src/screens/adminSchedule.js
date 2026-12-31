@@ -1,52 +1,49 @@
 import './adminSchedule.css';
 
-// Demo week. "Today" matches the dashboard clock (Tuesday 29 December).
-const today = '29/12';
-const now = '18:02';
-const classes = [
-  { date: '28/12', day: 'Thứ Hai', sessions: [
-    ['07:00', '08:00', 'Yoga sáng', 'Minh Anh', 1, 9, 12],
-    ['19:45', '20:45', 'Zumba', 'Bảo Ngọc', 2, 11, 16],
-  ] },
-  { date: today, day: 'Hôm nay', sessions: [
-    ['12:00', '13:00', 'Pilates thảm', 'Thảo Vy', 2, 12, 12, 3],
-    ['18:30', '19:30', 'Yoga phục hồi', 'Minh Anh', 1, 10, 12],
-  ] },
-  { date: '31/12', day: 'Thứ Năm', sessions: [
-    ['12:00', '13:00', 'Pilates thảm', 'Thảo Vy', 2, 12, 12, 3],
-    ['18:30', '19:30', 'Yoga phục hồi', 'Minh Anh', 1, 8, 12],
-  ] },
-  { date: '02/01', day: 'Thứ Bảy', sessions: [
-    ['08:00', '09:00', 'Yoga sáng', 'Minh Anh', 1, 7, 12],
-    ['17:30', '18:30', 'Zumba', 'Bảo Ngọc', 2, 10, 16],
-  ] },
-];
-const appointments = [
-  ['09:00', 'Nguyễn Minh Hải', 'Trần Quốc Anh', 'Đã xác nhận'],
-  ['10:30', 'Lê Thu Hà', 'Nguyễn Mai Linh', 'Đã check-in'],
-  ['17:00', 'Trần Quốc Bảo', 'Lê Đức Thắng', 'Chờ đến'],
-  ['18:30', 'Phạm Gia Huy', 'Trần Quốc Anh', 'Chờ đến'],
-];
+import scheduleData from '../../apps/mobile/src/data/schedule.json';
+import { classes as slots, enrolled, cancelled } from './bookingState.js';
+import { byId } from './admin/records.js';
+import { coaches, roster } from './admin/attendance.js';
+import { esc } from './admin/ui.js';
+import { mountDesk } from './admin/desk.js';
+import { STAFF_DEMO_TIME as now } from './staffMetrics.js';
+const today = scheduleData.days[1];
+const classes = scheduleData.days.map((date, i) => ({
+  date,
+  day: ['Thứ Hai', 'Hôm nay', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'][i],
+  sessions: slots.filter((c) => c.date === i),
+}));
 
-function dayBlock({ date, day, sessions }, index) {
-  const todayIndex = classes.findIndex(entry => entry.date === today);
+function dayBlock({ date, day, sessions }, index, db, staff) {
+  const todayIndex = classes.findIndex((entry) => entry.date === today);
   return `<section class="agenda-day" aria-label="${day} ${date}">
     <h3 ${date === today ? 'aria-current="date"' : ''}><span>${day}</span>${date}</h3>
     <div>
-      ${sessions.map(([start, end, title, coach, studio, booked, total, waiting]) => `
+      ${sessions
+        .map((slot) => {
+          const { time, title, room, capacity: total, key } = slot;
+          const instructor = byId(staff, coaches[slot.id])?.name || slot.instructor;
+          const [start, end] = time.split(' – ');
+          const attendees = roster(slot, enrolled);
+          const booked = attendees.booked.length;
+          const waiting = attendees.waiting.length;
+          const present = attendees.booked.filter((id) => db.attendance[key]?.[id] === 'present').length;
+          return `
         <button type="button" class="agenda-row" data-status="${waiting ? 'wait' : 'open'}"
-          data-date="${date}" data-booked="${booked}" aria-haspopup="dialog"
+          data-slot="${key}" data-date="${date}" data-booked="${booked}" aria-haspopup="dialog"
           ${index < todayIndex || (date === today && start < now) ? 'data-past' : ''}>
           <span class="agenda-time">${start}<span> – </span>${end}</span>
-          <span class="agenda-title"><strong>${title}</strong><small>${coach} · Studio ${studio}</small></span>
+          <span class="agenda-title"><strong>${title}</strong><small>${esc(instructor)} · ${room}${db.attendance[key] ? ' · ' + present + ' đến' : ''}</small></span>
           <span class="agenda-capacity">
             <span><span class="sr-only">Đã đặt </span>${booked}/${total}</span>
             ${waiting ? `<span>${waiting} chờ</span>` : ''}
-            <i style="--booked:${100 * booked / total}%"></i>
+            <i style="--booked:${(100 * booked) / total}%"></i>
           </span>
           <span class="cancelled-label" hidden>Đã huỷ</span>
           <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-        </button>`).join('')}
+        </button>`;
+        })
+        .join('')}
     </div>
   </section>`;
 }
@@ -55,7 +52,7 @@ export const schedule = `
   <main class="schedule">
     <header>
       <h1 class="font-display">Lịch lớp &amp; PT</h1>
-      <div class="schedule-week"><span aria-hidden="true" class="material-symbols-outlined">calendar_month</span>28/12/2026 – 03/01/2027</div>
+      <button class="op-btn op-jump" type="button">PT 1:1 ↓</button><div class="schedule-week"><span aria-hidden="true" class="material-symbols-outlined">calendar_month</span>28/12/2026 – 03/01/2027</div>
     </header>
     <div class="schedule-columns">
       <section class="agenda">
@@ -67,18 +64,10 @@ export const schedule = `
             <button type="button" aria-pressed="false" data-show="wait">Có người chờ</button>
           </div>
         </div>
-        ${classes.map(dayBlock).join('')}
+        <div class="week-rows"></div>
         <p class="agenda-empty" hidden>Không có lớp phù hợp.</p>
       </section>
-      <section class="pt-agenda">
-        <h2 class="font-section">PT hôm nay</h2>
-        ${appointments.map(([time, member, coach, state]) => `
-          <div class="pt-appointment">
-            <time>${time}</time>
-            <div><strong>${member}</strong><small>HLV ${coach}</small></div>
-            <span class="pt-state" data-pending="${state === 'Chờ đến'}">${state}</span>
-          </div>`).join('')}
-      </section>
+      <section class="pt-agenda" id="admin-pt"></section>
     </div>
 
     <p id="admin-notify-toast" role="status"></p>
@@ -89,54 +78,146 @@ export const schedule = `
         <p id="class-when"></p>
         <p id="class-coach"></p>
         <p id="class-members"></p>
+        <div class="op-roll"></div>
+        <p role="alert"></p>
+        <button type="button" id="save-attendance">Lưu điểm danh</button>
         <button type="button" id="admin-cancel-class-btn"></button>
       </form>
     </dialog>
   </main>`;
 
-export function mountSchedule(viewport) {
-  const filters = viewport.querySelectorAll('[data-show]');
-  const days = viewport.querySelectorAll('.agenda-day');
+export function mountSchedule(viewport, ctx) {
+  let current, db, feedback, record;
   const dialog = viewport.querySelector('.class-dialog');
   const action = dialog.querySelector('#admin-cancel-class-btn');
+  const save = dialog.querySelector('#save-attendance');
+  const alert = dialog.querySelector('[role=alert]');
+  viewport.querySelector('.op-jump').onclick = () => {
+    const pt = viewport.querySelector('.pt-agenda');
+    pt.scrollIntoView({ block: 'start' });
+    pt.querySelector('select')?.focus({ preventScroll: true });
+  };
+  const filters = viewport.querySelectorAll('[data-show]');
   const toast = viewport.querySelector('#admin-notify-toast');
-  let current;
-  let feedback;
+  function setCancelled(row, cancel) {
+    if (cancel) row.dataset.beforeCancel = row.dataset.status;
+    row.dataset.status = cancel ? 'cancelled' : row.dataset.beforeCancel;
+    row.querySelector('.agenda-capacity').hidden = cancel;
+    row.querySelector('.cancelled-label').hidden = !cancel;
+  }
+  function draw(snapshot, staff, submitAttendance) {
+    record = submitAttendance;
+    db = snapshot;
+    viewport.querySelector('.week-rows').innerHTML = classes
+      .map((day, i) => dayBlock(day, i, db, staff))
+      .join('');
+    viewport.querySelectorAll('.agenda-row').forEach((row) => {
+      if (cancelled.has(row.dataset.slot)) setCancelled(row, true);
+    });
+    filter(viewport.querySelector('[data-show][aria-pressed=true]').dataset.show);
+  }
   function filter(show) {
-    filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.show === show)));
+    const days = viewport.querySelectorAll('.agenda-day');
+    filters.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.show === show)));
     for (const day of days) {
       const rows = [...day.querySelectorAll('.agenda-row')];
-      rows.forEach(row => { row.hidden = show !== 'all' && row.dataset.status !== show; });
-      day.hidden = rows.every(row => row.hidden);
+      rows.forEach((row) => {
+        row.hidden = show !== 'all' && row.dataset.status !== show;
+      });
+      day.hidden = rows.every((row) => row.hidden);
     }
-    viewport.querySelector('.agenda-empty').hidden = [...days].some(day => !day.hidden);
+    viewport.querySelector('.agenda-empty').hidden = [...days].some((day) => !day.hidden);
   }
-  filters.forEach(button => button.addEventListener('click', () => filter(button.dataset.show)));
+  filters.forEach((button) => button.addEventListener('click', () => filter(button.dataset.show)));
 
-  viewport.querySelectorAll('.agenda-row').forEach(row => row.addEventListener('click', () => {
+  viewport.querySelector('.week-rows').onclick = (event) => {
+    const row = event.target.closest('.agenda-row');
+    if (!row) return;
     current = row;
     const { date, booked, status } = row.dataset;
     const time = row.querySelector('.agenda-time').textContent;
     dialog.querySelector('#class-name').textContent = row.querySelector('strong').textContent;
     dialog.querySelector('#class-when').textContent = date + ' · ' + time;
     dialog.querySelector('#class-coach').textContent = row.querySelector('small').textContent;
-    dialog.querySelector('#class-members').textContent = booked + ' hội viên đã đặt';
-    action.hidden = row.hasAttribute('data-past');
-    action.textContent = status === 'cancelled' ? 'Khôi phục lớp' : 'Huỷ lớp & báo hội viên';
+    dialog.querySelector('#class-members').textContent =
+      status === 'cancelled' ? 'Đã huỷ' : booked + ' hội viên đã đặt';
+    const slot = slots.find((s) => s.key === row.dataset.slot);
+    const { booked: ids, waiting } = roster(slot, enrolled);
+    save.hidden = slot.date > 1 || status === 'cancelled';
+    action.hidden =
+      row.hasAttribute('data-past') ||
+      Object.values(db.attendance[slot.key] || {}).some((v) => v !== 'pending');
+    alert.textContent = '';
+    const list = dialog.querySelector('.op-roll');
+    list.innerHTML =
+      status === 'cancelled'
+        ? ''
+        : [...ids, ...waiting]
+            .map((id) => {
+              const m = byId(db.members, id);
+              const selected = db.attendance[slot.key]?.[id] || 'pending';
+              const control = waiting.includes(id)
+                ? '<span>Chờ</span>'
+                : save.hidden
+                  ? '<span>Đã đặt</span>'
+                  : `<select data-attend="${id}" aria-label="Điểm danh ${esc(m.name)}">${[
+                      ['pending', 'Chưa ghi'],
+                      ['present', 'Có mặt'],
+                      ['absent', 'Vắng'],
+                    ]
+                      .map(
+                        ([v, name]) =>
+                          `<option value="${v}" ${selected === v ? 'selected' : ''}>${name}</option>`,
+                      )
+                      .join('')}</select>`;
+              return `<label>${esc(m.name)}${control}</label>`;
+            })
+            .join('');
+    list.scrollTop = 0;
+    action.textContent = status === 'cancelled' ? 'Khôi phục lớp' : 'Huỷ lớp';
     dialog.showModal();
-  }));
+  };
+  const cleanup = mountDesk(viewport, { ...ctx, drawClasses: draw }, 'schedule');
+  save.onclick = () => {
+    const slot = slots.find((s) => s.key === current.dataset.slot);
+    const values = Object.fromEntries(
+      [...dialog.querySelectorAll('[data-attend]')].map((el) => [el.dataset.attend, el.value]),
+    );
+    try {
+      record(slot, enrolled, values);
+      dialog.close();
+
+      viewport.querySelector('[data-slot="' + slot.key + '"]').focus({ preventScroll: true });
+      notify('Đã lưu điểm danh');
+    } catch (error) {
+      alert.textContent = error.message;
+    }
+  };
 
   action.addEventListener('click', () => {
     const cancel = current.dataset.status !== 'cancelled';
-    if (cancel) current.dataset.beforeCancel = current.dataset.status;
-    current.dataset.status = cancel ? 'cancelled' : current.dataset.beforeCancel;
-    current.querySelector('.agenda-capacity').hidden = cancel;
-    current.querySelector('.cancelled-label').hidden = !cancel;
+    const key = current.dataset.slot;
+    if (cancel) cancelled.add(key);
+    else cancelled.delete(key);
+    setCancelled(current, cancel);
     dialog.close();
     filter('all');
-    toast.textContent = cancel ? `Đã huỷ lớp và báo ${current.dataset.booked} hội viên (demo).` : 'Đã khôi phục lớp.';
-    feedback?.cancel();
-    feedback = toast.animate([{ opacity: 1 }, { opacity: 0 }], { delay: 2800, duration: 160, fill: 'forwards' });
-    feedback.onfinish = () => { toast.textContent = ''; };
+    notify(cancel ? 'Đã huỷ lớp' : 'Đã khôi phục lớp');
   });
+  function notify(message) {
+    toast.textContent = message;
+    feedback?.cancel();
+    feedback = toast.animate([{ opacity: 1 }, { opacity: 0 }], {
+      delay: 2800,
+      duration: 160,
+      fill: 'forwards',
+    });
+    feedback.onfinish = () => {
+      toast.textContent = '';
+    };
+  }
+  return () => {
+    feedback?.cancel();
+    cleanup();
+  };
 }

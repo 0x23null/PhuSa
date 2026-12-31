@@ -1,0 +1,309 @@
+.is-admin main.desk-page:has(.ps-bento) {
+  padding: 20px 24px;
+}
+.desk-page:has(.ps-bento) > header {
+  margin-bottom: 14px;
+}
+.ps-bento {
+  --gap: 14px;
+  --in: 18px;
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: 1.39fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr 0.88fr;
+  height: clamp(497px, calc(100dvh - 264px), 664px);
+  font-size: 13px;
+  font-weight: 550;
+}
+.ps-bento .tile-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  border-radius: 20px;
+  background-color: var(--ink);
+  color: #fff5e9;
+  text-align: left;
+  padding: var(--in);
+}
+.ps-bento button {
+  text-align: left;
+}
+.ps-bento button > span:not(.material-symbols-outlined),
+.ps-bento footer,
+.ps-share span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.ps-bento strong {
+  display: block;
+  font: 750 clamp(23px, 2cqw, 29px)/1.2 'Plus Jakarta Sans';
+  letter-spacing: -0.045em;
+}
+.ps-bento .ps-hero {
+  grid-row: span 2;
+  background-size: cover;
+  background-position: 65% center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: calc(var(--in) + 4px);
+}
+.ps-hero > span {
+  background: #2e201ae6;
+  border-radius: 30px;
+  padding: 9px 16px;
+  width: fit-content;
+  margin-bottom: auto;
+}
+.ps-hero strong {
+  font-size: clamp(40px, 4.2cqw, 56px);
+  margin-top: 3px;
+}
+.ps-hero em {
+  font: 500 17px Inter;
+  font-style: normal;
+  letter-spacing: normal;
+  color: #eed2b6;
+}
+.ps-hero b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 25px;
+  background: #e5aa7f;
+  color: #312015;
+  padding: 10px 16px;
+}
+.ps-bento section > button {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ps-bento section > button > span:not(.material-symbols-outlined) {
+  width: 100%;
+}
+.ps-bento section > button + button {
+  border-top: 1px solid #35251d30;
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.ps-bento .ps-income > button + button {
+  border: 0;
+  padding: 0;
+  flex: 1.2;
+}
+.ps-spark {
+  width: 100%;
+  flex: 1;
+  height: 0;
+  min-height: 20px;
+  margin-bottom: 6px;
+}
+.ps-income > button + button span,
+.ps-chart b,
+.ps-qr footer {
+  font-size: 12px;
+  color: #f6c5a2;
+}
+.ps-bento .ps-members {
+  background: #dc9f75;
+  color: #35251d;
+}
+.ps-share {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7%;
+  width: 100%;
+  margin-top: 4px;
+}
+.ps-share > div:first-child {
+  width: 35%;
+  aspect-ratio: 1;
+  max-width: 88px;
+  position: relative;
+  border-radius: 50%;
+  background: conic-gradient(#38251c var(--share), #f9e3ce 0);
+}
+.ps-share strong {
+  position: absolute;
+  inset: 12%;
+  display: grid;
+  place-items: center;
+  background: #dc9f75;
+  border-radius: 50%;
+  font-size: 22px;
+}
+.ps-share > div + div {
+  flex: 1;
+  font-size: 12px;
+}
+.ps-share span:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.ps-share span + span {
+  margin-top: 7px;
+}
+.ps-share span + span:before {
+  background: #f9e3ce;
+}
+.ps-share b,
+.ps-links b {
+  margin-left: auto;
+}
+.ps-bento .ps-members > button + button {
+  flex: none;
+}
+.ps-qr div {
+  color: #f2b585;
+  font-size: 12px;
+}
+.ps-qr strong {
+  margin-bottom: 5px;
+  color: #fff7ef;
+}
+.ps-qr footer {
+  border-top: 1px solid #fff1dc30;
+  padding-top: 9px;
+}
+.ps-bento .ps-alerts {
+  background: #ecdbc7;
+  color: #35251d;
+}
+.ps-alerts div {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+}
+.ps-alerts button + button strong {
+  color: #92421a;
+}
+.ps-bottom {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: subgrid;
+  gap: var(--gap);
+}
+.ps-chart > div {
+  display: flex;
+  gap: 10px;
+  height: calc(100% - 36px);
+}
+.ps-chart > div > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  text-align: center;
+  font-size: 11px;
+  color: #ebcdbb;
+}
+.ps-chart i {
+  display: block;
+  background: #593a29;
+  border-radius: 10px 10px 2px 2px;
+}
+.ps-chart > div > span:last-child i {
+  background: repeating-linear-gradient(-45deg, #db9e73 0 6px, #c2875e 6px 12px);
+}
+.ps-bento .ps-links {
+  color: var(--ink);
+  background: #fffaf3;
+  border: 1px solid var(--line);
+  padding-block: 6px;
+}
+.ps-bento .ps-links button {
+  flex-direction: row;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+.ps-links b {
+  font-size: 17px;
+}
+.ps-bento button:focus-visible {
+  outline: 3px solid #bb531c;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ps-bento button .material-symbols-outlined {
+    transition: translate 0.22s ease;
+  }
+  .ps-bento button:hover .material-symbols-outlined {
+    translate: 2px -2px;
+  }
+  .ps-bento .tile-card:hover {
+    translate: 0 -2px;
+  }
+  .ps-bento .tile-card {
+    transition: translate 180ms ease;
+  }
+}
+@container (width < 1120px) {
+  .is-admin main.desk-page:has(.ps-bento) {
+    padding: 14px 18px;
+  }
+  .ps-bento {
+    height: clamp(430px, calc(100dvh - 330px), 560px);
+    --gap: 10px;
+    --in: 13px;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    font-size: 12px;
+  }
+
+  .ps-bento .tile-card {
+    border-radius: 16px;
+  }
+  .ps-share > div + div,
+  .ps-income > button + button span {
+    font-size: 11px;
+  }
+  .ps-share {
+    gap: 5%;
+  }
+  .ps-bento strong {
+    font-size: 20px;
+  }
+  .ps-hero strong {
+    font-size: 38px;
+  }
+  .ps-hero b {
+    padding: 7px 9px;
+    gap: 0;
+  }
+  .ps-bento .ps-hero {
+    padding: var(--in);
+  }
+  .ps-bento section > button + button {
+    margin-top: 5px;
+    padding-top: 6px;
+  }
+  .ps-bento .ps-links button {
+    margin: 0;
+    padding: 0;
+  }
+  .ps-bento .ps-income > button + button {
+    padding-top: 0;
+  }
+}
+.ps-chart {
+  grid-column: span 2;
+}
+.ps-bento .ps-links button {
+  white-space: nowrap;
+}
+@container (width < 1120px) {
+  .ps-bento .ps-hero {
+    background-position: 74% center;
+  }
+}

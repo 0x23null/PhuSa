@@ -188,3 +188,81 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 ## 2027-01-01 · Web prototype disclosure release checkpoint
 
 - [PR #12](https://github.com/0x23null/PhuSa/pull/12) merged to main at `2c95bd0` with user approval. [GitHub Pages](https://github.com/0x23null/PhuSa/actions/runs/53035112453) passed. Rollback: `backup/pre-prototype-notice-103d0ef`. No mobile OTA was triggered; Android remains `bf814f4e`.
+
+## 2027-01-01 · 01:32 ICT · Admin implementation checkpoint
+
+- Started from main `7c0651b`. Audited dashboard, directory, member profile, staff, schedule, QR and web bookings. The old directory linked every row to the same static member, and several dashboard, card and scan actions only changed text. This batch targets the desktop web admin. There is no Expo runtime change.
+- Phase 1. Reused the existing routes and staff editor. Replaced the hard-coded dashboard and profile scripts in `src/screens/admin.js` with views in `src/screens/admin/`. Members now have stable IDs, search, status filtering, create/edit, freeze/resume, profile history and locker assignment. Added the locker route under Members and the Sales route for contracts, outstanding balances, receipts and products. Search, filter and scroll position are retained on profile return.
+- Phase 2. `records.js` owns the local desk snapshot (`phusa_riverside_desk_v1`). Contract settlement extends membership or adds PT credits only on full payment. Sales debit inventory and create a receipt in one write. Invalid amounts, duplicate phone numbers, unavailable lockers and stale writes are rejected. QR and PT use member IDs. The staff reader is shared with the existing staff editor. Class capacity, cancellation and upcoming PT use the web member session in `bookingState.js`.
+- Phase 3 in progress. Vite production build, six new domain tests and the existing Chromium demo suite passed. Visually checked the main routes at 1366×768. The QR selector needed a shorter layout. The first scoped Reset test caught an extra persistent profile key. Move that choice to session storage before shipping and rerun Reset. Next run full desk journeys in Chromium, including partial payment, locker return, PT completion, product sale and QR. Verify smaller desktop widths, rebuild from a root-only archive, push main and check Pages.
+- Limits and handoff. The fixed business clock is 29 December 2026 at 18:02. Member-side bookings and class cancellation are session-only. Desk records stay in this browser and are separate from native storage. No live card reader, money transfer, notifications or backend. Replace the storage boundary with authenticated branch-scoped APIs, atomic mutations, server-side stock/locker/credit constraints, idempotent payment confirmation and an audit trail. Use server booking IDs and timestamps before syncing devices. Keep the member demo Reset scoped.
+
+## 2027-01-01 · 05:31 ICT · Review branch resumed
+
+- Review only on `codex/admin-cris`. Fetched main `3cdf0cb`. The local dot tracking ref initially showed `4d7dfe9` because this checkout tracks only main by default. Explicit refspec fetch and remote verification later confirmed dot at `3cdf0cb`. The restored workspace was clean at local `c35bf7c` with all earlier admin changes committed, including the session storage adjustment. Based the branch on origin/main and merged that local checkpoint, retaining both work-log entries, Reset, the progress caption and prototype disclosure.
+- The earlier instruction to push main is superseded. Do not publish to main, Pages or Expo. Team lead owns rollback and release.
+- Pending on this baseline: validate Reset, fix scanner and narrow desktop fit, finish attendance and staff permissions, verify linked desk transactions, modal focus and return paths. Run a clean build and regression tests and retain screenshots. Previous test results apply only to the earlier checkpoint. Browser-local simulation only.
+
+## 2027-01-01 · 05:35 ICT · Admin workflow checkpoint
+
+- Branch `codex/admin-cris`, sync checkpoint `6c77ae6`. Reset passed on the new baseline. The scanner controls have 54 px clearance at 1366×768 and 768×768, and 79 px at 1440×1000. Inspected the phone gate at 320×568 and the 768 px desktop screens in Chromium.
+- Implemented role defaults and per-person grants in the existing staff editor, a tab-local preview with route denials, class rosters and attendance, and PT scheduling against shifts and conflicting appointments. Nine desk domain tests passed. The first Chromium journey passed member onboarding, partial and final receipts, lockers, inventory sale and dashboard totals. Fixed a test that read the hidden class dialog instead of the active PT validation message.
+- Still verifying the remaining Chromium paths, dialog return focus, short/narrow layouts, clean build and full regressions. Permissions are a demo of UI access by domain. No real user identity or server-side authorization. Do not release this intermediate checkpoint.
+
+## 2027-01-01 · 05:38 ICT · Admin QA checkpoint
+
+- On `codex/admin-cris` after `f409fe0`, the full demo regression, Reset, desk workflows and responsive layout checks passed in local Chromium. The desk suite covered member creation, duplicate contact validation, 400,000đ partial and 2,000,000đ final receipt, locker release, inventory, POS, PT conflicts and completion, attendance reload, QR activation, and previewing revoked permissions.
+- Added a multi-line POS basket, grouped SKU validation, receipt lines, visible focus restoration, attendance in profiles and a single desk snapshot after roll call. The desk suite exercises immediate PT completion after saving attendance. The last layout pass identified a stale stock error after correcting quantities. Cleared it on edit and adjusted tall-screen spacing.
+- All 40 Node tests passed. Still pending on the clean candidate: full web regression, concurrent receipt edits, screenshot inspection and final push verification. Member bookings and cancellation remain in-memory for this demo. No native files changed.
+
+## 2027-01-01 · 05:40 ICT · Visual review on codex/admin-cris
+
+- Clean root-only build of `05f6851` passed, including the complete web demo, Reset, two-tab payment conflict, QR decoder, all five component verification scripts and the new desk/layout suites. Inspected the actual screenshots. At short viewport heights, the staff actions required scrolling, the 768 px overview extended 5 px below the frame and the product list ended just below the fold.
+- Moved staff actions above the profile facts and compressed short-frame spacing. Re-measured the grants row 207 px above the frame bottom at 1366×768 and 99 px above at 768×768. Tightened the product list header and added assertions for the bottom edges of dashboard, products, QR controls and staff actions. Re-run the clean archive and recapture screenshots before the review handoff.
+
+## 2027-01-01 · 05:42 ICT · Admin candidate ready for team review
+
+- Code candidate [cffeefb](https://github.com/0x23null/PhuSa/commit/cffeefbdb23f4e3456cbb6fb8d12bd4cbc1a7053) is pushed to `codex/admin-cris`. Both main and dot were explicitly verified at `3cdf0cb`. No push to either, no merge to main, no release. Only documentation and review captures follow the candidate. The team lead owns rollback and promotion.
+- [Review scenarios and eight browser captures](admin-review/README.md) cover the dashboard, scanner, debt, itemized sale, inventory, permissions, class attendance and phone gate. The two new Chromium scripts accept an output directory and generated 42 PNGs. Inspected the actual renders at 1440×1000, 1366×768, 768×768, 390×844 and 320×568. Verified modal focus, Escape, filtered return history, the accessible phone gate, QR controls and the bottom edges of the dashboard, inventory and staff actions.
+- Final results on the candidate: root-only `git archive`, Node 22, `npm ci` and Vite production build passed without mobile dependencies. All 40 Node tests including ten desk tests, five component verification scripts, QR decoding, `verify-web-demo.py`, `verify-web-reset.py`, `verify-web-admin.py` and `verify-admin-layout.py` passed. The browser suites used the clean build. The two-tab test verified an open payment form becomes stale and reloads the correct balance after dismissal.
+- Review scope: the web desk reuses staff and bookings. The shared web routing changes keep member identity stable within a tab, pass return context, and reflect admin class cancellations in local bookings. Reset, the activity caption, prototype disclosure, member tabs, splash and native project remain intact. No Expo change, build, OTA or physical device testing.
+- Limits: the desk uses seeded IDs and a fixed business clock. Booking sets and class cancellations are page-session state. Admin records and grants use browser storage. Preview rights illustrate route and action visibility, not production authorization. Storage revisions catch stale edits but cannot guarantee atomic cross-client writes. The backend must enforce identity, booking capacity, stock, payments, attendance and role policy, and supply the real access-control and payment events described above.
+
+## Admin review round 2 · codex/admin-cris · starting at 3ce5deb (code cffeefb)
+
+- Fetched main and dot at 3cdf0cb. The review branch started clean. Captured the baseline and previous candidate in Chromium at 1440×1000, 1366×768, 768×768, 320 and 390 with normal and reduced motion.
+- The comparison confirms the loss of the tall gym photograph, revenue plot, member ring and dedicated VietQR tile. Restore those with ledger-driven actions while preserving the tested routes, compact tablet layout and visible daily total.
+- Pending work includes the contract lifecycle and legacy storage, CRM reminders, local reconciliation and PT commission estimates, followed by keyboard, visual and clean-build regression checks. Admin web only. No release or external integrations.
+
+### Contract checkpoint · based on 3ce5deb
+
+- Added Standard plans, new vs renewal terms, independent simulated signature and collection, upgrade confirmation (10,000 VND per remaining day including today), holds and transfer of the whole remaining card with PT credits. Receipt ownership stays with the buyer. The demo clock stays at 2026-12-29. Legacy paid orders are marked applied without replay.
+- Desk and lifecycle tests passed 14/14. Vite built and the six existing admin browser scenarios passed during integration. The remaining work is the dashboard, reconciliation, CRM and a full final rerun including screenshots. No real signing, charging or notification delivery.
+
+### Bento and ledger checkpoint · follows b9fd144
+
+- Restored the tall Riverside gym photo, receipt sparkline, active-plan ring, VietQR review and striped hourly bars. Each KPI opens its source or desk action. New-member and active-card filters use member records. Front desk traffic starts at a simulated mid-shift snapshot including walk-ins, then updates with admissions.
+- Added monthly and daily reporting in Kinh doanh, with cash, card and VietQR filters, transaction review, expense entry and one-time reconciliation. PT estimates count completed sessions only and do not post expenses. Earlier December receipts populate the chart in fresh contexts only.
+- The first 1366 and 768 captures exposed a flex sizing issue on the shortcut arrows. Corrected it and inspected new captures. Vite build and 15 admin tests passed. Layout suite in progress. CRM reminders, browser coverage for the new paths and final evidence remain.
+
+### CRM and workflow checkpoint · follows dd15a51
+
+- Restored the primary profile's baseline workout history, measurements and goal. Added optional date of birth, a due-reminder filter and local previews tied to upcoming PT, card expiry or today's birthday. The profile stores a single copy per event. No messages are sent.
+- 16 admin tests passed. New Chromium lifecycle tests passed on 768 and 1440 with reduced motion, and 1366 with normal motion. These cover focus after Escape, reports and commission changes, reminders, paid unsigned contracts, confirmation validation, renewal, transfer, scanner and reload. Inspected the rendered tablet forms and report. Pending final hardening, fresh build, complete test matrix and evidence.
+
+### Review hardening · follows f41e924
+
+- Existing HD-103 renews from Standard into Premium. Its paid renewal now keeps the active tier until 2 January, and a scheduled change cannot be upgraded or transferred twice. Active renewals in the picker stay on the same tier. Pending contracts are directly accessible in profiles. Linked receipts can reopen reconciliation.
+- Added scheduled-tier and automatic-resume coverage. All 18 admin unit tests passed. Next step is verification from a clean archive of the code candidate.
+
+### Visual correction after 52695df
+
+- Clean install and Vite build, 48 Node tests, five component scripts, QR checks and all five Chromium suites passed. Screenshot inspection found that the expired-card shortcut still appeared selected for a transferred card. The temporary desk notice could also sit over the horizontal tablet navigation. Both were corrected. The next clean run must include the new assertions and transfer a five-session pack through the actual browser workflow.
+
+## 2027-01-01 · 06:01 ICT · Round two ready for lead review
+
+- Review branch `codex/admin-cris` contains code [9adcff9](https://github.com/0x23null/PhuSa/commit/9adcff93f6faf12cf0faf6b2e71ebba0f67eed43) and QA revision `3d5ce80`. The first tablet notice assertion measured the outer screen catalogue. It now compares the actual notice and navigation inside `#screen-viewport`. The corrected full lifecycle run passed at all three admin widths. No product code changed after the clean build.
+- [Review walkthrough and captures](admin-review/README.md) compare main `3cdf0cb`, prior review `3ce5deb` and the revised bento. Reviewed the rendered dashboard, reports, QR controls, transaction and membership forms, permissions, POS, schedules, profile and phone views. Checked normal and reduced motion at 1440×1000, 1366×768, 768×768, 390×844 and 320×568. The two reduced-motion phone Home screenshots matched the previous candidate byte for byte.
+- Node 22.24.0, fresh `git archive 9adcff9`, root-only `npm ci` and Vite production build passed. 48/48 Node tests passed, including 18 admin tests and revision coverage. All five component scripts and QR decoding passed. Chromium 156 passed web demo, Reset, existing admin workflows, admin layouts and the new lifecycle suite. This includes Enter/Escape, focus restoration, Back with filters, invalid amounts, conflicting tabs, pending signatures, PT commission, a five-credit transfer without changing receipts, denied donor QR and a single recipient entry after reload.
+- The evidence bundle contains 30 comparison captures, 38 layout captures, four existing workflow captures and 39 lifecycle captures plus logs. Screenshots use browser viewports. This review did not change the member routes, splash, mobile app or navigation. No physical device checks, native export, Pages deployment, OTA, merge or release. Remote main and dot stayed at `3cdf0cb`. Rollback and promotion remain with the lead.
+- Demo policies and amounts are documented in the walkthrough. The storage key is unchanged. Existing paid benefits are never replayed. Earlier December transactions are only seeded in new storage. The desk uses a fixed date and local browser records. Group enrolment remains separate from transferable PT credits. Reminders are local records. Commission is an estimate. Actual identity, legal signing, idempotent ledger and entitlement updates, settlement matching, notifications, payroll and access-control decisions require server integration.

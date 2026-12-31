@@ -1,3 +1,5 @@
+import { cardState, traffic, readDesk, commit, eligible, byId } from './admin/records.js';
+import { date,esc } from './admin/ui.js';
 import { brand } from '../brand/index.js';
 import './reception.css';
 
@@ -52,7 +54,7 @@ export const reception = `
         </section>
       </div>
       <div class="scan-controls" role="group" aria-label="Mô phỏng quét thẻ">
-        Mô phỏng
+        <select aria-label="Quét thẻ hội viên"></select>
         <button type="button" data-scan="allowed">Hợp lệ</button>
         <button type="button" data-scan="expired">Hết hạn</button>
         <button type="button" data-scan="frozen">Bảo lưu</button>
@@ -60,54 +62,73 @@ export const reception = `
     </main>
   </div>`;
 
-export function mountReception(viewport, { member }) {
-  const states = {
-    allowed: { title:'Được vào', detail:'Đã ghi nhận lúc 18:02', icon:'check_circle', name:member.fullName, id:'0842', plan:'Premium', expiry:'19/01/2027', action:'Xác nhận mở cổng' },
-    expired: { title:'Thẻ hết hạn', detail:'Cần gia hạn trước khi vào', icon:'cancel', name:'Võ Minh Anh', id:'0675', plan:'Tiêu chuẩn', expiry:'20/12/2026', action:'Gia hạn tại quầy' },
-    frozen: { title:'Đang bảo lưu', detail:'Thẻ tạm ngưng theo yêu cầu hội viên', icon:'pause_circle', name:'Phạm Quốc Bảo', id:'0308', plan:'Premium', expiry:'15/01/2027', action:'Mở lại thẻ' },
-  };
+export function mountReception(viewport, { member, navigate, search, remember, rights }) {
   const get = selector => viewport.querySelector(selector);
   const action = get('#result-primary-btn');
   const panel = get('#result-panel');
+  const select = get('.scan-controls select');
   const options = viewport.querySelectorAll('[data-scan]');
   const text = (key,value) => get('#result-'+key).textContent = value;
-  function scan(key) {
-    const state = states[key];
-    options.forEach(el => el.setAttribute('aria-pressed',String(el.dataset.scan === key)));
-    panel.dataset.state = key;
-    text('icon',state.icon);
-    text('state-title',state.title);
-    text('state-sub',state.detail);
-    text('member-name',state.name);
-    text('member-id','PS-2026-' + state.id);
-    get('.initials').textContent = state.name.split(' ').slice(-2).map(s=>s[0]).join('');
-    text('plan',state.plan);
-    text('expiry',state.expiry);
-    get('#expiry-label').textContent = key === 'frozen' ? 'Bảo lưu đến' : 'Hạn thẻ';
-    get('#weekly').hidden = get('.gate-actions a').hidden = key !== 'allowed';
-    action.disabled = false;
-    action.textContent = state.action;
+  // A missing or transferred card also denies entry, but is not the expired-card example.
+  function sample(m) {
+    if (eligible(m)) return 'allowed';
+    if (m.frozen) return 'frozen';
+    return cardState(m) === 'Hết hạn' ? 'expired' : null;
+  }
+  let db;
+  function scan(id) {
+    try { db=readDesk(localStorage,member.fullName); }
+    catch {
+      text('state-title','Không đọc được thẻ');
+      action.textContent='Thử lại';
+      action.onclick=()=>scan(id);
+      return;
+    }
+    const m=byId(db.members,id)||byId(db.members,'0842');
+    const key=sample(m);
+    const signed=db.entries.includes(m.id);
+    const profile='?id='+m.id;
+    get('.reception header strong').textContent=traffic(db).visits;
+    select.innerHTML=db.members.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${esc(r.id)}</option>`).join('');
+    select.value=m.id;
+    remember(new URLSearchParams({id:m.id}));
+    options.forEach(el=>{
+      const k=el.dataset.scan;
+      el.disabled=!db.members.some(r=>sample(r)===k);
+      el.setAttribute('aria-pressed',String(k===key));
+    });
+    panel.dataset.state = key || 'expired';
+    text('icon',m.frozen?'pause_circle':eligible(m)?'check_circle':'cancel');
+    text('state-title',m.frozen?'Đang bảo lưu':!eligible(m)?m.transferredTo?'Đã chuyển thẻ':m.plan==='Chưa có gói'?'Chưa có gói':'Thẻ hết hạn':signed?'Đã mở cổng':'Được vào');
+    text('state-sub',m.frozen?'Mở lại '+date(m.resumeOn):!eligible(m)?'Cần gói tập còn hạn':signed?'Đã ghi nhận lúc 18:02':'Thẻ hợp lệ');
+    text('member-name',m.name);
+    text('member-id','PS-2026-' + m.id);
+    get('.initials').textContent = m.name.split(' ').slice(-2).map(s=>s[0]).join('');
+    text('plan',m.plan);
+    text('expiry',m.plan==='Chưa có gói'?'—':date(m.expiry));
+    get('#weekly').hidden = m.id!=='0842';
+    get('.gate-actions a').href='../admin-member-detail/AdminMemberDetail.html'+profile;
+    const canOpen=rights.includes('members');
+    get('.gate-actions a').hidden=!canOpen;
+    action.disabled = eligible(m)?signed:!canOpen||(!m.frozen&&!rights.includes('sales'));
+    action.textContent = m.frozen?'Mở lại thẻ':!eligible(m)?'Mua gói / gia hạn':signed?'Đã xác nhận':'Xác nhận mở cổng';
     action.onclick = () => {
-      if (key === 'expired') {
-        action.textContent = 'Đã chuyển yêu cầu gia hạn';
-      } else if (key === 'frozen') {
-        text('state-title','Đã mở lại thẻ');
-        text('state-sub','Quét lại thẻ để vào phòng tập');
-        text('icon','check_circle');
-        panel.dataset.state = 'allowed';
-        get('#expiry-label').textContent = 'Thời hạn còn lại';
-        text('expiry','36 ngày');
-        action.textContent = 'Đã kết thúc bảo lưu';
-      } else {
-        text('state-title','Đã mở cổng');
-        action.textContent = 'Đã xác nhận';
-      }
-      action.disabled = true;
+      if(!eligible(m)) return navigate('admin-member-detail',profile+(m.frozen?'&scan=frozen':'&renew=1'));
+      try {
+        commit(localStorage,db,'visit',{member:m.id});
+        scan(m.id);
+      } catch(error){text('state-sub',error.message);}
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     get('.scan-code i').animate([{transform:'translateY(0)',opacity:0},{opacity:1,offset:.25},{transform:'translateY(220px)',opacity:0}],{duration:580});
     panel.animate([{opacity:.45,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:390,easing:'ease-out'});
   }
-  options.forEach(el=>el.onclick = () => scan(el.dataset.scan));
-  scan('allowed');
+  select.onchange=()=>scan(select.value);
+  options.forEach(el=>el.onclick=()=>{
+   if(!db)return;
+   const key=el.dataset.scan;
+   const match=db.members.find(r=>sample(r)===key);
+   if(match)scan(match.id);
+  });
+  scan(new URLSearchParams(search).get('id'));
 }
