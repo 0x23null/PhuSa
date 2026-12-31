@@ -21,25 +21,26 @@ const rootHost=node('root',{});const fail=err=>{throw err};const root=r.createCo
 const vm = require('node:vm');
 const sync = fn => r.flushSyncFromReconciler(fn);
 let hideCalls=0, resolveHide, fontReady=true, hydrated=false, splashVisible=true, demoResetOnLaunch=false, pathname='/onboarding';
-let replaced=[];
+let replaced=[], simulateLogin=false,signedIn=false, AuthScreen, TabsLayout, HomeScreen, homeReadiness=[];
 let timingCalls=0, dismissed=0, prevented=0, fadeCompletion, fadeReaction, reducedMotion=false;
 let id=0, timers=new Map();
 const later=(fn,ms)=>{timers.set(++id,{fn,ms});return id;};
 const cancel=i=>timers.delete(i);
 const dismissSplash=()=>{dismissed++;splashVisible=false;};
 const showToast=noop;
-const router={replace:path=>replaced.push(path)};
+const router={replace:path=>{replaced.push(path);if(simulateLogin)pathname=path;},push:noop};
 const StyleSheet={create:x=>x,absoluteFill:{}};
 const state={
   get hydrated(){return hydrated;}, get splashVisible(){return splashVisible;}, get demoResetOnLaunch(){return demoResetOnLaunch;},
-  hasOnboarded:false,isSignedIn:false,dismissSplash,showToast,
+  hasOnboarded:false,get isSignedIn(){return signedIn;},setIsSignedIn:v=>{signedIn=v},dismissSplash,showToast,member:{name:'Hải',planName:'Premium'},weeklyGoal:5,completedThisWeek:3,todayPlan:{title:'Ngực & tay sau',exercises:[]},history:[],unreadCount:0,activeWorkout:null,setMascotMood:noop,startWorkout:noop,
 };
 const mockState={AppStateProvider:({children})=>children,useAppState:()=>state};
 let reportFrame;
 const Stack=({children})=>{
   reportFrame=react.useContext(mocks['@/components/skia/AppSplashOverlay'].FirstFrame);
-  return children;
+  return e(react.Fragment,null,children,simulateLogin?(pathname==='/auth'?e(AuthScreen):pathname==='/'?e(TabsLayout):null):null);
 };
+const Tabs=()=>e(HomeScreen); Tabs.Screen=()=>null;
 Stack.Screen=props=>e('ScreenConfig',props);
 const animated={
   __esModule:true,default:{View:'Animated.View',Image:'Animated.Image'},
@@ -51,16 +52,20 @@ const animated={
   Easing:{inOut:()=>null,sin:()=>null,poly:()=>null},
 };
 const mocks={
-  'react':react,'react-native':{StyleSheet,Pressable:'Pressable'},
+  'react':react,'react-native':{StyleSheet,Pressable:'Pressable',View:'View',Text:'Text',ScrollView:'ScrollView',TextInput:'TextInput',KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'android'},useWindowDimensions:()=>({width:390,height:844})},
   'react-native-reanimated':animated,'react-native-worklets':{scheduleOnRN:fn=>fn()},
-  'expo-font':{useFonts:()=>[fontReady,null]},'expo-router':{Stack,useRouter:()=>router,usePathname:()=>pathname},
+  'expo-font':{useFonts:()=>[fontReady,null]},'expo-router':{Stack,Tabs,useRouter:()=>router,usePathname:()=>pathname},
   'expo-splash-screen':{
     preventAutoHideAsync:async()=>{prevented++;},
     hideAsync:()=>{hideCalls++;return new Promise(resolve=>{resolveHide=resolve;});},
   },
   'expo-status-bar':{StatusBar:()=>null},
   'react-native-gesture-handler':{GestureHandlerRootView:'RootView'},
-  'react-native-safe-area-context':{SafeAreaProvider:({children})=>children},
+  'react-native-safe-area-context':{SafeAreaProvider:({children})=>children,SafeAreaView:'SafeAreaView'},
+  'react-native-svg':{__esModule:true,default:'Svg',Path:'Path'},
+  '@/components/MotionPrimitives':{PressableScale:'Button',BottomSheetModal:()=>null,FadeSlideIn:p=>{homeReadiness.push(p.ready);return e('FadeSlideIn',p,p.children)}},
+  '@/data/demoData':{OCCUPANCY_DATA:Array.from({length:5},(_,i)=>({hour:String(i),ratio:.2,count:1,note:'Bình thường'}))},
+  '@/components/AtlasBottomNav':{AtlasBottomNav:()=>null},
   '@/state/AppStateContext':mockState,'@/theme/tokens':{colors:{warmIvory:'#fffbf4',deepEarth:'#35251d'}},
   '../PhusaLogo':{PhusaLogo:()=>null},
 };
@@ -70,15 +75,17 @@ const load=file=>{
   vm.runInNewContext(js,{module:m,exports:m.exports,setTimeout:later,clearTimeout:cancel,
     require(name){
       if(Object.hasOwn(mocks,name))return mocks[name];
-      if(name.endsWith('.ttf')||name.endsWith('splash-icon.png')||name.startsWith('@expo-google-fonts/'))return {};
+      if(name.endsWith('.ttf')||name.endsWith('splash-icon.png')||name.endsWith('.webp')||name.startsWith('@expo-google-fonts/'))return {};
       if(name.startsWith('@/components/'))return {[name.split('/').at(-1)]:()=>null};
       throw Error('Unmocked import: '+name);
     }
   },{filename:file});
   return m.exports;
 };
+mocks['@/theme/tokens']=load('src/theme/tokens.ts');
 mocks['@/components/skia/AppSplashOverlay']=load('src/components/skia/AppSplashOverlay.tsx');
 const RootLayout=load('app/_layout.tsx').default;
+AuthScreen=load('app/auth.tsx').default; TabsLayout=load('app/(tabs)/_layout.tsx').default; HomeScreen=load('app/(tabs)/index.tsx').default;
 let nonce=0;
 const mount=()=>sync(()=>r.updateContainer(e(RootLayout,{nonce:nonce++}),root,null));
 const unmount=()=>sync(()=>r.updateContainer(null,root,null));
@@ -179,7 +186,23 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   sync(()=>reportFrame('/onboarding'));await pause();
   assert.ok(timingCalls>0);
   assert.deepEqual(replaced,['/onboarding'],'redirect once');
+  // After the complete cold-start reveal, exercise the actual Auth button,
+  // TabsLayout guard and Home component with simulated router/native hosts.
+  sync(()=>fadeReaction(true,false));mount();await pause();
+  sync(()=>fadeCompletion(true));mount();await pause();
+  simulateLogin=true;pathname='/auth';mount();await pause();
+  function hasText(n,text){return n.value===text||(n.children||[]).some(c=>hasText(c,text));}
+  function button(n,label){if(n.type==='Button'&&hasText(n,label))return n;for(const c of n.children||[]){const result=button(c,label);if(result)return result;}}
+  const demo=button(rootHost,'Đăng nhập demo');
+  assert.ok(demo,'actual auth demo button');
+  sync(()=>demo.props.onPress());mount();await pause();
+  assert.equal(signedIn,true);assert.equal(pathname,'/');assert.equal(replaced.at(-1),'/');
+  assert.ok(hasText(rootHost,'Mật độ phòng'),'actual Home content mounted');
+  assert.ok(button(rootHost,'Hiện mã QR'),'actual Home QR button mounted');
+  assert.ok(homeReadiness.length>0&&homeReadiness.every(Boolean),'all actual Home entrance wrappers enabled');
+  assert.equal(find(rootHost,'Animated.Image'),undefined,'opening mark does not block signed-in Home');
+  assert.equal(replaced.filter(p=>p==='/onboarding').length,1,'no reset redirect on login');
   unmount();
-  console.log('PASS launch gate: fonts → layout/hide → nativeReady + hydration + content → reveal, layout/fallback handoff once-only, Settings replay twice, skip, reduced motion and fresh preview redirect');
+  console.log('PASS launch gate: fonts → layout/hide → nativeReady + hydration + content → reveal, layout/fallback handoff once-only, Settings replay twice, skip, reduced motion, fresh preview redirect and demo login to Home');
   process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1);});

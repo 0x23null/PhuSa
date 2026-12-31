@@ -142,3 +142,38 @@ test('activity separates monthly and weekly time and caps each ring independentl
     assert.doesNotMatch(d,/NaN|Infinity/);
   }
 });
+
+test('onboarding headings preserve native Vietnamese glyph bounds and shared assistant copy', async () => {
+  const native = await readFile(new URL('../app/onboarding.tsx', mobile), 'utf8');
+  const web = await readFile(new URL('../src/screens/onboarding.js', import.meta.url), 'utf8');
+  const heading = native.match(/<Text accessibilityRole="header"[^>]*>/u)?.[0];
+  const base = native.match(/\btitle:\{([^}]+)\}/u)?.[1];
+  assert.ok(heading && base);
+  assert.doesNotMatch(heading + base, /\b(lineHeight|height|maxHeight)\s*:/u,
+    'forced Android line-height can clip the final baseline, even with font padding');
+  assert.match(base, /includeFontPadding:\s*true/u);
+  assert.match(base, /fontFamily:fonts\.displayExtra/u);
+  assert.match(heading, /fontSize:titleSize/u);
+
+  // Read metrics from the exact bundled TrueType font. Android
+  // CustomLineHeightSpan splits negative leading between ascent and descent,
+  // and replaces the final bottom bound if a line height is forced.
+  const font = await readFile(new URL('../node_modules/@expo-google-fonts/plus-jakarta-sans/800ExtraBold/PlusJakartaSans_800ExtraBold.ttf', mobile));
+  function table(tag) {
+    for (let i=0; i<font.readUInt16BE(4); i++) {
+      const record=12+i*16;
+      if(font.toString('ascii',record,record+4)===tag) return font.readUInt32BE(record+8);
+    }
+    throw new Error('Missing font table: '+tag);
+  }
+  const upem=font.readUInt16BE(table('head')+18);
+  const hhea=table('hhea');
+  const ascent=font.readInt16BE(hhea+4)/upem;
+  const descent=-font.readInt16BE(hhea+6)/upem;
+  const bottom=font.readUInt16BE(table('OS/2')+76)/upem;
+  assert.ok(ascent+descent>1.15, 'old forced height was shorter than font metrics');
+  assert.ok(bottom>descent+(1.15-ascent-descent)/2, 'native padding reserves a larger bottom bound');
+  const copy='Hỏi nhanh mật độ phòng, hạn thẻ và gợi ý buổi tập hôm nay.';
+  assert.ok(native.includes(copy) && web.includes(copy));
+  assert.ok(!native.includes('Hỏi nhanh giờ ít người') && !web.includes('Hỏi nhanh giờ ít người'));
+});

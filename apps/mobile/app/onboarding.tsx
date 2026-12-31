@@ -18,7 +18,7 @@ import { fonts } from '@/theme/tokens';
 const SLIDES: { key: IntroSlide; titleLead: string; titleEm: string; description: string }[] = [
   { key:'qr', titleLead:'Thẻ hội viên\ntrên ', titleEm:'điện thoại', description:'Đến phòng tập, nhấn “Hiện\u00a0mã\u00a0QR” để lễ tân quét.' },
   { key:'book', titleLead:'Đặt lịch tập\nchỉ với ', titleEm:'vài chạm', description:'Chọn giờ phù hợp, giữ chỗ lớp Yoga hoặc đặt lịch tập riêng với PT.' },
-  { key:'ai', titleLead:'Chọn giờ tập\ncùng ', titleEm:'trợ lý', description:'Hỏi nhanh giờ ít người, hạn thẻ và gợi ý buổi tập hôm nay.' }
+  { key:'ai', titleLead:'Chọn giờ tập\ncùng ', titleEm:'trợ lý', description:'Hỏi nhanh mật độ phòng, hạn thẻ và gợi ý buổi tập hôm nay.' }
 ];
 const clamp=(min:number,x:number,max:number)=>Math.max(min,Math.min(x,max));
 const ease=Easing.bezier(.19,.85,.23,1);
@@ -85,7 +85,7 @@ export default function OnboardingScreen() {
           <Animated.View style={[styles.slide,{paddingVertical:available*.01,gap:compact?10:0},dragStyle]}>
           <OnboardingArtwork slide={slide.key} size={artSize} direction={page.direction}/>
           <View style={{alignItems:'center',paddingHorizontal:width*.06}}>
-            <IntroCopy direction={page.direction} order={0}><Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[styles.title,{fontSize:titleSize,lineHeight:titleSize*1.15,letterSpacing:-titleSize*.045}]}>{slide.titleLead}<Text style={{color:'#b45228'}}>{slide.titleEm}</Text></Text></IntroCopy>
+            <IntroCopy direction={page.direction} order={0}><Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[styles.title,{fontSize:titleSize,letterSpacing:-titleSize*.045}]}>{slide.titleLead}<Text style={{color:'#b45228'}}>{slide.titleEm}</Text></Text></IntroCopy>
             <IntroCopy direction={page.direction} order={1}><Text textBreakStrategy="balanced" style={[styles.description,{fontSize:descriptionSize,lineHeight:descriptionSize*1.55,marginTop:descGap,maxWidth:descriptionSize*17}]}>{slide.description}</Text></IntroCopy>
           </View>
           </Animated.View>
@@ -112,7 +112,10 @@ const styles=StyleSheet.create({
   stage:{flex:1,overflow:'hidden'},
   scrollContent:{flexGrow:1},
   slide:{flexGrow:1,alignItems:'center',justifyContent:'space-evenly'},
-  title:{textAlign:'center',fontFamily:fonts.displayExtra,color:'#35251d'},
+  // Android CustomLineHeightSpan replaces the first/last font bounds when
+  // lineHeight is forced. Plus Jakarta's Vietnamese marks and descenders can
+  // exceed those bounds; let native font metrics reserve their full height.
+  title:{textAlign:'center',fontFamily:fonts.displayExtra,color:'#35251d',includeFontPadding:true},
   description:{fontFamily:fonts.bodyRegular,color:'#766457',textAlign:'center'},
   footer:{alignItems:'center'},
   dotButton:{width:36,minHeight:44,alignItems:'center',justifyContent:'center'},

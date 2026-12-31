@@ -51,7 +51,7 @@ const slides = [
   },
   {
     title: 'Chọn giờ tập<br>cùng <em>trợ lý</em>',
-    description: 'Hỏi nhanh giờ ít người, hạn thẻ và gợi ý buổi tập hôm nay.',
+    description: 'Hỏi nhanh mật độ phòng, hạn thẻ và gợi ý buổi tập hôm nay.',
     art: `<button type="button" data-play class="ob-assistant" aria-label="Chơi cùng trợ lý">${assistantDot('intro')}</button>`,
   },
 ];
