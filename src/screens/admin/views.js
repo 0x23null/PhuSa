@@ -69,9 +69,9 @@ export function directory(view, tab, filter, query) {
         ['lockers', 'Tủ đồ'],
       ];
   const filters = {
-    members: ['Hoạt động', 'Sắp hết hạn', 'Bảo lưu', 'Hết hạn', 'Chưa có gói'],
+    members: ['Hoạt động', 'Sắp hết hạn', 'Bảo lưu', 'Hết hạn', 'Chưa có gói', 'Đã chuyển'],
     lockers: ['Trống', 'Đang dùng', 'Bảo trì'],
-    contracts: ['Chưa thu', 'Thu một phần', 'Đã thu đủ'],
+    contracts: ['Chưa thu', 'Thu một phần', 'Đã thu đủ', 'Đã ký', 'Chưa ký'],
     due: ['Chưa thu', 'Thu một phần'],
     receipts: ['Hôm nay', 'Tiền mặt', 'VietQR', 'Thẻ'],
     products: ['Còn hàng', 'Sắp hết', 'Hết hàng', 'Tồn ≤ 5'],
@@ -151,7 +151,10 @@ export function results(db, tab, filter, query) {
       (o) =>
         o.plan &&
         (tab !== 'due' || balance(db, o) > 0) &&
-        matches([o.id, o.title, byId(db.members, o.member).name].join(' '), paymentState(db, o)),
+        matches(
+          [o.id, o.title, byId(db.members, o.member).name].join(' '),
+          ['Đã ký', 'Chưa ký'].includes(filter) ? (o.signedOn ? 'Đã ký' : 'Chưa ký') : paymentState(db, o),
+        ),
     );
     render = (o) => ledgerRow(db, o);
   }

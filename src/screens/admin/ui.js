@@ -1,6 +1,6 @@
 import { classes } from '../bookingState.js';
 import week from '../../../apps/mobile/src/data/schedule.json';
-import { byId, balance, paymentState, cardState, today } from './records.js';
+import { eligible, byId, balance, paymentState, cardState, today } from './records.js';
 export const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 export const fold = (s) =>
@@ -40,7 +40,7 @@ export function ledgerRow(db, o) {
   return entry(
     'order',
     o.id,
-    `<span><strong>${esc(o.title)}</strong><small>${esc(o.id)} · ${date(o.date)}</small></span><span>${esc(byId(db.members, o.member).name)}</span><span><strong>${money(o.total)}</strong><small>${balance(db, o) ? 'Còn ' + money(balance(db, o)) : 'Đã thanh toán'}</small></span>${state(paymentState(db, o))}`,
+    `<span><strong>${esc(o.title)}</strong><small>${esc(o.id)} · ${date(o.date)}${o.plan && !o.signedOn ? ' · Chưa ký' : ''}</small></span><span>${esc(byId(db.members, o.member).name)}</span><span><strong>${money(o.total)}</strong><small>${balance(db, o) ? 'Còn ' + money(balance(db, o)) : 'Đã thanh toán'}</small></span>${state(paymentState(db, o))}`,
   );
 }
 export function receiptRow(db, r) {
@@ -67,18 +67,23 @@ export function memberDetail(db, m, sales, schedule) {
     ];
   });
   return `<header>${button('back', icon('arrow_back') + 'Quay lại', '', 'link')}
- <div>${button('edit', icon('edit') + 'Sửa hồ sơ', m.id)}${m.expiry >= today ? button('freeze', m.frozen ? 'Mở lại thẻ' : 'Bảo lưu', m.id) : ''}${sales ? button('contract', icon('add') + (m.plan === 'Chưa có gói' ? 'Tạo hợp đồng' : 'Gia hạn / mua gói'), m.id, 'solid') : ''}</div></header>
+ <div>${button('edit', icon('edit') + 'Sửa hồ sơ', m.id)}${m.frozen || eligible(m) ? button('freeze', m.frozen ? 'Mở lại thẻ' : 'Bảo lưu', m.id) : ''}${sales && !m.frozen ? button('contract', icon('add') + (m.plan === 'Chưa có gói' ? 'Tạo hợp đồng' : 'Gia hạn / mua gói'), m.id, 'solid') : ''}</div></header>
  <section class="op-identity tile-card">
  <div>${person(m)}${state(cardState(m))}<span>${esc(m.phone)}</span></div>
  <div class="op-facts"><div>Gói tập<strong>${esc(m.plan)}</strong></div><div>Hạn thẻ<strong>${m.plan === 'Chưa có gói' ? '—' : date(m.expiry)}</strong></div>
  <div>Buổi PT còn lại<strong>${m.credits}</strong></div>${sales ? `<div>Còn phải thu<strong>${money(due)}</strong></div>` : ''}
  <div>Tủ đồ${button(locker ? 'locker' : 'chooseLocker', (locker?.id || 'Cấp tủ') + icon('chevron_right'), locker?.id || m.id, 'link')}</div></div></section>
- <div class="op-history"><div><span>Vào gần nhất</span><b>${esc(m.last)}</b></div>
+ <div class="op-history">
+ ${m.frozen ? '<b>Mở lại ' + date(m.resumeOn) + '</b>' : ''}
+ ${sales && eligible(m) && m.plan === 'Tiêu chuẩn' ? button('upgrade', 'Nâng cấp Premium', m.id) : ''}
+ ${sales && eligible(m) && !m.receivedFrom ? button('transfer', 'Chuyển nhượng', m.id) : ''}
+ <div><span>Vào gần nhất</span><b>${esc(m.last)}</b></div>
  ${sessions.map((s) => `<div><span>PT · ${s.time || s.id}</span>${schedule ? button('session', esc(s.state) + icon('chevron_right'), s.id, 'link') : '<b>' + esc(s.state) + '</b>'}</div>`).join('')}
  ${attendance.join('')}</div>
  ${
    sales
-     ? `<h2>Hợp đồng & đơn hàng</h2>
+     ? `${m.history.length ? `<details class="op-events"><summary>Lịch sử thẻ · ${m.history.length}</summary>${m.history.map((e) => `<div>${date(e.date)} · ${esc(e.text)} ${e.order ? button('order', esc(e.order), e.order, 'link') : ''}</div>`).join('')}</details>` : ''}
+ <h2>Hợp đồng & đơn hàng</h2>
  <section class="op-list">${orders.map((o) => ledgerRow(db, o)).join('') || empty('Chưa có giao dịch.')}</section>
  <h2>Phiếu thu</h2>
  <section class="op-list">${receipts.map((r) => receiptRow(db, r)).join('') || empty('Chưa có phiếu thu.')}</section>`

@@ -9,6 +9,7 @@ import { renderSessions } from './sessions.js';
 const success = {
   create: 'Đã thêm hội viên',
   edit: 'Đã lưu hồ sơ',
+  transfer: 'Đã chuyển quyền lợi',
   freeze: 'Đã cập nhật thẻ',
   contract: 'Đã tạo hợp đồng',
   pay: 'Đã ghi nhận thu',
@@ -124,9 +125,10 @@ export function mountDesk(viewport, ctx, view) {
       if (command === 'sell') data.items = cartData(form);
       let result;
       try {
-        result = commit(localStorage, db, command, data, readRows());
+        result = commit(localStorage, db, command, data, readRows(), { reserved: pt.size });
       } catch (error) {
         form.querySelector('[role=alert]').textContent = error.message;
+        form.querySelector('[role=alert]').scrollIntoView({ block: 'nearest' });
         return;
       }
       db = result.db;
@@ -135,7 +137,7 @@ export function mountDesk(viewport, ctx, view) {
       paint();
       restoreFocus();
       if (command === 'book') open('session', result.ref);
-      else if (command === 'contract') open('order', result.ref);
+      else if (['contract', 'sign', 'upgrade'].includes(command)) open('order', result.ref);
       else if (command === 'pay' || command === 'sell') open('receipt', db.receipts[0].id);
       else toast(success[command]);
     };

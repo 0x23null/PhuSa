@@ -967,7 +967,8 @@ button.op-row:hover,
   .team-detail .team-actions button {
     min-height: 38px;
   }
-  .team > header, .team-overview {
+  .team > header,
+  .team-overview {
     margin-bottom: 14px;
   }
   .team-overview {
@@ -1018,4 +1019,33 @@ button.op-row:hover,
       gap: 4px;
     }
   }
+}
+.op-dialog .op-confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+.op-dialog .op-confirm input {
+  width: 18px;
+  min-height: 18px;
+  accent-color: var(--ink);
+}
+.op-dialog form > *,
+.op-pair strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.op-events {
+  margin: 16px 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.op-events summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.op-events > div {
+  padding-top: 8px;
+  overflow-wrap: anywhere;
 }

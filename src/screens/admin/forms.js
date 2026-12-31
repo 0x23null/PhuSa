@@ -1,4 +1,6 @@
-import { balance, byId, cardState, eligible, methods, plans } from './records.js';
+import { kindFor, upgradeFee, plusDays } from './contracts.js';
+import { remainingDays } from '../staffMetrics.js';
+import { today, balance, byId, cardState, eligible, methods, plans } from './records.js';
 import { button, date, empty, esc, icon, lockerState, money, profileLink, state, stockState } from './ui.js';
 
 function select(label, name, rows, selected, placeholder) {
@@ -26,6 +28,13 @@ export function cartData(form) {
     qty: Number(row.querySelector('input').value),
   }));
 }
+const signature = select('Chữ ký · mô phỏng', 'signature', [
+  ['signed', 'Đã ký'],
+  ['pending', 'Chưa ký'],
+]);
+const confirmChange = (text) =>
+  `<label class="op-confirm"><input type="checkbox" name="confirm" value="yes">${text}</label>`;
+const policy = '<small>Demo · Cấp quyền khi đã ký và thu đủ.</small>';
 const fallback = () => ['Chi tiết', empty('Không tìm thấy bản ghi.')];
 const next = (action, label, id) => button(action, label + icon('chevron_right'), id, 'solid');
 
@@ -58,20 +67,75 @@ export function formFor(db, staff, action, key) {
     case 'freeze':
       return [
         m.frozen ? 'Mở lại thẻ' : 'Bảo lưu thẻ',
-        hidden('member', key) + pair('Hội viên', esc(m.name)) + pair('Hạn thẻ', date(m.expiry)),
+        hidden('member', key) +
+          hidden('intent', m.frozen ? 'resume' : 'freeze') +
+          pair('Hội viên', esc(m.name)) +
+          (m.frozen
+            ? pair('Đã bảo lưu từ', date(m.frozenOn)) +
+              pair('Hạn mới', date(plusDays(m.expiry, remainingDays(today, m.frozenOn))))
+            : select(
+                'Thời hạn',
+                'days',
+                [7, 14, 30].map((n) => [String(n), n + ' ngày · mở lại ' + date(plusDays(today, n))]),
+                '14',
+              ) + '<small>Demo · Tạm khoá QR từ hôm nay. Bù số ngày đã nghỉ khi mở lại.</small>'),
         'Xác nhận',
+      ];
+    case 'upgrade':
+      return [
+        'Nâng cấp Premium',
+        hidden('member', key) +
+          pair('Hội viên', esc(m.name)) +
+          pair('Giữ hạn thẻ', date(m.expiry)) +
+          pair(remainingDays(m.expiry) + 1 + ' ngày × 10.000đ', money(upgradeFee(m))) +
+          signature +
+          policy +
+          confirmChange('Xác nhận phí nâng cấp'),
+        'Lập hợp đồng',
+      ];
+    case 'transfer': {
+      const recipients = db.members.filter((r) => !eligible(r) && !r.frozen && !r.transferredTo);
+      return [
+        'Chuyển nhượng',
+        hidden('member', key) +
+          pair('Người chuyển', esc(m.name)) +
+          pair(esc(m.plan) + ' · ' + m.credits + ' buổi PT', 'Đến ' + date(m.expiry)) +
+          (recipients.length
+            ? select(
+                'Người nhận',
+                'to',
+                recipients.map((r) => [r.id, r.name + ' · ' + r.id]),
+                '',
+                'Chọn hội viên',
+              ) +
+              '<small>Demo · Chuyển một lần toàn bộ thẻ và buổi PT. Giữ nguyên chủ phiếu thu.</small>' +
+              confirmChange('Ngừng thẻ cũ và chuyển quyền lợi')
+            : empty('Chưa có người nhận phù hợp.')),
+        recipients.length ? 'Chuyển nhượng' : '',
+      ];
+    }
+    case 'sign':
+      return [
+        'Xác nhận ký · demo',
+        hidden('order', key) +
+          pair(o.id, esc(member(o.member).name)) +
+          pair(esc(o.title), money(o.total)) +
+          policy,
+        'Đánh dấu đã ký',
       ];
     case 'contract':
       return [
-        'Tạo hợp đồng',
+        m && m.plan !== 'Chưa có gói' ? 'Gia hạn / mua PT' : 'Tạo hợp đồng',
         chooseMember(db.members, key) +
           select(
             'Gói tập',
             'plan',
             plans.map((p) => [p.id, p.name]),
-            'P3',
+            eligible(m) && m.plan === 'Tiêu chuẩn' ? 'S3' : 'P3',
           ) +
-          '<output></output>',
+          signature +
+          '<output></output>' +
+          policy,
         'Tạo hợp đồng',
       ];
     case 'order': {
@@ -80,11 +144,23 @@ export function formFor(db, staff, action, key) {
       return [
         o.id,
         pair('Hội viên', profileLink(member(o.member))) +
-          pair('Nội dung', esc(o.title)) +
+          pair(esc(o.kind || 'Nội dung'), esc(o.title)) +
           pair('Ngày lập', date(o.date)) +
           pair('Giá trị', money(o.total)) +
           receipts.map((r) => pair(button('receipt', esc(r.id), r.id, 'link'), money(r.amount))).join('') +
-          (o.expiry ? pair('Gia hạn đến', date(o.expiry)) : '') +
+          (o.plan
+            ? pair(
+                'Ký · demo',
+                o.signedOn ? 'Đã ký · ' + date(o.signedOn) : button('sign', 'Chưa ký · Ký ngay', key, 'link'),
+              ) +
+              (o.start
+                ? pair(
+                    o.appliedOn ? 'Hiệu lực' : 'Dự kiến',
+                    date(o.start) + (o.expiry ? ' – ' + date(o.expiry) : ''),
+                  )
+                : '') +
+              (!o.appliedOn ? policy : '')
+            : '') +
           (balance(db, o)
             ? pair('Còn lại', money(balance(db, o))) + next('pay', 'Ghi nhận thu', o.id)
             : state('Đã thu đủ')),
@@ -266,7 +342,11 @@ export function bindTotals(form, db, action) {
       output.innerHTML = pair(esc(order.title), money(due));
     } else if (action === 'contract') {
       const plan = byId(plans, field('plan').value);
-      output.innerHTML = pair('Giá trị', money(plan.price));
+      const client = byId(db.members, field('member').value);
+      const label = client ? kindFor(client, plan) : 'Giá trị';
+      output.innerHTML = pair(label, money(plan.price));
+      form.querySelector('[type=submit]').textContent =
+        label === 'Gia hạn' ? 'Lập hợp đồng gia hạn' : 'Tạo hợp đồng';
     } else if (action === 'sell') {
       const total = cartData(form).reduce(
         (sum, item) => sum + byId(db.products, item.product).price * item.qty,

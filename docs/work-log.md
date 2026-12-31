@@ -227,3 +227,14 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Final results on the candidate: root-only `git archive`, Node 22, `npm ci` and Vite production build passed without mobile dependencies. All 40 Node tests including ten desk tests, five component verification scripts, QR decoding, `verify-web-demo.py`, `verify-web-reset.py`, `verify-web-admin.py` and `verify-admin-layout.py` passed. The browser suites used the clean build. The two-tab test verified an open payment form becomes stale and reloads the correct balance after dismissal.
 - Review scope: the web desk reuses staff and bookings. The shared web routing changes keep member identity stable within a tab, pass return context, and reflect admin class cancellations in local bookings. Reset, the activity caption, prototype disclosure, member tabs, splash and native project remain intact. No Expo change, build, OTA or physical device testing.
 - Limits: the desk uses seeded IDs and a fixed business clock. Booking sets and class cancellations are page-session state. Admin records and grants use browser storage. Preview rights illustrate route and action visibility, not production authorization. Storage revisions catch stale edits but cannot guarantee atomic cross-client writes. The backend must enforce identity, booking capacity, stock, payments, attendance and role policy, and supply the real access-control and payment events described above.
+
+## Admin review round 2 · codex/admin-cris · starting at 3ce5deb (code cffeefb)
+
+- Fetched main and dot at 3cdf0cb. The review branch started clean. Captured the baseline and previous candidate in Chromium at 1440×1000, 1366×768, 768×768, 320 and 390 with normal and reduced motion.
+- The comparison confirms the loss of the tall gym photograph, revenue plot, member ring and dedicated VietQR tile. Restore those with ledger-driven actions while preserving the tested routes, compact tablet layout and visible daily total.
+- Pending work includes the contract lifecycle and legacy storage, CRM reminders, local reconciliation and PT commission estimates, followed by keyboard, visual and clean-build regression checks. Admin web only. No release or external integrations.
+
+### Contract checkpoint · based on 3ce5deb
+
+- Added Standard plans, new vs renewal terms, independent simulated signature and collection, upgrade confirmation (10,000 VND per remaining day including today), holds and transfer of the whole remaining card with PT credits. Receipt ownership stays with the buyer. The demo clock stays at 2026-12-29. Legacy paid orders are marked applied without replay.
+- Desk and lifecycle tests passed 14/14. Vite built and the six existing admin browser scenarios passed during integration. The remaining work is the dashboard, reconciliation, CRM and a full final rerun including screenshots. No real signing, charging or notification delivery.

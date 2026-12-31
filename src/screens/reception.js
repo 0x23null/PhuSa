@@ -93,8 +93,8 @@ export function mountReception(viewport, { member, navigate, search, remember, r
     });
     panel.dataset.state = key;
     text('icon',m.frozen?'pause_circle':eligible(m)?'check_circle':'cancel');
-    text('state-title',m.frozen?'Đang bảo lưu':!eligible(m)?m.plan==='Chưa có gói'?'Chưa có gói':'Thẻ hết hạn':signed?'Đã mở cổng':'Được vào');
-    text('state-sub',m.frozen?'Thẻ tạm ngưng':!eligible(m)?'Cần gói tập còn hạn':signed?'Đã ghi nhận lúc 18:02':'Thẻ hợp lệ');
+    text('state-title',m.frozen?'Đang bảo lưu':!eligible(m)?m.transferredTo?'Đã chuyển thẻ':m.plan==='Chưa có gói'?'Chưa có gói':'Thẻ hết hạn':signed?'Đã mở cổng':'Được vào');
+    text('state-sub',m.frozen?'Mở lại '+date(m.resumeOn):!eligible(m)?'Cần gói tập còn hạn':signed?'Đã ghi nhận lúc 18:02':'Thẻ hợp lệ');
     text('member-name',m.name);
     text('member-id','PS-2026-' + m.id);
     get('.initials').textContent = m.name.split(' ').slice(-2).map(s=>s[0]).join('');

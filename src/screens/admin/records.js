@@ -1,29 +1,32 @@
+import {
+  activate,
+  balance,
+  byId,
+  changeCard,
+  check,
+  eligible,
+  issue,
+  migrateContracts,
+  plans,
+} from './contracts.js';
+export { balance, byId, eligible, plans };
 import { applyAttendance } from './attendance.js';
 import { STAFF_DEMO_DATE as today, remainingDays, shiftStatus } from '../staffMetrics.js';
 
 export const storeKey = 'phusa_riverside_desk_v1';
-export const plans = [
-  { id: 'P1', name: 'Premium · 1 tháng', price: 890000, months: 1 },
-  { id: 'P3', name: 'Premium · 3 tháng', price: 2400000, months: 3 },
-  { id: 'P6', name: 'Premium · 6 tháng', price: 4200000, months: 6 },
-  { id: 'T5', name: 'PT 1:1 · 5 buổi', price: 3250000, sessions: 5 },
-  { id: 'T10', name: 'PT 1:1 · 10 buổi', price: 5900000, sessions: 10 },
-];
 export const methods = ['Tiền mặt', 'VietQR', 'Thẻ'];
-export const byId = (rows, id) => rows.find((r) => r.id === id);
 export const cardState = (m) =>
-  m.plan === 'Chưa có gói'
-    ? 'Chưa có gói'
-    : m.frozen
-      ? 'Bảo lưu'
-      : remainingDays(m.expiry) < 0
-        ? 'Hết hạn'
-        : remainingDays(m.expiry) <= 7
-          ? 'Sắp hết hạn'
-          : 'Hoạt động';
-export const eligible = (m) => !m.frozen && remainingDays(m.expiry) >= 0;
-export const balance = (db, order) =>
-  order.total - db.receipts.filter((r) => r.order === order.id).reduce((n, r) => n + r.amount, 0);
+  m.transferredTo
+    ? 'Đã chuyển'
+    : m.plan === 'Chưa có gói'
+      ? 'Chưa có gói'
+      : m.frozen
+        ? 'Bảo lưu'
+        : remainingDays(m.expiry) < 0
+          ? 'Hết hạn'
+          : remainingDays(m.expiry) <= 7
+            ? 'Sắp hết hạn'
+            : 'Hoạt động';
 export const paymentState = (db, o) =>
   !balance(db, o) ? 'Đã thu đủ' : balance(db, o) < o.total ? 'Thu một phần' : 'Chưa thu';
 export const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
@@ -61,6 +64,8 @@ export function seed(name) {
     credits,
     plan: basic ? 'Tiêu chuẩn' : 'Premium',
     frozen: id === '0308',
+    ...(id === '0308' ? { frozenOn: '2026-12-11', resumeOn: '2027-01-10' } : {}),
+    joined: ['0911', '0724', '0624'].includes(id) ? '2026-12-01' : '2026-06-01',
   }));
   const orders = [
     ['HD-104', '0520', 'P3', today],
@@ -108,12 +113,19 @@ export function seed(name) {
     ['17:00', '0624', 1, 'Đã đến'],
     ['18:30', '0824', 3, 'Đã đặt'],
   ].map(([id, member, coach, state]) => ({ id, member, coach, state }));
-  return { version: 0, members, orders, receipts, lockers, products, sessions, entries: [], attendance: {} };
+  return migrateContracts({
+    version: 0,
+    members,
+    orders,
+    receipts,
+    lockers,
+    products,
+    sessions,
+    entries: [],
+    attendance: {},
+  });
 }
 
-function check(ok, text) {
-  if (!ok) throw new Error(text);
-}
 export function readDesk(storage, name) {
   const raw = storage.getItem(storeKey);
   if (raw === null) return seed(name);
@@ -135,14 +147,7 @@ export function readDesk(storage, name) {
     const known = new Set(db.members.map((m) => m.id));
     for (const m of seed(name).members.slice(10)) if (!known.has(m.id)) db.members.push(m);
   }
-  return db;
-}
-function extend(expiry, months) {
-  const date = new Date(Math.max(Date.parse(today), Date.parse(expiry)));
-  const day = date.getUTCDate();
-  date.setUTCMonth(date.getUTCMonth() + months + 1, 0);
-  date.setUTCDate(Math.min(day, date.getUTCDate()));
-  return date.toISOString().slice(0, 10);
+  return migrateContracts(db);
 }
 function collect(db, order, amount, method) {
   const due = balance(db, order);
@@ -159,16 +164,7 @@ function collect(db, order, amount, method) {
     method,
   };
   db.receipts.unshift(receipt);
-  if (order.plan && amount === due) {
-    const plan = byId(plans, order.plan);
-    const member = byId(db.members, order.member);
-    if (plan.sessions) member.credits += plan.sessions;
-    else {
-      member.expiry = extend(member.expiry, plan.months);
-      member.plan = 'Premium';
-      order.expiry = member.expiry;
-    }
-  }
+  activate(db, order);
   return receipt;
 }
 
@@ -194,6 +190,8 @@ export function commit(storage, view, action, data, staff = [], booking) {
         ref = String(Math.max(...db.members.map((r) => Number(r.id))) + 1).padStart(4, '0');
         db.members.unshift({
           id: ref,
+          joined: today,
+          history: [],
           name,
           phone,
           plan: 'Chưa có gói',
@@ -205,27 +203,23 @@ export function commit(storage, view, action, data, staff = [], booking) {
       } else Object.assign(m, { name, phone });
       break;
     }
+    case 'transfer':
     case 'freeze':
-      check(m && remainingDays(m.expiry) >= 0, 'Thẻ đã hết hạn.');
-      check(m.frozen || !db.lockers.some((l) => l.member === m.id), 'Trả tủ trước khi bảo lưu.');
-      m.frozen = !m.frozen;
+      changeCard(db, m, data, action === 'transfer', booking?.reserved);
       break;
+    case 'sign': {
+      const o = byId(db.orders, data.order);
+      check(o?.plan && !o.signedOn, 'Hợp đồng đã ký hoặc không hợp lệ.');
+      o.signedOn = today;
+      byId(db.members, o.member).history.unshift({ date: today, text: 'Đã ký', order: o.id });
+      activate(db, o);
+      ref = o.id;
+      break;
+    }
+    case 'upgrade':
     case 'contract': {
-      const plan = byId(plans, data.plan);
-      check(plan && m, 'Chọn hội viên và gói tập.');
-      check(
-        !db.orders.some((o) => o.member === m.id && o.plan === plan.id && balance(db, o) > 0),
-        'Gói này còn khoản chưa thu.',
-      );
       ref = 'HD-' + number;
-      db.orders.unshift({
-        id: ref,
-        member: m.id,
-        date: today,
-        plan: plan.id,
-        title: plan.name,
-        total: plan.price,
-      });
+      issue(db, m, data, ref, action === 'upgrade');
       break;
     }
     case 'pay': {
