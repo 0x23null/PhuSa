@@ -55,7 +55,9 @@ export function mountDesk(viewport, ctx, view) {
   viewport.append(dialog, notice);
   function toast(text) {
     notice.textContent = text;
-    notice.style.top = viewport.scrollTop + 18 + 'px';
+    const belowNav = viewport.clientWidth < 1120 && viewport.scrollTop < 80;
+    const y = belowNav ? viewport.clientHeight - notice.offsetHeight - 16 : 18;
+    notice.style.top = viewport.scrollTop + y + 'px';
     clearTimeout(timer);
     timer = setTimeout(() => (notice.textContent = ''), 2500);
   }

@@ -163,6 +163,13 @@ def exercise(p, width, motion):
     submit()
     close()
     assert db()['members'][0]['expiry']=='2027-02-28'
+    action('contract')
+    select('plan','T5')
+    submit()
+    action('pay')
+    submit()
+    close()
+    assert db()['members'][0]['credits']==5
     action('freeze')
     select('days','7')
     submit()
@@ -178,11 +185,16 @@ def exercise(p, width, motion):
     receipts=db()['receipts']
     submit()
     assert db()['receipts']==receipts
+    assert db()['members'][0]['credits']==0
+    assert next(m for m in db()['members'] if m['id']=='0675')['credits']==5
+    if width==768:
+        assert p.evaluate("document.querySelector('.op-notice').getBoundingClientRect().top > document.querySelector('aside').getBoundingClientRect().bottom")
     p.click('main .op-events summary')
     snap('history')
     action('back')
     p.wait_for_selector('.scan-controls select')
     assert 'Đã chuyển' in p.inner_text('#result-state-title')
+    assert p.get_attribute('[data-scan=expired]', 'aria-pressed')=='false'
     snap('qr')
     p.select_option('.scan-controls select','0675')
     assert 'Được vào' in p.inner_text('#result-state-title')

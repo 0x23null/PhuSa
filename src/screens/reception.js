@@ -1,4 +1,4 @@
-import { traffic, readDesk, commit, eligible, byId } from './admin/records.js';
+import { cardState, traffic, readDesk, commit, eligible, byId } from './admin/records.js';
 import { date,esc } from './admin/ui.js';
 import { brand } from '../brand/index.js';
 import './reception.css';
@@ -69,6 +69,12 @@ export function mountReception(viewport, { member, navigate, search, remember, r
   const select = get('.scan-controls select');
   const options = viewport.querySelectorAll('[data-scan]');
   const text = (key,value) => get('#result-'+key).textContent = value;
+  // A missing or transferred card also denies entry, but is not the expired-card example.
+  function sample(m) {
+    if (eligible(m)) return 'allowed';
+    if (m.frozen) return 'frozen';
+    return cardState(m) === 'Hết hạn' ? 'expired' : null;
+  }
   let db;
   function scan(id) {
     try { db=readDesk(localStorage,member.fullName); }
@@ -79,7 +85,7 @@ export function mountReception(viewport, { member, navigate, search, remember, r
       return;
     }
     const m=byId(db.members,id)||byId(db.members,'0842');
-    const key=eligible(m)?'allowed':m.frozen?'frozen':'expired';
+    const key=sample(m);
     const signed=db.entries.includes(m.id);
     const profile='?id='+m.id;
     get('.reception header strong').textContent=traffic(db).visits;
@@ -88,10 +94,10 @@ export function mountReception(viewport, { member, navigate, search, remember, r
     remember(new URLSearchParams({id:m.id}));
     options.forEach(el=>{
       const k=el.dataset.scan;
-      el.disabled=!db.members.some(r=>k==='allowed'?eligible(r):k==='frozen'?r.frozen:!eligible(r)&&!r.frozen);
+      el.disabled=!db.members.some(r=>sample(r)===k);
       el.setAttribute('aria-pressed',String(k===key));
     });
-    panel.dataset.state = key;
+    panel.dataset.state = key || 'expired';
     text('icon',m.frozen?'pause_circle':eligible(m)?'check_circle':'cancel');
     text('state-title',m.frozen?'Đang bảo lưu':!eligible(m)?m.transferredTo?'Đã chuyển thẻ':m.plan==='Chưa có gói'?'Chưa có gói':'Thẻ hết hạn':signed?'Đã mở cổng':'Được vào');
     text('state-sub',m.frozen?'Mở lại '+date(m.resumeOn):!eligible(m)?'Cần gói tập còn hạn':signed?'Đã ghi nhận lúc 18:02':'Thẻ hợp lệ');
@@ -121,7 +127,7 @@ export function mountReception(viewport, { member, navigate, search, remember, r
   options.forEach(el=>el.onclick=()=>{
    if(!db)return;
    const key=el.dataset.scan;
-   const match=db.members.find(r=>key==='allowed'?eligible(r):key==='frozen'?r.frozen:!eligible(r)&&!r.frozen);
+   const match=db.members.find(r=>sample(r)===key);
    if(match)scan(match.id);
   });
   scan(new URLSearchParams(search).get('id'));

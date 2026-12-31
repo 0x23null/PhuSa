@@ -254,3 +254,7 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - Existing HD-103 renews from Standard into Premium. Its paid renewal now keeps the active tier until 2 January, and a scheduled change cannot be upgraded or transferred twice. Active renewals in the picker stay on the same tier. Pending contracts are directly accessible in profiles. Linked receipts can reopen reconciliation.
 - Added scheduled-tier and automatic-resume coverage. All 18 admin unit tests passed. Next step is verification from a clean archive of the code candidate.
+
+### Visual correction after 52695df
+
+- Clean install and Vite build, 48 Node tests, five component scripts, QR checks and all five Chromium suites passed. Screenshot inspection found that the expired-card shortcut still appeared selected for a transferred card. The temporary desk notice could also sit over the horizontal tablet navigation. Both were corrected. The next clean run must include the new assertions and transfer a five-session pack through the actual browser workflow.
