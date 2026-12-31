@@ -21,7 +21,7 @@ Thông số tham chiếu, không phải một con số cố định cho mọi hi
 | Onboarding slide | 500–650 ms | Lớp minh họa có độ trễ theo thứ tự, text 360 ms. |
 | Onboarding fluid | App ~972 ms + thời gian chuyển route và bố cục | App chuẩn bị đăng nhập khi rảnh sau splash. Ba đầu sóng màu chạy liên tục trong 940 ms. Đuôi dải sáng bắt đầu rút trước khi đỉnh sóng khuất. Đuôi dải đồng lấy trung bình tiến độ sóng và nền để giữ chuyển động khi đăng nhập tải chậm. Riêng lớp nền che kín ở 470 ms, chờ màn đăng nhập hiện hành có bố cục và ổn định 32 ms, rồi rút trong 470 ms. Cache đo CTA, tạm dừng minh họa nền khi giao màn. Bốn dải tĩnh chỉ dùng transform/opacity; không dựng path hoặc Canvas mỗi frame. |
 | QR pass entrance | 600–750 ms | Ticket và radial reveal chồng thời gian; sau khi mã hiện, ảnh giữ nguyên đủ sắc nét để quét. |
-| Thinking demo | 1.000 ms | Một dòng chữ và ba chấm nhịp lệch 80 ms, chỉ đổi độ mờ và vị trí dọc tối đa 3 px. Giữ tĩnh khi giảm chuyển động. Khi tích hợp AI, chờ phản hồi thực tế. |
+| Trợ lý demo | 1.000 ms hoặc 3 × 760 ms | Ánh đồng lướt một lần trên chữ của bước đang chạy. Khi tìm lớp, hiển thị lần lượt lịch lớp, đối chiếu lịch đã đặt và lọc chỗ trống. Thu gọn khi xong, chạm để xem lại. Dùng chữ tĩnh khi giảm chuyển động. |
 | Check-in signature | ~1.540 ms | Hiệu ứng thương hiệu ít lặp lại; CTA sau khi hoàn tất. |
 | Payment compact | ~1.060 ms | Có phản hồi ngay; tránh trì hoãn xác nhận. |
 

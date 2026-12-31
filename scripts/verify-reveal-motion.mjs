@@ -139,7 +139,10 @@ test('assistant thinking runs on one finite clock without card effects', async (
       assert.ok(!/^border(?:Top|Right|Bottom|Left|Start|End)?(?:Width|Color)$/.test(prop), 'hard edge in thinking card: '+prop);
     }
   });
-  assert.doesNotMatch(content,/LinearGradient|onLayout|withRepeat/);
+  assert.doesNotMatch(content,/expo-linear-gradient|onLayout|withRepeat/);
+  assert.match(content,/<SkiaText[^>]*>\s*<LinearGradient/);
+  assert.match(content,/useReducedMotion/);
+  assert.match(content,/clearTimeout/);
   assert.equal(content.match(/useSharedValue\(/g)?.length,1);
   assert.match(content,/cancelAnimation\(clock\)/);
 });
