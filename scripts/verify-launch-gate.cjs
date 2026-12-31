@@ -21,6 +21,7 @@ const rootHost=node('root',{});const fail=err=>{throw err};const root=r.createCo
 const vm = require('node:vm');
 const sync = fn => r.flushSyncFromReconciler(fn);
 let hideCalls=0, resolveHide, fontReady=true, hydrated=false, splashVisible=true, demoResetOnLaunch=false, pathname='/onboarding';
+let authFocused=true;
 let replaced=[], simulateLogin=false,signedIn=false, AuthScreen, TabsLayout, HomeScreen, homeReadiness=[], mockFluid=null, readyReports=[];
 let timingCalls=0, dismissed=0, prevented=0, fadeCompletion, fadeReaction, reducedMotion=false;
 let id=0, timers=new Map();
@@ -54,7 +55,7 @@ const animated={
 const mocks={
   'react':react,'react-native':{StyleSheet,Pressable:'Pressable',View:'View',Text:'Text',ScrollView:'ScrollView',TextInput:'TextInput',KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'android'},useWindowDimensions:()=>({width:390,height:844})},
   'react-native-reanimated':animated,'react-native-worklets':{scheduleOnRN:fn=>fn()},
-  'expo-font':{useFonts:()=>[fontReady,null]},'expo-router':{Stack,Tabs,useRouter:()=>router,usePathname:()=>pathname},
+  'expo-font':{useFonts:()=>[fontReady,null]},'expo-router':{Stack,Tabs,useRouter:()=>router,usePathname:()=>pathname,useIsFocused:()=>authFocused},
   'expo-splash-screen':{
     preventAutoHideAsync:async()=>{prevented++;},
     hideAsync:()=>{hideCalls++;return new Promise(resolve=>{resolveHide=resolve;});},
@@ -192,11 +193,13 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   sync(()=>fadeReaction(true,false));mount();await pause();
   sync(()=>fadeCompletion(true));mount();await pause();
   mockFluid={x:20,y:800,width:350,height:54};readyReports=[];
-  simulateLogin=true;pathname='/auth';mount();await pause();
+  authFocused=false;simulateLogin=true;pathname='/auth';mount();await pause();
   assert.equal(readyReports.length,0,'route name alone does not mean actual auth layout');
   assert.equal(find(rootHost,'Mascot').props.awake,false,'mascot is static until fluid clears');
   function findLayout(n){if(n.type==='View'&&n.props.onLayout)return n;for(const c of n.children||[]){const result=findLayout(c);if(result)return result;}}
   sync(()=>findLayout(rootHost).props.onLayout());await pause();
+  assert.equal(readyReports.length,0,'a preloaded but unfocused auth cannot release the cover');
+  authFocused=true;mount();await pause();
   assert.deepEqual(readyReports,[mockFluid],'auth reports the current transaction after layout');
   mockFluid=null;mount();await pause();
   assert.equal(find(rootHost,'Mascot').props.awake,true,'mascot resumes when fluid is gone');

@@ -291,23 +291,23 @@ export const screens = {
   },
   "workout-tab": {
     ...{"id":"workout-tab","dir":"workout-tab","file":"WorkoutTab.html","label":"Tập luyện","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":true,"navTab":"workout-tab","url":"phusa.vn/tap-luyen"},
-    html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
+    html: `<div class="workout-shell app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <!-- Header -->
-    <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <h1 class="font-display text-d5-greeting text-light-on-surface">Tập luyện</h1>
+    <header class="workout-head flex items-center justify-between gap-2">
+      <h1 class="font-display">Tập luyện</h1>
       <div class="flex items-center gap-2">
-        <a href="../workout-plan/WorkoutPlan.html" class="min-h-[44px] px-3.5 rounded-full border border-light-outline bg-light-surface text-d5-support font-semibold text-light-on-surface inline-flex items-center gap-1.5 hover:bg-light-surface-container">
+        <a href="../workout-plan/WorkoutPlan.html" class="min-h-[40px] px-3.5 rounded-full border border-light-outline bg-light-surface text-d5-support font-semibold text-light-on-surface inline-flex items-center gap-1.5 hover:bg-light-surface-container">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_note</span>
           <span>Giáo án</span>
         </a>
-        <button type="button" id="open-schedule-btn" aria-label="Lịch tập tuần" class="w-11 h-11 rounded-full border border-light-outline bg-light-surface text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container">
+        <button type="button" id="open-schedule-btn" aria-label="Lịch tập tuần" class="w-10 h-10 rounded-full border border-light-outline bg-light-surface text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
         </button>
       </div>
     </header>
 
-    <main class="app-main px-gutter-lg pb-nav-clearance flex flex-col gap-gutter-xl">
+    <main class="app-main px-5 pb-nav-clearance flex flex-col gap-5">
 
       <!-- Today's Workout Card -->
       <section class="shrink-0 relative overflow-hidden bg-light-surface-dark text-light-on-surface-dark rounded-lg p-gutter-lg flex flex-col gap-gutter-md shadow-md">
@@ -329,87 +329,14 @@ export const screens = {
       </section>
 
       <!-- Exercises List -->
-      <section class="shrink-0 flex flex-col gap-gutter-sm">
+      <section class="shrink-0 flex flex-col gap-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="font-section text-d5-section text-light-on-surface">Bài tập</h3>
+          <h3 class="font-display text-[18px] text-light-on-surface">Bài tập</h3>
           <a href="../workout-plan/WorkoutPlan.html" class="text-d5-support font-semibold text-light-primary hover:underline">Chỉnh giáo án</a>
         </div>
 
-        <div id="wt-exercise-list" class="flex flex-col divide-y divide-light-outline/70"><button type="button" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-light-surface-container/30 transition-colors">
-          <div class="flex items-baseline gap-3 min-w-0">
-            <span class="text-[13px] font-bold text-light-primary tabular-nums w-5 shrink-0">01</span>
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="font-section text-[15px] font-bold text-light-on-surface leading-snug">Đẩy tạ đòn ghế phẳng</span>
-              <span class="text-[13px] font-medium text-light-on-surface-muted tabular-nums">4 hiệp × 8–10 lần</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="font-semibold text-[15px] text-light-on-surface tabular-nums whitespace-nowrap">60 kg</span>
-            <span class="material-symbols-outlined text-light-on-surface-muted text-[20px]" aria-hidden="true">chevron_right</span>
-          </div>
-        </button><button type="button" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-light-surface-container/30 transition-colors">
-          <div class="flex items-baseline gap-3 min-w-0">
-            <span class="text-[13px] font-bold text-light-primary tabular-nums w-5 shrink-0">02</span>
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="font-section text-[15px] font-bold text-light-on-surface leading-snug">Đẩy tạ đơn ghế dốc trên</span>
-              <span class="text-[13px] font-medium text-light-on-surface-muted tabular-nums">3 hiệp × 10–12 lần</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="font-semibold text-[15px] text-light-on-surface tabular-nums whitespace-nowrap">22 kg</span>
-            <span class="material-symbols-outlined text-light-on-surface-muted text-[20px]" aria-hidden="true">chevron_right</span>
-          </div>
-        </button><button type="button" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-light-surface-container/30 transition-colors">
-          <div class="flex items-baseline gap-3 min-w-0">
-            <span class="text-[13px] font-bold text-light-primary tabular-nums w-5 shrink-0">03</span>
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="font-section text-[15px] font-bold text-light-on-surface leading-snug">Ép ngực với máy cáp</span>
-              <span class="text-[13px] font-medium text-light-on-surface-muted tabular-nums">3 hiệp × 12–15 lần</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="font-semibold text-[15px] text-light-on-surface tabular-nums whitespace-nowrap">15 kg</span>
-            <span class="material-symbols-outlined text-light-on-surface-muted text-[20px]" aria-hidden="true">chevron_right</span>
-          </div>
-        </button><button type="button" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-light-surface-container/30 transition-colors">
-          <div class="flex items-baseline gap-3 min-w-0">
-            <span class="text-[13px] font-bold text-light-primary tabular-nums w-5 shrink-0">04</span>
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="font-section text-[15px] font-bold text-light-on-surface leading-snug">Xà kép tập ngực &amp; tay sau</span>
-              <span class="text-[13px] font-medium text-light-on-surface-muted tabular-nums">3 hiệp × 10 lần</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="font-semibold text-[15px] text-light-on-surface tabular-nums whitespace-nowrap">Không tạ</span>
-            <span class="material-symbols-outlined text-light-on-surface-muted text-[20px]" aria-hidden="true">chevron_right</span>
-          </div>
-        </button><button type="button" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-light-surface-container/30 transition-colors">
-          <div class="flex items-baseline gap-3 min-w-0">
-            <span class="text-[13px] font-bold text-light-primary tabular-nums w-5 shrink-0">05</span>
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="font-section text-[15px] font-bold text-light-on-surface leading-snug">Kéo cáp dây thừng tay sau</span>
-              <span class="text-[13px] font-medium text-light-on-surface-muted tabular-nums">3 hiệp × 12 lần</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="font-semibold text-[15px] text-light-on-surface tabular-nums whitespace-nowrap">20 kg</span>
-            <span class="material-symbols-outlined text-light-on-surface-muted text-[20px]" aria-hidden="true">chevron_right</span>
-          </div>
-        </button><button type="button" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-light-surface-container/30 transition-colors">
-          <div class="flex items-baseline gap-3 min-w-0">
-            <span class="text-[13px] font-bold text-light-primary tabular-nums w-5 shrink-0">06</span>
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="font-section text-[15px] font-bold text-light-on-surface leading-snug">Duỗi tay sau qua đầu</span>
-              <span class="text-[13px] font-medium text-light-on-surface-muted tabular-nums">2 hiệp × 12–15 lần</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="font-semibold text-[15px] text-light-on-surface tabular-nums whitespace-nowrap">14 kg</span>
-            <span class="material-symbols-outlined text-light-on-surface-muted text-[20px]" aria-hidden="true">chevron_right</span>
-          </div>
-        </button></div>
+        <div id="wt-exercise-list" class="member-list"></div>
       </section>
-
     </main>
 
     <!-- Weekly Schedule Sheet -->
@@ -482,7 +409,7 @@ export const screens = {
 
 
 <iframe data-snapdom-internal aria-hidden="true" style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe>`,
-    script: "const defaultPlan = {\n      title: 'Ngực & tay sau',\n      exercises: [\n        { name: 'Đẩy tạ đòn ghế phẳng', muscle: 'Ngực', sets: 4, reps: '8–10', weight: 60 },\n        { name: 'Đẩy tạ đơn ghế dốc trên', muscle: 'Ngực', sets: 3, reps: '10–12', weight: 22 },\n        { name: 'Ép ngực với máy cáp', muscle: 'Ngực', sets: 3, reps: '12–15', weight: 15 },\n        { name: 'Xà kép tập ngực & tay sau', muscle: 'Ngực · Tay sau', sets: 3, reps: '10', weight: 0 },\n        { name: 'Kéo cáp dây thừng tay sau', muscle: 'Tay sau', sets: 3, reps: '12', weight: 20 },\n        { name: 'Duỗi tay sau qua đầu', muscle: 'Tay sau', sets: 2, reps: '12–15', weight: 14 },\n      ],\n    };\n\n    let plan = defaultPlan;\n    try {\n      const saved = localStorage.getItem('phusa_demo_plan');\n      if (saved) plan = JSON.parse(saved);\n    } catch (_) {}\n\n    const listEl = document.getElementById('wt-exercise-list');\n    const titleEl = document.getElementById('wt-plan-title');\n    const metaEl = document.getElementById('wt-summary-meta');\n    let editingIndex = 0;\n\n    function renderList() {\n      titleEl.textContent = plan.title;\n      const totalSets = plan.exercises.reduce((s, e) => s + Number(e.sets || 0), 0);\n      const estMins = Math.max(20, plan.exercises.length * 7 + 3);\n      metaEl.textContent = `${plan.exercises.length} bài · ${totalSets} hiệp · ${estMins} phút`;\n\n      listEl.innerHTML = '';\n\n      plan.exercises.forEach((ex, i) => {\n        const btn = document.createElement('button');\n        btn.type = 'button';\n        btn.className = 'w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-light-surface-container/30 transition-colors';\n        const numLabel = String(i + 1).padStart(2, '0');\n        const weightLabel = ex.weight > 0 ? `${ex.weight} kg` : 'Không tạ';\n        btn.innerHTML = `\n          <div class=\"flex items-baseline gap-3 min-w-0\">\n            <span class=\"text-[13px] font-bold text-light-primary tabular-nums w-5 shrink-0\">${numLabel}</span>\n            <div class=\"flex flex-col gap-0.5 min-w-0\">\n              <span class=\"font-section text-[15px] font-bold text-light-on-surface leading-snug\">${ex.name}</span>\n              <span class=\"text-[13px] font-medium text-light-on-surface-muted tabular-nums\">${ex.sets} hiệp × ${ex.reps} lần</span>\n            </div>\n          </div>\n          <div class=\"flex items-center gap-1.5 shrink-0\">\n            <span class=\"font-semibold text-[15px] text-light-on-surface tabular-nums whitespace-nowrap\">${weightLabel}</span>\n            <span class=\"material-symbols-outlined text-light-on-surface-muted text-[20px]\" aria-hidden=\"true\">chevron_right</span>\n          </div>\n        `;\n        btn.addEventListener('click', () => openExSheet(i));\n        listEl.appendChild(btn);\n      });\n    }\n\n    const HOURLY_CHECKINS = [\n      { hour: '06', full: '06:00', count: 18 },\n      { hour: '12', full: '12:00', count: 16 },\n      { hour: '16', full: '16:00', count: 24 },\n      { hour: '18', full: '18:00', count: 42 },\n      { hour: '20:30', full: '20:30', count: 15 },\n    ];\n    let selectedHour = '20:30';\n\n    function renderHourlyBars() {\n      const wrap = document.getElementById('wt-hourly-bars');\n      const detail = document.getElementById('wt-hourly-detail');\n      if (!wrap) return;\n      const maxCount = Math.max(...HOURLY_CHECKINS.map(h => h.count));\n      wrap.innerHTML = '';\n      HOURLY_CHECKINS.forEach(item => {\n        const isSel = item.hour === selectedHour;\n        const barPx = Math.max(10, Math.round((item.count / maxCount) * 52));\n        const btn = document.createElement('button');\n        btn.type = 'button';\n        btn.className = 'flex flex-col items-center gap-1 min-h-[44px] justify-end group';\n        btn.innerHTML = `\n          <div class=\"w-full flex items-end justify-center px-1.5 border-b border-light-outline/80\" style=\"height: 56px;\">\n            <div class=\"w-full rounded-t-sm transition-colors ${isSel ? 'bg-dark-olive' : 'bg-light-surface-container group-hover:bg-light-primary/60'}\" style=\"height: ${barPx}px;\"></div>\n          </div>\n          <span class=\"text-[11px] tabular-nums ${isSel ? 'font-bold text-dark-olive' : 'font-medium text-light-on-surface-muted'}\">${item.hour}</span>\n        `;\n        btn.addEventListener('click', () => {\n          selectedHour = item.hour;\n          if (detail) detail.textContent = `${item.full} · ${item.count} lượt`;\n          renderHourlyBars();\n        });\n        wrap.appendChild(btn);\n      });\n      const current = HOURLY_CHECKINS.find(h => h.hour === selectedHour) || HOURLY_CHECKINS[4];\n      if (detail) detail.textContent = `${current.full} · ${current.count} lượt`;\n    }\n\n    const scheduleSheet = document.getElementById('schedule-sheet');\n    const exSheet = document.getElementById('ex-sheet');\n    const floatingNav = document.getElementById('wt-floating-nav');\n    function syncFloatingNav() {\n      if (!floatingNav) return;\n      const anyOpen = !scheduleSheet.hidden || !exSheet.hidden;\n      floatingNav.hidden = anyOpen;\n    }\n\n    function openScheduleSheet() {\n      renderHourlyBars();\n      scheduleSheet.hidden = false;\n      syncFloatingNav();\n    }\n    document.getElementById('open-schedule-btn').addEventListener('click', openScheduleSheet);\n    const scheduleStripBtn = document.getElementById('open-schedule-strip');\n    if (scheduleStripBtn) scheduleStripBtn.addEventListener('click', openScheduleSheet);\n    document.getElementById('close-schedule-btn').addEventListener('click', () => {\n      scheduleSheet.hidden = true;\n      syncFloatingNav();\n    });\n\n    function openExSheet(idx) {\n      editingIndex = idx;\n      const ex = plan.exercises[idx];\n      document.getElementById('ex-sheet-title').textContent = ex.name;\n      document.getElementById('ex-edit-sets').value = ex.sets;\n      document.getElementById('ex-edit-reps').value = ex.reps;\n      document.getElementById('ex-edit-weight').value = ex.weight;\n      exSheet.hidden = false;\n      syncFloatingNav();\n    }\n    document.getElementById('close-ex-btn').addEventListener('click', () => {\n      exSheet.hidden = true;\n      syncFloatingNav();\n    });\n    document.getElementById('save-ex-btn').addEventListener('click', () => {\n      plan.exercises[editingIndex].sets = Math.max(1, parseInt(document.getElementById('ex-edit-sets').value || 3, 10));\n      plan.exercises[editingIndex].reps = document.getElementById('ex-edit-reps').value || '10';\n      plan.exercises[editingIndex].weight = Math.max(0, parseFloat(document.getElementById('ex-edit-weight').value || 0));\n      localStorage.setItem('phusa_demo_plan', JSON.stringify(plan));\n      exSheet.hidden = true;\n      syncFloatingNav();\n      renderList();\n    });\n\n    try {\n      const active = JSON.parse(localStorage.getItem('phusa_demo_active_session') || 'null');\n      const startBtn = document.getElementById('wt-start-btn');\n      if (startBtn && (!active || !active.startedAt)) {\n        startBtn.href = '../active-workout/ActiveWorkout.html?fresh=1';\n      }\n    } catch {}\n\n    renderList();"
+    script: "const defaultPlan = {\n      title: 'Ngực & tay sau',\n      exercises: [\n        { name: 'Đẩy tạ đòn ghế phẳng', muscle: 'Ngực', sets: 4, reps: '8–10', weight: 60 },\n        { name: 'Đẩy tạ đơn ghế dốc trên', muscle: 'Ngực', sets: 3, reps: '10–12', weight: 22 },\n        { name: 'Ép ngực với máy cáp', muscle: 'Ngực', sets: 3, reps: '12–15', weight: 15 },\n        { name: 'Xà kép tập ngực & tay sau', muscle: 'Ngực · Tay sau', sets: 3, reps: '10', weight: 0 },\n        { name: 'Kéo cáp dây thừng tay sau', muscle: 'Tay sau', sets: 3, reps: '12', weight: 20 },\n        { name: 'Duỗi tay sau qua đầu', muscle: 'Tay sau', sets: 2, reps: '12–15', weight: 14 },\n      ],\n    };\n\n    let plan = defaultPlan;\n    try {\n      const saved = localStorage.getItem('phusa_demo_plan');\n      if (saved) plan = JSON.parse(saved);\n    } catch (_) {}\n\n    const listEl = document.getElementById('wt-exercise-list');\n    const titleEl = document.getElementById('wt-plan-title');\n    const metaEl = document.getElementById('wt-summary-meta');\n    let editingIndex = 0;\n\n    function renderList() {\n      titleEl.textContent = plan.title;\n      const totalSets = plan.exercises.reduce((s, e) => s + Number(e.sets || 0), 0);\n      const estMins = Math.max(20, plan.exercises.length * 7 + 3);\n      metaEl.textContent = `${plan.exercises.length} bài · ${totalSets} hiệp · ${estMins} phút`;\n\n      listEl.innerHTML = '';\n\n      plan.exercises.forEach((ex, i) => {\n        const btn = document.createElement('button');\n        btn.type = 'button';\n        btn.innerHTML = `\n          <span class=\"exercise-index font-display\"></span>\n          <span class=\"exercise-body\"><strong></strong><small></small></span>\n          <span class=\"exercise-weight\"></span>\n          <span class=\"material-symbols-outlined\" aria-hidden=\"true\">chevron_right</span>\n        `;\n        btn.querySelector('.exercise-index').textContent = String(i + 1).padStart(2, '0');\n        btn.querySelector('strong').textContent = ex.name;\n        btn.querySelector('small').textContent = `${ex.sets} hiệp × ${ex.reps} lần`;\n        btn.querySelector('.exercise-weight').textContent = ex.weight > 0 ? `${ex.weight} kg` : 'Không tạ';\n        btn.addEventListener('click', () => openExSheet(i));\n        listEl.appendChild(btn);\n      });\n    }\n\n    const HOURLY_CHECKINS = [\n      { hour: '06', full: '06:00', count: 18 },\n      { hour: '12', full: '12:00', count: 16 },\n      { hour: '16', full: '16:00', count: 24 },\n      { hour: '18', full: '18:00', count: 42 },\n      { hour: '20:30', full: '20:30', count: 15 },\n    ];\n    let selectedHour = '20:30';\n\n    function renderHourlyBars() {\n      const wrap = document.getElementById('wt-hourly-bars');\n      const detail = document.getElementById('wt-hourly-detail');\n      if (!wrap) return;\n      const maxCount = Math.max(...HOURLY_CHECKINS.map(h => h.count));\n      wrap.innerHTML = '';\n      HOURLY_CHECKINS.forEach(item => {\n        const isSel = item.hour === selectedHour;\n        const barPx = Math.max(10, Math.round((item.count / maxCount) * 52));\n        const btn = document.createElement('button');\n        btn.type = 'button';\n        btn.className = 'flex flex-col items-center gap-1 min-h-[44px] justify-end group';\n        btn.innerHTML = `\n          <div class=\"w-full flex items-end justify-center px-1.5 border-b border-light-outline/80\" style=\"height: 56px;\">\n            <div class=\"w-full rounded-t-sm transition-colors ${isSel ? 'bg-dark-olive' : 'bg-light-surface-container group-hover:bg-light-primary/60'}\" style=\"height: ${barPx}px;\"></div>\n          </div>\n          <span class=\"text-[11px] tabular-nums ${isSel ? 'font-bold text-dark-olive' : 'font-medium text-light-on-surface-muted'}\">${item.hour}</span>\n        `;\n        btn.addEventListener('click', () => {\n          selectedHour = item.hour;\n          if (detail) detail.textContent = `${item.full} · ${item.count} lượt`;\n          renderHourlyBars();\n        });\n        wrap.appendChild(btn);\n      });\n      const current = HOURLY_CHECKINS.find(h => h.hour === selectedHour) || HOURLY_CHECKINS[4];\n      if (detail) detail.textContent = `${current.full} · ${current.count} lượt`;\n    }\n\n    const scheduleSheet = document.getElementById('schedule-sheet');\n    const exSheet = document.getElementById('ex-sheet');\n    const floatingNav = document.getElementById('wt-floating-nav');\n    function syncFloatingNav() {\n      if (!floatingNav) return;\n      const anyOpen = !scheduleSheet.hidden || !exSheet.hidden;\n      floatingNav.hidden = anyOpen;\n    }\n\n    function openScheduleSheet() {\n      renderHourlyBars();\n      scheduleSheet.hidden = false;\n      syncFloatingNav();\n    }\n    document.getElementById('open-schedule-btn').addEventListener('click', openScheduleSheet);\n    const scheduleStripBtn = document.getElementById('open-schedule-strip');\n    if (scheduleStripBtn) scheduleStripBtn.addEventListener('click', openScheduleSheet);\n    document.getElementById('close-schedule-btn').addEventListener('click', () => {\n      scheduleSheet.hidden = true;\n      syncFloatingNav();\n    });\n\n    function openExSheet(idx) {\n      editingIndex = idx;\n      const ex = plan.exercises[idx];\n      document.getElementById('ex-sheet-title').textContent = ex.name;\n      document.getElementById('ex-edit-sets').value = ex.sets;\n      document.getElementById('ex-edit-reps').value = ex.reps;\n      document.getElementById('ex-edit-weight').value = ex.weight;\n      exSheet.hidden = false;\n      syncFloatingNav();\n    }\n    document.getElementById('close-ex-btn').addEventListener('click', () => {\n      exSheet.hidden = true;\n      syncFloatingNav();\n    });\n    document.getElementById('save-ex-btn').addEventListener('click', () => {\n      plan.exercises[editingIndex].sets = Math.max(1, parseInt(document.getElementById('ex-edit-sets').value || 3, 10));\n      plan.exercises[editingIndex].reps = document.getElementById('ex-edit-reps').value || '10';\n      plan.exercises[editingIndex].weight = Math.max(0, parseFloat(document.getElementById('ex-edit-weight').value || 0));\n      localStorage.setItem('phusa_demo_plan', JSON.stringify(plan));\n      exSheet.hidden = true;\n      syncFloatingNav();\n      renderList();\n    });\n\n    try {\n      const active = JSON.parse(localStorage.getItem('phusa_demo_active_session') || 'null');\n      const startBtn = document.getElementById('wt-start-btn');\n      if (startBtn && (!active || !active.startedAt)) {\n        startBtn.href = '../active-workout/ActiveWorkout.html?fresh=1';\n      }\n    } catch {}\n\n    renderList();"
   },
   "workout-plan": {
     ...{"id":"workout-plan","dir":"workout-plan","file":"WorkoutPlan.html","label":"Giáo án","group":"Đặt lịch & Tập luyện","mode":"member","hasNav":false,"url":"phusa.vn/giao-an"},
@@ -1018,7 +945,7 @@ export const screens = {
           <h2 class="font-section text-d5-section text-light-on-surface">Lịch sử ra vào</h2>
           <button type="button" class="close-sheet w-10 h-10 rounded-full hover:bg-light-surface-container flex items-center justify-center"><span class="material-symbols-outlined">close</span></button>
         </div>
-        <div id="visit-list" class="profile-list"></div>
+        <div id="visit-list" class="member-list profile-list"></div>
       </div>
     </div>
 

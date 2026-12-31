@@ -7,7 +7,8 @@
   display: flex;
   align-items: center;
 }
-.profile-head {
+.profile-head,
+.workout-head {
   flex: none;
   position: sticky;
   top: 0;
@@ -16,7 +17,8 @@
   gap: 8px;
   padding: 14px 20px 12px;
 }
-.profile-head h1 {
+.profile-head h1,
+.workout-head h1 {
   margin-right: auto;
   font-size: 30px;
   line-height: 36px;
@@ -174,7 +176,7 @@
   margin-bottom: 8px;
   font-size: 17px;
 }
-.profile-list {
+.member-list {
   border: 1px solid #d8cfc4;
   background: #fffaf4;
   border-radius: 22px;
@@ -187,9 +189,9 @@
   text-align: left;
   font-size: 14.5px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.44;
 }
-.profile-list > * + * {
+.member-list > * + * {
   border-top: 1px solid #e5dbcd;
 }
 .profile-list > * > span:first-child {
@@ -213,7 +215,7 @@
   color: #a33715;
   gap: 8px;
 }
-.profile-list :is(a, button):active {
+.member-list :is(a, button):active {
   background: #f6ece1;
 }
 #edit-profile-form .goal-chip[aria-pressed='true'] {
@@ -259,4 +261,44 @@
 }
 @media (min-width: 768px) {
   .profile-list .mobile-admin-info { display: none; }
+}
+
+.screen-viewport :is(.profile-shell, .workout-shell) .pb-nav-clearance {
+  padding-bottom: calc(132px + env(safe-area-inset-bottom));
+}
+#wt-exercise-list button {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto 19px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #35251d;
+  font-variant-numeric: tabular-nums;
+}
+.exercise-index { color: #986446; }
+.exercise-body { overflow-wrap: anywhere; }
+.exercise-body strong {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.44;
+  font-weight: 600;
+  color: #191816;
+}
+.exercise-body small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.44;
+  font-weight: 400;
+  color: #73665e;
+}
+#wt-exercise-list .material-symbols-outlined { font-size: 19px; color: #73665e; }
+@media (max-width: 359px) {
+  #wt-exercise-list button { padding-inline: 12px; gap: 7px; }
+  .workout-head h1 { font-size: 25px; }
+  .workout-head a { padding-inline: 10px; }
 }

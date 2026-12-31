@@ -104,6 +104,39 @@ def check_progress(page):
     check_frame(page, 390, 844)
 
 
+def check_member_lists(browser):
+    page = browser.new_page(viewport={"width": 360, "height": 792}, reduced_motion="reduce")
+    page.set_default_timeout(6000)
+    page.goto(BASE + "#workout-tab")
+    page.click("#admin-notice button")
+    for route, selector, count in [
+        ("workout-tab", "#wt-exercise-list", 1),
+        ("profile-tab", ".profile-content .member-list", 2),
+    ]:
+        page.evaluate("route => location.hash = route", route)
+        lists = page.locator(selector)
+        lists.first.wait_for()
+        assert lists.count() == count
+        for w, h in [(360, 792), (320, 568), (390, 844), (1366, 768)]:
+            check_frame(page, w, h)
+            assert lists.evaluate_all("""groups => groups.every(group => {
+                const style = getComputedStyle(group);
+                return style.borderRadius === '22px' && style.overflow === 'hidden'
+                    && style.borderWidth === '1px' && group.scrollWidth <= group.clientWidth
+                    && [...group.children].every(row => row.scrollWidth <= row.clientWidth);
+            })""")
+        if route == "workout-tab":
+            check_frame(page, 360, 792)
+            assert lists.locator("button").count() == 6
+            assert not page.is_visible("#wt-hourly-detail")
+            lists.locator("button").first.click()
+            page.fill("#ex-edit-weight", "62.5")
+            page.click("#save-ex-btn")
+            assert page.inner_text(".exercise-weight >> nth=0") == "62.5 kg"
+            assert page.locator("#wt-exercise-list button").count() == 6
+    page.close()
+
+
 def check_profile_and_chat(browser):
     page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     page.set_default_timeout(7000)
@@ -388,6 +421,7 @@ if __name__ == "__main__":
     with sync_playwright() as app:
         browser = app.chromium.launch(executable_path=environ.get("PHUSA_CHROMIUM") or which("chromium"))
         try:
+            check_member_lists(browser)
             check_profile_and_chat(browser)
             check_launch(browser)
             check_demo(browser)
