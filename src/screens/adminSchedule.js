@@ -1,44 +1,30 @@
 import './adminSchedule.css';
 
-// Demo week. "Today" matches the dashboard clock (Tuesday 29 December).
-const today = '29/12';
-const now = '18:02';
-const classes = [
-  { date: '28/12', day: 'Thứ Hai', sessions: [
-    ['07:00', '08:00', 'Yoga sáng', 'Minh Anh', 1, 9, 12],
-    ['19:45', '20:45', 'Zumba', 'Bảo Ngọc', 2, 11, 16],
-  ] },
-  { date: today, day: 'Hôm nay', sessions: [
-    ['12:00', '13:00', 'Pilates thảm', 'Thảo Vy', 2, 12, 12, 3],
-    ['18:30', '19:30', 'Yoga phục hồi', 'Minh Anh', 1, 10, 12],
-  ] },
-  { date: '31/12', day: 'Thứ Năm', sessions: [
-    ['12:00', '13:00', 'Pilates thảm', 'Thảo Vy', 2, 12, 12, 3],
-    ['18:30', '19:30', 'Yoga phục hồi', 'Minh Anh', 1, 8, 12],
-  ] },
-  { date: '02/01', day: 'Thứ Bảy', sessions: [
-    ['08:00', '09:00', 'Yoga sáng', 'Minh Anh', 1, 7, 12],
-    ['17:30', '18:30', 'Zumba', 'Bảo Ngọc', 2, 10, 16],
-  ] },
-];
-const appointments = [
-  ['09:00', 'Nguyễn Minh Hải', 'Trần Quốc Anh', 'Đã xác nhận'],
-  ['10:30', 'Lê Thu Hà', 'Nguyễn Mai Linh', 'Đã check-in'],
-  ['17:00', 'Trần Quốc Bảo', 'Lê Đức Thắng', 'Chờ đến'],
-  ['18:30', 'Phạm Gia Huy', 'Trần Quốc Anh', 'Chờ đến'],
-];
+import scheduleData from '../../apps/mobile/src/data/schedule.json';
+import { classes as slots, enrolled, cancelled } from './bookingState.js';
+import { mountDesk } from './admin/desk.js';
+import { STAFF_DEMO_TIME as now } from './staffMetrics.js';
+const today = scheduleData.days[1];
+const classes = scheduleData.days.map((date, i) => ({
+  date, day: ['Thứ Hai','Hôm nay','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'][i],
+  sessions: slots.filter(c => c.date === i),
+}));
 
 function dayBlock({ date, day, sessions }, index) {
   const todayIndex = classes.findIndex(entry => entry.date === today);
   return `<section class="agenda-day" aria-label="${day} ${date}">
     <h3 ${date === today ? 'aria-current="date"' : ''}><span>${day}</span>${date}</h3>
     <div>
-      ${sessions.map(([start, end, title, coach, studio, booked, total, waiting]) => `
+      ${sessions.map(({time, title, instructor, room, capacity:total, key, full, spotsLeft}) => {
+        const [start,end] = time.split(' – ');
+        const booked = full ? total : total - spotsLeft + Number(enrolled.has(key));
+        const waiting = full ? 3 + Number(enrolled.has(key)) : 0;
+        return `
         <button type="button" class="agenda-row" data-status="${waiting ? 'wait' : 'open'}"
-          data-date="${date}" data-booked="${booked}" aria-haspopup="dialog"
+          data-slot="${key}" data-date="${date}" data-booked="${booked}" aria-haspopup="dialog"
           ${index < todayIndex || (date === today && start < now) ? 'data-past' : ''}>
           <span class="agenda-time">${start}<span> – </span>${end}</span>
-          <span class="agenda-title"><strong>${title}</strong><small>${coach} · Studio ${studio}</small></span>
+          <span class="agenda-title"><strong>${title}</strong><small>${instructor} · ${room}</small></span>
           <span class="agenda-capacity">
             <span><span class="sr-only">Đã đặt </span>${booked}/${total}</span>
             ${waiting ? `<span>${waiting} chờ</span>` : ''}
@@ -46,7 +32,7 @@ function dayBlock({ date, day, sessions }, index) {
           </span>
           <span class="cancelled-label" hidden>Đã huỷ</span>
           <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-        </button>`).join('')}
+        </button>`}).join('')}
     </div>
   </section>`;
 }
@@ -67,18 +53,10 @@ export const schedule = `
             <button type="button" aria-pressed="false" data-show="wait">Có người chờ</button>
           </div>
         </div>
-        ${classes.map(dayBlock).join('')}
+        <div class="week-rows"></div>
         <p class="agenda-empty" hidden>Không có lớp phù hợp.</p>
       </section>
-      <section class="pt-agenda">
-        <h2 class="font-section">PT hôm nay</h2>
-        ${appointments.map(([time, member, coach, state]) => `
-          <div class="pt-appointment">
-            <time>${time}</time>
-            <div><strong>${member}</strong><small>HLV ${coach}</small></div>
-            <span class="pt-state" data-pending="${state === 'Chờ đến'}">${state}</span>
-          </div>`).join('')}
-      </section>
+      <section class="pt-agenda">      </section>
     </div>
 
     <p id="admin-notify-toast" role="status"></p>
@@ -94,7 +72,18 @@ export const schedule = `
     </dialog>
   </main>`;
 
-export function mountSchedule(viewport) {
+export function mountSchedule(viewport, ctx) {
+  viewport.querySelector('.week-rows').innerHTML=classes.map(dayBlock).join('');
+  const cleanup=mountDesk(viewport,ctx,'schedule');
+  function setCancelled(row,cancel){
+    if(cancel) row.dataset.beforeCancel=row.dataset.status;
+    row.dataset.status=cancel?'cancelled':row.dataset.beforeCancel;
+    row.querySelector('.agenda-capacity').hidden=cancel;
+    row.querySelector('.cancelled-label').hidden=!cancel;
+  }
+  viewport.querySelectorAll('.agenda-row').forEach(row=>{
+    if(cancelled.has(row.dataset.slot)) setCancelled(row,true);
+  });
   const filters = viewport.querySelectorAll('[data-show]');
   const days = viewport.querySelectorAll('.agenda-day');
   const dialog = viewport.querySelector('.class-dialog');
@@ -128,10 +117,10 @@ export function mountSchedule(viewport) {
 
   action.addEventListener('click', () => {
     const cancel = current.dataset.status !== 'cancelled';
-    if (cancel) current.dataset.beforeCancel = current.dataset.status;
-    current.dataset.status = cancel ? 'cancelled' : current.dataset.beforeCancel;
-    current.querySelector('.agenda-capacity').hidden = cancel;
-    current.querySelector('.cancelled-label').hidden = !cancel;
+    const key = current.dataset.slot;
+    if (cancel) cancelled.add(key);
+    else cancelled.delete(key);
+    setCancelled(current,cancel);
     dialog.close();
     filter('all');
     toast.textContent = cancel ? `Đã huỷ lớp và báo ${current.dataset.booked} hội viên (demo).` : 'Đã khôi phục lớp.';
@@ -139,4 +128,5 @@ export function mountSchedule(viewport) {
     feedback = toast.animate([{ opacity: 1 }, { opacity: 0 }], { delay: 2800, duration: 160, fill: 'forwards' });
     feedback.onfinish = () => { toast.textContent = ''; };
   });
+  return () => {feedback?.cancel(); cleanup();};
 }

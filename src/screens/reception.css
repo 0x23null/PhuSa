@@ -106,3 +106,19 @@
   .reception header .phusa-brand { font-size:16px; }
   .gate-actions > * { font-size:13px; padding-inline:12px; }
 }
+
+/* Fit the scanner and its member selector in the short desktop preview. */
+@media (max-height: 880px) {
+  .reception header { padding-block: 10px; }
+  .reception main { padding-block: 14px; }
+  .reception .finder { padding-block: 24px; gap: 14px; }
+  .reception .scan-field { width: min(80%, 210px); }
+  .reception #result-panel { padding: 22px 26px; gap: 14px; }
+  .reception #result-banner { padding: 14px 18px; }
+  .reception dl > div { padding-block: 8px; }
+  .reception .scan-controls { margin-top: 14px; }
+}
+.scan-controls { flex-wrap: wrap; justify-content: center; }
+.visitor > div { min-width: 0; overflow-wrap: anywhere; }
+.visitor .initials { flex: none; }
+.reception .visitor h3 { line-height: 1.2; }

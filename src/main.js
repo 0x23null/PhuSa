@@ -52,7 +52,18 @@ const MEMBER_PROFILES = [
   { name: 'Nhi', fullName: 'Võ Yến Nhi' },
   { name: 'Đức', fullName: 'Phan Thành Đức' },
 ];
-const activeMember = MEMBER_PROFILES[Math.floor(Math.random() * MEMBER_PROFILES.length)];
+// Keep the same member on reload and across the desk and member views.
+function chooseMember() {
+  const index = Math.floor(Math.random() * MEMBER_PROFILES.length);
+  try {
+    const key = 'phusa_riverside_profile';
+    const saved = sessionStorage.getItem(key);
+    if (Object.hasOwn(MEMBER_PROFILES, saved) && /^\d+$/.test(saved)) return MEMBER_PROFILES[saved];
+    sessionStorage.setItem(key, String(index));
+  } catch {}
+  return MEMBER_PROFILES[index];
+}
+const activeMember = chooseMember();
 
 function applyMemberName(str) {
   if (!str) return str;
@@ -64,6 +75,7 @@ function applyMemberName(str) {
 
 let currentScreenId = 'home-d5';
 let currentSearch = '';
+let returnSearch = '';
 const historyStack = [];
 let activeCleanups = [];
 let isFirstRender = true;
@@ -644,6 +656,10 @@ function syncChromeUI(screen) {
 
   if (urlLabel) {
     urlLabel.textContent = screen.url;
+    const id = new URLSearchParams(currentSearch).get('id');
+    if (screen.id === 'admin-member-detail' && /^\d{4}$/.test(id)) {
+      urlLabel.textContent = screen.url.replace('0842', id);
+    }
   }
 
   // Update 2-mode switcher pills
@@ -755,7 +771,11 @@ function wireScreenPolishHooks(screen, viewport, previous) {
     labels.forEach(label => { label.textContent = name; });
   }
   if (screen.mount) {
-    const cleanup = screen.mount(viewport, { navigate, previous, search: currentSearch, member });
+    const cleanup = screen.mount(viewport, {
+      navigate, previous, search: currentSearch, member,
+      back: historyStack.length ? goBack : null,
+      remember: params => { returnSearch = '?' + params.toString(); },
+    });
     if (cleanup) activeCleanups.push(cleanup);
   }
 
@@ -1000,7 +1020,7 @@ function executeScreenScript(screen, viewport) {
 function goBack() {
   if (historyStack.length > 0) {
     const prev = historyStack.pop();
-    navigate(prev.id, prev.search, { pushHistory: false, navType: 'back', scrollTop: prev.scrollTop });
+    navigate(prev.id, prev.search, { pushHistory: false, navType: 'back', scrollTop: prev.scrollTop, deskTop: prev.deskTop });
   } else {
     navigate('home-d5', '', { pushHistory: false, navType: 'back' });
   }
@@ -1046,7 +1066,7 @@ async function navigate(screenId, search = '', options = {}) {
 
   if (pushHistory && currentScreenId && currentScreenId !== screen.id) {
     const scrollTop = ['active-workout', 'progress-tab'].includes(screen.id) ? viewport.querySelector('.app-scroll-area')?.scrollTop : 0;
-    historyStack.push({ id: currentScreenId, search: currentSearch, scrollTop });
+    historyStack.push({ id: currentScreenId, search: returnSearch || currentSearch, scrollTop, deskTop: SCREENS[currentScreenId]?.mode === 'admin' ? viewport.scrollTop : 0 });
     if (historyStack.length > 30) historyStack.shift();
   }
 
@@ -1058,6 +1078,7 @@ async function navigate(screenId, search = '', options = {}) {
 
   currentScreenId = screen.id;
   currentSearch = search || '';
+  returnSearch = '';
 
   if (updateHash) {
     const newHash = `#${screen.id}${currentSearch}`;
@@ -1076,6 +1097,7 @@ async function navigate(screenId, search = '', options = {}) {
   executeScreenScript(screen, viewport);
   wireScreenPolishHooks(screen, viewport, prevId);
 
+  if (options.deskTop) viewport.scrollTop = options.deskTop;
   if (options.scrollTop) {
     const area = viewport.querySelector('.app-scroll-area');
     if (area) area.scrollTop = options.scrollTop;

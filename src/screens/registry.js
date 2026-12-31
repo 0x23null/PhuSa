@@ -328,6 +328,12 @@ export const SCREEN_LIST = [
     "hasNav": false,
     "url": "admin.phusa.vn/nhan-su"
   },
+  ...[
+    ['admin-sales', 'AdminSales.html', 'Kinh doanh', 'kinh-doanh'],
+    ['admin-lockers', 'AdminLockers.html', 'Tủ đồ', 'tu-do'],
+  ].map(([id,file,label,path]) => ({
+    id, dir:id, file, label, group:'Quản trị (Web)', mode:'admin', hasNav:false, url:'admin.phusa.vn/' + path,
+  })),
   {
     "id": "admin-qr-scanner",
     "dir": "admin-qr-scanner",
