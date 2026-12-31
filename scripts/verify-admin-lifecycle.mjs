@@ -132,3 +132,25 @@ test('Reminder eligibility follows card, birthday and uncancelled PT. Local copi
   assert.throws(() => remind('0824', 'session-18:30'));
   assert.equal(saved.members.find((m) => m.id === '0911').reminders.length, 1);
 });
+
+test('Legacy cross-tier renewal schedules Premium after the existing Standard term', () => {
+  const { read, member, settle, run } = desk();
+  const args = { member: '0419', confirm: 'yes' };
+  settle('HD-103');
+  assert.equal(member('0419').plan, 'Tiêu chuẩn');
+  assert.deepEqual(member('0419').nextTier, { plan: 'Premium', start: '2027-01-02' });
+  assert.equal(byId(read().orders, 'HD-103').expiry, '2027-02-01');
+  assert.throws(() => run('upgrade', args));
+  assert.throws(() => run('transfer', { ...args, to: '0675' }));
+  assert.throws(() => run('contract', { ...args, plan: 'S1' }));
+});
+test('A due hold automatically resumes on read without repeating the compensation', () => {
+  const { read, save, member, run } = desk();
+  const db = read();
+  const m = byId(db.members, '0308');
+  Object.assign(m, { frozenOn: '2026-12-20', resumeOn: '2026-12-27' });
+  save(db);
+  assert.equal(member('0308').expiry, '2027-02-22');
+  run('visit', { member: '0308' });
+  assert.equal(member('0308').expiry, '2027-02-22');
+});

@@ -1,5 +1,5 @@
 import { reminders } from './crm.js';
-import { kindFor, upgradeFee, plusDays } from './contracts.js';
+import { tier, kindFor, upgradeFee, plusDays } from './contracts.js';
 import { remainingDays } from '../staffMetrics.js';
 import { today, balance, byId, cardState, eligible, methods, plans } from './records.js';
 import { button, date, empty, esc, icon, lockerState, money, profileLink, state, stockState } from './ui.js';
@@ -183,7 +183,10 @@ export function formFor(db, staff, action, key) {
     case 'contract':
       return [
         m && m.plan !== 'Chưa có gói' ? 'Gia hạn / mua PT' : 'Tạo hợp đồng',
-        chooseMember(db.members, key) +
+        chooseMember(
+          db.members.filter((r) => !r.frozen),
+          key,
+        ) +
           select(
             'Gói tập',
             'plan',
@@ -253,6 +256,11 @@ export function formFor(db, staff, action, key) {
           pair(
             order.plan ? 'Hợp đồng' : 'Đơn hàng',
             button('order', esc(order.id) + icon('chevron_right'), order.id, 'link'),
+          ) +
+          button(
+            'transaction',
+            (receipt.reconciledOn ? 'Đã đối soát' : 'Đối soát phiếu') + icon('chevron_right'),
+            receipt.id,
           ),
       ];
     }
@@ -401,8 +409,16 @@ export function bindTotals(form, db, action) {
       field('amount').max = due;
       output.innerHTML = pair(esc(order.title), money(due));
     } else if (action === 'contract') {
-      const plan = byId(plans, field('plan').value);
       const client = byId(db.members, field('member').value);
+      const picker = field('plan');
+      for (const option of picker.options) {
+        const p = byId(plans, option.value);
+        option.disabled =
+          !!client && (p.sessions ? !eligible(client) : eligible(client) && tier(p) !== client.plan);
+      }
+      if (picker.selectedOptions[0]?.disabled)
+        picker.value = eligible(client) && client.plan === 'Tiêu chuẩn' ? 'S3' : 'P3';
+      const plan = byId(plans, picker.value);
       const label = client ? kindFor(client, plan) : 'Giá trị';
       output.innerHTML = pair(label, money(plan.price));
       form.querySelector('[type=submit]').textContent =

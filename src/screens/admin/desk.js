@@ -69,7 +69,7 @@ export function mountDesk(viewport, ctx, view) {
       return;
     }
     if (view === 'dashboard') {
-      root.innerHTML = dashboard(db, staff);
+      root.innerHTML = dashboard(db);
       return;
     }
     if (view === 'member-detail') {
@@ -117,6 +117,7 @@ export function mountDesk(viewport, ctx, view) {
     ctx.navigate('admin-' + route, search);
   }
   function open(action, key = '') {
+    notice.textContent = '';
     const [title, fields, submit, command = action] = formFor(db, staff, action, key);
     dialog.innerHTML = `<form novalidate><header><h2 id="op-heading">${title}</h2><button aria-label="Đóng" type="button" data-action="close">${icon('close')}</button></header>
   ${fields}<p role="alert"></p>${submit ? `<button type="submit" class="op-btn solid">${submit}</button>` : ''}</form>`;

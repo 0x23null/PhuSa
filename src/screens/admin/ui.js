@@ -1,7 +1,7 @@
 import { reminders } from './crm.js';
 import { classes } from '../bookingState.js';
 import week from '../../../apps/mobile/src/data/schedule.json';
-import { eligible, byId, balance, paymentState, cardState, today } from './records.js';
+import { eligible, byId, balance, paymentState, cardState } from './records.js';
 export const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 export const fold = (s) =>
@@ -60,6 +60,8 @@ export function memberDetail(db, m, sales, schedule) {
   const receipts = db.receipts.filter((r) => orders.some((o) => o.id === r.order));
   const due = orders.reduce((n, o) => n + balance(db, o), 0);
   const events = reminders(db, m);
+  const pending = orders.find((o) => o.plan && !o.appliedOn);
+  const mutable = sales && eligible(m) && !m.nextTier && !pending;
   const sessions = db.sessions.filter((s) => s.member === m.id);
   const attendance = classes.flatMap((slot) => {
     const mark = db.attendance[slot.key]?.[m.id];
@@ -74,11 +76,13 @@ export function memberDetail(db, m, sales, schedule) {
  <div>${person(m)}${state(cardState(m))}<span>${esc(m.phone)}</span></div>
  <div class="op-facts"><div>Gói tập<strong>${esc(m.plan)}</strong></div><div>Hạn thẻ<strong>${m.plan === 'Chưa có gói' ? '—' : date(m.expiry)}</strong></div>
  <div>Buổi PT còn lại<strong>${m.credits}</strong></div>${sales ? `<div>Còn phải thu<strong>${money(due)}</strong></div>` : ''}
- <div>Tủ đồ${button(locker ? 'locker' : 'chooseLocker', (locker?.id || 'Cấp tủ') + icon('chevron_right'), locker?.id || m.id, 'link')}</div></div></section>
+ <div>Tủ đồ${locker || eligible(m) ? button(locker ? 'locker' : 'chooseLocker', (locker?.id || 'Cấp tủ') + icon('chevron_right'), locker?.id || m.id, 'link') : '<strong>—</strong>'}</div></div></section>
  <div class="op-history">
+ ${m.nextTier ? `<b>${esc(m.nextTier.plan)} từ ${date(m.nextTier.start)}</b>` : ''}
+ ${sales && pending ? button('order', esc(pending.id) + ' · ' + (!pending.signedOn ? 'Chờ ký' : 'Chờ thu'), pending.id) : ''}
  ${m.frozen ? '<b>Mở lại ' + date(m.resumeOn) + '</b>' : ''}
- ${sales && eligible(m) && m.plan === 'Tiêu chuẩn' ? button('upgrade', 'Nâng cấp Premium', m.id) : ''}
- ${sales && eligible(m) && !m.receivedFrom ? button('transfer', 'Chuyển nhượng', m.id) : ''}
+ ${mutable && m.plan === 'Tiêu chuẩn' ? button('upgrade', 'Nâng cấp Premium', m.id) : ''}
+ ${mutable && !m.receivedFrom ? button('transfer', 'Chuyển nhượng', m.id) : ''}
  ${events.length ? button('remind', 'Lời nhắc · ' + events.length, m.id) : ''}
  ${m.birthday ? `<div><span>Ngày sinh</span><b>${date(m.birthday)}</b></div>` : ''}
  <div><span>Vào gần nhất</span><b>${esc(m.last)}</b></div>
@@ -86,8 +90,8 @@ export function memberDetail(db, m, sales, schedule) {
  ${attendance.join('')}</div>
  ${
    m.training
-     ? `<details class="op-events" open><summary>Lịch sử tập · ${m.training.height} cm · ${m.training.weight} kg · ${esc(m.training.goal)}</summary>
- <div class="op-workouts">${m.training.workouts.map(([day, title, metrics]) => `<div>${day} · <strong>${esc(title)}</strong><small>${esc(metrics)}</small></div>`).join('')}</div></details>`
+     ? `<details class="op-events" open><summary>Lịch sử tập · ${esc(m.training.height)} cm · ${esc(m.training.weight)} kg · ${esc(m.training.goal)}</summary>
+ <div class="op-workouts">${m.training.workouts.map(([day, title, metrics]) => `<div>${esc(day)} · <strong>${esc(title)}</strong><small>${esc(metrics)}</small></div>`).join('')}</div></details>`
      : ''
  }
  ${m.reminders.length ? `<details class="op-events"><summary>Đã nhắc · demo (${m.reminders.length})</summary>${m.reminders.map((r) => `<div>${date(r.date)} · ${esc(r.text)}</div>`).join('')}</details>` : ''}

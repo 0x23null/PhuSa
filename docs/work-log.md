@@ -249,3 +249,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - Restored the primary profile's baseline workout history, measurements and goal. Added optional date of birth, a due-reminder filter and local previews tied to upcoming PT, card expiry or today's birthday. The profile stores a single copy per event. No messages are sent.
 - 16 admin tests passed. New Chromium lifecycle tests passed on 768 and 1440 with reduced motion, and 1366 with normal motion. These cover focus after Escape, reports and commission changes, reminders, paid unsigned contracts, confirmation validation, renewal, transfer, scanner and reload. Inspected the rendered tablet forms and report. Pending final hardening, fresh build, complete test matrix and evidence.
+
+### Review hardening · follows f41e924
+
+- Existing HD-103 renews from Standard into Premium. Its paid renewal now keeps the active tier until 2 January, and a scheduled change cannot be upgraded or transferred twice. Active renewals in the picker stay on the same tier. Pending contracts are directly accessible in profiles. Linked receipts can reopen reconciliation.
+- Added scheduled-tier and automatic-resume coverage. All 18 admin unit tests passed. Next step is verification from a clean archive of the code candidate.

@@ -31,11 +31,12 @@ export function check(ok, text) {
 }
 const log = (m, text, order) => (m.history ??= []).unshift({ date: today, text, order });
 const outstanding = (db, m) => db.orders.filter((o) => o.plan && o.member === m.id && !o.appliedOn);
-export function resume(m, day = today) {
+function resume(m, day = today) {
   const days = remainingDays(day, m.frozenOn);
   m.expiry = plusDays(m.expiry, days);
   m.frozen = false;
-  m.history.unshift({ date: day, text: 'Mở lại thẻ · bù ' + days + ' ngày' });
+  if (m.nextTier) m.nextTier.start = plusDays(m.nextTier.start, days);
+  m.history.unshift({ date: day, text: 'Mở lại thẻ' + (days ? ' · bù ' + days + ' ngày' : '') });
   delete m.frozenOn;
   delete m.resumeOn;
 }
@@ -44,7 +45,9 @@ export function resume(m, day = today) {
 export function migrateContracts(db) {
   for (const o of db.orders) {
     if (!o.plan || o.kind) continue;
-    o.kind = byId(plans, o.plan).sessions ? 'Mua PT' : 'Gói trước đây';
+    const plan = byId(plans, o.plan);
+    const m = byId(db.members, o.member);
+    o.kind = plan.sessions ? 'Mua PT' : 'Gói trước đây';
     o.signedOn = o.date;
     if (!balance(db, o)) {
       o.appliedOn = o.start = db.receipts
@@ -52,8 +55,11 @@ export function migrateContracts(db) {
         .map((r) => r.date)
         .sort()
         .at(-1);
-      if (!o.expiry && byId(plans, o.plan).months)
-        o.expiry = extend(o.start, byId(plans, o.plan).months, o.start);
+      if (!o.expiry && plan.months) o.expiry = extend(o.start, plan.months, o.start);
+    } else if (plan.months) {
+      o.kind = kindFor(m, plan);
+      o.start = eligible(m) ? plusDays(m.expiry, 1) : today;
+      o.expiry = extend(m.expiry, plan.months);
     }
   }
   for (const m of db.members) {
@@ -62,6 +68,10 @@ export function migrateContracts(db) {
       m.frozenOn ??= today;
       m.resumeOn ??= plusDays(m.frozenOn, 30);
       if (m.resumeOn <= today) resume(m, m.resumeOn);
+    }
+    if (!m.frozen && m.nextTier?.start <= today) {
+      m.plan = m.nextTier.plan;
+      delete m.nextTier;
     }
   }
   return db;
@@ -75,6 +85,7 @@ export function issue(db, m, data, id, upgrade) {
   check(['signed', 'pending'].includes(signature), 'Kiểm tra trạng thái ký.');
   check(upgrade || plan, 'Chọn gói tập.');
   const pt = !upgrade && plan.sessions;
+  check(pt || !m.nextTier, 'Thẻ đã có lịch đổi hạng.');
   check(
     !pending.some((o) => Boolean(byId(plans, o.plan)?.sessions) === Boolean(pt)),
     'Hoàn tất hợp đồng đang chờ trước.',
@@ -120,19 +131,21 @@ export function activate(db, o) {
   } else {
     o.start = eligible(m) ? plusDays(m.expiry, 1) : today;
     o.expiry = m.expiry = extend(m.expiry, p.months);
-    m.plan = tier(p);
+    // Older desks allowed renewal into a different tier. Retain the current tier until its last day.
+    if (o.start > today && m.plan !== tier(p)) m.nextTier = { plan: tier(p), start: o.start };
+    else m.plan = tier(p);
     delete m.transferredTo;
     if (o.start === today) delete m.receivedFrom;
   }
   o.start ??= today;
   o.appliedOn = today;
-  log(m, 'Đã cấp · ' + o.title, o.id);
+  log(m, (o.start > today ? 'Đã gia hạn · ' : 'Đã cấp · ') + o.title, o.id);
 }
 
 export function changeCard(db, m, data, transfer, reserved) {
   check(m, 'Chọn hội viên.');
   if (!transfer && m.frozen) {
-    check(data.intent !== 'freeze', 'Thẻ đang bảo lưu.');
+    check(data.intent === 'resume', 'Thẻ đang bảo lưu.');
     return resume(m);
   }
   check(eligible(m), 'Cần thẻ hoạt động.');
@@ -154,6 +167,7 @@ export function changeCard(db, m, data, transfer, reserved) {
     return;
   }
   const to = byId(db.members, data.to);
+  check(!m.nextTier, 'Không chuyển thẻ đã có lịch đổi hạng.');
   check(!m.receivedFrom, 'Không chuyển tiếp thẻ đã nhận.');
   check(
     to && to !== m && !eligible(to) && !to.frozen && !to.transferredTo,
@@ -161,7 +175,7 @@ export function changeCard(db, m, data, transfer, reserved) {
   );
   check(!outstanding(db, to).length, 'Người nhận có hợp đồng đang chờ.');
   check(data.confirm === 'yes', 'Xác nhận chuyển quyền lợi.');
-  const detail = m.plan + ' · ' + (remainingDays(m.expiry) + 1) + ' ngày · ' + m.credits + ' buổi PT';
+  const detail = m.plan + ' đến ' + m.expiry.split('-').reverse().join('/') + ' · ' + m.credits + ' buổi PT';
   log(m, 'Chuyển cho ' + to.name + ' #' + to.id + ' · ' + detail);
   log(to, 'Nhận từ ' + m.name + ' #' + m.id + ' · ' + detail);
   Object.assign(to, { plan: m.plan, expiry: m.expiry, credits: to.credits + m.credits, receivedFrom: m.id });

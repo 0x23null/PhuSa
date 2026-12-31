@@ -189,7 +189,7 @@
 .ps-bottom {
   grid-column: 1/-1;
   display: grid;
-  grid-template-columns: 2.39fr 1fr;
+  grid-template-columns: subgrid;
   gap: var(--gap);
 }
 .ps-chart > div {
@@ -242,10 +242,11 @@
   .ps-bento button:hover .material-symbols-outlined {
     translate: 2px -2px;
   }
-  .ps-bento button:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-thickness: 1px;
+  .ps-bento .tile-card:hover {
+    translate: 0 -2px;
+  }
+  .ps-bento .tile-card {
+    transition: translate 180ms ease;
   }
 }
 @container (width < 1120px) {
@@ -259,9 +260,7 @@
     grid-template-columns: 1.1fr 1fr 1fr;
     font-size: 12px;
   }
-  .ps-bottom {
-    grid-template-columns: 2.1fr 1fr;
-  }
+
   .ps-bento .tile-card {
     border-radius: 16px;
   }
@@ -296,9 +295,6 @@
   .ps-bento .ps-income > button + button {
     padding-top: 0;
   }
-}
-.ps-bottom {
-  grid-template-columns: subgrid;
 }
 .ps-chart {
   grid-column: span 2;
