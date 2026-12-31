@@ -145,8 +145,10 @@ def check_profile_and_chat(browser):
     page.goto(BASE + "#profile-tab")
     page.click("#admin-notice button")
     page.evaluate("localStorage.setItem('phusa_demo_goal', '7')")
+    assert page.locator('[data-sign-out]').count() == 1
     page.click('.profile-head a[href="#settings"]')
     page.click('button[data-pref="workoutReminder"]')
+    assert page.locator('[data-sign-out]').count() == 0
     page.click('a[aria-label="Quay lại"]')
     page.click('#open-notif-btn')
     assert not page.is_checked('input[data-pref="workoutReminder"]')
@@ -188,6 +190,28 @@ def check_profile_and_chat(browser):
     page.wait_for_selector('.reply a')
     assert page.locator('#assistant-thread article').count() == 1
     assert page.locator('.ai-thinking').count() == 0
+    page.click('#reset-chat-btn')
+    page.click('.quick-list [data-question="7"]')
+    page.wait_for_selector('.tool-log .ai-glint')
+    page.wait_for_selector('.ai-picker')
+    assert page.locator('.ai-options [role="radio"]').count() == 3
+    page.click('.tool-history summary')
+    assert page.locator('.tool-log > div').count() == 3
+    page.click('#follow-ups [data-refine]:first-child')
+    last = page.locator('#assistant-thread article').last
+    last.locator('.ai-options').wait_for()
+    assert last.locator('.ai-options b').all_text_contents() == ['Yoga phục hồi', 'Zumba']
+    last.locator('[role="radio"]').last.click()
+    assert 'Bảo Ngọc' in last.locator('.ai-place').inner_text()
+    assert not page.locator('.ai-ticket').count()
+    last.locator('.ai-confirm').click()
+    assert 'Đã đặt lớp' in last.locator('.ai-ticket').inner_text()
+    last.locator('.ai-ticket a').click()
+    page.wait_for_selector('#upcoming')
+    assert page.inner_text('#upcoming').count('Zumba') == 1
+    assert 'Pilates thảm' not in page.inner_text('#upcoming')
+    page.locator('.mb-booking-card').filter(has_text='Zumba').locator('button').click()
+    assert 'Zumba' not in page.inner_text('#upcoming')
     assert not errors, errors
     page.close()
 

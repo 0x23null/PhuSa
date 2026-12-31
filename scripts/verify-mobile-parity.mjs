@@ -187,3 +187,25 @@ test('profile measurements share decimal formatting, bounds and empty-input beha
   assert.equal(parseMetric('height', '', 174), 174);
   assert.equal(parseMetric('weight', 'NaN', 68), 68);
 });
+
+test('assistant ranks free days, refines in Vietnamese and excludes collisions before confirmation', async () => {
+  const {classQuery,findClasses,ptTimes,CLASS_PROMPT} = await sourceModule('components/assistantClasses.ts');
+  const pt = ptTimes(INITIAL_BOOKINGS);
+  const weekend = classQuery(CLASS_PROMPT);
+  const search = (query, slots=INITIAL_CLASSES, busy=pt) => findClasses(query,slots,busy).choices;
+  const options = search(weekend);
+  assert.deepEqual(options.map(c=>c.dayIndex),[6,6,5]);
+  assert.equal(classQuery('Tuần này tôi tập thế nào?',weekend),undefined);
+  assert.deepEqual(classQuery('Tìm lớp tối cuối tuần'),classQuery('Chỉ buổi tối',weekend));
+  const late = search(classQuery('sau 18h',weekend));
+  assert.deepEqual(late.map(c=>c.title),['Yoga phục hồi','Zumba']);
+  const yoga = classQuery('Lớp Yoga',weekend);
+  assert.deepEqual(search(classQuery('Sáng Chủ nhật',yoga)).map(c=>c.id),[options[0].id]);
+  const sat = classQuery('Yoga sáng thứ 7');
+  assert.equal(search(sat).length,1);
+  assert.equal(search(sat,INITIAL_CLASSES,['07:30, T7 · 02/01 với PT']).length,0);
+  for (const change of [{isBooked:true},{isFull:true},{spotsLeft:0}]) {
+    assert.equal(search(sat,INITIAL_CLASSES.map(c=>c.id===options[2].id?{...c,...change}:c)).length,0);
+  }
+  assert.equal(search(classQuery('Lớp Pilates thứ 7')).length,0);
+});

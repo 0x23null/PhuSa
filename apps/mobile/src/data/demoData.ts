@@ -1,3 +1,4 @@
+import { CLASS_PROMPT } from '../components/assistantClasses';
 import schedule from './schedule.json';
 import { IconName } from '@/components/iconGlyphMap';
 
@@ -355,6 +356,7 @@ export const ASSISTANT_QUESTIONS: { icon: IconName; text: string }[] = [
   { icon: 'person', text: 'Phòng đang đông không?' },
   { icon: 'edit_note', text: 'Tuần này tôi tập thế nào?' },
   { icon: 'fitness_center', text: 'Bài nào nên tăng tạ?' },
+  { icon: 'calendar_month', text: CLASS_PROMPT },
 ];
 
 export function formatElapsed(sec: number): string {

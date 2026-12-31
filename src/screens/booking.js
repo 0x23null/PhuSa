@@ -226,3 +226,21 @@ export function mountClass(viewport, { search }) {
   };
   update();
 }
+
+// Reuse the same in-memory bookings as class details and My bookings.
+export function assistantSchedule() {
+  return {
+    slots: classes.map(c => ({
+      ...c, id:c.key, dayIndex:c.date, dayLabel:dateLabel(c.date),
+      isBooked:enrolled.has(c.key), isFull:c.full,
+    })),
+    pt:[...pt],
+  };
+}
+
+export function confirmAssistantClass(id) {
+  const slot = classes.find(c => c.key === id);
+  if (!slot || slot.full || !slot.spotsLeft || enrolled.has(id)) return false;
+  enrolled.add(id);
+  return true;
+}

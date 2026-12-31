@@ -17,6 +17,8 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AssistantDot } from '@/components/AssistantDot';
 import { THINKING_DURATION_MS } from '@/components/assistantTiming';
+import { classQuery, findClasses, ptTimes, SEARCH_DURATION, type ClassQuery } from '@/components/assistantClasses';
+import { AssistantClassPicker } from '@/components/AssistantClassPicker';
 import { AssistantThinking } from '@/components/AssistantThinking';
 import { Icon } from '@/components/Icon';
 import { BottomSheetModal, FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
@@ -28,6 +30,8 @@ import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 interface ChatTurn {
   id: string;
   topic: number;
+  query?: ClassQuery;
+  result?: ReturnType<typeof findClasses>;
   question: string;
   answer: string;
   pending: boolean;
@@ -45,18 +49,15 @@ const ChatReply = memo(function ChatReply({ turn, latest }: { turn: ChatTurn; la
       <View style={styles.replyRow}>
         <AssistantDot size={38} playful awake={latest} mood={turn.pending ? 'thinking' : 'idle'} instanceId={turn.id} />
         <View style={{ flex: 1, gap: 6 }}>
-          <View
-            accessible
-            accessibilityRole="text"
-            accessibilityLiveRegion="polite"
-            accessibilityLabel={turn.pending ? 'Đang suy nghĩ' : turn.answer}
-          >
-            {turn.pending ? <AssistantThinking /> : (
-              <FadeSlideIn offsetY={3}>
-                <Text style={styles.replyText}>{turn.answer}</Text>
-              </FadeSlideIn>
-            )}
-          </View>
+          {turn.pending ? (
+            <AssistantThinking steps={turn.result?.steps} />
+          ) : turn.query && turn.result ? (
+            <AssistantClassPicker query={turn.query} result={turn.result} />
+          ) : (
+            <FadeSlideIn offsetY={3}>
+              <Text accessibilityLiveRegion="polite" style={styles.replyText}>{turn.answer}</Text>
+            </FadeSlideIn>
+          )}
           {!turn.pending && turn.ctaLabel && turn.ctaRoute ? (
             <PressableScale
               accessibilityRole="link"
@@ -109,7 +110,7 @@ function keyboardInset(
 
 export default function AssistantHubScreen() {
   const router = useRouter();
-  const { member, todayPlan, completedThisWeek, weeklyGoal } = useAppState();
+  const { classes, bookings, member, todayPlan, completedThisWeek, weeklyGoal } = useAppState();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const [turns, setTurns] = useState<ChatTurn[]>([]);
@@ -274,6 +275,11 @@ export default function AssistantHubScreen() {
       const normalized = stripVietnamese(trimmed);
       idx = TOPIC_PATTERNS.findIndex((re) => re.test(normalized));
     }
+    const query = classQuery(trimmed, idx === 7 ? undefined : turns[turns.length - 1]?.query);
+    if (query) {
+      idx = 7;
+      Keyboard.dismiss();
+    }
     const res = idx >= 0 ? responses[idx] : undefined;
     const id = `t-${++nextTurn.current}`;
     setTurns((prev) => [
@@ -281,6 +287,8 @@ export default function AssistantHubScreen() {
       {
         id,
         topic: idx,
+        query,
+        result: query && findClasses(query, classes, ptTimes(bookings)),
         pending: true,
         question: trimmed,
         answer:
@@ -295,7 +303,7 @@ export default function AssistantHubScreen() {
     timers.current.set(id, setTimeout(() => {
       timers.current.delete(id);
       setTurns(prev => prev.map(turn => turn.id === id ? { ...turn, pending: false } : turn));
-    }, THINKING_DURATION_MS));
+    }, query ? SEARCH_DURATION : THINKING_DURATION_MS));
   };
 
   return (
@@ -363,7 +371,7 @@ export default function AssistantHubScreen() {
                   </View>
 
                   <View style={styles.quickList}>
-                    {[2, 5, 6].map((qi, i) => (
+                    {[7, 2, 5].map((qi, i) => (
                       <PressableScale
                         key={qi}
                         onPress={() => askQuestion(ASSISTANT_QUESTIONS[qi].text, qi)}
@@ -371,6 +379,7 @@ export default function AssistantHubScreen() {
                       >
                         <Icon name={ASSISTANT_QUESTIONS[qi].icon} size={20} color="#99502C" />
                         <Text style={styles.qaText}>{ASSISTANT_QUESTIONS[qi].text}</Text>
+                        {qi === 7 && <Text style={styles.demo}>DEMO</Text>}
                         <Icon name="arrow_forward" size={17} color="#806956" />
                       </PressableScale>
                     ))}
@@ -394,13 +403,13 @@ export default function AssistantHubScreen() {
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.followUps}
                 >
-                  {[0, 1, 4, 2, 5].filter(i => i !== turns[turns.length - 1].topic).slice(0, 3).map((qi) => (
-                    <PressableScale
-                      key={qi}
-                      onPress={() => askQuestion(ASSISTANT_QUESTIONS[qi].text, qi)}
-                      style={styles.followChip}
-                    >
-                      <Text style={styles.followChipText}>{ASSISTANT_QUESTIONS[qi].text}</Text>
+                  {(turns[turns.length - 1].query
+                    ? ['Chỉ buổi tối', 'Lớp Yoga', 'Sáng Chủ nhật']
+                    : [7, 0, 1, 4, 2, 5].filter(i => i !== turns[turns.length - 1].topic)
+                        .slice(0, 3).map(i => ASSISTANT_QUESTIONS[i].text)
+                  ).map(text => (
+                    <PressableScale key={text} onPress={() => askQuestion(text)} style={styles.followChip}>
+                      <Text style={styles.followChipText}>{text}</Text>
                     </PressableScale>
                   ))}
                 </ScrollView>
@@ -445,6 +454,7 @@ export default function AssistantHubScreen() {
               <Icon name="close" size={20} color="#39261D" />
             </PressableScale>
           </View>
+          <ScrollView style={{ flexShrink: 1 }}>
           {ASSISTANT_QUESTIONS.map((q, i) => (
             <PressableScale
               key={q.text}
@@ -456,6 +466,7 @@ export default function AssistantHubScreen() {
               <Icon name="arrow_forward" size={17} color="#806956" />
             </PressableScale>
           ))}
+          </ScrollView>
         </BottomSheetModal>
       </SafeAreaView>
     </LinearGradient>
@@ -543,6 +554,7 @@ const styles = StyleSheet.create({
     minHeight: 54,
   },
   qaDivider: { borderTopWidth: 1, borderTopColor: 'rgba(89, 57, 29, 0.12)' },
+  demo: { fontFamily: fonts.bodyBold, color: '#99431E', fontSize: 10, letterSpacing: 0.7 },
   qaText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14, color: '#39261D' },
   thread: { gap: 20, paddingTop: 8 },
   turn: { gap: 14 },
