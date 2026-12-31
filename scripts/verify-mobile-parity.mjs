@@ -119,3 +119,24 @@ test('feedback respects area choices, persists receipts and keeps preferences pe
   assert.equal(next[0].note, 'Thêm lớp');
   assert.equal(next[0].notify, true);
 });
+
+test('activity separates monthly and weekly time and caps each ring independently', async () => {
+  const {weeklyMetrics,seriesFor,lifts}=await sourceModule('data/progressMetrics.ts');
+  const base=weeklyMetrics(3,5,0,0);
+  assert.deepEqual(base.rings.map(r=>r.value),[3,14.8,145]);
+  assert.equal(base.percent,78);
+  assert.equal(base.monthTime,'12 giờ 40 phút');
+  const extra=weeklyMetrics(4,3,600,35);
+  assert.equal(extra.monthCount,17);
+  assert.equal(extra.rings[0].ratio,1);
+  assert.equal(extra.rings[2].ratio,1);
+  assert.equal(extra.monthTime,'13 giờ 15 phút');
+  assert.equal(seriesFor(extra,'volume').values[3],'15,4 tấn');
+  assert.equal(weeklyMetrics(8,5,3500,80).percent,100);
+  for(const key of ['volume',...lifts]){
+    const {points,d}=seriesFor(extra,key);
+    assert.equal(points.length,4);
+    assert.ok(points.every(p=>p.x>=0 && p.x<=296 && p.y>=0 && p.y<=78));
+    assert.doesNotMatch(d,/NaN|Infinity/);
+  }
+});

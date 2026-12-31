@@ -6,6 +6,7 @@ import { brand } from '../brand/index.js';
 import { workoutBar } from './workoutBar.js';
 import { booking, creditPtSessions, mountBooking, mountClass } from './booking.js';
 import { assistantHub, mountAssistant } from './assistantHub.js';
+import { activity, mountActivity } from './activity.js';
 import { feedback, mountFeedback } from './feedback.js';
 import { SCREENS } from './registry.js';
 
@@ -901,133 +902,7 @@ export const screens = {
 
     <main class="app-main px-gutter-lg pb-nav-clearance flex flex-col gap-gutter-xl">
 
-      <!-- Monthly Summary & Week Dec 21-27 (Demo Sat 26/12/2026) -->
-      <section class="bg-light-surface-dark text-light-on-surface-dark rounded-lg p-gutter-lg flex flex-col gap-gutter-md shadow-md">
-        <div class="flex items-end justify-between gap-gutter-md">
-          <div class="flex flex-col gap-1">
-            <span class="text-d5-support font-medium text-soft-sand">Tháng này</span>
-            <div class="flex items-baseline gap-2 tabular-nums">
-              <span id="month-count" class="font-display text-d5-hero text-light-on-surface-dark">16</span>
-              <span class="text-d5-support font-medium text-natural-clay">buổi</span>
-            </div>
-          </div>
-          <div class="text-right flex flex-col gap-0.5 tabular-nums">
-            <span class="text-[13px] font-medium text-soft-sand">Tổng thời gian</span>
-            <span id="month-time" class="font-section text-d5-workout text-light-on-surface-dark">12 giờ 40 phút</span>
-          </div>
-        </div>
-
-        <!-- Weekly Calendar Dec 21–27 -->
-        <div class="pt-3 border-t border-light-surface-soil flex flex-col gap-2.5">
-          <div class="flex items-center justify-between text-[13px] font-medium text-soft-sand tabular-nums">
-            <span>Tuần 21/12 – 27/12</span>
-            <span id="week-count">3 / 5 buổi</span>
-          </div>
-          <div class="grid grid-cols-7 gap-1.5 text-center">
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[12px] font-medium text-soft-sand">T2</span>
-              <span class="w-9 h-9 rounded-full bg-sage-green text-charcoal text-[13px] font-bold inline-flex items-center justify-center" title="21/12 Đã tập">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
-              </span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[12px] font-medium text-soft-sand">T3</span>
-              <span class="w-9 h-9 rounded-full bg-light-surface-soil text-soft-sand/75 text-[13px] font-medium inline-flex items-center justify-center tabular-nums">22</span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[12px] font-medium text-soft-sand">T4</span>
-              <span class="w-9 h-9 rounded-full bg-sage-green text-charcoal text-[13px] font-bold inline-flex items-center justify-center" title="23/12 Đã tập">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
-              </span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[12px] font-medium text-soft-sand">T5</span>
-              <span class="w-9 h-9 rounded-full bg-light-surface-soil text-soft-sand/75 text-[13px] font-medium inline-flex items-center justify-center tabular-nums">24</span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[12px] font-medium text-soft-sand">T6</span>
-              <span class="w-9 h-9 rounded-full bg-sage-green text-charcoal text-[13px] font-bold inline-flex items-center justify-center" title="25/12 Đã tập">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
-              </span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[12px] font-semibold text-natural-clay">T7</span>
-              <span class="w-9 h-9 rounded-full border-2 border-natural-clay text-light-on-surface-dark text-[13px] font-bold inline-flex items-center justify-center tabular-nums" id="progress-today" title="Hôm nay 26/12">26</span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[12px] font-medium text-soft-sand">CN</span>
-              <span class="w-9 h-9 rounded-full bg-light-surface-soil/50 text-soft-sand/60 text-[13px] font-medium inline-flex items-center justify-center tabular-nums">27</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Weekly Volume Chart (Proportional heights from zero) -->
-      <section class="flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between">
-          <h2 class="font-section text-d5-section text-light-on-surface">Khối lượng tạ theo tuần</h2>
-        </div>
-
-        <div class="p-gutter-lg rounded-lg border border-light-outline bg-light-surface flex flex-col gap-gutter-md">
-          <div class="flex items-baseline justify-between">
-            <span class="font-display text-[28px] font-bold text-light-on-surface tabular-nums" id="week-tonnes">14,8 tấn</span>
-            <span class="text-[13px] font-semibold text-dark-olive tabular-nums" id="week-delta">+8% so với tuần trước</span>
-          </div>
-
-          <!-- Proportional Bar Chart (from 0 to 16t max scale -> 11.2=70%, 12.9=80.6%, 13.7=85.6%, 14.8=92.5%) -->
-          <div class="grid grid-cols-4 gap-3 pt-2">
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[12px] font-medium text-light-on-surface-muted tabular-nums">11,2</span>
-              <div class="w-full h-28 flex items-end border-b border-light-outline">
-                <div data-bar-grow class="w-full rounded-t-sm bg-light-surface-container" style="height: 70%;"></div>
-              </div>
-              <span class="text-[12px] font-medium text-light-on-surface-muted">Tuần 1</span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[12px] font-medium text-light-on-surface-muted tabular-nums">12,9</span>
-              <div class="w-full h-28 flex items-end border-b border-light-outline">
-                <div data-bar-grow class="w-full rounded-t-sm bg-light-surface-container" style="height: 80.6%;"></div>
-              </div>
-              <span class="text-[12px] font-medium text-light-on-surface-muted">Tuần 2</span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[12px] font-medium text-light-on-surface-muted tabular-nums">13,7</span>
-              <div class="w-full h-28 flex items-end border-b border-light-outline">
-                <div data-bar-grow class="w-full rounded-t-sm bg-light-surface-container" style="height: 85.6%;"></div>
-              </div>
-              <span class="text-[12px] font-medium text-light-on-surface-muted">Tuần 3</span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[12px] font-semibold text-light-primary tabular-nums">14,8</span>
-              <div class="w-full h-28 flex items-end border-b border-light-outline">
-                <div data-bar-grow class="w-full rounded-t-sm bg-light-primary" style="height: 92.5%;"></div>
-              </div>
-              <span class="text-[12px] font-semibold text-light-on-surface">Tuần này</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Interactive Exercise Strength Trend -->
-      <section class="flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="font-section text-d5-section text-light-on-surface">Xu hướng sức mạnh</h2>
-        </div>
-
-        <div class="shrink-0 flex gap-2 overflow-x-auto pb-1">
-          <button type="button" data-trend="bench" class="trend-btn shrink-0 min-h-[38px] px-3.5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-[13px] font-semibold">Đẩy tạ đòn</button>
-          <button type="button" data-trend="squat" class="trend-btn shrink-0 min-h-[38px] px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-[13px] font-medium">Squat tạ đòn</button>
-          <button type="button" data-trend="row" class="trend-btn shrink-0 min-h-[38px] px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-[13px] font-medium">Chèo tạ đòn</button>
-        </div>
-
-        <div class="p-gutter-lg rounded-lg border border-light-outline bg-light-surface flex flex-col gap-3">
-          <div class="flex items-baseline justify-between">
-            <span id="trend-current" class="font-display text-[26px] font-bold text-light-on-surface tabular-nums">60 kg</span>
-            <span id="trend-delta" class="text-[13px] font-semibold text-dark-olive tabular-nums">+5 kg trong 4 tuần</span>
-          </div>
-          <div id="trend-bars" class="grid grid-cols-4 gap-3 pt-1"></div>
-        </div>
-      </section>
+      ${activity}
 
       <!-- Workout History (Links to Workout Detail; 4.620 + 5.840 + 4.340 = 14.800 kg) -->
       <section class="flex flex-col gap-gutter-sm">
@@ -1071,7 +946,7 @@ export const screens = {
 
 
   </div>`,
-    script: "const trendData = {\n      bench: {\n        current: '60 kg',\n        delta: '+5 kg trong 4 tuần',\n        points: [\n          { label: '05/12', val: 55, text: '55' },\n          { label: '12/12', val: 57.5, text: '57,5' },\n          { label: '19/12', val: 57.5, text: '57,5' },\n          { label: '26/12', val: 60, text: '60' },\n        ],\n      },\n      squat: {\n        current: '80 kg',\n        delta: '+10 kg trong 4 tuần',\n        points: [\n          { label: '02/12', val: 70, text: '70' },\n          { label: '09/12', val: 75, text: '75' },\n          { label: '16/12', val: 77.5, text: '77,5' },\n          { label: '23/12', val: 80, text: '80' },\n        ],\n      },\n      row: {\n        current: '65 kg',\n        delta: '+7,5 kg trong 4 tuần',\n        points: [\n          { label: '04/12', val: 57.5, text: '57,5' },\n          { label: '11/12', val: 60, text: '60' },\n          { label: '18/12', val: 62.5, text: '62,5' },\n          { label: '25/12', val: 65, text: '65' },\n        ],\n      },\n    };\n\n    function renderTrend(key) {\n      const d = trendData[key];\n      document.getElementById('trend-current').textContent = d.current;\n      document.getElementById('trend-delta').textContent = d.delta;\n      const maxVal = Math.max(...d.points.map(p => p.val));\n      const wrap = document.getElementById('trend-bars');\n      wrap.innerHTML = '';\n\n      d.points.forEach((p, idx) => {\n        const pct = Math.round((p.val / (maxVal * 1.08)) * 100);\n        const isLast = idx === d.points.length - 1;\n        const col = document.createElement('div');\n        col.className = 'flex flex-col items-center gap-1.5';\n        col.innerHTML = `\n          <span class=\"text-[12px] ${isLast ? 'font-semibold text-light-primary' : 'font-medium text-light-on-surface-muted'} tabular-nums\">${p.text}</span>\n          <div class=\"w-full h-20 flex items-end border-b border-light-outline\">\n            <div class=\"w-full rounded-t-sm ${isLast ? 'bg-light-primary' : 'bg-light-surface-container'}\" style=\"height: ${pct}%;\"></div>\n          </div>\n          <span class=\"text-[12px] ${isLast ? 'font-semibold text-light-on-surface' : 'font-medium text-light-on-surface-muted'} tabular-nums\">${p.label}</span>\n        `;\n        wrap.appendChild(col);\n      });\n    }\n\n    document.querySelectorAll('.trend-btn').forEach(btn => {\n      btn.addEventListener('click', () => {\n        const key = btn.dataset.trend;\n        document.querySelectorAll('.trend-btn').forEach(b => {\n          const on = b.dataset.trend === key;\n          b.className = on\n            ? 'trend-btn shrink-0 min-h-[38px] px-3.5 rounded-full bg-light-surface-dark text-light-on-surface-dark text-[13px] font-semibold'\n            : 'trend-btn shrink-0 min-h-[38px] px-3.5 rounded-full border border-light-outline bg-light-surface text-light-on-surface text-[13px] font-medium';\n        });\n        renderTrend(key);\n      });\n    });\n\n    renderTrend('bench');"
+    mount: mountActivity,
   },
   "profile-tab": {
     ...{"id":"profile-tab","dir":"profile-tab","file":"ProfileTab.html","label":"Cá nhân","group":"Tài khoản & Thanh toán","mode":"member","hasNav":true,"navTab":"profile-tab","url":"phusa.vn/ca-nhan"},

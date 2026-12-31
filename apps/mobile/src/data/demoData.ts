@@ -102,49 +102,6 @@ export const OCCUPANCY_DATA: OccupancyPoint[] = [
   { hour: '20:30', count: 15, note: 'Vắng hơn', ratio: 0.36, isQuiet: true },
 ];
 
-export const WEEKLY_VOLUME_DATA = [
-  { label: 'Tuần 1', value: 11.2, text: '11,2' },
-  { label: 'Tuần 2', value: 12.9, text: '12,9' },
-  { label: 'Tuần 3', value: 13.7, text: '13,7' },
-  { label: 'Tuần này', value: 14.8, text: '14,8', highlight: true },
-];
-
-export const STRENGTH_TRENDS = {
-  bench: {
-    label: 'Đẩy tạ đòn',
-    current: '60 kg',
-    delta: '+5 kg trong 4 tuần',
-    points: [
-      { label: '05/12', value: 55, text: '55' },
-      { label: '12/12', value: 57.5, text: '57,5' },
-      { label: '19/12', value: 57.5, text: '57,5' },
-      { label: '26/12', value: 60, text: '60', highlight: true },
-    ],
-  },
-  squat: {
-    label: 'Squat tạ đòn',
-    current: '80 kg',
-    delta: '+10 kg trong 4 tuần',
-    points: [
-      { label: '02/12', value: 70, text: '70' },
-      { label: '09/12', value: 75, text: '75' },
-      { label: '16/12', value: 77.5, text: '77,5' },
-      { label: '23/12', value: 80, text: '80', highlight: true },
-    ],
-  },
-  row: {
-    label: 'Chèo tạ đòn',
-    current: '65 kg',
-    delta: '+7,5 kg trong 4 tuần',
-    points: [
-      { label: '04/12', value: 57.5, text: '57,5' },
-      { label: '11/12', value: 60, text: '60' },
-      { label: '18/12', value: 62.5, text: '62,5' },
-      { label: '25/12', value: 65, text: '65', highlight: true },
-    ],
-  },
-} as const;
-
 export const INITIAL_ROUTINES: WorkoutRoutine[] = [
   {
     id: 'nguc',

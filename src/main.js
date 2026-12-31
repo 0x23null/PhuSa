@@ -11,7 +11,6 @@ import gsap from 'gsap';
 import { SCREENS, SCREEN_LIST, loadScreenGroup } from './screens/registry.js';
 import {
   animateScreenEnter,
-  animateBars,
   updateBottomNavPill,
   bindCenterAssistantPress,
   updateAtlasNav,
@@ -858,28 +857,8 @@ function wireScreenPolishHooks(screen, viewport, previous) {
     }
   }
 
-  if (['profile-tab','home-d5','progress-tab','workout-detail'].includes(screen.id)) {
+  if (['profile-tab','home-d5','workout-detail'].includes(screen.id)) {
     syncProgress(viewport, screen.id, currentSearch);
-  }
-
-  // Progress Tab: re-animate strength trend bars and headline value on switch
-  if (screen.id === 'progress-tab') {
-    const trendBars = viewport.querySelector('#trend-bars');
-    const trendCurrent = viewport.querySelector('#trend-current');
-    if (trendBars) {
-      const obs = new MutationObserver(() => {
-        animateBars(trendBars);
-        if (trendCurrent && !motionMql.matches) {
-          gsap.fromTo(
-            trendCurrent,
-            { opacity: 0.5, y: 4 },
-            { opacity: 1, y: 0, duration: 0.22, ease: 'power3.out', clearProps: 'transform,opacity' }
-          );
-        }
-      });
-      obs.observe(trendBars, { childList: true });
-      activeCleanups.push(() => obs.disconnect());
-    }
   }
 
   // Upgrade ALL bottom sheets across all screens to GSAP fade + slide and bottom-nav / pill coordination

@@ -17,7 +17,7 @@ export function readProgress() {
   return { goal, sessions, completed: 3 + sessions.length };
 }
 
-function duration(session) {
+export function duration(session) {
   const seconds = String(session.duration)
     .split(':')
     .reduce((sum, n) => sum * 60 + Number(n), 0);
@@ -50,40 +50,6 @@ export function syncProgress(viewport, route, search) {
           'h-1.5 rounded-full ' +
           (i < completed ? 'bg-sage-green sage-seg' : 'bg-light-surface-soil');
         return segment;
-      })
-    );
-  } else if (route === 'progress-tab') {
-    const minutes = 760 + sessions.reduce((sum, s) => sum + duration(s), 0);
-    get('#week-count').textContent = completed + ' / ' + goal + ' buổi';
-    get('#month-count').textContent = 13 + completed;
-    get('#month-time').textContent = Math.floor(minutes / 60) + ' giờ ' + (minutes % 60) + ' phút';
-    if (sessions.length) {
-      const today = get('#progress-today');
-      today.classList.add('bg-sage-green');
-      today.innerHTML =
-        '<span class="material-symbols-outlined text-charcoal text-[18px]">check</span>';
-      const tonnes = 14.8 + sessions.reduce((sum, s) => sum + (Number(s.volume) || 0), 0) / 1000;
-      const label = tonnes.toFixed(1).replace('.', ',');
-      get('#week-tonnes').textContent = label + ' tấn';
-      get('#week-delta').textContent =
-        '+' + Math.round((tonnes / 13.7 - 1) * 100) + '% so với tuần trước';
-      const series = [11.2, 12.9, 13.7, tonnes];
-      viewport.querySelectorAll('[data-bar-grow]').forEach((bar, i) => {
-        bar.style.height = (100 * series[i]) / Math.max(16, tonnes) + '%';
-        if (i === 3) bar.parentElement.previousElementSibling.textContent = label;
-      });
-    }
-    const history = get('#history-list');
-    const sample = history.firstElementChild;
-    history.prepend(
-      ...sessions.map((s, i) => {
-        const row = sample.cloneNode(true);
-        row.href = '../workout-detail/WorkoutDetail.html?session=saved-' + i;
-        const [title, meta, volume] = row.querySelectorAll('span');
-        title.textContent = s.title;
-        meta.textContent = 'Hôm nay · ' + duration(s) + ' phút · ' + s.exercises.length + ' bài';
-        volume.textContent = Number(s.volume).toLocaleString('vi-VN') + ' kg';
-        return row;
       })
     );
   } else if (route === 'workout-detail') {
