@@ -33,5 +33,5 @@ subsetter.populate(text="abcdefghijklmnopqrstuvwxyz0123456789_")
 subsetter.subset(font)
 # Only the fill and weight axes change in our UI.
 instantiateVariableFont(font, {"opsz": 24, "GRAD": 0, "wght": (400, 500)}, inplace=True)
-font.save(dest / "phusa-symbols.woff2")
+font.save(root / "src/brand/phusa-symbols.woff2")
 copyfile(source / "LICENSE", dest / "material-symbols-LICENSE.txt")

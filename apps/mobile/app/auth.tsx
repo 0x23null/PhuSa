@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Image } from 'expo-image';
+import { preparedImage } from '@/components/launchAssets';
 import { Icon } from '@/components/Icon';
 import { useWindowDimensions } from 'react-native';
 import { BottomSheetModal, PressableScale } from '@/components/MotionPrimitives';
@@ -52,7 +53,8 @@ export default function AuthScreen() {
   const focused = useIsFocused();
   const { fluidReveal, reportFluidDestinationReady } = useRevealState();
   const laidOut = React.useRef(false);
-  const artworkReady = React.useRef(false);
+  const [companion] = useState(() => preparedImage(require('../assets/images/login-companion.webp')));
+  const artworkReady = React.useRef(typeof companion !== 'number');
   const { setIsSignedIn, showToast } = useAppState();
   const companionSize = Math.min(224, Math.max(100, (height - 455) * 0.65));
   const [loginOpen, setLoginOpen] = useState(false);
@@ -103,7 +105,7 @@ export default function AuthScreen() {
           </View>
           <View style={styles.artWrap}>
             <Image
-              source={require('../assets/images/login-companion.webp')}
+              source={companion}
               style={{ width: companionSize, height: companionSize }}
               contentFit="contain"
               priority="high"

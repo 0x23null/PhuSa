@@ -437,9 +437,6 @@ export function bindOnboardingMotion(viewport, onFinish) {
         { opacity: 0, transform: `translate(${direction * 50}px, 30px) rotate(14deg) scale(.6)` },
         { opacity: 1, transform: 'none' },
       ], 640, 0, 'cubic-bezier(.2,1.36,.36,1)');
-      // Start decoding the next background while the last slide is in view.
-      const backdrop = new Image();
-      backdrop.src = './images/auth.webp';
     }
     slide.querySelectorAll('.ob-copy > *').forEach((el, i) => {
       animate(el, [

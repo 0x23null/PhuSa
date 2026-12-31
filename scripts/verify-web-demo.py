@@ -41,26 +41,42 @@ def check_frame(page, width, height):
 
 
 def check_launch(browser):
-    # Stall only the first hero decode. No network throttling or timing guess.
-    for mode in ("resolve", "reject", "timeout"):
+    # Stall a route image or a future screen. A tap can only skip the choreography.
+    for mode in ("resolve", "future", "reject", "slow"):
         page = browser.new_page(viewport={"width": 390, "height": 844})
-        page.set_default_timeout(6000)
+        page.set_default_timeout(11000)
         page.add_init_script("""
             const decode = HTMLImageElement.prototype.decode;
             HTMLImageElement.prototype.decode = function () {
-                if (!this.closest('.gym-photo')) return decode.call(this);
+                if (!(FUTURE ? this.src.includes('payment-demo') : this.closest('.gym-photo'))) return decode.call(this);
                 return new Promise((resolve, reject) => {
                     window.finishImage = {resolve, reject};
                 });
             };
-        """)
+        """.replace("FUTURE", "true" if mode == "future" else "false"))
         page.goto(BASE + "#home-d5", wait_until="domcontentloaded")
         page.wait_for_function("!!window.finishImage")
         overlay = page.locator(".app-splash-overlay")
         assert overlay.get_attribute("aria-busy") == "true"
         overlay.click()
-        if mode != "timeout":
-            page.evaluate("mode => window.finishImage[mode]()", mode)
+        meter = overlay.get_by_role("progressbar")
+        page.wait_for_function("""() => {
+            const el = document.querySelector('.launch-meter');
+            return Number(el.ariaValueNow) === Number(el.ariaValueMax) - 1;
+        }""")
+        assert meter.is_visible()
+        if mode == "slow":
+            page.locator("[data-continue]").wait_for()
+            assert page.locator("[data-retry]").is_hidden()
+            assert overlay.get_attribute("aria-busy") == "true"
+            page.click("[data-continue]")
+        elif mode == "reject":
+            page.evaluate("window.finishImage.reject()")
+            page.locator("[data-retry]").wait_for()
+            assert int(meter.get_attribute("aria-valuenow")) < int(meter.get_attribute("aria-valuemax"))
+            page.click("[data-continue]")
+        else:
+            page.evaluate("window.finishImage.resolve()")
         overlay.wait_for(state="detached")
         page.locator(".weekly-shortcut").wait_for()
         page.close()

@@ -48,7 +48,7 @@ const animated={
   useAnimatedReaction:(_,reaction)=>{fadeReaction=reaction;},
   useSharedValue:value=>react.useRef({value}).current,useAnimatedStyle:fn=>fn(),
   useReducedMotion:()=>reducedMotion,cancelAnimation:noop,
-  withTiming:(value,options,done)=>{timingCalls++;if(value===0&&done)fadeCompletion=done;return value;},
+  withTiming:(value,options,done)=>{if(options.duration===170) timingCalls++;if(value===0&&done)fadeCompletion=done;return value;},
   withDelay:(_,value)=>value,withSequence:(...values)=>values.at(-1),
   Easing:{inOut:()=>null,sin:()=>null,poly:()=>null},
 };
@@ -78,7 +78,8 @@ const load=file=>{
     require(name){
       if(name==='@/components/weeklyBonus')return load('src/components/weeklyBonus.ts');
       if(Object.hasOwn(mocks,name))return mocks[name];
-      if(name.endsWith('.ttf')||name.endsWith('splash-icon.png')||name.endsWith('.webp')||name.startsWith('@expo-google-fonts/'))return {};
+      if(name.endsWith('.webp')||name.endsWith('.png'))return name.split('/').pop().length;
+      if(name.endsWith('.ttf')||name.startsWith('@expo-google-fonts/'))return {};
       if(name.startsWith('@/components/'))return {[name.split('/').at(-1)]:()=>null};
       throw Error('Unmocked import: '+name);
     }
@@ -86,6 +87,27 @@ const load=file=>{
   return m.exports;
 };
 mocks['@/theme/tokens']=load('src/theme/tokens.ts');
+// Use the production batch and asset inventory with controllable native decoders.
+let finishDecode, decodes=0;
+const gate=new Promise(resolve=>{finishDecode=resolve});
+const fakeImage=Object.assign(p=>e('Image',p),{loadAsync:async id=>{
+  decodes++;
+  if (id==='login-companion.webp'.length) await gate;
+  return {width:320,height:320,id};
+}});
+mocks['expo-image']={Image:fakeImage};
+mocks['@shopify/react-native-skia']={
+  loadData:async(_,factory)=>factory({}),
+  Skia:{Image:{MakeImageFromEncoded:()=>({})},Typeface:{MakeFreeTypeFaceFromData:()=>({})},Font:()=>({})},
+};
+mocks['react-native'].Dimensions={get:()=>({width:390,height:844})};
+mocks['react-native-worklets'].runOnUIAsync=async fn=>fn();
+for (const file of ['liquidMotion','skia/fluidRevealGeometry','skia/sedimentMotion']) {
+  mocks['./'+file]=load('src/components/'+file+'.ts');
+}
+mocks['./launchBatch']=mocks['../launchBatch']=load('src/components/launchBatch.ts');
+const assets=load('src/components/launchAssets.ts');
+mocks['@/components/launchAssets']=mocks['../launchAssets']=assets;
 mocks['@/components/skia/AppSplashOverlay']=load('src/components/skia/AppSplashOverlay.tsx');
 const RootLayout=load('app/_layout.tsx').default;
 AuthScreen=load('app/auth.tsx').default; TabsLayout=load('app/(tabs)/_layout.tsx').default; HomeScreen=load('app/(tabs)/index.tsx').default;
@@ -126,7 +148,15 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   assert.equal(timingCalls,0,'do not reveal before the initial route is laid out');
   assert.equal(find(rootHost,'Pressable').props.disabled,true);
   sync(()=>{reportFrame('/onboarding');reportFrame('/onboarding');});await pause();
-  assert.ok(timingCalls>0,'native splash, hydration and first frame are ready');
+  assert.equal(timingCalls,0,'no reveal until the last local decode completes');
+  const meter=()=>find(rootHost,'View').children.find(n=>n.props.accessibilityRole==='progressbar');
+  assert.equal(meter().props.accessibilityValue.now,meter().props.accessibilityValue.max-1);
+  assert.equal(assets.launchAssets.snapshot().ready,false);
+  assert.ok(assets.drawingAssets.qr && assets.drawingAssets.highlight);
+  finishDecode();await pause();await pause();
+  assert.equal(assets.launchAssets.snapshot().ready,true);
+  assert.equal(meter().props.accessibilityValue.now,meter().props.accessibilityValue.max);
+  assert.ok(timingCalls>0,'native splash, hydration, images and first frame are ready');
   assert.equal(timers.size,0,'readiness cancels the missing-asset timeout');
   assert.equal(find(rootHost,'Pressable').props.disabled,false);
   assert.equal(dismissed,0,'animation callbacks are not auto-completed by this mock');
@@ -202,8 +232,8 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   sync(()=>findLayout(rootHost).props.onLayout());await pause();
   assert.equal(readyReports.length,0,'a preloaded but unfocused auth cannot release the cover');
   authFocused=true;mount();await pause();
-  assert.equal(readyReports.length,0,'avoid revealing an undecoded mascot');
-  sync(()=>find(rootHost,'Image').props.onLoad());await pause();
+  assert.equal(companion.props.source,assets.preparedImage('login-companion.webp'.length));
+  assert.equal(decodes,5,'replays and remounts reuse the same decoded images');
   assert.deepEqual(readyReports,[mockFluid],'auth reports the current transaction after layout and decode');
   mockFluid=null;mount();await pause();
   assert.equal(find(rootHost,'Image'),companion,'login reuses the same bitmap through handoff');

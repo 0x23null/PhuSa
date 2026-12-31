@@ -23,8 +23,9 @@ import {
   morphDeviceFrame,
 } from './animations/transitions.js';
 import { playSedimentReveal } from './animations/sedimentReveal.js';
-import { firstScreenReady, playAppOpenSplash } from './animations/splashReveal.js';
 import { clearMemberDemoStorage, RESET_NOTICE_KEY } from './resetDemo.js';
+import { prepareLaunch } from './animations/launchAssets.js';
+import { playAppOpenSplash } from './animations/splashReveal.js';
 
 // Map relative Stitch paths -> SPA screen IDs
 const DIR_TO_ID = Object.fromEntries(SCREEN_LIST.map((s) => [s.dir, s.id]));
@@ -826,23 +827,6 @@ function wireScreenPolishHooks(screen, viewport, previous) {
   // Sync the Atlas mascot with the active tab
   if (screen.id === 'home-d5') {
     mascotController.setState('crowded');
-    // On a typical connection prepare the first tab change after launch.
-    // Keep this optional, cancellable and out of onboarding or admin.
-    const network = navigator.connection;
-    if (!SCREENS['profile-tab'].html && !network?.saveData && !/2g/.test(network?.effectiveType)) {
-      const warm = () => {
-        if (navigator.onLine && !SCREENS['profile-tab'].html) loadScreenGroup('member').catch(() => {});
-      };
-      let idle;
-      const timer = setTimeout(() => {
-        if (window.requestIdleCallback) idle = requestIdleCallback(warm);
-        else warm();
-      }, 1100);
-      activeCleanups.push(() => {
-        clearTimeout(timer);
-        if (idle !== undefined) cancelIdleCallback(idle);
-      });
-    }
   } else if (screen.id === 'progress-tab') {
     mascotController.setState('success');
   } else {
@@ -1092,13 +1076,27 @@ async function navigate(screenId, search = '', options = {}) {
     const area = viewport.querySelector('.app-scroll-area');
     if (area) area.scrollTop = options.scrollTop;
   }
-  const entrance = gsap.context(() => animateScreenEnter(viewport, {
-    isAdmin: screen.mode === 'admin',
-    navType: screen.id === 'qr-pass' ? 'qr-custom' : inferredNavType,
-    direction,
-    isFirstLoad: isFirstRender,
-  }), viewport);
-  activeCleanups.push(() => entrance.kill());
+  const first = isFirstRender;
+  const enter = () => {
+    const entrance = gsap.context(() => animateScreenEnter(viewport, {
+      isAdmin: screen.mode === 'admin',
+      navType: screen.id === 'qr-pass' ? 'qr-custom' : inferredNavType,
+      direction,
+      isFirstLoad: first,
+    }), viewport);
+    activeCleanups.push(() => entrance.kill());
+  };
+  // Let the first entrance play in view, never behind the loading screen.
+  if (first) {
+    const abort = new AbortController();
+    activeCleanups.push(() => abort.abort());
+    queueMicrotask(() => {
+      if (abort.signal.aborted) return;
+      const splash = deviceScreen.querySelector('.app-splash-overlay');
+      if (splash) splash.addEventListener('reveal', enter, { once: true, signal: abort.signal });
+      else enter();
+    });
+  } else enter();
   if (options.reveal) {
     const abort = new AbortController();
     options.reveal(abort.signal);
@@ -1186,10 +1184,10 @@ new MutationObserver(syncMascotVisibility).observe(document.getElementById('pers
 const initial = parseInitialHash();
 const launch = navigate(initial.id, initial.search, { pushHistory: false, updateHash: false, navType: 'forward' });
 
-if (SCREENS[initial.id]?.mode !== 'admin') {
+if (!mobileMql.matches || SCREENS[initial.id]?.mode !== 'admin') {
   const deviceScreen = document.getElementById('device-screen');
   // The initial lazy import finishes after navigation starts. Its cleanup must not cancel app launch.
-  playAppOpenSplash(deviceScreen, firstScreenReady(launch, deviceScreen));
+  playAppOpenSplash(deviceScreen, prepareLaunch(launch, deviceScreen, !mobileMql.matches));
 }
 
 if (mobileMql.matches && SCREENS[initial.id]?.mode !== 'admin') {

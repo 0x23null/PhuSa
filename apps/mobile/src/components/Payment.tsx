@@ -1,7 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { preparedImage } from './launchAssets';
+import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -18,7 +20,7 @@ import { PressableScale } from './MotionPrimitives';
 import { PhusaLogo } from './PhusaLogo';
 
 function DemoQr() {
-  return <Image source={require('../../assets/qr/payment-demo.png')} style={{ width: 166, height: 166 }} resizeMode="contain" accessibilityLabel="Mã QR thử nghiệm, không chuyển tiền" />;
+  return <Image source={preparedImage(require('../../assets/qr/payment-demo.png'))} style={{ width: 166, height: 166 }} contentFit="contain" transition={0} accessibilityLabel="Mã QR thử nghiệm, không chuyển tiền" />;
 }
 
 function Orbit() {

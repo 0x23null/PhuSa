@@ -11,7 +11,7 @@
 .account-sky {
   flex: 1 0 174px;
   position: relative;
-  background: url('/images/alluvium.svg') center / 142% 100%;
+  background: url('../brand/alluvium.svg') center / 142% 100%;
   display: flex;
   flex-direction: column;
   padding-bottom: 36px;

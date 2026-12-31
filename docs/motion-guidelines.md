@@ -27,6 +27,10 @@ Thông số tham chiếu, không phải một con số cố định cho mọi hi
 
 ## Handoff splash
 
+Khi mở mới, giữ logo ở tâm và đặt thanh đồng 116 × 3 bên dưới. Mỗi tác vụ hoàn tất đóng góp một phần bằng nhau. Chỉ làm mượt chuyển động giữa hai giá trị đã xác nhận trong 135 ms. Giữ nguyên logo nếu đang chờ tài nguyên. Thời lượng 910 ms mô tả chuyển động thương hiệu, thời gian chờ phụ thuộc thiết bị và mạng. Chỉ bắt đầu hiệu ứng vào màn khi splash bắt đầu tan. Tôn trọng giảm chuyển động ngay cả khi phải chờ tải.
+
+Sau 8 giây cho chọn **Tiếp tục**. Khi tải lỗi, hiện thêm **Thử lại**. Web nạp lại trang để lấy lại các module lỗi. Native chỉ chạy lại tác vụ thất bại. Phát lại từ Cài đặt dùng tài nguyên trong phiên.
+
 APK hiện cấu hình `imageWidth: 180` với PNG 512×512. Logo nằm trong vùng alpha 416×224, centered. JS dùng đúng PNG khi bàn giao và căn vector theo tỷ lệ thực của logo (rộng danh nghĩa 146,25 dp). Fade chéo trong khoảng giữ nguyên logo trước khi zoom; không đổi runtime native hay APK. Android 12+ có thể áp dụng kích thước/mask riêng, vì vậy cần quay cold-start từ màn hình chính để kiểm tra nối hình trên thiết bị thật.
 
 ## Nghiệm thu

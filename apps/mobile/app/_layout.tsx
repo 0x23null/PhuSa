@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { launchAssets } from '@/components/launchAssets';
 import { GlobalWorkoutPill } from '@/components/GlobalWorkoutPill';
 import { ToastBanner } from '@/components/ToastBanner';
 import { AppSplashOverlay } from '@/components/skia/AppSplashOverlay';
@@ -94,6 +95,8 @@ function AppShell({ nativeReady }: { nativeReady: boolean }) {
 }
 
 export default function RootLayout() {
+  // Begin local decoding alongside font registration and state hydration.
+  useEffect(launchAssets.start, []);
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,

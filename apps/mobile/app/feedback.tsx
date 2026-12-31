@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
+import { preparedImage } from '@/components/launchAssets';
 import { useRouter } from 'expo-router';
 import React, { memo, useEffect, useRef, useState } from 'react';
 import {
@@ -122,7 +123,7 @@ function HistoryItem({ receipt: r }: { receipt: Receipt }) {
           {!!r.note && <Text style={s.copy}>{r.note}</Text>}
           {r.photo && (
             <Image
-              source={photo}
+              source={preparedImage(photo)}
               accessibilityLabel="Ảnh mẫu"
               style={{ width: '100%', aspectRatio: 960 / 536, borderRadius: 14 }}
             />
@@ -355,7 +356,7 @@ export default function FeedbackScreen() {
                       style={[s.link, { alignSelf: 'flex-start' }]}
                     >
                       {draft.photo ? (
-                        <Image source={photo} style={{ width: 36, height: 30, borderRadius: 7 }} />
+                        <Image source={preparedImage(photo)} style={{ width: 36, height: 30, borderRadius: 7 }} />
                       ) : (
                         <SvgXml xml={cameraIcon} />
                       )}

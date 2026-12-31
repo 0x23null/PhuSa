@@ -1,27 +1,27 @@
 import gsap from 'gsap';
 import { stackedBrand } from '../brand/index.js';
 
-// Wait for only the visible route, not every photo or the admin bundle.
-// The frame lets style resolution request the fonts actually used by this route.
-export async function firstScreenReady(navigation, viewport) {
-  await navigation;
-  const images = Array.from(viewport.querySelectorAll('img'))
-    .filter((image) => image.getClientRects().length && image.loading !== 'lazy')
-    .map((image) => image.decode());
-  const fonts = new Promise((resolve) => requestAnimationFrame(() => resolve(document.fonts.ready)));
-  await Promise.allSettled([fonts, ...images]);
-}
+import { SLOW_LAUNCH_MS } from '../../apps/mobile/src/components/launchBatch.ts';
 
-export function playAppOpenSplash(host, ready = Promise.resolve()) {
+export function playAppOpenSplash(host, batch) {
   if (!host) return () => {};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const started = performance.now();
 
   const overlay = document.createElement('div');
   overlay.className = 'app-splash-overlay';
-  overlay.setAttribute('role', 'status');
+  overlay.setAttribute('role', 'group');
   overlay.setAttribute('aria-label', 'Đang mở Phù Sa');
-  overlay.innerHTML = stackedBrand;
+  overlay.innerHTML = stackedBrand + `
+    <div class="launch-meter" role="progressbar" aria-label="Đang tải" aria-valuemin="0">
+      <span></span>
+    </div>
+    <div class="launch-actions" hidden>
+      <button type="button" data-retry>Thử lại</button>
+      <button type="button" data-continue>Tiếp tục</button>
+    </div>`;
+  const meter = overlay.querySelector('.launch-meter');
+  const actions = overlay.querySelector('.launch-actions');
   overlay.setAttribute('aria-busy', 'true');
   host.append(overlay);
 
@@ -41,6 +41,7 @@ export function playAppOpenSplash(host, ready = Promise.resolve()) {
     .call(reveal, [], 0.65)
     .to(overlay, { opacity: 0, duration: 0.26, ease: 'sine.inOut' }, 0.65);
 
+  let unsubscribe;
   let waiting = true;
   let skipRequested = false;
   function skip() {
@@ -52,25 +53,50 @@ export function playAppOpenSplash(host, ready = Promise.resolve()) {
   function begin() {
     if (!waiting) return;
     waiting = false;
+    unsubscribe?.();
     clearTimeout(timeout);
+    actions.hidden = true;
     overlay.setAttribute('aria-busy', 'false');
     if (skipRequested || reduced) return skip();
     // Use the stationary beat for loading. A warm start still takes 910ms.
     timeline.play(Math.min(0.3, (performance.now() - started) / 1000));
   }
-  const timeout = setTimeout(begin, 1200);
-  ready.then(begin, begin);
-  overlay.addEventListener(
-    'click',
-    () => {
-      if (waiting) skipRequested = true;
-      else skip();
-    },
-    { once: true },
-  );
+  const timeout = setTimeout(() => {
+    if (waiting) actions.hidden = false;
+  }, SLOW_LAUNCH_MS);
+
+  function update() {
+    if (!waiting) return;
+    const { completed, total, ready, failed } = batch.snapshot();
+    meter.setAttribute('aria-valuenow', completed);
+    meter.setAttribute('aria-valuemax', total);
+    meter.firstElementChild.style.transform = 'scaleX(' + completed / total + ')';
+    actions.querySelector('[data-retry]').hidden = !failed;
+    if (failed) actions.hidden = false;
+    if (ready) begin();
+  }
+  overlay.querySelector('[data-retry]').onclick = () => window.location.reload();
+  overlay.querySelector('[data-continue]').onclick = () => {
+    skipRequested = true;
+    begin();
+  };
+  overlay.addEventListener('click', event => {
+    if (actions.contains(event.target) || revealed) return;
+    if (waiting) skipRequested = true;
+    else skip();
+  });
+  if (batch) {
+    unsubscribe = batch.subscribe(update);
+    batch.start();
+    update();
+  } else {
+    meter.hidden = true;
+    begin();
+  }
 
   return () => {
     waiting = false;
+    unsubscribe?.();
     clearTimeout(timeout);
     timeline.kill();
     gsap.killTweensOf(overlay);

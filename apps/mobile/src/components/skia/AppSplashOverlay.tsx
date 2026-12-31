@@ -1,6 +1,6 @@
-import React, { createContext, memo, useCallback, useEffect, useRef, useState } from 'react';
+import React, { createContext, memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import Animated, {
   cancelAnimation,
@@ -16,6 +16,8 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { useAppState } from '@/state/AppStateContext';
 import { colors } from '@/theme/tokens';
+import { launchAssets } from '../launchAssets';
+import { SLOW_LAUNCH_MS } from '../launchBatch';
 import { PhusaLogo } from '../PhusaLogo';
 
 // Report from the actual first screen. A cached URI alone does not guarantee
@@ -30,7 +32,10 @@ export function AppSplashOverlay({ nativeReady, children }: {
   const { hydrated, demoResetOnLaunch, splashVisible, dismissSplash } = useAppState();
   const path = usePathname();
   const [painted, setPainted] = useState<Partial<Record<StartScreen, boolean>>>({});
+  const assets = useSyncExternalStore(launchAssets.subscribe, launchAssets.snapshot, launchAssets.snapshot);
   const [prepared, setPrepared] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [bypass, setBypass] = useState(false);
   const [finished, setFinished] = useState(false);
   const [cycle, setCycle] = useState(0);
   const previousSplash = useRef(splashVisible);
@@ -54,22 +59,42 @@ export function AppSplashOverlay({ nativeReady, children }: {
   const target = demoResetOnLaunch ? '/onboarding' : path;
   const routeWaiting = demoResetOnLaunch && path !== '/onboarding';
   const contentWaiting = (target === '/' || target === '/onboarding' || target === '/auth') && !painted[target];
+  const canReveal = nativeReady && hydrated && !routeWaiting;
   useEffect(() => {
-    if (!nativeReady || !hydrated || prepared) return;
-    if (!routeWaiting && !contentWaiting) {
+    if (!canReveal || prepared || (!assets.ready && !bypass)) return;
+    if (!contentWaiting) {
       setPrepared(true);
       return;
     }
-    // Bounded fallback for a missing route/image event. Once ready, latch
-    // until app reload; a replay or navigation must not cancel the zoom.
+    // Only recover a lost layout callback after all asset work has settled.
     const timer = setTimeout(() => setPrepared(true), 1200);
     return () => clearTimeout(timer);
-  }, [nativeReady, hydrated, prepared, routeWaiting, contentWaiting]);
+  }, [canReveal, prepared, contentWaiting, assets.ready, bypass]);
+
+  useEffect(() => {
+    if (!nativeReady || assets.ready || prepared) return;
+    const timer = setTimeout(() => setSlow(true), SLOW_LAUNCH_MS);
+    return () => clearTimeout(timer);
+  }, [nativeReady, assets.ready, prepared]);
+
+  // Fonts settle before this layer mounts. Count actual hydration and layout
+  // alongside the image and Skia jobs, not elapsed time or bytes downloaded.
+  const completed = assets.completed + Number(hydrated) + Number(canReveal && !contentWaiting);
   return (
     <FirstFrame.Provider value={report}>
       {children}
       {!finished && (
-        <OpeningMark key={cycle} ready={nativeReady && hydrated && prepared} reveal={dismissSplash} dismiss={finish} />
+        <OpeningMark key={cycle} ready={nativeReady && hydrated && prepared}
+          reveal={dismissSplash} dismiss={finish}>
+          {cycle === 0 && !bypass && (
+            <LoadingMeter
+              completed={completed} total={assets.total + 2} ready={prepared}
+              recover={canReveal && !prepared && !assets.ready && (slow || assets.failed > 0)}
+              retry={assets.failed > 0}
+              onContinue={() => setBypass(true)}
+            />
+          )}
+        </OpeningMark>
       )}
     </FirstFrame.Provider>
   );
@@ -92,7 +117,50 @@ const SplashLogo = memo(function SplashLogo() {
   return <PhusaLogo stacked width={MARK_WIDTH} color={colors.warmIvory} />;
 });
 
-function OpeningMark({ ready, reveal, dismiss }: { ready: boolean; reveal: () => void; dismiss: () => void }) {
+function LoadingMeter({ completed, total, ready, recover, retry, onContinue }: {
+  completed: number;
+  total: number;
+  ready: boolean;
+  recover: boolean;
+  retry: boolean;
+  onContinue: () => void;
+}) {
+  const reduced = useReducedMotion();
+  const fraction = completed / total;
+  const fill = useSharedValue(fraction);
+  const opacity = useSharedValue(1);
+  useEffect(() => {
+    fill.value = reduced ? fraction : withTiming(fraction, { duration: 135 });
+  }, [fraction, reduced, fill]);
+  useEffect(() => {
+    if (ready) opacity.value = reduced ? 0 : withDelay(120, withTiming(0, { duration: 130 }));
+  }, [ready, reduced, opacity]);
+  const progress = useAnimatedStyle(() => ({ transform: [{ scaleX: fill.value }] }));
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  return (
+    <View style={styles.loading} pointerEvents="box-none">
+      <Animated.View style={[styles.track, fade]} pointerEvents="none"
+        accessible accessibilityRole="progressbar" accessibilityLabel="Đang tải"
+        accessibilityValue={{ min: 0, max: total, now: completed }}>
+        <Animated.View style={[styles.fill, progress]} />
+      </Animated.View>
+      {recover && (
+        <View style={styles.actions}>
+          {retry && (
+            <Pressable accessibilityRole="button" onPress={launchAssets.start} style={[styles.action, styles.retry]}>
+              <Text style={styles.retryText}>Thử lại</Text>
+            </Pressable>
+          )}
+          <Pressable accessibilityRole="button" onPress={onContinue} style={styles.action}>
+            <Text style={styles.actionText}>Tiếp tục</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function OpeningMark({ ready, reveal, dismiss, children }: React.PropsWithChildren<{ ready: boolean; reveal: () => void; dismiss: () => void }>) {
   const reduced = useReducedMotion();
   const mounted = useRef(true);
   useEffect(() => {
@@ -190,11 +258,21 @@ function OpeningMark({ ready, reveal, dismiss }: { ready: boolean; reveal: () =>
           </Animated.View>
         </Animated.View>
       </Pressable>
+      {children}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  loading: { position: 'absolute', top: '50%', marginTop: 68, alignSelf: 'center', alignItems: 'center' },
+  track: { width: 116, height: 3, backgroundColor: '#fff2e421', overflow: 'hidden', borderRadius: 2 },
+  fill: { ...StyleSheet.absoluteFill, backgroundColor: '#ffbf88', transformOrigin: 'left', borderRadius: 2 },
+  actions: { marginTop: 20, flexDirection: 'row', gap: 12 },
+  action: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, borderWidth: 1,
+    borderRadius: 24, borderColor: '#fff2e44d' },
+  retry: { backgroundColor: '#ffbf88' },
+  actionText: { fontSize: 14, fontWeight: '600', color: '#fff2e4' },
+  retryText: { fontSize: 14, fontWeight: '600', color: '#35251d' },
   overlay: {
     ...StyleSheet.absoluteFill,
     zIndex: 95,

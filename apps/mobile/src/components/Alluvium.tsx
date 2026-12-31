@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { parse, SvgAst } from 'react-native-svg';
 
-// Same landscape artwork as public/images/alluvium.svg in the web app.
+// Same landscape artwork as src/brand/alluvium.svg in the web app.
 const sky = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" preserveAspectRatio="none">
   <defs>
     <linearGradient id="sky" x2="0" y2="1">

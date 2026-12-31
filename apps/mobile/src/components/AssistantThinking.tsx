@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { Canvas, LinearGradient, Text as SkiaText, useFont, vec } from '@shopify/react-native-skia';
+import { Canvas, LinearGradient, Text as SkiaText, vec } from '@shopify/react-native-skia';
 import {
   cancelAnimation,
   Easing,
@@ -11,11 +11,12 @@ import {
 } from 'react-native-reanimated';
 import { fonts } from '@/theme/tokens';
 import { Icon } from '@/components/Icon';
+import { drawingAssets } from './launchAssets';
 import { THINKING_DURATION_MS } from './assistantTiming';
 import { SEARCH_STEPS, SEARCH_STEP_MS } from './assistantClasses';
 
 function Highlight({ label, duration }: { label: string; duration: number }) {
-  const font = useFont(require('@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf'), 13.5);
+  const font = drawingAssets.highlight;
   const clock = useSharedValue(0);
   const width = font ? Math.ceil(font.measureText(label).width) + 3 : 0;
   const start = useDerivedValue(() => vec(clock.value * (width + 80) - 80, 0));

@@ -11,7 +11,7 @@
   font-family: 'Material Symbols Outlined';
   font-weight: 100 700;
   font-display: block;
-  src: url('/fonts/phusa-symbols.woff2') format('woff2');
+  src: url('./brand/phusa-symbols.woff2') format('woff2');
 }
 
 @tailwind base;
@@ -136,13 +136,13 @@ body {
 
 @media (min-width: 768px) {
   .phusa-stage {
-    background: #f8efe1 url('/images/alluvium.svg') center/100% 100% no-repeat;
+    background: #f8efe1 url('./brand/alluvium.svg') center/100% 100% no-repeat;
   }
   .phusa-stage::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: url('/images/paper.svg');
+    background: url('./brand/paper.svg');
     mix-blend-mode: multiply;
     pointer-events: none;
   }
@@ -1537,4 +1537,41 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
   text-align: center;
   box-shadow: 0 8px 20px #34180433;
   pointer-events: none;
+}
+.launch-meter {
+  position: absolute;
+  top: calc(50% + 68px);
+  width: 116px;
+  height: 3px;
+  border-radius: 99px;
+  background: #fff2e421;
+  overflow: hidden;
+}
+.launch-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #ffbf88;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.launch-actions:not([hidden]) {
+  position: absolute;
+  top: calc(50% + 91px);
+  display: flex;
+  gap: 12px;
+}
+.launch-actions button {
+  border-radius: 24px;
+  padding: 0 18px;
+  min-height: 44px;
+  font: 600 14px Inter, sans-serif;
+  color: #fff2e4;
+  border: 1px solid #fff2e44d;
+}
+.launch-actions [data-retry] { background: #ffbf88; color: #35251d; }
+@media (prefers-reduced-motion: no-preference) {
+  .launch-meter span { transition: transform 135ms cubic-bezier(.2,.75,.3,1); }
+  .launch-meter { transition: opacity 130ms ease; }
+  .app-splash-overlay[aria-busy="false"] .launch-meter { opacity: 0; transition-delay: 120ms; }
 }

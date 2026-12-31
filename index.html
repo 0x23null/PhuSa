@@ -14,11 +14,28 @@
   <meta name="apple-mobile-web-app-title" content="Phù Sa">
   <link rel="apple-touch-icon" href="icon.svg">
   <style>
-    @media (max-width: 767px) {
-      .launch-placeholder { position: fixed; inset: 0; display: grid; place-items: center; background: #35251d; }
-      .launch-placeholder::after {
-        content: ""; width: 106px; aspect-ratio: 256/136; background: #f8f5ef;
-        mask: url("./src/brand/phusa-stacked.svg") center/contain no-repeat;
+    /* Keep the mark centered while the first JS bundle is in flight. */
+    .launch-placeholder {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      background: #35251d; --unit: 1px;
+    }
+    .launch-placeholder::after {
+      content: ""; width: calc(106 * var(--unit)); aspect-ratio: 256/136; background: #f8f5ef;
+      mask: url("./src/brand/phusa-stacked.svg?inline") center/contain no-repeat;
+    }
+    .launch-placeholder::before {
+      content: ""; position: absolute; top: calc(50% + 68 * var(--unit));
+      width: calc(116 * var(--unit)); height: calc(3 * var(--unit));
+      border-radius: 10px; background: #fff2e421;
+    }
+    @media (min-width: 768px) {
+      #app:has(.launch-placeholder) {
+        position: fixed; inset: 0; background: #f8efe1 url("./src/brand/alluvium.svg") center/100% 100% no-repeat;
+      }
+      .launch-placeholder {
+        --unit: min(1px, (100dvh - 32px) / 868);
+        margin: auto; width: calc(390 * var(--unit)); height: calc(844 * var(--unit));
+        border-radius: calc(44 * var(--unit)); box-shadow: 0 0 0 calc(12 * var(--unit)) #261c17;
       }
     }
   </style>

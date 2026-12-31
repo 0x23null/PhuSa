@@ -219,3 +219,31 @@ test('Home celebrates only above the actual weekly goal', async () => {
     assert.equal(weeklyBonus(goal + 2, goal), 'Vượt 2 buổi');
   }
 });
+
+test('launch progress never counts an error, retry or pending task as finished', async () => {
+  const {launchBatch} = await sourceModule('components/launchBatch.ts');
+  let attempts = 0, pending = 0, resolve;
+  const batch = launchBatch([
+    async () => {},
+    () => { if (++attempts === 1) throw Error('cold decode'); },
+    () => new Promise(done => { pending++; resolve = done; }),
+  ]);
+  const counts = [];
+  const off = batch.subscribe(() => counts.push(batch.snapshot().completed));
+  batch.start();
+  batch.start();
+  await new Promise(setImmediate);
+  assert.deepEqual(batch.snapshot(), {total:3,completed:1,failed:1,ready:false});
+  batch.start();
+  await new Promise(setImmediate);
+  assert.equal(batch.snapshot().completed, 2);
+  assert.equal(batch.snapshot().ready, false);
+  resolve();
+  await new Promise(setImmediate);
+  assert.equal(batch.snapshot().ready, true);
+  off();
+  batch.start();
+  assert.equal(attempts, 2);
+  assert.equal(pending, 1);
+  assert.deepEqual([...new Set(counts)], [0,1,2,3]);
+});

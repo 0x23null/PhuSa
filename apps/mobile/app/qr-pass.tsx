@@ -1,11 +1,13 @@
 import {
   Canvas, Circle as SkiaCircle, Group as SkiaGroup, Image as SkiaImage,
-  Path as SkiaPath, RadialGradient, Rect, Skia, useImage, vec,
+  Path as SkiaPath, RadialGradient, Rect, Skia, vec,
 } from '@shopify/react-native-skia';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { AppState, Image, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { drawingAssets, preparedImage } from '@/components/launchAssets';
+import { AppState, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -34,7 +36,7 @@ const VEIL_STOPS = [0, 0.68, 0.86, 1];
 const FINAL_RADIUS = Math.hypot(QR_SIZE / 2, QR_SIZE / 2) / VEIL_STOPS[1] + 2;
 
 const StaticQr = React.memo(function StaticQr() {
-  return <Image source={QR_ASSET} style={styles.qrImage} resizeMode="contain" fadeDuration={0} accessible={false} />;
+  return <Image source={preparedImage(QR_ASSET)} style={styles.qrImage} contentFit="contain" transition={0} accessible={false} />;
 });
 
 /**
@@ -43,8 +45,7 @@ const StaticQr = React.memo(function StaticQr() {
  * the ivory veil recedes outward from the emblem. No per-cell native views.
  */
 const QrReveal = React.memo(function QrReveal() {
-  const [loadFailed, setLoadFailed] = useState(false);
-  const image = useImage(QR_ASSET, () => setLoadFailed(true));
+  const image = drawingAssets.qr;
   const veilRadius = useSharedValue(0.5);
 
   useEffect(() => {
@@ -57,7 +58,7 @@ const QrReveal = React.memo(function QrReveal() {
   }, [image, veilRadius]);
 
   // Preserve the pass even if Skia cannot decode the local raster on a device.
-  if (loadFailed) return <StaticQr />;
+  if (!image) return <StaticQr />;
   return (
     <Canvas style={styles.qrImage} colorSpace="srgb" android={{ surfaceType: 'TextureView' }}>
       <SkiaImage image={image} x={0} y={0} width={QR_SIZE} height={QR_SIZE} fit="contain" />

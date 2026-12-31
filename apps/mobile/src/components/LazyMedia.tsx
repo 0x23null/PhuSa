@@ -1,6 +1,7 @@
 import { Image, ImageContentFit, ImageSource } from 'expo-image';
 import React, { createContext, useContext, useState } from 'react';
 import { LayoutChangeEvent, StyleProp, View, ViewStyle } from 'react-native';
+import { preparedImage } from './launchAssets';
 import { colors } from '@/theme/tokens';
 
 interface ScrollMetrics {
@@ -54,6 +55,7 @@ export function LazyMedia({
     setLayoutY(e.nativeEvent.layout.y);
   };
 
+  const resolved = typeof source === 'number' ? preparedImage(source) : source;
   const shouldRender =
     eager ||
     !scrollCtx ||
@@ -66,7 +68,8 @@ export function LazyMedia({
     >
       {shouldRender ? (
         <Image
-          source={source}
+          source={resolved}
+          onLayout={resolved !== source ? onSettled : undefined}
           onLoad={onSettled}
           onError={onSettled}
           style={{ width: '100%', height: '100%' }}
