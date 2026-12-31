@@ -18,7 +18,12 @@ setCurrentUpdatePriority:p=>priority=p,getCurrentUpdatePriority:()=>priority,res
 maySuspendCommit:()=>false,preloadInstance:()=>true,getInstanceFromNode:()=>null,getInstanceFromScope:()=>null,NotPendingTransition:null,HostTransitionContext:react.createContext(null),resetFormInstance:noop
 });
 const rootHost=node('root',{});const fail=err=>{throw err};const root=r.createContainer(rootHost,1,null,false,null,'',fail,fail,fail,noop);
-const storage={getItem:async()=>null,setItem:async()=>{},removeItem:async()=>{}};
+const writes=[];
+const storage={
+  getItem:async()=>JSON.stringify({member:{name:'An'},completedThisWeek:4,weeklyGoal:6}),
+  setItem:async(_,raw)=>writes.push(JSON.parse(raw)),
+  removeItem:async()=>{},
+};
 const mocks={'@react-native-async-storage/async-storage':storage};
 for(const ext of ['.ts','.tsx'])Module._extensions[ext]=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true,jsx:ts.JsxEmit.React}}).outputText,file);
 const orig=Module._load;Module._load=function(id,par,main){return Object.hasOwn(mocks,id)?mocks[id]:orig.call(this,id.startsWith('@/')?path.resolve(dir,'src',id.slice(2)):id,par,main)};
@@ -31,6 +36,9 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
 (async()=>{
  // Wait for real AppStateProvider async hydration to settle before measuring.
  await new Promise(resolve=>setTimeout(resolve,30));
+ assert.equal(app.hydrated,true);
+ assert.equal(app.member.name,'An');
+ assert.equal(writes.length,0,'reading persisted data should not write it back on launch');
  const initial=appRenders, initialReveal=revealRenders, stable=app.triggerAskRipple;
  let ask=0, fluid=0, cta=0;
  const first=()=>ask++;const second=()=>ask+=100;
@@ -62,6 +70,10 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
  assert(revealRenders>initialReveal);
  const beforePersisted=revealRenders;
  sync(()=>app.addPtSessions(2));assert(appRenders>initial);assert.equal(revealRenders,beforePersisted);
+ await new Promise(resolve=>setTimeout(resolve,20));
+ assert.equal(writes.length,1,'one real change should persist once');
+ assert.equal(writes[0].completedThisWeek,4);
+ assert.equal(writes[0].weeklyGoal,6);
  console.log('PASS actual mounted providers: no broad screen rerender from reveal triggers/dismissals, no overlay rerender on unrelated persisted state, exactly-once navigation/callbacks, repeat triggers ignored, stale callbacks ignored, reopen after clear, stable API');
  process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1)});

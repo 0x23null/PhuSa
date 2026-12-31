@@ -19,13 +19,12 @@ import {
   playAskRipple,
   bindActiveWorkoutDropdown,
   bindGsapSheets,
-  bindQrTicketAnimation,
   bindOnboardingMotion,
   bindPaywallMotion,
   morphDeviceFrame,
 } from './animations/transitions.js';
 import { playSedimentReveal } from './animations/sedimentReveal.js';
-import { playAppOpenSplash } from './animations/splashReveal.js';
+import { firstScreenReady, playAppOpenSplash } from './animations/splashReveal.js';
 
 // Map relative Stitch paths -> SPA screen IDs
 const DIR_TO_ID = Object.fromEntries(SCREEN_LIST.map((s) => [s.dir, s.id]));
@@ -438,7 +437,7 @@ function buildAppShell() {
       e.stopPropagation();
       if (target.id === 'active-workout' && !target.search && !document.getElementById('global-workout-pill').hidden) {
         document.getElementById('global-workout-pill-btn').click();
-      } else if (target.back) {
+      } else if (target.back || (a.hasAttribute('data-progress-back') && historyStack.length)) {
         goBack();
       } else {
         navigate(target.id, target.search);
@@ -730,12 +729,6 @@ function wireScreenPolishHooks(screen, viewport, previous) {
     }
   }
 
-  // QR Pass: bold event-ticket rise (-2deg -> 0), staggered QR modules & smooth countdown ring
-  if (screen.id === 'qr-pass') {
-    const dispose = bindQrTicketAnimation(viewport);
-    activeCleanups.push(dispose);
-  }
-
   // Onboarding gestures and illustration choreography
   if (screen.id === 'onboarding') {
     const dispose = bindOnboardingMotion(viewport, button => {
@@ -799,6 +792,23 @@ function wireScreenPolishHooks(screen, viewport, previous) {
   // Sync the Atlas mascot with the active tab
   if (screen.id === 'home-d5') {
     mascotController.setState('crowded');
+    // On a typical connection prepare the first tab change after launch.
+    // Keep this optional, cancellable and out of onboarding or admin.
+    const network = navigator.connection;
+    if (!SCREENS['profile-tab'].html && !network?.saveData && !/2g/.test(network?.effectiveType)) {
+      const warm = () => {
+        if (navigator.onLine && !SCREENS['profile-tab'].html) loadScreenGroup('member').catch(() => {});
+      };
+      let idle;
+      const timer = setTimeout(() => {
+        if (window.requestIdleCallback) idle = requestIdleCallback(warm);
+        else warm();
+      }, 1100);
+      activeCleanups.push(() => {
+        clearTimeout(timer);
+        if (idle !== undefined) cancelIdleCallback(idle);
+      });
+    }
   } else if (screen.id === 'progress-tab') {
     mascotController.setState('success');
   } else {
@@ -951,25 +961,6 @@ function executeScreenScript(screen, viewport) {
     console.error(`[PhuSa] Script error on screen "${screen.id}":`, err);
   }
 
-  // Upgrade QR Check-in & Renewal Payment Success to use Signature GSAP Layered Sediment Reveal
-  if (screen.id === 'qr-pass') {
-    const qrBtn = viewport.querySelector('#demo-qr-btn');
-    if (qrBtn) {
-      const clone = qrBtn.cloneNode(true);
-      qrBtn.replaceWith(clone);
-      clone.addEventListener('click', () => {
-        const dispose = playSedimentReveal(deviceScreen, {
-          badge: 'Check-in thành công',
-          title: 'Đã vào lúc 18:02',
-          description: `Chúc ${activeMember.name} có buổi tập hiệu quả tại Phù Sa.`,
-          ctaLabel: 'Về trang chủ',
-          onCta: () => navigate('home-d5', '', { navType: 'tab' }),
-        });
-        activeCleanups.push(dispose);
-      });
-    }
-  }
-
   if (screen.id === 'renewal' || screen.id === 'pt-packages') {
     const oldOverlay = viewport.querySelector('#silt-liquid-overlay');
     if (oldOverlay) {
@@ -1005,7 +996,7 @@ function executeScreenScript(screen, viewport) {
 function goBack() {
   if (historyStack.length > 0) {
     const prev = historyStack.pop();
-    navigate(prev.id, prev.search, { pushHistory: false, navType: 'back' });
+    navigate(prev.id, prev.search, { pushHistory: false, navType: 'back', scrollTop: prev.scrollTop });
   } else {
     navigate('home-d5', '', { pushHistory: false, navType: 'back' });
   }
@@ -1050,7 +1041,7 @@ async function navigate(screenId, search = '', options = {}) {
   const direction = prevIdx !== -1 && nextIdx !== -1 ? (nextIdx >= prevIdx ? 1 : -1) : 1;
 
   if (pushHistory && currentScreenId && currentScreenId !== screen.id) {
-    const scrollTop = screen.id === 'active-workout' ? viewport.querySelector('.app-scroll-area')?.scrollTop : 0;
+    const scrollTop = ['active-workout', 'progress-tab'].includes(screen.id) ? viewport.querySelector('.app-scroll-area')?.scrollTop : 0;
     historyStack.push({ id: currentScreenId, search: currentSearch, scrollTop });
     if (historyStack.length > 30) historyStack.shift();
   }
@@ -1156,12 +1147,12 @@ new MutationObserver(syncMascotVisibility).observe(document.getElementById('pers
   attributes: true, attributeFilter: ['hidden'],
 });
 const initial = parseInitialHash();
-navigate(initial.id, initial.search, { pushHistory: false, updateHash: false, navType: 'forward' });
+const launch = navigate(initial.id, initial.search, { pushHistory: false, updateHash: false, navType: 'forward' });
 
 if (SCREENS[initial.id]?.mode !== 'admin') {
   const deviceScreen = document.getElementById('device-screen');
   // The initial lazy import finishes after navigation starts. Its cleanup must not cancel app launch.
-  playAppOpenSplash(deviceScreen);
+  playAppOpenSplash(deviceScreen, firstScreenReady(launch, deviceScreen));
 }
 
 if (mobileMql.matches && SCREENS[initial.id]?.mode !== 'admin') {

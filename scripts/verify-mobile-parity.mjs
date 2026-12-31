@@ -76,3 +76,19 @@ test('renewal extends the saved calendar expiry and clamps short/leap months', a
     ['29/02/2028', 12, '28/02/2029', 365],
   ]) assert.deepEqual(renewalPeriod(previous, months), {expiry, days});
 });
+
+test('one dial arc per planned session, including over-goal and single-session weeks', async () => {
+  const {weeklyDial} = await sourceModule('components/weeklyDial.ts');
+  for (const goal of [1, 3, 5, 7]) {
+    for (const completed of [0, 1, 3, 5, 9]) {
+      const arcs = weeklyDial(completed, goal);
+      assert.equal(arcs.length, goal);
+      assert.equal(arcs.filter(arc => arc.filled).length, Math.min(completed, goal));
+      assert.equal(new Set(arcs.map(arc => arc.d)).size, goal);
+      for (const arc of arcs) {
+        assert.ok(arc.d.includes(goal === 1 ? '0 1 1' : '0 0 1'));
+        assert.doesNotMatch(arc.d, /NaN|Infinity/);
+      }
+    }
+  }
+});

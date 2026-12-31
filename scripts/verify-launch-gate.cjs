@@ -34,10 +34,15 @@ const state={
   hasOnboarded:false,isSignedIn:false,dismissSplash,showToast,
 };
 const mockState={AppStateProvider:({children})=>children,useAppState:()=>state};
-const Stack=({children})=>children;
+let reportFrame;
+const Stack=({children})=>{
+  reportFrame=react.useContext(mocks['@/components/skia/AppSplashOverlay'].FirstFrame);
+  return children;
+};
 Stack.Screen=props=>e('ScreenConfig',props);
 const animated={
   __esModule:true,default:{View:'Animated.View',Image:'Animated.Image'},
+  useAnimatedReaction:noop,
   useSharedValue:value=>react.useRef({value}).current,useAnimatedStyle:fn=>fn(),
   useReducedMotion:()=>false,cancelAnimation:noop,
   withTiming:(value)=>{timingCalls++;return value;},
@@ -107,7 +112,11 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   resolveHide();await pause();await pause();
   assert.equal(timingCalls,0,'native ready alone cannot start reveal before hydration');
   hydrated=true;mount();await pause();
-  assert.ok(timingCalls>0,'both gates ready: begin reveal');
+  assert.equal(timingCalls,0,'do not reveal before the initial route is laid out');
+  assert.equal(find(rootHost,'Pressable').props.disabled,true);
+  sync(()=>{reportFrame();reportFrame();});await pause();
+  assert.ok(timingCalls>0,'native splash, hydration and first frame are ready');
+  assert.equal(timers.size,0,'readiness cancels the missing-asset timeout');
   assert.equal(find(rootHost,'Pressable').props.disabled,false);
   assert.equal(dismissed,0,'animation callbacks are not auto-completed by this mock');
   unmount();await pause();
@@ -116,10 +125,15 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   mount();await pause();
   const fallback=[...timers.values()].find(x=>x.ms===1200);
   assert.ok(fallback,'fallback if the layout callback never arrives');
-  sync(fallback.fn);assert.equal(hideCalls,1);
+  timers.clear();sync(fallback.fn);assert.equal(hideCalls,1);
   sync(()=>find(rootHost,'RootView').props.onLayout());assert.equal(hideCalls,1);
-  resolveHide();await pause();await pause();assert.ok(timingCalls>0);
+  resolveHide();await pause();await pause();assert.equal(timingCalls,0);
+  const assetTimeout=[...timers.values()].find(x=>x.ms===1200);
+  assert.ok(assetTimeout,'asset timeout starts only when the native splash hands off');
+  sync(assetTimeout.fn);await pause();assert.ok(timingCalls>0);
+  const calls=timingCalls;sync(reportFrame);await pause();
+  assert.equal(timingCalls,calls,'late image events cannot replay the zoom');
   unmount();
-  console.log('PASS launch gate: fonts → layout/hide → nativeReady + hydration → reveal, layout/fallback handoff once-only');
+  console.log('PASS launch gate: fonts → layout/hide → nativeReady + hydration + content → reveal, layout/fallback handoff once-only');
   process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1);});

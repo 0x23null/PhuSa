@@ -1,3 +1,5 @@
+import { weeklyContours, weeklyDial } from '../../apps/mobile/src/components/weeklyDial.ts';
+
 // The demo starts midway through the week, with three completed sessions.
 export function readProgress() {
   let goal = 5,
@@ -25,13 +27,21 @@ function duration(session) {
 export function syncProgress(viewport, route, search) {
   const get = (selector) => viewport.querySelector(selector);
   const { sessions, goal, completed } = readProgress();
+  if (route === 'profile-tab' || route === 'home-d5') {
+    get('.progress-link, .weekly-shortcut').setAttribute('aria-label', `Tiến độ, ${completed} trên ${goal} buổi tuần này`);
+  }
   if (route === 'profile-tab') {
-    get('#weekly-progress').textContent = completed + '/' + goal + ' buổi tuần này';
+    get('#weekly-progress b').textContent = completed;
+    get('#weekly-progress span').textContent = '/' + goal;
+    get('.weekly-contours path').setAttribute('d', weeklyContours);
+    get('.weekly-dial g').innerHTML = weeklyDial(completed, goal)
+      .map(({d, filled}) => `<path d="${d}" stroke="${filled ? '#AB451E' : '#DBA578'}"/>`)
+      .join('');
   } else if (route === 'home-d5') {
     get('[data-component-id="typography-hero-d5"]').textContent = completed;
     get('[data-design-text-token="d5-denom"]').textContent = '/' + goal;
     const segments = get('#weekly-segments');
-    segments.setAttribute('aria-label', completed + ' trên ' + goal + ' buổi tuần này');
+    segments.setAttribute('aria-hidden', 'true');
     segments.style.gridTemplateColumns = 'repeat(' + goal + ',1fr)';
     segments.replaceChildren(
       ...Array.from({ length: goal }, (_, i) => {

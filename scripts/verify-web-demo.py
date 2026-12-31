@@ -1,0 +1,154 @@
+"""Exercise the built demo via npm run preview. QA dependencies only, see AGENTS.md."""
+from shutil import which
+from sys import argv
+
+import cv2
+import numpy as np
+from playwright.sync_api import sync_playwright
+
+BASE = (argv[1] if len(argv) > 1 else "http://localhost:4173/").rstrip("/") + "/"
+MEMBER = "PHUSA-DEMO:MEMBER:PS-2026-0842"
+PAYMENT = "PHUSA DEMO ONLY - NO PAYMENT"
+
+
+def check_qr(page, selector, expected):
+    node = page.locator(selector)
+    node.wait_for()
+    # Capture what Chromium actually paints, including CSS, clip and scaling.
+    node.locator("img").evaluate("img => img.decode()")
+    page.wait_for_function("""selector => {
+        const node = document.querySelector(selector);
+        return !node.getAnimations({subtree:true}).some(a => a.playState === 'running')
+            && getComputedStyle(node).visibility === 'visible';
+    }""", arg=selector)
+    raw = np.frombuffer(node.screenshot(), np.uint8)
+    image = cv2.imdecode(raw, cv2.IMREAD_GRAYSCALE)
+    payload = cv2.QRCodeDetector().detectAndDecode(image)[0]
+    assert payload == expected, (selector, payload)
+
+
+def check_frame(page, width, height):
+    page.set_viewport_size({"width": width, "height": height})
+    page.wait_for_function("""([w,h]) => {
+        const el = document.querySelector('#device-screen');
+        const box = el.getBoundingClientRect();
+        if (w < 768) return el.offsetWidth === w && el.offsetHeight === h;
+        return el.offsetWidth === 390 && el.offsetHeight === 844 &&
+            Math.abs(box.width / box.height - 390 / 844) < .001 &&
+            box.top >= 0 && box.bottom <= h && box.height <= 844.1;
+    }""", arg=[width, height])
+
+
+def check_launch(browser):
+    # Stall only the first hero decode. No network throttling or timing guess.
+    for mode in ("resolve", "reject", "timeout"):
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.set_default_timeout(6000)
+        page.add_init_script("""
+            const decode = HTMLImageElement.prototype.decode;
+            HTMLImageElement.prototype.decode = function () {
+                if (!this.closest('.gym-photo')) return decode.call(this);
+                return new Promise((resolve, reject) => {
+                    window.finishImage = {resolve, reject};
+                });
+            };
+        """)
+        page.goto(BASE + "#home-d5", wait_until="domcontentloaded")
+        page.wait_for_function("!!window.finishImage")
+        overlay = page.locator(".app-splash-overlay")
+        assert overlay.get_attribute("aria-busy") == "true"
+        overlay.click()
+        if mode != "timeout":
+            page.evaluate("mode => window.finishImage[mode]()", mode)
+        overlay.wait_for(state="detached")
+        page.locator(".weekly-shortcut").wait_for()
+        page.close()
+
+
+def check_progress(page):
+    page.locator(".weekly-shortcut").click()
+    page.locator("#week-count").wait_for()
+    assert page.locator("#week-count").inner_text() == "3 / 5 buổi"
+    page.locator("[data-progress-back]").click()
+    page.locator(".weekly-shortcut").wait_for()
+    check_frame(page, 320, 568)
+    for goal in (1, 7):
+        page.evaluate("n => localStorage.setItem('phusa_demo_goal', n)", goal)
+        page.locator('[data-atlas-tab="profile-tab"]').click()
+        link = page.locator(".progress-link")
+        link.wait_for()
+        assert link.locator("g path").count() == goal
+        assert link.locator('path[stroke="#AB451E"]').count() == min(3, goal)
+        assert link.get_attribute("aria-label") == f"Tiến độ, 3 trên {goal} buổi tuần này"
+        page.wait_for_function("""() => {
+            const box = document.querySelector('.progress-link').getBoundingClientRect();
+            const nav = document.querySelector('[data-atlas-tab="home-d5"]').getBoundingClientRect();
+            return box.top > 0 && box.bottom < nav.top && box.right <= innerWidth;
+        }""")
+        link.locator(".weekly-dial").click()
+        page.locator("#week-count").wait_for()
+        assert page.locator("#week-count").inner_text() == f"3 / {goal} buổi"
+        page.locator("[data-progress-back]").click()
+        link.wait_for()
+        page.locator('[data-atlas-tab="home-d5"]').click()
+        page.locator(".weekly-shortcut").wait_for()
+    check_frame(page, 390, 844)
+
+
+def check_demo(browser):
+    errors = []
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
+    page.set_default_timeout(8000)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(BASE + "?nav=atlas#home-d5")
+    page.locator("#admin-notice button").click()
+    for w, h in [(1366, 768), (1440, 1000), (768, 768), (767, 780), (390, 844)]:
+        check_frame(page, w, h)
+
+    check_progress(page)
+    page.locator('[data-component-id="button-qr-d5"]').click()
+    check_qr(page, "#demo-qr-btn", MEMBER)
+    page.locator("#qr-top-ring-wrap").click()
+    button = page.locator("#demo-qr-btn")
+    assert button.is_disabled() and not button.is_visible()
+    page.locator("#qr-retry-btn").click()
+    page.context.set_offline(True)
+    page.locator("#qr-offline-overlay").wait_for()
+    assert button.is_disabled() and not button.is_visible()
+    page.context.set_offline(False)
+    button.wait_for()
+
+    # Simulate a suspended tab returning after the 24-second lifetime.
+    page.evaluate("""() => {
+        const now = Date.now;
+        Date.now = () => now() + 26000;
+        document.dispatchEvent(new Event('visibilitychange'));
+        Date.now = now;
+    }""")
+    assert button.is_disabled() and not button.is_visible()
+    page.emulate_media(reduced_motion="reduce")
+    check_frame(page, 320, 568)
+    page.locator("#qr-retry-btn").click()
+    check_qr(page, "#demo-qr-btn", MEMBER)
+
+    for route, prefix, step in [("renewal", "", "rn"), ("pt-packages", "ptp-", "ptp")]:
+        page.evaluate("route => location.hash = route", route)
+        page.locator(f"#{prefix}to-vietqr-btn").click()
+        check_qr(page, f"#{step}-step-vietqr .bg-white", PAYMENT)
+
+    check_frame(page, 1366, 768)
+    page.evaluate("location.hash = 'admin-schedule'")
+    page.locator(".device-frame.is-admin").wait_for()
+    assert not errors, errors
+    page.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as app:
+        browser = app.chromium.launch(executable_path=which("chromium"))
+        try:
+            check_launch(browser)
+            check_demo(browser)
+        finally:
+            browser.close()
+    print("PASS launch gates, progress, web frames, member QR, expiry, offline/retry, payment demo codes and admin switch")

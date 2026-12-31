@@ -1,3 +1,7 @@
+import avatar from '../../apps/mobile/assets/images/member_avatar_hai.webp';
+import gymPhoto from '../../apps/mobile/assets/images/abcgym_strength_workout.webp';
+import memberQr from '../../apps/mobile/assets/qr/member-demo.png';
+import { mountQrPass } from './qrPass.js';
 import { auth, register, recovery, mountAccount } from './account.js';
 import { brand } from '../brand/index.js';
 import { onboarding } from './onboarding.js';
@@ -363,7 +367,7 @@ const initialScreens = {
           class="w-11 h-11 rounded-full overflow-hidden border border-light-outline shrink-0"
         >
           <img
-            src="./images/member_avatar_hai.webp"
+            src="${avatar}"
             alt="Ảnh đại diện thành viên"
             class="w-full h-full object-cover"
           >
@@ -378,7 +382,7 @@ const initialScreens = {
         <!-- Editorial Gym Photograph (~240px height) -->
         <div class="gym-photo rounded-lg overflow-hidden h-60">
           <img
-            src="./images/abcgym_strength_workout.webp"
+            src="${gymPhoto}" fetchpriority="high"
             alt="Không gian tập tạ và máy kéo cáp dưới ánh nắng tự nhiên tại Phù Sa"
             class="w-full h-full object-cover"
           >
@@ -406,8 +410,8 @@ const initialScreens = {
             <span data-design-text-token="d5-support" class="font-label text-d5-support font-semibold text-natural-clay">Premium</span>
           </div>
 
-          <!-- Middle Row: 3/5 Weekly Goal & 5 Horizontal Progress Segments -->
-          <div class="relative flex flex-col gap-gutter-sm pt-gutter-xs">
+          <!-- Weekly progress shortcut -->
+          <a href="#progress-tab" class="weekly-shortcut relative flex flex-col gap-gutter-sm pt-gutter-xs">
             <div class="flex items-baseline gap-gutter-sm">
               <div class="inline-flex items-baseline tabular-nums">
                 <span
@@ -420,17 +424,15 @@ const initialScreens = {
                 <span data-design-text-token="d5-denom" class="font-display text-d5-denom text-soft-sand/75">/5</span>
               </div>
               <span data-design-text-token="d5-support" class="font-body text-d5-support font-medium text-soft-sand">buổi tuần này</span>
+              <span class="weekly-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+                  <path d="M5 19 19 5 M6 5H19V18" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
             </div>
 
-            <!-- 5 Horizontal Progress Segments -->
-            <div id="weekly-segments" class="grid grid-cols-5 gap-1.5" aria-label="Tiến độ 3 trên 5 buổi tuần này">
-              <span class="h-1.5 rounded-full bg-sage-green sage-seg"></span>
-              <span class="h-1.5 rounded-full bg-sage-green sage-seg"></span>
-              <span class="h-1.5 rounded-full bg-sage-green sage-seg"></span>
-              <span class="h-1.5 rounded-full bg-light-surface-soil"></span>
-              <span class="h-1.5 rounded-full bg-light-surface-soil"></span>
-            </div>
-          </div>
+            <div id="weekly-segments" class="grid gap-1.5"></div>
+          </a>
 
           <!-- Bottom Action: Full-Width Warm Ivory QR Button -->
           <div class="relative pt-gutter-xs">
@@ -555,13 +557,13 @@ const initialScreens = {
       <button
         type="button"
         id="qr-top-ring-wrap"
-        title="Đếm ngược làm mới mã (chạm để xem trạng thái hết hạn)"
+        title="Thử hết hạn hoặc làm mới mã"
         aria-label="Đếm ngược làm mới mã QR"
         class="relative w-10 h-10 rounded-full bg-warm-ivory/10 inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-warm-ivory/15"
       >
         <svg viewBox="0 0 36 36" class="w-10 h-10 -rotate-90" aria-hidden="true">
           <circle cx="18" cy="18" r="15" fill="none" stroke="#F8F5EF" stroke-opacity="0.18" stroke-width="2"></circle>
-          <circle id="qr-ring-progress" cx="18" cy="18" r="15" fill="none" stroke="#A8B99A" stroke-width="2" stroke-linecap="round"></circle>
+          <circle id="qr-ring-progress" cx="18" cy="18" r="15" fill="none" stroke="#99BFB1" stroke-width="2" stroke-linecap="round"></circle>
         </svg>
         <span id="qr-countdown-top" class="absolute text-[10px] font-bold text-warm-ivory tabular-nums leading-none">24s</span>
       </button>
@@ -600,46 +602,7 @@ const initialScreens = {
             aria-label="Chạm mã để thử check-in"
             class="qr-svg-wrap relative p-4 rounded-xl bg-[#fffaf0] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14100D]"
           >
-            <svg viewBox="0 0 210 210" class="w-[216px] h-[216px] text-[#14100D]" fill="currentColor" aria-label="Mã QR vào cửa Phù Sa">
-              <!-- Finder patterns (quiet zone: 10px ivory margin) -->
-              <path class="qr-mod" d="M10 10h54v54H10V10zm9 9v36h36V19H19zm9 9h18v18H28V28z"/>
-              <path class="qr-mod" d="M146 10h54v54h-54V10zm9 9v36h36V19h-36zm9 9h18v18h-18V28z"/>
-              <path class="qr-mod" d="M10 146h54v54H10v-54zm9 9v36h36v-36H19zm9 9h18v18H28v-18z"/>
-
-              <!-- Timing & top data modules -->
-              <rect class="qr-mod" x="74" y="10" width="9" height="9"/><rect class="qr-mod" x="92" y="10" width="9" height="9"/><rect class="qr-mod" x="110" y="10" width="18" height="9"/><rect class="qr-mod" x="132" y="10" width="9" height="9"/>
-              <rect class="qr-mod" x="74" y="28" width="18" height="9"/><rect class="qr-mod" x="101" y="28" width="9" height="18"/><rect class="qr-mod" x="119" y="28" width="18" height="9"/>
-              <rect class="qr-mod" x="83" y="46" width="9" height="18"/><rect class="qr-mod" x="119" y="46" width="9" height="9"/><rect class="qr-mod" x="132" y="46" width="9" height="18"/>
-              <rect class="qr-mod" x="74" y="64" width="9" height="9"/><rect class="qr-mod" x="92" y="64" width="18" height="9"/><rect class="qr-mod" x="119" y="64" width="18" height="9"/>
-
-              <!-- Left band -->
-              <rect class="qr-mod" x="10" y="74" width="9" height="18"/><rect class="qr-mod" x="28" y="74" width="18" height="9"/><rect class="qr-mod" x="55" y="74" width="18" height="9"/>
-              <rect class="qr-mod" x="19" y="92" width="18" height="9"/><rect class="qr-mod" x="46" y="92" width="9" height="18"/><rect class="qr-mod" x="64" y="92" width="9" height="9"/>
-              <rect class="qr-mod" x="10" y="110" width="18" height="9"/><rect class="qr-mod" x="37" y="110" width="9" height="18"/><rect class="qr-mod" x="55" y="110" width="18" height="9"/>
-              <rect class="qr-mod" x="19" y="128" width="9" height="9"/><rect class="qr-mod" x="46" y="128" width="18" height="9"/>
-
-              <!-- Right band -->
-              <rect class="qr-mod" x="137" y="74" width="18" height="9"/><rect class="qr-mod" x="164" y="74" width="9" height="18"/><rect class="qr-mod" x="182" y="74" width="18" height="9"/>
-              <rect class="qr-mod" x="146" y="92" width="9" height="18"/><rect class="qr-mod" x="173" y="92" width="18" height="9"/>
-              <rect class="qr-mod" x="137" y="110" width="18" height="9"/><rect class="qr-mod" x="164" y="110" width="9" height="9"/><rect class="qr-mod" x="182" y="110" width="9" height="18"/>
-              <rect class="qr-mod" x="146" y="128" width="18" height="9"/><rect class="qr-mod" x="173" y="128" width="27" height="9"/>
-
-              <!-- Center perimeter (leaves clean flat zone x=76..134, y=76..134 for emblem) -->
-              <rect class="qr-mod" x="83" y="137" width="18" height="9"/><rect class="qr-mod" x="110" y="137" width="18" height="9"/>
-
-              <!-- Bottom band -->
-              <rect class="qr-mod" x="74" y="155" width="9" height="18"/><rect class="qr-mod" x="92" y="155" width="18" height="9"/><rect class="qr-mod" x="119" y="155" width="9" height="9"/><rect class="qr-mod" x="137" y="155" width="18" height="9"/><rect class="qr-mod" x="164" y="155" width="18" height="18"/><rect class="qr-mod" x="191" y="155" width="9" height="18"/>
-              <rect class="qr-mod" x="83" y="173" width="9" height="9"/><rect class="qr-mod" x="101" y="173" width="18" height="9"/><rect class="qr-mod" x="128" y="173" width="18" height="9"/><rect class="qr-mod" x="155" y="173" width="9" height="18"/><rect class="qr-mod" x="182" y="173" width="9" height="9"/>
-              <rect class="qr-mod" x="74" y="191" width="18" height="9"/><rect class="qr-mod" x="101" y="191" width="9" height="9"/><rect class="qr-mod" x="119" y="191" width="18" height="9"/><rect class="qr-mod" x="146" y="191" width="9" height="9"/><rect class="qr-mod" x="164" y="191" width="18" height="9"/><rect class="qr-mod" x="191" y="191" width="9" height="9"/>
-
-              <!-- Clean center cutout & Phù Sa leaf/sediment emblem -->
-              <rect x="81" y="81" width="48" height="48" rx="10" fill="#fffaf0"/>
-              <g class="qr-mod" transform="translate(88, 88)" fill="none" stroke="#14100D" stroke-width="2.75" stroke-linecap="round">
-                <path d="M4 11C9 7 14 7 17 11C20 15 25 15 30 11"/>
-                <path d="M4 18C9 14 14 14 17 18C20 22 25 22 30 18"/>
-                <path d="M8.5 24.5C11.5 22.3 14.3 22.3 17 24.5C19.7 26.7 22.5 26.7 25.5 24.5"/>
-              </g>
-            </svg>
+            <img src="${memberQr}" width="216" height="216" alt="Mã QR hội viên bản thử" draggable="false" />
           </button>
 
           <!-- Expired State Overlay -->
@@ -654,7 +617,7 @@ const initialScreens = {
               </span>
               <div class="flex flex-col gap-0.5">
                 <h2 class="font-section text-[16px] font-bold text-[#F8F5EF]">Mã đã hết hạn</h2>
-                <p class="text-[12px] text-soft-sand/85">Tạo lại mã mới để tiếp tục vào cửa.</p>
+                <p class="text-[12px] text-soft-sand/85">Làm mới mã để thử lại.</p>
               </div>
               <button
                 type="button"
@@ -723,7 +686,7 @@ const initialScreens = {
 
     </main>
   </div>`,
-    script: "const stage = document.getElementById('qr-code-stage');\n    const expiredOverlay = document.getElementById('qr-expired-overlay');\n    const offlineOverlay = document.getElementById('qr-offline-overlay');\n    const countdownTop = document.getElementById('qr-countdown-top');\n    const topRingBtn = document.getElementById('qr-top-ring-wrap');\n\n    let seconds = 24;\n    let isExpired = false;\n\n    function updateCountdownText() {\n      if (countdownTop) countdownTop.textContent = seconds + 's';\n    }\n\n    function setExpired(expired) {\n      isExpired = expired;\n      if (stage) stage.classList.toggle('is-expired', expired);\n      if (expiredOverlay) expiredOverlay.hidden = !expired;\n      if (offlineOverlay && expired) offlineOverlay.hidden = true;\n      if (!expired) {\n        seconds = 24;\n        updateCountdownText();\n      }\n    }\n\n    function setOffline(offline) {\n      if (offlineOverlay) offlineOverlay.hidden = !offline;\n      if (stage) stage.classList.toggle('is-expired', offline || isExpired);\n      if (expiredOverlay && offline) expiredOverlay.hidden = true;\n    }\n\n    if (!navigator.onLine) {\n      setOffline(true);\n    }\n\n    window.addEventListener('offline', () => setOffline(true));\n    window.addEventListener('online', () => {\n      setOffline(false);\n      setExpired(false);\n    });\n\n    document.getElementById('qr-retry-btn')?.addEventListener('click', () => setExpired(false));\n    document.getElementById('qr-offline-retry-btn')?.addEventListener('click', () => {\n      if (navigator.onLine) {\n        setOffline(false);\n        setExpired(false);\n      }\n    });\n\n    topRingBtn?.addEventListener('click', () => {\n      setExpired(!isExpired);\n    });\n\n    updateCountdownText();\n    setInterval(() => {\n      if (!isExpired && offlineOverlay && offlineOverlay.hidden) {\n        if (seconds > 1) {\n          seconds -= 1;\n          updateCountdownText();\n        } else {\n          seconds = 0;\n          updateCountdownText();\n          setExpired(true);\n        }\n      }\n    }, 1000);"
+    mount: mountQrPass,
   },
 };
 

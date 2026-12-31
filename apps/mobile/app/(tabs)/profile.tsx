@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 import { Icon } from '@/components/Icon';
 import { LazyMedia } from '@/components/LazyMedia';
 import { BottomSheetModal, FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
+import { WeeklyProgress } from '@/components/WeeklyProgress';
+import { MemberBackdrop } from '@/components/MemberBackdrop';
 import { PhusaLogo } from '@/components/PhusaLogo';
 import { CHECKIN_HISTORY, PAYMENT_RECEIPTS } from '@/data/demoData';
 import { useAppState } from '@/state/AppStateContext';
@@ -15,6 +16,7 @@ const AVATAR_IMG = require('../../assets/images/member_avatar_hai.webp');
 
 export default function ProfileTabScreen() {
   const router = useRouter();
+  const compact = useWindowDimensions().height <= 640;
   const { activeWorkout, completedThisWeek, weeklyGoal, member, unreadCount, prefs, updateMember, updatePrefs, setIsSignedIn, showToast } =
     useAppState();
 
@@ -37,7 +39,7 @@ export default function ProfileTabScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
+      <View style={[styles.header, compact && { paddingTop: 8, paddingBottom: 8 }]}>
         <Text style={styles.title}>Cá nhân</Text>
         <View style={styles.headerBtns}>
           <PressableScale
@@ -58,14 +60,14 @@ export default function ProfileTabScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content,activeWorkout?.minimized && {paddingBottom:208}]} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.content, compact && { gap: 14 }, activeWorkout?.minimized && {paddingBottom:208}]} showsVerticalScrollIndicator={false}>
         {/* Member Header Card */}
         <FadeSlideIn delay={0} style={styles.profileRow}>
           <LazyMedia source={AVATAR_IMG} style={styles.avatar} eager />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.name}>{member.name}</Text>
             <Text style={[styles.meta, tabularNums]}>
-              ID: {member.memberId} · {member.heightCm} cm · {member.weightKg} kg
+              {member.heightCm} cm · {member.weightKg} kg
             </Text>
           </View>
           <PressableScale
@@ -80,17 +82,18 @@ export default function ProfileTabScreen() {
           </PressableScale>
         </FadeSlideIn>
 
+        <FadeSlideIn delay={60}>
+          <WeeklyProgress
+            completed={completedThisWeek}
+            goal={weeklyGoal}
+            compact={compact}
+            onPress={() => router.push('/progress')}
+          />
+        </FadeSlideIn>
+
         {/* Membership Card */}
-        <FadeSlideIn delay={60} style={styles.memberCard}>
-          <Svg
-            viewBox="0 0 330 210"
-            fill="none"
-            style={[StyleSheet.absoluteFill, { opacity: 0.5 }]}
-            pointerEvents="none"
-          >
-            <Path d="M-16 112C72 84 156 150 244 108C296 84 326 98 350 88" stroke="#503626" strokeWidth="2" />
-            <Path d="M-16 146C80 118 164 182 254 142C302 120 330 132 350 124" stroke="#986446" strokeWidth="1.25" />
-          </Svg>
+        <FadeSlideIn delay={90} style={[styles.memberCard, compact && { padding: 16, gap: 10 }]}>
+          <MemberBackdrop />
           <View style={styles.memberTop}>
             <PhusaLogo width={80} color={colors.warmIvory} />
             <Text style={styles.memberPlan}>{member.planName}</Text>
@@ -114,24 +117,12 @@ export default function ProfileTabScreen() {
               onPress={() => router.push('/qr-pass')}
               style={styles.qrBtn}
             >
-              <Icon name="qr_code_2" size={18} color={colors.deepEarth} />
+              <Icon name="qr_code_2" size={18} color={colors.softSand} />
               <Text style={styles.qrBtnText}>Hiện mã QR</Text>
             </PressableScale>
           </View>
         </FadeSlideIn>
 
-        <FadeSlideIn delay={80} style={styles.listCard}>
-          <PressableScale style={styles.row} onPress={()=>router.push('/progress')}>
-            <View style={{backgroundColor:'#F6DDC8',borderRadius:22,padding:12}}>
-              <Icon name="trending_up" size={20} color={colors.alluvialBrown}/>
-            </View>
-            <View style={{flex:1,gap:3}}>
-              <Text style={styles.rowTitle}>Tiến độ</Text>
-              <Text style={styles.rowSub}>{completedThisWeek}/{weeklyGoal} buổi tuần này</Text>
-            </View>
-            <Icon name="chevron_right" size={18} color={colors.mutedText}/>
-          </PressableScale>
-        </FadeSlideIn>
         {/* Payment History */}
         <FadeSlideIn delay={110} style={styles.section}>
           <Text style={styles.sectionTitle}>Lịch sử thanh toán</Text>
@@ -434,22 +425,23 @@ const styles = StyleSheet.create({
   },
   renewBtn: {
     flex: 1,
-    minHeight: 46,
+    minHeight: 48,
     borderRadius: radius.full,
-    backgroundColor: colors.richSoil,
+    backgroundColor: colors.warmIvory,
     alignItems: 'center',
     justifyContent: 'center',
   },
   renewBtnText: {
     fontFamily: fonts.bodySemiBold,
     fontSize: 14,
-    color: colors.warmIvory,
+    color: colors.deepEarth,
   },
   qrBtn: {
     flex: 1,
-    minHeight: 46,
+    minHeight: 48,
     borderRadius: radius.full,
-    backgroundColor: colors.warmIvory,
+    borderWidth: 1,
+    borderColor: colors.richSoil,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -458,7 +450,7 @@ const styles = StyleSheet.create({
   qrBtnText: {
     fontFamily: fonts.bodySemiBold,
     fontSize: 14,
-    color: colors.deepEarth,
+    color: colors.softSand,
   },
   section: { gap: 8 },
   sectionTitle: {

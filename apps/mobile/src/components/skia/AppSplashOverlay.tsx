@@ -1,9 +1,11 @@
-import React, { memo, useCallback, useEffect, useRef } from 'react';
+import React, { createContext, memo, useCallback, useEffect, useRef, useState } from 'react';
+import { usePathname } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import Animated, {
   cancelAnimation,
   Easing,
+  useAnimatedReaction,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -16,9 +18,38 @@ import { useAppState } from '@/state/AppStateContext';
 import { colors } from '@/theme/tokens';
 import { PhusaLogo } from '../PhusaLogo';
 
-export function AppSplashOverlay({ nativeReady = true }: { nativeReady?: boolean }) {
-  const { hydrated, splashVisible, dismissSplash } = useAppState();
-  return splashVisible ? <OpeningMark ready={hydrated && nativeReady} dismiss={dismissSplash} /> : null;
+// Report from the actual first screen. A cached URI alone does not guarantee
+// the hero has decoded or the initial native layout exists.
+export const FirstFrame = createContext<() => void>(() => {});
+
+export function AppSplashOverlay({ nativeReady, children }: {
+  nativeReady: boolean;
+  children: React.ReactNode;
+}) {
+  const { hydrated, dismissSplash } = useAppState();
+  const path = usePathname();
+  const [painted, setPainted] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const report = useCallback(() => setPainted(true), []);
+  const finish = useCallback(() => {
+    dismissSplash(); // Also handles reduced motion, when there is no fade.
+    setFinished(true);
+  }, [dismissSplash]);
+  const waiting = !painted && (path === '/' || path === '/onboarding' || path === '/auth');
+  useEffect(() => {
+    if (!nativeReady || !hydrated || !waiting) return;
+    // Image errors normally report immediately. Never block on a missing event.
+    const timer = setTimeout(report, 1200);
+    return () => clearTimeout(timer);
+  }, [nativeReady, hydrated, waiting, report]);
+  return (
+    <FirstFrame.Provider value={report}>
+      {children}
+      {!finished && (
+        <OpeningMark ready={nativeReady && hydrated && !waiting} reveal={dismissSplash} dismiss={finish} />
+      )}
+    </FirstFrame.Provider>
+  );
 }
 
 // Keep this geometry aligned with the installed APK's expo-splash-screen
@@ -38,7 +69,7 @@ const SplashLogo = memo(function SplashLogo() {
   return <PhusaLogo stacked width={MARK_WIDTH} color={colors.warmIvory} />;
 });
 
-function OpeningMark({ ready, dismiss }: { ready: boolean; dismiss: () => void }) {
+function OpeningMark({ ready, reveal, dismiss }: { ready: boolean; reveal: () => void; dismiss: () => void }) {
   const reduced = useReducedMotion();
   const mounted = useRef(true);
   useEffect(() => {
@@ -85,6 +116,16 @@ function OpeningMark({ ready, dismiss }: { ready: boolean; dismiss: () => void }
       cancelAnimation(handoff);
     };
   }, [ready, reduced, dismissOnce, scale, opacity, handoff]);
+
+  // Begin the screen's own entrance as soon as it becomes visible (~650ms),
+  // while the logo finishes fading, just like the web reveal event.
+  useAnimatedReaction(
+    () => opacity.value < 1,
+    (fading, previous) => {
+      if (fading && !previous) scheduleOnRN(reveal);
+    },
+    [reveal]
+  );
 
   const rootStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
   const logoStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value / RASTER_SCALE }] }));

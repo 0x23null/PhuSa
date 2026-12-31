@@ -510,14 +510,7 @@ body {
   background: linear-gradient(155deg, rgba(248, 245, 239, 0.82) 0%, rgba(233, 216, 197, 0.64) 100%);
 }
 
-.qr-code-stage .qr-svg-wrap {
-  transition: filter 260ms ease, opacity 260ms ease;
-}
-
-.qr-code-stage.is-expired .qr-svg-wrap {
-  filter: grayscale(1);
-  opacity: 0.24;
-}
+.qr-svg-wrap:disabled { visibility: hidden; }
 
 /* Deep Earth Paywall screens (Gia hạn Premium & Gói PT 1:1 only) */
 .device-frame.is-paywall-screen .device-screen,
@@ -1364,7 +1357,7 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
   box-shadow: inset 1px 2px 2px #ffecd08c, 0 16px 36px -12px #1d0f09aa;
 }
 .qr-ticket-card h1 { line-height: 1.12; font-size: clamp(30px, 7cqh, 46px); }
-.qr-svg-wrap svg { width: clamp(148px, 34cqh, min(60cqw, 216px)); height: auto; }
+.qr-svg-wrap img { width: clamp(148px, 34cqh, min(60cqw, 216px)); height: auto; }
 .qr-svg-wrap { padding: clamp(8px, 2.2cqh, 16px); box-shadow: 0 5px 18px -8px #5b290f61; }
 @container (height < 565px) {
   .qr-ticket-card { padding: 12px 14px; }
@@ -1438,10 +1431,49 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
 @media (max-width: 850px) and (min-width: 768px) {
   .index-reopen-btn { right: 14px; gap: 6px; font-size: 13px; }
 }
-.progress-link { display:flex; align-items:center; gap:14px; padding:14px 16px; border:1px solid #e0d4c5; border-radius:22px; background:#fffbf5; }
-.progress-link span:first-child { background:#f5dec9; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; color:#85411d; }
-.progress-link small { display:block; margin-top:3px; color:#73665e; font-size:13px; }
-.progress-link span:last-child { margin-left:auto; color:#73665e; }
+.progress-link {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 14px 16px 14px 20px;
+  border-radius: 22px;
+  background: linear-gradient(112deg, #f9e7d5, #f6c18f);
+  color: #35251d;
+}
+.progress-link strong { display: block; font-size: 23px; line-height: 1.25; letter-spacing: -.8px; }
+#weekly-progress { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; color: #63422d; }
+#weekly-progress b { color: #35251d; font-size: 34px; line-height: 1.15; letter-spacing: -1px; }
+#weekly-progress span { margin-right: 3px; font-size: 21px; font-weight: 700; }
+.weekly-contours { position: absolute; right: 0; width: 200px; stroke: #ab451e; opacity: .14; }
+.weekly-dial { position: relative; width: 88px; flex: none; }
+.weekly-arrow {
+  margin-left: auto; align-self: center; display: grid; place-items: center;
+  width: 34px; height: 34px; flex: none; border-radius: 50%;
+  background: #fff2e421; color: #fff2e4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .weekly-dial g { transform-origin: center; animation: dial-enter .54s cubic-bezier(.2,.8,.25,1) .08s backwards; }
+  .progress-link, .weekly-shortcut { transition: scale .22s cubic-bezier(.2,.8,.25,1); }
+  .progress-link:active, .weekly-shortcut:active { scale: .975; transition-duration: .1s; }
+  .weekly-dial > path, .weekly-arrow svg { transition: transform .25s ease; }
+  @media (hover: hover) {
+    .progress-link:hover .weekly-dial > path, .weekly-shortcut:hover .weekly-arrow svg { transform: translate(2px,-2px); }
+  }
+}
+@media (max-width: 767px) and (max-height: 640px) {
+  .profile-shell header { padding-block: 12px 8px; }
+  .profile-shell .app-main { gap: 14px; }
+  .profile-shell .progress-link { padding-block: 10px; }
+  .profile-shell .weekly-dial { width: 76px; }
+  .profile-shell .app-main > section.bg-light-surface-dark { padding: 16px; gap: 10px; }
+}
+@keyframes dial-enter {
+  from { opacity: 0; transform: rotate(-24deg) scale(.88); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
 
 #active-surface .app-main { overflow-anchor: none; }
 #rest-banner { padding: 13px; }

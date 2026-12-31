@@ -299,6 +299,8 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const lastStoredState = useRef<PersistedState | null>(null);
+
   // Hydrate persisted state from AsyncStorage
   useEffect(() => {
     let mounted = true;
@@ -335,6 +337,7 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
           }
         }
       })
+      .catch(() => { /* Keep reading errors from blocking launch. */ })
       .finally(() => {
         if (mounted) setHydrated(true);
       });
@@ -346,6 +349,14 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
   // Save state changes to AsyncStorage
   useEffect(() => {
     if (!hydrated) return;
+    // No need to serialize and immediately rewrite the entire workout history
+    // on each cold start. Save the migrated snapshot on the next actual edit.
+    if (!lastStoredState.current) {
+      lastStoredState.current = state;
+      return;
+    }
+    if (lastStoredState.current === state) return;
+    lastStoredState.current = state;
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
   }, [state, hydrated]);
 

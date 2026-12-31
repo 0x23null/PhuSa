@@ -13,9 +13,21 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Phù Sa">
   <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    @media (max-width: 767px) {
+      .launch-placeholder { position: fixed; inset: 0; display: grid; place-items: center; background: #35251d; }
+      .launch-placeholder::after {
+        content: ""; width: 106px; aspect-ratio: 256/136; background: #f8f5ef;
+        mask: url("./src/brand/phusa-stacked.svg") center/contain no-repeat;
+      }
+    }
+  </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div id="app"></div>
+  <div id="app">
+    <!-- The module replaces this mark with the animated logo at the same size. -->
+    <div class="launch-placeholder" role="status" aria-label="Đang mở Phù Sa"></div>
+  </div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

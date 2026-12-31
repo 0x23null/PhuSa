@@ -1,5 +1,7 @@
 # Phù Sa: kiểm tra bản mobile trên nhánh dot
 
+> Nhật ký thử nghiệm theo thời gian. Khi tiếp tục trên main, xem [AGENTS.md](../AGENTS.md) và [quy ước chuyển động](motion-guidelines.md) để biết thông số hiện hành.
+
 Điểm gốc trước đợt thay đổi đầu: `127135c`. Không thay runtime native hay cấu hình OTA. Trang chủ dùng **Mật độ phòng**. Mục tiêu của vòng này là đối chiếu ba trang onboarding với web và giữ chất chuyển động của vé hội viên mà người dùng thích ở OTA có đuôi `66ee`, nhưng thay hình minh họa trên **vé thực tế** bằng ảnh QR quét được.
 
 ## Kiểm tra tự động, không phát hành

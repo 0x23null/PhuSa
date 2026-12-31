@@ -35,6 +35,7 @@ interface LazyMediaProps {
   style?: StyleProp<ViewStyle>;
   contentFit?: ImageContentFit;
   eager?: boolean;
+  onSettled?: () => void;
   accessibilityLabel?: string;
 }
 
@@ -43,6 +44,7 @@ export function LazyMedia({
   style,
   contentFit = 'cover',
   eager = false,
+  onSettled,
   accessibilityLabel,
 }: LazyMediaProps) {
   const scrollCtx = useContext(LazyScrollContext);
@@ -59,12 +61,14 @@ export function LazyMedia({
 
   return (
     <View
-      onLayout={handleLayout}
+      onLayout={!eager && scrollCtx ? handleLayout : undefined}
       style={[{ backgroundColor: colors.softSand, overflow: 'hidden' }, style]}
     >
       {shouldRender ? (
         <Image
           source={source}
+          onLoad={onSettled}
+          onError={onSettled}
           style={{ width: '100%', height: '100%' }}
           contentFit={contentFit}
           cachePolicy="memory-disk"

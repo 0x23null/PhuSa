@@ -62,7 +62,6 @@ export const spacing = {
 } as const;
 
 export const fonts = {
-  displayRegular: 'PlusJakartaSans_400Regular',
   displayMedium: 'PlusJakartaSans_500Medium',
   displaySemiBold: 'PlusJakartaSans_600SemiBold',
   displayExtra:'PlusJakartaSans_800ExtraBold',

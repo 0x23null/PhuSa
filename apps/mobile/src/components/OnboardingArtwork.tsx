@@ -6,6 +6,7 @@ import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinearGradient, Path, 
 import { PhusaLogo } from './PhusaLogo';
 import { Icon } from './Icon';
 import { AssistantDot } from './AssistantDot';
+import { useAppState } from '@/state/AppStateContext';
 import { fonts } from '@/theme/tokens';
 
 export type IntroSlide = 'qr' | 'book' | 'ai';
@@ -19,10 +20,12 @@ function EnterLayer({ children, frame, direction, order = 0, companion = false }
 }) {
   const reduced = useReducedMotion();
   const p = useSharedValue(reduced ? 1 : 0);
+  const { splashVisible } = useAppState();
   useEffect(() => {
+    if (splashVisible) return;
     p.value = reduced ? 1 : withDelay(order * 55, withTiming(1,{duration: companion ? 640 : 570, easing: companion ? Easing.bezier(.2,1.36,.36,1) : ease}));
     return () => cancelAnimation(p);
-  },[p,reduced,order,companion]);
+  },[p,reduced,order,companion,splashVisible]);
   const style=useAnimatedStyle(()=>({
     opacity: Math.min(1,p.value),
     transform:[
@@ -38,11 +41,13 @@ function EnterLayer({ children, frame, direction, order = 0, companion = false }
 function TickBadge({ size, calendar }: { size: number; calendar: boolean }) {
   const reduced=useReducedMotion();
   const p=useSharedValue(reduced?1:0), tick=useSharedValue(reduced?1:0);
+  const { splashVisible } = useAppState();
   useEffect(()=>{
+    if (splashVisible) return;
     p.value=reduced?1:withDelay(205,withTiming(1,{duration:420,easing:Easing.bezier(.25,1.6,.45,1)}));
     tick.value=reduced?1:withDelay(375,withTiming(1,{duration:290,easing:ease}));
     return ()=>{cancelAnimation(p);cancelAnimation(tick);};
-  },[p,tick,reduced]);
+  },[p,tick,reduced,splashVisible]);
   const transform=useAnimatedStyle(()=>({transform:[{scale:p.value},{rotate:`${-25*(1-p.value)}deg`}]}));
   const draw=useAnimatedProps(()=>({strokeDashoffset:40*(1-tick.value)}));
   const d=size*.2;
@@ -81,7 +86,8 @@ function Strata() {
 function PassArt({size,direction}:{size:number;direction:number}) {
   const w=size*.49,h=size*.65,r=size*.063;
   const reduced=useReducedMotion(),shine=useSharedValue(-w*1.4);
-  useEffect(()=>{if(!reduced)shine.value=withDelay(350,withTiming(w*1.4,{duration:1150,easing:Easing.out(Easing.cubic)}));return ()=>cancelAnimation(shine)},[shine,w,reduced]);
+  const { splashVisible } = useAppState();
+  useEffect(()=>{if(!reduced && !splashVisible)shine.value=withDelay(350,withTiming(w*1.4,{duration:1150,easing:Easing.out(Easing.cubic)}));return ()=>cancelAnimation(shine)},[shine,w,reduced,splashVisible]);
   const glimmer=useAnimatedStyle(()=>({transform:[{translateX:shine.value},{rotate:'20deg'}]}));
   return <>
     <EnterLayer frame={{left:size*.32,top:size*.19,width:w,height:h}} direction={direction}>

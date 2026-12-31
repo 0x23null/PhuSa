@@ -3,7 +3,6 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
-import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular';
 import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
 import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold';
 import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
@@ -55,7 +54,7 @@ function LaunchRoute() {
 
 function AppShell({ nativeReady }: { nativeReady: boolean }) {
   return (
-    <>
+    <AppSplashOverlay nativeReady={nativeReady}>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -83,15 +82,13 @@ function AppShell({ nativeReady }: { nativeReady: boolean }) {
       <AskRippleOverlay />
       <FluidRevealOverlay />
       <SedimentRevealOverlay />
-      <AppSplashOverlay nativeReady={nativeReady} />
       <ToastBanner />
-    </>
+    </AppSplashOverlay>
   );
 }
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,
@@ -121,23 +118,22 @@ export default function RootLayout() {
     });
   }, []);
   useEffect(() => {
-    if (!fontsLoaded && !fontError) return;
+    if (nativeReady || (!fontsLoaded && !fontError)) return;
     const fallback = setTimeout(handoffNativeSplash, 1200);
     return () => clearTimeout(fallback);
-  }, [fontsLoaded, fontError, handoffNativeSplash]);
+  }, [nativeReady, fontsLoaded, fontError, handoffNativeSplash]);
 
-  if (!fontsLoaded && !fontError) {
-    return null;
-  }
-
+  // Start reading local state while fonts load, including after an OTA.
   return (
-    <GestureHandlerRootView onLayout={handoffNativeSplash} style={styles.root}>
-      <SafeAreaProvider>
-        <AppStateProvider>
-          <AppShell nativeReady={nativeReady} />
-        </AppStateProvider>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <AppStateProvider>
+      {fontsLoaded || fontError ? (
+        <GestureHandlerRootView onLayout={handoffNativeSplash} style={styles.root}>
+          <SafeAreaProvider>
+            <AppShell nativeReady={nativeReady} />
+          </SafeAreaProvider>
+        </GestureHandlerRootView>
+      ) : null}
+    </AppStateProvider>
   );
 }
 

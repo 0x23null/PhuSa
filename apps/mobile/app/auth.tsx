@@ -17,6 +17,7 @@ import { Icon } from '@/components/Icon';
 import { useWindowDimensions } from 'react-native';
 import { BottomSheetModal, PressableScale } from '@/components/MotionPrimitives';
 import { PhusaLogo } from '@/components/PhusaLogo';
+import { FirstFrame } from '@/components/skia/AppSplashOverlay';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius } from '@/theme/tokens';
 
@@ -44,6 +45,7 @@ function GoogleMark() {
 }
 
 export default function AuthScreen() {
+  const reportFrame = React.useContext(FirstFrame);
   const { height } = useWindowDimensions();
   const router = useRouter();
   const { setIsSignedIn, showToast, splashVisible } = useAppState();
@@ -70,7 +72,7 @@ export default function AuthScreen() {
   };
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} onLayout={reportFrame}>
       <View style={styles.sky}>
         <Alluvium />
         <SafeAreaView edges={['top']} style={styles.skySafe}>

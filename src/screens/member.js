@@ -1,3 +1,6 @@
+import avatar from '../../apps/mobile/assets/images/member_avatar_hai.webp';
+import gymPhoto from '../../apps/mobile/assets/images/abcgym_strength_workout.webp';
+import paymentQr from '../../apps/mobile/assets/qr/payment-demo.png';
 import { paymentPending } from './paymentPending.js';
 import { brand } from '../brand/index.js';
 import { workoutBar } from './workoutBar.js';
@@ -888,7 +891,7 @@ export const screens = {
 
     <!-- Header -->
     <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-      <div class="flex items-center gap-2"><a href="#profile-tab" aria-label="Về Cá nhân" class="w-10 h-10 grid place-items-center rounded-full border border-light-outline"><span class="material-symbols-outlined">arrow_back</span></a>
+      <div class="flex items-center gap-2"><a href="#profile-tab" data-progress-back aria-label="Quay lại" class="w-10 h-10 grid place-items-center rounded-full border border-light-outline"><span class="material-symbols-outlined">arrow_back</span></a>
       <h1 class="font-display text-2xl">Tiến độ</h1></div>
       <span class="px-3 py-1.5 rounded-full bg-light-surface-container/70 text-[13px] font-semibold text-light-on-surface tabular-nums">Tháng 12/2026</span>
     </header>
@@ -1069,7 +1072,7 @@ export const screens = {
   },
   "profile-tab": {
     ...{"id":"profile-tab","dir":"profile-tab","file":"ProfileTab.html","label":"Cá nhân","group":"Tài khoản & Thanh toán","mode":"member","hasNav":true,"navTab":"profile-tab","url":"phusa.vn/ca-nhan"},
-    html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
+    html: `<div class="profile-shell app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
 
     <!-- Header -->
     <header class="shrink-0 px-gutter-lg pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
@@ -1089,19 +1092,32 @@ export const screens = {
       <section class="shrink-0 flex items-center justify-between gap-gutter-md">
         <div class="flex items-center gap-gutter-md">
           <img
-            src="./images/member_avatar_hai.webp"
+            src="${avatar}"
             alt="Ảnh đại diện Hải"
             class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0"
           >
           <div class="flex flex-col gap-0.5">
             <h2 class="font-section text-[22px] font-bold text-light-on-surface">Hải</h2>
-            <span class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">ID: PS-2026-0842 · <span id="body-metrics-label">174 cm · 68 kg</span></span>
+            <span id="body-metrics-label" class="text-d5-support font-medium text-light-on-surface-muted tabular-nums">174 cm · 68 kg</span>
           </div>
         </div>
         <button type="button" id="open-edit-btn" class="min-h-[40px] px-3.5 rounded-full border border-light-outline text-[13px] font-semibold text-light-on-surface hover:bg-light-surface-container">
           Sửa
         </button>
       </section>
+
+      <a class="progress-link" href="#progress-tab">
+        <svg class="weekly-contours" viewBox="0 0 200 116" fill="none" aria-hidden="true"><path/></svg>
+        <span class="relative">
+          <strong class="font-display">Tiến độ</strong>
+          <span id="weekly-progress" class="tabular-nums"><b class="font-display"></b><span class="font-section"></span> buổi tuần này</span>
+        </span>
+        <svg class="weekly-dial" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+          <g stroke-width="8" stroke-linecap="round"></g>
+          <circle cx="44" cy="44" r="26" fill="#35251D"/>
+          <path d="M36 52 52 36 M37 36H52V51" stroke="#FFF2E4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
 
       <!-- Membership Plan Card -->
       <section class="shrink-0 relative overflow-hidden bg-light-surface-dark text-light-on-surface-dark rounded-lg p-gutter-lg flex flex-col gap-gutter-md shadow-md">
@@ -1140,11 +1156,6 @@ export const screens = {
         </div>
       </section>
 
-      <a class="progress-link" href="#progress-tab">
-        <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>
-        <span><strong class="font-section">Tiến độ</strong><small id="weekly-progress"></small></span>
-        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-      </a>
       <!-- Payment History (Tap to Receipt Detail) -->
       <section class="shrink-0 flex flex-col gap-gutter-sm">
         <h3 class="font-section text-d5-section text-light-on-surface">Lịch sử thanh toán</h3>
@@ -1439,19 +1450,9 @@ export const screens = {
 
           <div class="w-full bg-light-surface rounded-xl p-5 flex flex-col items-center gap-3">
             <div class="p-3 bg-white rounded-sm border border-light-outline/60">
-              <svg viewBox="0 0 140 140" class="w-40 h-40 text-charcoal" fill="currentColor" aria-label="Thanh toán một lần">
-                <path d="M10 10h34v34H10V10zm6 6v22h22V16H16zm6 6h10v10H22V22z"/>
-                <path d="M96 10h34v34H96V10zm6 6v22h22V16h-22zm6 6h10v10h-10V22z"/>
-                <path d="M10 96h34v34H10V96zm6 6v22h22v-22H16zm6 6h10v10H22v-10z"/>
-                <rect x="52" y="14" width="8" height="8"/><rect x="68" y="14" width="12" height="8"/>
-                <rect x="56" y="28" width="16" height="8"/><rect x="80" y="28" width="8" height="8"/>
-                <rect x="14" y="54" width="12" height="8"/><rect x="34" y="54" width="16" height="8"/><rect x="60" y="54" width="8" height="8"/><rect x="76" y="54" width="16" height="8"/><rect x="104" y="54" width="12" height="8"/>
-                <rect x="20" y="72" width="16" height="8"/><rect x="46" y="72" width="12" height="8"/><rect x="70" y="72" width="16" height="8"/><rect x="96" y="72" width="12" height="8"/><rect x="116" y="72" width="12" height="8"/>
-                <rect x="54" y="96" width="12" height="8"/><rect x="74" y="96" width="12" height="8"/><rect x="98" y="96" width="16" height="8"/>
-                <rect x="54" y="114" width="16" height="8"/><rect x="82" y="114" width="8" height="12"/><rect x="102" y="114" width="16" height="8"/>
-              </svg>
+              <img src="${paymentQr}" width="160" height="160" alt="Mã thanh toán thử" />
             </div>
-            <span class="text-[12.5px] font-medium text-rich-soil text-center">Mã minh họa · Không chuyển tiền thật</span>
+            <span class="text-[12.5px] font-medium text-rich-soil text-center">Mã thử · Không chuyển tiền thật</span>
           </div>
 
           <div class="w-full flex flex-col gap-2.5 text-[14px]">
@@ -1693,19 +1694,9 @@ export const screens = {
           </div>
           <div class="w-full bg-light-surface rounded-xl p-5 flex flex-col items-center gap-3">
             <div class="p-3 bg-white rounded-sm border border-light-outline/60">
-              <svg viewBox="0 0 140 140" class="w-40 h-40 text-charcoal" fill="currentColor" aria-label="Thanh toán một lần">
-                <path d="M10 10h34v34H10V10zm6 6v22h22V16H16zm6 6h10v10H22V22z"/>
-                <path d="M96 10h34v34H96V10zm6 6v22h22V16h-22zm6 6h10v10h-10V22z"/>
-                <path d="M10 96h34v34H10V96zm6 6v22h22v-22H16zm6 6h10v10H22v-10z"/>
-                <rect x="52" y="14" width="8" height="8"/><rect x="68" y="14" width="12" height="8"/>
-                <rect x="56" y="28" width="16" height="8"/><rect x="80" y="28" width="8" height="8"/>
-                <rect x="14" y="54" width="12" height="8"/><rect x="34" y="54" width="16" height="8"/><rect x="60" y="54" width="8" height="8"/><rect x="76" y="54" width="16" height="8"/><rect x="104" y="54" width="12" height="8"/>
-                <rect x="20" y="72" width="16" height="8"/><rect x="46" y="72" width="12" height="8"/><rect x="70" y="72" width="16" height="8"/><rect x="96" y="72" width="12" height="8"/><rect x="116" y="72" width="12" height="8"/>
-                <rect x="54" y="96" width="12" height="8"/><rect x="74" y="96" width="12" height="8"/><rect x="98" y="96" width="16" height="8"/>
-                <rect x="54" y="114" width="16" height="8"/><rect x="82" y="114" width="8" height="12"/><rect x="102" y="114" width="16" height="8"/>
-              </svg>
+              <img src="${paymentQr}" width="160" height="160" alt="Mã thanh toán thử" />
             </div>
-            <span class="text-[12.5px] font-medium text-rich-soil text-center">Mã minh họa · Không chuyển tiền thật</span>
+            <span class="text-[12.5px] font-medium text-rich-soil text-center">Mã thử · Không chuyển tiền thật</span>
           </div>
           <div class="w-full flex flex-col gap-2.5 text-[14px]">
             <div class="flex items-center justify-between"><span class="text-soft-sand font-medium">Ngân hàng</span><span class="font-semibold text-warm-ivory">Techcombank</span></div>
@@ -1904,7 +1895,7 @@ export const screens = {
     <main class="app-main px-gutter-lg pb-8 flex flex-col justify-between gap-gutter-xl">
       <form id="edit-profile-form" class="flex flex-col gap-gutter-md">
         <div class="flex items-center gap-4 pb-2">
-          <img src="./images/member_avatar_hai.webp" alt="Ảnh đại diện Hải" class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0">
+          <img src="${avatar}" alt="Ảnh đại diện Hải" class="w-16 h-16 rounded-full object-cover border border-light-outline shrink-0">
           <div class="flex flex-col">
             <span class="font-section text-[16px] text-light-on-surface">Hải</span>
             <span class="text-[13px] text-light-on-surface-muted tabular-nums">ID: PS-2026-0842 · Premium</span>
@@ -1978,7 +1969,7 @@ export const screens = {
           class="w-11 h-11 rounded-full overflow-hidden border border-light-outline shrink-0"
         >
           <img
-            src="./images/member_avatar_hai.webp"
+            src="${avatar}"
             alt="Ảnh đại diện thành viên"
             class="w-full h-full object-cover"
           >
@@ -1992,7 +1983,7 @@ export const screens = {
       <section class="relative flex flex-col">
         <div class="gym-photo rounded-lg overflow-hidden h-60">
           <img
-            src="./images/abcgym_strength_workout.webp"
+            src="${gymPhoto}"
             alt="Không gian tập tạ tại Phù Sa"
             class="w-full h-full object-cover"
           >

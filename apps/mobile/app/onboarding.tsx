@@ -11,6 +11,7 @@ import { onboardingLayout } from '@/components/onboardingLayout';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/MotionPrimitives';
 import { PhusaLogo } from '@/components/PhusaLogo';
+import { FirstFrame } from '@/components/skia/AppSplashOverlay';
 import { useAppState } from '@/state/AppStateContext';
 import { fonts } from '@/theme/tokens';
 
@@ -32,17 +33,19 @@ function StepDot({ selected }: { selected:boolean }) {
 }
 function IntroCopy({children,direction,order}:{children:React.ReactNode;direction:number;order:number}) {
   const reduced=useReducedMotion(),p=useSharedValue(reduced?1:0);
-  useEffect(()=>{p.value=reduced?1:withDelay(65+order*50,withTiming(1,{duration:360,easing:ease}));return ()=>cancelAnimation(p)},[p,reduced,order]);
+  const { splashVisible } = useAppState();
+  useEffect(()=>{if(splashVisible)return;p.value=reduced?1:withDelay(65+order*50,withTiming(1,{duration:360,easing:ease}));return ()=>cancelAnimation(p)},[p,reduced,order,splashVisible]);
   const motion=useAnimatedStyle(()=>({opacity:p.value,transform:[{translateX:direction*22*(1-p.value)},{translateY:12*(1-p.value)}]}));
   return <Animated.View style={motion}>{children}</Animated.View>;
 }
 export default function OnboardingScreen() {
+  const reportFrame = React.useContext(FirstFrame);
   const router=useRouter(), {width,height}=useWindowDimensions(), insets=useSafeAreaInsets();
   const {available,compact,titleSize,descriptionSize,descGap,artSize,CTAHeight,footerGap}=onboardingLayout(width,height,insets.top,insets.bottom);
   const reduced=useReducedMotion();
   const [page,setPage]=useState({index:0,direction:0});
   const indexRef=useRef(0), finishing=useRef(false), nextBtnRef=useRef<ComponentRef<typeof View>>(null);
-  const {splashVisible,setHasOnboarded,triggerFluidReveal}=useAppState();
+  const {setHasOnboarded,triggerFluidReveal}=useAppState();
   const drag=useSharedValue(0);
   const select=(next:number)=>{
     if(finishing.current||next<0||next>=SLIDES.length||next===indexRef.current) return;
@@ -75,8 +78,8 @@ export default function OnboardingScreen() {
       <PhusaLogo width={117} color="#35251d"/>
       <PressableScale accessibilityRole="button" onPress={()=>finish(false)} style={styles.skip}><Text style={styles.skipText}>Bỏ qua</Text></PressableScale>
     </View>
-    <View style={styles.stage}>
-      {!splashVisible && <GestureDetector key={slide.key} gesture={verticalScroll}>
+    <View style={styles.stage} onLayout={reportFrame}>
+      <GestureDetector key={slide.key} gesture={verticalScroll}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent} bounces={false} directionalLockEnabled>
         <GestureDetector gesture={gesture}>
           <Animated.View style={[styles.slide,{paddingVertical:available*.01,gap:compact?10:0},dragStyle]}>
@@ -88,7 +91,7 @@ export default function OnboardingScreen() {
           </Animated.View>
         </GestureDetector>
         </ScrollView>
-      </GestureDetector>}
+      </GestureDetector>
     </View>
     <View style={[styles.footer,{paddingHorizontal:width*.065,paddingBottom:clamp(14,available*.04,34),gap:footerGap}]}>
       <View style={{flexDirection:'row'}}>{SLIDES.map((s,i)=><PressableScale key={s.key} accessibilityRole="button" accessibilityLabel={'Trang '+(i+1)} accessibilityState={{selected:i===page.index}} style={styles.dotButton} onPress={()=>select(i)}><StepDot selected={i===page.index}/></PressableScale>)}</View>

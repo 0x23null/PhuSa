@@ -4,6 +4,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,9 +12,11 @@ import Svg, { Path } from 'react-native-svg';
 import { Icon } from '@/components/Icon';
 import { LazyMedia } from '@/components/LazyMedia';
 import { FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
+import { MemberBackdrop } from '@/components/MemberBackdrop';
 import { PhusaLogo } from '@/components/PhusaLogo';
 import { SkiaBarChart } from '@/components/skia/SkiaBarChart';
 import { OCCUPANCY_DATA } from '@/data/demoData';
+import { FirstFrame } from '@/components/skia/AppSplashOverlay';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, shadows, spacing, tabularNums } from '@/theme/tokens';
 
@@ -21,6 +24,8 @@ const HERO_IMG = require('../../assets/images/abcgym_strength_workout.webp');
 const AVATAR_IMG = require('../../assets/images/member_avatar_hai.webp');
 
 export default function HomeScreen() {
+  const { width, height } = useWindowDimensions();
+  const reportFrame = React.useContext(FirstFrame);
   const router = useRouter();
   const {
     member,
@@ -73,38 +78,41 @@ export default function HomeScreen() {
         >
           {/* 02 — Signature Overlapping Hero */}
           <FadeSlideIn ready={entranceReady} delay={55} offsetY={18} style={styles.heroSection}>
-            <View style={styles.heroPhotoWrap}>
-              <LazyMedia source={HERO_IMG} style={styles.heroPhoto} eager />
+            <View style={[styles.heroPhotoWrap, { height: Math.min(231, Math.max(165, height * .26)) }]}>
+              <LazyMedia source={HERO_IMG} style={styles.heroPhoto} eager onSettled={reportFrame} />
             </View>
 
-            <PressableScale
-              onPress={() => router.push('/profile')}
-              style={styles.passCard}
-              scaleTo={0.985}
-            >
+            <View style={[styles.passCard, width <= 365 && { marginHorizontal: 6, padding: 16 }]}>
               {/* Sediment contours */}
-              <Svg
-                viewBox="0 0 330 210"
-                fill="none"
-                style={[StyleSheet.absoluteFill, { opacity: 0.65 }]}
-                pointerEvents="none"
+              <MemberBackdrop />
+
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel="Cá nhân"
+                onPress={() => router.push('/profile')}
+                style={styles.passTopRow}
+                hitSlop={8}
               >
-                <Path d="M-16 40C68 14 142 74 228 36C282 14 316 28 350 18" stroke="#503626" strokeWidth="1.5" />
-                <Path d="M-16 112C72 84 156 150 244 108C296 84 326 98 350 88" stroke="#503626" strokeWidth="2" />
-                <Path d="M-16 140C80 112 164 176 254 136C302 114 330 126 350 118" stroke="#986446" strokeWidth="1.25" />
-                <Path d="M-16 170C88 142 174 198 264 162C308 144 334 154 350 146" stroke="#D49A73" strokeWidth="0.9" />
-              </Svg>
-
-              <View style={styles.passTopRow}>
-                <PhusaLogo width={86} color={colors.warmIvory} />
+                <PhusaLogo width={100} color={colors.warmIvory} />
                 <Text style={styles.planLabel}>{member.planName}</Text>
-              </View>
+              </PressableScale>
 
-              <View style={styles.passMetricWrap}>
+              <PressableScale
+                style={styles.passMetricWrap}
+                scaleTo={.975}
+                accessibilityRole="button"
+                accessibilityLabel={`Tiến độ, ${completedThisWeek} trên ${weeklyGoal} buổi tuần này`}
+                onPress={() => router.push('/progress')}
+              >
                 <View style={styles.metricRow}>
                   <Text style={[styles.metricHero, tabularNums]}>{completedThisWeek}</Text>
                   <Text style={[styles.metricDenom, tabularNums]}>/{weeklyGoal}</Text>
                   <Text style={styles.metricSub}>buổi tuần này</Text>
+                  <View style={styles.weeklyArrow}>
+                    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                      <Path d="M5 19 19 5 M6 5H19V18" stroke="#FFF2E4" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" />
+                    </Svg>
+                  </View>
                 </View>
                 <View style={styles.segments}>
                   {Array.from({ length: weeklyGoal }, (_, i) => (
@@ -112,29 +120,23 @@ export default function HomeScreen() {
                       key={i}
                       style={[
                         styles.segment,
-                        { backgroundColor: i < completedThisWeek ? colors.sageGreen : colors.richSoil },
+                        { backgroundColor: i < completedThisWeek ? '#C0D4A1' : colors.richSoil },
                       ]}
                     />
                   ))}
                 </View>
-              </View>
+              </PressableScale>
 
-              <View style={styles.passBottomRow}>
-                <View>
-                  <Text style={styles.passIdLabel}>Hội viên</Text>
-                  <Text style={[styles.passIdVal, tabularNums]}>{member.memberId}</Text>
-                </View>
-                <PressableScale
-                  onPress={() => router.push('/qr-pass')}
-                  style={styles.qrBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel="Hiện mã QR"
-                >
-                  <Icon name="qr_code_2" size={20} color={colors.deepEarth} />
-                  <Text style={styles.qrBtnText}>Hiện mã QR</Text>
-                </PressableScale>
-              </View>
-            </PressableScale>
+              <PressableScale
+                onPress={() => router.push('/qr-pass')}
+                style={styles.qrBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Hiện mã QR"
+              >
+                <Icon name="qr_code_2" size={20} color={colors.deepEarth} />
+                <Text style={styles.qrBtnText}>Hiện mã QR</Text>
+              </PressableScale>
+            </View>
           </FadeSlideIn>
 
           {/* 03 — Today's Workout */}
@@ -302,7 +304,6 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   heroPhotoWrap: {
-    height: 228,
     borderRadius: radius.lg,
     overflow: 'hidden',
   },
@@ -311,12 +312,12 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   passCard: {
-    marginTop: -62,
-    marginHorizontal: 10,
+    marginTop: -64,
+    marginHorizontal: 12,
     borderRadius: radius.lg,
     backgroundColor: colors.deepEarth,
-    padding: 18,
-    gap: 16,
+    padding: 20,
+    gap: 14,
     overflow: 'hidden',
     ...shadows.elevated,
   },
@@ -328,7 +329,7 @@ const styles = StyleSheet.create({
   planLabel: {
     fontFamily: fonts.bodySemiBold,
     fontSize: 13.5,
-    color: colors.naturalClay,
+    color: '#FFCB99',
   },
   passMetricWrap: {
     gap: 10,
@@ -352,6 +353,7 @@ const styles = StyleSheet.create({
     color: colors.softSand,
   },
   metricSub: {
+    flexShrink: 1,
     marginLeft: 8,
     fontFamily: fonts.bodyMedium,
     fontSize: 13.5,
@@ -366,26 +368,19 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 99,
   },
-  passBottomRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  passIdLabel: {
-    fontFamily: fonts.bodyRegular,
-    fontSize: 11.5,
-    color: colors.softSand,
-    opacity: 0.78,
-  },
-  passIdVal: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 13,
-    color: colors.warmIvory,
-    marginTop: 2,
+  weeklyArrow: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignSelf: 'center',
+    marginLeft: 'auto',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff2e421',
   },
   qrBtn: {
-    minHeight: 44,
+    minHeight: 48,
+    justifyContent: 'center',
     paddingHorizontal: 16,
     borderRadius: radius.full,
     backgroundColor: colors.warmIvory,

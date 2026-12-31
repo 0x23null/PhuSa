@@ -1,4 +1,4 @@
-import { Tabs, useRouter } from 'expo-router';
+import { Tabs, usePathname, useRouter } from 'expo-router';
 import React from 'react';
 import { AtlasBottomNav, TabKey } from '@/components/AtlasBottomNav';
 import { useAppState } from '@/state/AppStateContext';
@@ -6,7 +6,11 @@ import { colors } from '@/theme/tokens';
 
 export default function TabsLayout() {
   const router = useRouter();
-  const { triggerAskRipple, setMascotMood } = useAppState();
+  const { triggerAskRipple, setMascotMood, hydrated, isSignedIn, splashVisible } = useAppState();
+  const pathname = usePathname();
+  // LaunchRoute redirects signed-out launches. Don't mount the chart, nav and
+  // images of a home screen that will be immediately replaced.
+  if (splashVisible && pathname === '/' && (!hydrated || !isSignedIn)) return null;
 
   return (
     <Tabs
