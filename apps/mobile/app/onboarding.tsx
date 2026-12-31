@@ -56,7 +56,19 @@ export default function OnboardingScreen() {
       if(measureFallback.current)clearTimeout(measureFallback.current);
     };
   },[]);
-  const {setHasOnboarded,triggerFluidReveal}=useAppState();
+  const {setHasOnboarded,triggerFluidReveal,splashVisible}=useAppState();
+  // Warm the real login route only after the launch overlay is gone. Expo
+  // Router reuses its preloaded stack entry on replace, including native views.
+  const warmed = useRef(false);
+  useEffect(() => {
+    if (reduced || splashVisible || leaving || warmed.current) return;
+    const idle = requestIdleCallback(() => {
+      if (!alive.current || finishing.current || warmed.current) return;
+      warmed.current = true;
+      router.prefetch('/auth');
+    });
+    return () => cancelIdleCallback(idle);
+  }, [router, reduced, splashVisible, leaving]);
   const drag=useSharedValue(0);
   const select=(next:number)=>{
     if(finishing.current||next<0||next>=SLIDES.length||next===indexRef.current) return;

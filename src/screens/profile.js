@@ -35,7 +35,7 @@ export const memberCard = `
 export const profileList = `
   <section class="profile-history">
     <h3 class="font-display">Lịch sử thanh toán</h3>
-    <div class="profile-list">
+    <div class="member-list profile-list">
       ${PAYMENT_RECEIPTS.map(
         (r, i) => `
         <button data-receipt="${i}">
@@ -45,7 +45,7 @@ export const profileList = `
       ).join('')}
     </div>
   </section>
-  <section class="profile-list">
+  <section class="member-list profile-list">
     <a href="#pt-packages"><span>Gói PT 1:1<small>Mua thêm buổi tập kèm riêng</small></span>${chevron}</a>
     <button id="open-edit-btn"><span>Chỉ số cơ thể</span>${metrics}${chevron}</button>
     <div class="mobile-admin-info"><span>Quản trị</span>${icon('laptop_mac')}<small>Chỉ trên máy tính</small></div>

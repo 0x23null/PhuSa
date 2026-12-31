@@ -25,7 +25,8 @@ let reduced=false, width=390, height=844;
 let now=0,id=0,timers=new Map(),routes=[],flags=[],reveals=[];
 const later=(fn,ms)=>{timers.set(++id,{fn,at:now+ms});return id;};
 const cancel=id=>timers.delete(id);
-const router={replace:route=>routes.push(route)};
+const preloads=[];
+const router={replace:route=>routes.push(route),prefetch:route=>preloads.push(route)};
 const state={
   splashVisible:false,setHasOnboarded:flag=>flags.push(flag),
   triggerFluidReveal:origin=>reveals.push(origin),
@@ -64,6 +65,7 @@ const load=file=>{
   }).outputText;
   vm.runInNewContext(js,{
     module:m,exports:m.exports,setTimeout:later,clearTimeout:cancel,
+    requestIdleCallback:fn=>later(fn,1),cancelIdleCallback:cancel,
     require(name){if(Object.hasOwn(mocks,name))return mocks[name];throw Error('Unmocked import: '+name);},
   },{filename:file});
   return m.exports;
@@ -129,6 +131,9 @@ async function reset(){
 
 (async()=>{
   await render();
+  await advance(1);
+  assert.deepEqual(preloads,['/auth'],'prefetch without navigating on idle');
+  assert.deepEqual(routes,[]);
   // Initial layout measures the CTA. A second layout supersedes any late
   // asynchronous result from the old geometry.
   sync(ctaAnchor().props.onLayout);
@@ -137,6 +142,8 @@ async function reset(){
   sync(()=>measures[1](24,740,342,56));
   sync(()=>measures[0](99,999,5,5));
   await finalPage();
+  await advance(1);
+  assert.equal(preloads.length,1,'no duplicate preload on page changes');
   const startPress=pressable('Bắt đầu').props.onPress;
   sync(()=>{startPress();startPress();});
   await pause();

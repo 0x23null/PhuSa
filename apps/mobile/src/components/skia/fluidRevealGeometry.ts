@@ -1,7 +1,6 @@
 /** Geometry for the compositor-only onboarding transition. No paths change on a frame. */
 export const FLUID_COVER = .5;
 const CREST_STAGGER = .057;
-export const LAST_CREST = FLUID_COVER + 3 * CREST_STAGGER;
 
 type Rect = { x: number; y: number; width: number; height: number };
 
@@ -40,7 +39,7 @@ export function fluidSilhouette(w: number, h: number, layer: number) {
 }
 
 /** The initial bounds are the measured CTA; the dark stratum blankets the frame at .5. */
-export function fluidRibbonTransform(w: number, h: number, origin: Rect, clock: number, layer: number, crest = clock) {
+export function fluidRibbonTransform(w: number, h: number, origin: Rect, clock: number, layer: number, cover = clock) {
   'worklet';
   const wave = waveSize(h);
   const spriteW = w + 12;
@@ -54,8 +53,14 @@ export function fluidRibbonTransform(w: number, h: number, origin: Rect, clock: 
   const left = mix(left0, -6, open);
   const right = mix(right0, w + 6, open);
   // Delayed layers remain distinctly visible instead of turning immediately into one solid color.
-  const rise = ease(range(Math.max(clock, crest), .015 + layer * .052, FLUID_COVER + layer * CREST_STAGGER));
-  const tailProgress = ease(range(clock, .54 + (3 - layer) * .025, .90 + (3 - layer) * (.10 / 3)));
+  const rise = ease(range(clock, .015 + layer * .052, FLUID_COVER + layer * CREST_STAGGER));
+  // Start peeling back the lightest layer before its crest leaves the
+  // viewport. This avoids a featureless full-screen frame at the handoff.
+  // The copper edge sits between the uninterrupted front and the opaque
+  // back. If auth is late, sharing their progress keeps a moving boundary
+  // on screen until the back edge can take over. Never expose auth early.
+  const tailClock = layer === 1 ? (clock + cover) * .5 : clock;
+  const tailProgress = ease(range(tailClock, .60 - layer * .055, 1 - layer * .04));
   const retreat = tailProgress * (h + wave + 24);
   const bottom = mix(bottom0, h + wave + 12, open) - retreat;
   const top = mix(top0, -wave - 12, rise) - retreat;

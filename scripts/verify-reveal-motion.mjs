@@ -144,18 +144,28 @@ test('assistant thinking runs on one finite clock without card effects', async (
   assert.match(content,/cancelAnimation\(clock\)/);
 });
 
-test('lighter crests keep rising while a delayed route stays fully covered', () => {
+test('foreground keeps moving across the route swap while the base stays opaque', () => {
   for (const [w,h] of frames) {
-    const origin={ x:20, y:h-90, width:w-40, height:54 };
-    let previous=Infinity;
-    for(let i=0;i<=10;i++){
-      const crest=.5+.171*i/10;
-      const base=fluidRibbonTransform(w,h,origin,FLUID_COVER,0,crest);
-      const top=fluidRibbonTransform(w,h,origin,FLUID_COVER,3,crest);
-      const {wave}=fluidSilhouette(w,h,0);
-      assert.ok(base.top <= -wave && base.bottom >= h+wave);
-      assert.ok(top.top < previous && top.bottom >= h+wave);
-      previous=top.top;
+    const origin={x:20, y:h-90, width:w-40, height:54};
+    const base=fluidRibbonTransform(w,h,origin,FLUID_COVER,0);
+    const {wave}=fluidSilhouette(w,h,0);
+    assert.ok(base.top <= -wave && base.bottom >= h+wave && base.opacity===1);
+    // Sample both edges on the same clocks as the native overlay. Even if
+    // the auth layout takes several frames, one layer must stay in motion.
+    for(const delay of [0,80,160,240,320,400]){
+      let prev;
+      for(let ms=410;ms<=840+delay;ms+=1000/120){
+        const travel=Math.min(1,ms/940);
+        const cover=Math.min(.5,travel)+Math.max(0,ms-470-delay-32)/940;
+        const edges=[];
+        for(let layer=0;layer<4;layer++){
+          const t=fluidRibbonTransform(w,h,origin,layer===0?cover:travel,layer,cover);
+          edges.push(t.top+wave*t.scaleY/2,t.bottom-wave*t.scaleY/2);
+        }
+        if(prev) assert.ok(edges.some((y,i)=>y>0 && y<h && prev[i]-y>0.5),
+          'static field at '+ms+' ms with '+delay+' ms delay on '+w+'×'+h);
+        prev=edges;
+      }
     }
   }
 });

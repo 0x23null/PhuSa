@@ -1,5 +1,5 @@
 import { Alluvium } from '@/components/Alluvium';
-import { usePathname, useRouter } from 'expo-router';
+import { useIsFocused, usePathname, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -49,6 +49,7 @@ export default function AuthScreen() {
   const { height } = useWindowDimensions();
   const router = useRouter();
   const pathname = usePathname();
+  const focused = useIsFocused();
   const { fluidReveal, reportFluidDestinationReady } = useRevealState();
   const laidOut = React.useRef(false);
   const { setIsSignedIn, showToast, splashVisible } = useAppState();
@@ -61,10 +62,10 @@ export default function AuthScreen() {
   const reportReady = React.useCallback(() => {
     // A pathname update is not a native layout. Report only this transaction
     // and only when the destination is current (including a reused auth route).
-    if (laidOut.current && pathname === '/auth' && fluidReveal) {
-      reportFluidDestinationReady(fluidReveal);
-    }
-  }, [pathname, fluidReveal, reportFluidDestinationReady]);
+    if (!laidOut.current || !focused || pathname !== '/auth') return;
+    reportFrame('/auth');
+    if (fluidReveal) reportFluidDestinationReady(fluidReveal);
+  }, [focused, pathname, fluidReveal, reportFrame, reportFluidDestinationReady]);
   useEffect(reportReady, [reportReady]);
 
   const submitLogin = () => {
@@ -84,7 +85,7 @@ export default function AuthScreen() {
   };
 
   return (
-    <View style={styles.root} onLayout={() => { laidOut.current = true; reportFrame('/auth'); reportReady(); }}>
+    <View style={styles.root} onLayout={() => { laidOut.current = true; reportReady(); }}>
       <View style={styles.sky}>
         <Alluvium />
         <SafeAreaView edges={['top']} style={styles.skySafe}>
@@ -98,7 +99,7 @@ export default function AuthScreen() {
             <AssistantDot
               size={Math.min(224, Math.max(100, (height - 455) * 0.65))}
               playful
-              awake={pathname === '/auth' && !splashVisible && !fluidReveal && !loginOpen}
+              awake={focused && pathname === '/auth' && !splashVisible && !fluidReveal && !loginOpen}
               instanceId="auth-dot"
             />
           </View>
