@@ -1,4 +1,5 @@
 """Exercise the built demo via npm run preview. QA dependencies only, see AGENTS.md."""
+from os import environ
 from shutil import which
 from sys import argv
 
@@ -164,8 +165,25 @@ def check_staff(browser):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(BASE + "#admin-dashboard")
     page.click('aside [href="#admin-staff"]')
+    def shift_count(state):
+        return int(page.inner_text(f'[data-shift-state="{state}"] b'))
+
+    assert [shift_count(k) for k in ("on", "off", "unavailable")] == [6, 2, 1]
+    page.click('[data-shift-state="on"]')
+    assert page.locator(".team-row").count() == 6
+    page.click('[data-pause]')
+    assert shift_count("on") == 5
+    assert shift_count("unavailable") == 2
+    page.click('[data-shift-state="unavailable"]')
+    assert page.locator(".team-row").count() == 2
+    page.locator('.team-row', has_text="Lê Đức Thắng").click()
+    page.click("[data-pause]")
+    assert [shift_count(k) for k in ("on", "off", "unavailable")] == [6, 2, 1]
+    page.click('[data-filter-team="0"]')
+    assert page.locator(".team-row").count() == 9
     page.click('[data-filter-team="3"]')
     assert page.locator(".team-row").count() == 2
+    page.locator(".team-row", has_text="Lê Đức Thắng").click()
     page.click("[data-edit]")
     page.fill('[name="expiry"]', "2027-02-01")
     page.click(".team-editor .team-primary")
@@ -190,11 +208,20 @@ def check_staff(browser):
     page.click(".team-editor .team-primary")
     page.fill("#team-search", "le ngoc")
     assert page.locator(".team-row").count() == 1
+    assert shift_count("off") == 3
+    page.click("[data-edit]")
+    page.fill('[name="start"]', "16:30")
+    page.fill('[name="end"]', "21:30")
+    page.click(".team-editor .team-primary")
+    assert [shift_count(k) for k in ("on", "off", "unavailable")] == [7, 2, 1]
+    page.fill("#team-search", "le ngoc")
     page.click("[data-pause]")
     page.reload()
     page.fill("#team-search", "0900000040")
     assert page.inner_text("[data-pause]") == "Kích hoạt lại"
+    assert [shift_count(k) for k in ("on", "off", "unavailable")] == [6, 2, 2]
     page.click("[data-pause]")
+    assert shift_count("on") == 7
     page.click('aside [href*="admin-schedule"]')
     page.locator(".schedule").wait_for()
     for width in (768, 890, 990, 1280):
@@ -205,6 +232,53 @@ def check_staff(browser):
         }""")
     assert not errors, errors
     page.close()
+
+
+def check_staff_two_tabs(browser):
+    context = browser.new_context(viewport={"width": 1366, "height": 768})
+    a, b = context.new_page(), context.new_page()
+    for page in (a, b):
+        page.goto(BASE + "#admin-staff")
+        page.locator(".team-row").first.wait_for()
+    # Open a new-profile draft before a different tab edits the shared list.
+    b.click("[data-new]")
+    b.fill('[name="fullname"]', "Phạm Đức Minh")
+    b.fill('[name="phone"]', "0900000060")
+    b.select_option('[name="role"]', "3")
+    a.click("[data-new]")
+    a.fill('[name="fullname"]', "Lê Ngọc An")
+    a.fill('[name="phone"]', "0900000040")
+    a.select_option('[name="role"]', "3")
+    a.click(".team-editor .team-primary")
+    b.click(".team-editor .team-primary")
+    a.wait_for_function("document.querySelectorAll('.team-row').length === 11")
+    assert b.locator(".team-row").count() == 11
+    # Pause one existing profile, both new profiles remain persisted after reload.
+    a.fill("#team-search", "le duc thang")
+    a.click("[data-pause]")
+    b.reload()
+    assert b.locator(".team-row").count() == 11
+    # Two edits to the same profile: keep the first save and reject the stale draft.
+    for page in (a, b):
+        page.fill("#team-search", "le duc thang")
+        page.click("[data-edit]")
+    a.fill('[name="note"]', "Cập nhật thứ nhất")
+    a.click(".team-editor .team-primary")
+    b.fill('[name="note"]', "Bản nháp cũ")
+    b.click(".team-editor .team-primary")
+    assert "tab khác" in b.inner_text(".team [role=alert]")
+    b.keyboard.press("Escape")
+    assert "Cập nhật thứ nhất" in b.inner_text(".team-detail")
+    # Verify validation uses the newest list and does not create a duplicate.
+    b.click("[data-new]")
+    b.fill('[name="fullname"]', "Trùng số")
+    b.fill('[name="phone"]', "0900000040")
+    b.select_option('[name="role"]', "3")
+    b.click(".team-editor .team-primary")
+    assert "đã có" in b.inner_text(".team [role=alert]")
+    b.keyboard.press("Escape")
+    assert b.evaluate("JSON.parse(localStorage.getItem('phusa_staff_riverside_v1')).length") == 11
+    context.close()
 
 
 def check_demo(browser):
@@ -257,12 +331,13 @@ def check_demo(browser):
 
 if __name__ == "__main__":
     with sync_playwright() as app:
-        browser = app.chromium.launch(executable_path=which("chromium"))
+        browser = app.chromium.launch(executable_path=environ.get("PHUSA_CHROMIUM") or which("chromium"))
         try:
             check_launch(browser)
             check_demo(browser)
             check_feedback(browser)
             check_staff(browser)
+            check_staff_two_tabs(browser)
         finally:
             browser.close()
     print("PASS launch gates, activity, staff management, feedback, web frames, member QR, expiry, offline/retry, payment demo codes and admin switch")

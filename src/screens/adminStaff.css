@@ -362,3 +362,80 @@
 @container (width >= 810px) and (width < 960px) {
   .device-frame.is-admin aside nav a {padding-inline:6px; font-size:12px;}
 }
+
+.team-overview {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: #f0e5d8;
+  border-radius: 20px;
+  padding: 13px 16px;
+  margin-bottom: 22px;
+}
+.team-overview-heading {
+  flex: 0 1 205px;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.team-overview-heading > span {
+  color: var(--sub);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.team-overview-heading strong {
+  font-size: 19px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -.04em;
+}
+.team-overview-heading small {
+  color: var(--sub);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.team-overview-stats {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 6px;
+}
+.team-overview-stats button {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  text-align: center;
+  background: #faf3e9;
+  transition: background-color 150ms ease;
+}
+.team-overview-stats button b {
+  font: 800 22px/1.2 'Plus Jakarta Sans', sans-serif;
+  color: #695347;
+}
+.team-overview-stats button[data-shift-state='on'] b { color: #295b4b; }
+.team-overview-stats button span {
+  font-size: 11px;
+  font-weight: 600;
+}
+.team-overview-stats button[aria-pressed='true'] {
+  background: #35251d;
+  color: #fff5e8;
+}
+.team-overview-stats button[aria-pressed='true'] b {
+  color: #f7bd89;
+}
+.team-overview-stats button:focus-visible { outline: 2px solid #af562d; outline-offset: 2px; }
+@container (width < 960px) {
+  .team-overview { flex-wrap: wrap; gap: 8px; }
+  .team-overview-heading { flex-basis: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .team-overview-stats button { transition: none; }
+}
