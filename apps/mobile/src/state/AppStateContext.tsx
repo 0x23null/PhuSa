@@ -201,6 +201,7 @@ interface RevealActions {
   triggerAskRipple: (cx: number, cy: number, onMidpoint: () => void) => void;
   clearAskRipple: () => void;
   triggerFluidReveal: (origin: FluidOrigin) => void;
+  reportFluidDestinationReady: (origin: FluidOrigin) => void;
   clearFluidReveal: () => void;
 }
 
@@ -208,6 +209,7 @@ interface RevealSnapshot {
   sedimentReveal: SedimentRevealConfig | null;
   askRipple: RippleOrigin | null;
   fluidReveal: FluidOrigin | null;
+  fluidDestinationReady: boolean;
 }
 
 const RevealActionsContext = createContext<RevealActions | null>(null);
@@ -215,7 +217,7 @@ const RevealStateContext = createContext<(RevealSnapshot & RevealActions) | null
 
 function RevealProvider({ children }: { children: React.ReactNode }) {
   const [snapshot, setSnapshot] = useState<RevealSnapshot>({
-    sedimentReveal: null, askRipple: null, fluidReveal: null,
+    sedimentReveal: null, askRipple: null, fluidReveal: null, fluidDestinationReady: false,
   });
   const current = useRef(snapshot);
   const update = useCallback((patch: Partial<RevealSnapshot>) => {
@@ -262,10 +264,15 @@ function RevealProvider({ children }: { children: React.ReactNode }) {
           origin.onComplete?.();
         },
       };
-      update({ fluidReveal: reveal });
+      update({ fluidReveal: reveal, fluidDestinationReady: false });
+    },
+    reportFluidDestinationReady(origin) {
+      if (current.current.fluidReveal === origin && !current.current.fluidDestinationReady) {
+        update({ fluidDestinationReady: true });
+      }
     },
     clearFluidReveal() {
-      if (current.current.fluidReveal) update({ fluidReveal: null });
+      if (current.current.fluidReveal) update({ fluidReveal: null, fluidDestinationReady: false });
     },
   }), [update]);
   const value = useMemo(() => ({ ...snapshot, ...actions }), [snapshot, actions]);

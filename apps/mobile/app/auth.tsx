@@ -1,6 +1,6 @@
 import { Alluvium } from '@/components/Alluvium';
-import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { usePathname, useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -18,8 +18,10 @@ import { useWindowDimensions } from 'react-native';
 import { BottomSheetModal, PressableScale } from '@/components/MotionPrimitives';
 import { PhusaLogo } from '@/components/PhusaLogo';
 import { FirstFrame } from '@/components/skia/AppSplashOverlay';
-import { useAppState } from '@/state/AppStateContext';
+import { useAppState, useRevealState } from '@/state/AppStateContext';
 import { colors, fonts, radius } from '@/theme/tokens';
+
+const AuthMascot = React.memo(AssistantDot);
 
 function GoogleMark() {
   return (
@@ -48,12 +50,23 @@ export default function AuthScreen() {
   const reportFrame = React.useContext(FirstFrame);
   const { height } = useWindowDimensions();
   const router = useRouter();
+  const pathname = usePathname();
+  const { fluidReveal, reportFluidDestinationReady } = useRevealState();
+  const [laidOut, setLaidOut] = useState(false);
   const { setIsSignedIn, showToast, splashVisible } = useAppState();
   const [loginOpen, setLoginOpen] = useState(false);
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    // A pathname update is not a native layout. Report only this transaction
+    // and only when the destination is current (including a reused auth route).
+    if (laidOut && pathname === '/auth' && fluidReveal) {
+      reportFluidDestinationReady(fluidReveal);
+    }
+  }, [laidOut, pathname, fluidReveal, reportFluidDestinationReady]);
 
   const submitLogin = () => {
     const cleaned = phone.replace(/\s+/g, '');
@@ -72,7 +85,7 @@ export default function AuthScreen() {
   };
 
   return (
-    <View style={styles.root} onLayout={() => reportFrame('/auth')}>
+    <View style={styles.root} onLayout={() => { reportFrame('/auth'); setLaidOut(true); }}>
       <View style={styles.sky}>
         <Alluvium />
         <SafeAreaView edges={['top']} style={styles.skySafe}>
@@ -83,10 +96,10 @@ export default function AuthScreen() {
             </PressableScale>
           </View>
           <View style={styles.artWrap}>
-            <AssistantDot
+            <AuthMascot
               size={Math.min(224, Math.max(100, (height - 455) * 0.65))}
               playful
-              awake={!splashVisible}
+              awake={!splashVisible && !fluidReveal}
               instanceId="auth-dot"
             />
           </View>

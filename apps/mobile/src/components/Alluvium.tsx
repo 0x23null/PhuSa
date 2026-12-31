@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { SvgXml } from 'react-native-svg';
+import { parse, SvgAst } from 'react-native-svg';
 
 // Same landscape artwork as public/images/alluvium.svg in the web app.
 const sky = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" preserveAspectRatio="none">
@@ -55,13 +55,16 @@ const sky = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.
   <g opacity=".34"><use xlink:href="#lines" y="171"/><use xlink:href="#lines" x="12" y="213"/><use xlink:href="#lines" x="24" y="255"/></g>
 </svg>
 `;
+// The landscape is immutable across auth/register/reset routes. Parse once
+// at module load rather than while the fluid animation is covering navigation.
+const skyAst = parse(sky);
 export const Alluvium = React.memo(function Alluvium() {
   return (
     <View
       pointerEvents="none"
       style={{ position: 'absolute', top: 0, bottom: 0, left: '-21%', width: '142%' }}
     >
-      <SvgXml xml={sky} width="100%" height="100%" />
+      <SvgAst ast={skyAst} override={{ width: "100%", height: "100%" }} />
     </View>
   );
 });

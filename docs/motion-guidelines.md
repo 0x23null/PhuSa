@@ -19,7 +19,7 @@ Thông số tham chiếu, không phải một con số cố định cho mọi hi
 | Atlas liquid nav | ~500–600 ms ổn định | Giữ spring, màu, shape và logic hiện hành. Không thay thuật toán nếu không có lỗi đo được. |
 | App open | 910 ms | 300 ms hold, 170 ms thu nhẹ, 440 ms zoom; fade chồng từ 650 ms. Handoff PNG/vector nằm trong hold, không cộng thêm duration. |
 | Onboarding slide | 500–650 ms | Lớp minh họa có độ trễ theo thứ tự, text 360 ms. |
-| Onboarding fluid | ~1.050 ms + thời gian commit route | 470 ms cover, chờ screen đích sẵn sàng và 50 ms settle, 530 ms release. Transform của bốn dải tĩnh có easing riêng; không dựng path hoặc dùng Canvas mỗi frame. |
+| Onboarding fluid | ~1.032 ms + thời gian handoff route/layout | 470 ms cover, chỉ rút khi route auth đã layout thật, 32 ms settle (xấp xỉ hai frame 60 Hz), 530 ms release. Cache đo CTA, tạm dừng minh họa nền khi giao màn. Bốn dải tĩnh chỉ dùng transform/opacity; không dựng path hoặc Canvas mỗi frame. |
 | QR pass entrance | 600–750 ms | Ticket và radial reveal chồng thời gian; sau khi mã hiện, ảnh giữ nguyên đủ sắc nét để quét. |
 | Thinking demo | 1.450 ms | Trạng thái finite, hiệu ứng hội tụ và ánh sáng mờ; không giả lập gọi API thật. Khi tích hợp AI, chờ phản hồi thực tế. |
 | Check-in signature | ~1.540 ms | Hiệu ứng thương hiệu ít lặp lại; CTA sau khi hoàn tất. |

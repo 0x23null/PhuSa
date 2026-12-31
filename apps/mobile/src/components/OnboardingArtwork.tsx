@@ -143,12 +143,13 @@ function CalendarArt({size,direction}:{size:number;direction:number}) {
     <TickBadge size={size} calendar/>
   </>;
 }
-function Ornament({size,slide}:{size:number;slide:IntroSlide}) {
+function Ornament({size,slide,paused}:{size:number;slide:IntroSlide;paused:boolean}) {
   const reduced=useReducedMotion(),phase=useSharedValue(0);
   useEffect(()=>{
+    if(paused)return;
     phase.value=reduced?0:withRepeat(withTiming(1,{duration:4000,easing:Easing.linear}),-1,false);
     return ()=>cancelAnimation(phase);
-  },[phase,reduced]);
+  },[phase,reduced,paused]);
   // The web particles have a 4-second cycle, offset by -.9s / -2s from the 4.8s card float.
   const copper=useAnimatedProps(()=>({cy:89-(reduced?0:3.04*(1-Math.cos(2*Math.PI*(phase.value+.225))))}));
   const sage=useAnimatedProps(()=>({cy:256.5-(reduced?0:3.04*(1-Math.cos(2*Math.PI*(phase.value+.5))))}));
@@ -172,17 +173,21 @@ function Ornament({size,slide}:{size:number;slide:IntroSlide}) {
   </Svg>;
 }
 
-export function OnboardingArtwork({slide,size,direction}:{slide:IntroSlide;size:number;direction:number}) {
+const IntroCompanion = React.memo(function IntroCompanion({size,direction}:{size:number;direction:number}) {
+  return <EnterLayer frame={{left:size*.14,top:size*.12,width:size*.72,height:size*.72}} direction={direction} companion>
+    <AssistantDot size={size*.72} playful awake={false} instanceId="intro-companion"/>
+  </EnterLayer>;
+});
+
+export function OnboardingArtwork({slide,size,direction,paused=false}:{slide:IntroSlide;size:number;direction:number;paused?:boolean}) {
   const reduced=useReducedMotion(),drift=useSharedValue(0);
-  useEffect(()=>{drift.value=reduced?0:withRepeat(withTiming(-size*.016,{duration:2400,easing:Easing.inOut(Easing.sin)}),-1,true);return ()=>cancelAnimation(drift)},[size,drift,reduced]);
+  useEffect(()=>{if(paused)return;drift.value=reduced?0:withRepeat(withTiming(-size*.016,{duration:2400,easing:Easing.inOut(Easing.sin)}),-1,true);return ()=>cancelAnimation(drift)},[size,drift,reduced,paused]);
   const float=useAnimatedStyle(()=>({transform:[{translateY:drift.value}]}));
   return <View style={{width:size,height:size}} accessibilityElementsHidden={slide!=='ai'} importantForAccessibility={slide==='ai'?'auto':'no-hide-descendants'}>
-    <Ornament size={size} slide={slide}/>
+    <Ornament size={size} slide={slide} paused={paused}/>
     <Animated.View style={[StyleSheet.absoluteFill,float]}>
       {slide==='qr'?<PassArt size={size} direction={direction}/>:slide==='book'?<CalendarArt size={size} direction={direction}/>:
-      <EnterLayer frame={{left:size*.14,top:size*.12,width:size*.72,height:size*.72}} direction={direction} companion>
-        <AssistantDot size={size*.72} playful awake={false} instanceId="intro-companion"/>
-      </EnterLayer>}
+      <IntroCompanion size={size} direction={direction}/>}
     </Animated.View>
   </View>;
 }
