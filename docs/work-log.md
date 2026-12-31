@@ -1,23 +1,26 @@
-# Nhật ký triển khai Phù Sa
+# Phù Sa engineering handoff
 
-Đọc [AGENTS.md](../AGENTS.md) và kiểm tra `git status`, `git log` cùng workflow gần nhất trên main trước khi tiếp tục. Một mục hoàn thành cục bộ chưa xác nhận phát hành.
+Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENTS.md](../AGENTS.md) before editing. Check the local diff, the latest commits on origin/main and their GitHub Actions runs before resuming work.
 
-## Góp ý và báo lỗi
+## 2026-12-31 · 19:56 ICT · Release checkpoint
 
-- Từ Cá nhân vào `#feedback` hoặc `/feedback`. Bản web ở `src/screens/feedback.js` và `feedback.css`, bản Expo ở `apps/mobile/app/feedback.tsx`. Cả hai dùng quy tắc và minh họa chung trong `apps/mobile/src/data/feedback.ts` và `components/feedbackArt.ts`.
-- Có hai bản nháp riêng khi chuyển loại trong cùng một lần mở, gợi ý theo khu vực, chọn nhanh máy, mã phiếu và lịch sử có thể mở rộng. Lưu phiếu theo mã hội viên trong localStorage hoặc AsyncStorage. Dữ liệu riêng trên từng thiết bị.
-- Giới hạn bản demo gồm ảnh mẫu, danh sách máy thay cho camera và lựa chọn nhận tin lưu trên phiếu. Chưa có API gửi phiếu, tải ảnh hay gửi thông báo. Giữ tương thích với runtime 1.0.0.
-- Đã kiểm tra build Pages sạch ở đường dẫn /PhuSa/, TypeScript, export Expo iOS và Android, các bài kiểm tra trong AGENTS.md và thao tác React với bộ nhớ mô phỏng. Cần kiểm tra bàn phím và chuyển động trên điện thoại thật.
+- Commit `53722ab` includes the feedback screen and the redesigned progress screen. [Pages](https://github.com/0x23null/PhuSa/actions/runs/52968344113) and [EAS Update](https://github.com/0x23null/PhuSa/actions/runs/52968344150) both succeeded. The preview channel uses runtime `1.0.0`. Update group `86287694-ba40-4d64-b972-c4509ebfd94d` supports Android and iOS.
+- Verification covered web builds, Chromium at mobile and desktop dimensions, TypeScript, Android and iOS exports, shared data tests and mocked native interaction. No physical handset was available. Check keyboard behavior, motion and cold start on a device before making device performance claims.
 
-## Tiến độ
+## Member feedback · d71d03e
 
-- Commit trước `d71d03e` chứa Góp ý. Tiến độ giữ route `#progress-tab` và `/progress`, lối vào từ Trang chủ và Cá nhân. Biểu đồ mới nằm trong `src/screens/activity.js`, `activity.css` và `apps/mobile/src/components/Activity.tsx`. Hai nền tảng dùng chung `apps/mobile/src/data/progressMetrics.ts`.
-- Vòng ngoài dùng mục tiêu số buổi của hội viên. Hai mục tiêu demo khác là 16 tấn và 180 phút mỗi tuần. Ba buổi mẫu dài 48, 52 và 45 phút, tổng tháng là 760 phút. Tỷ lệ giữa vòng là trung bình của ba tỷ lệ giới hạn ở 100%. Giữ số liệu thực kể cả khi vượt mục tiêu.
-- Buổi mới cập nhật vòng, thời lượng tháng và khối lượng tuần. Biểu đồ sức mạnh dùng bốn mốc mẫu của từng bài. Chạm từng mốc để xem số liệu. Kiểm tra thêm bằng `scripts/verify-mobile-parity.mjs` và `scripts/verify-web-demo.py`.
-- Đã chạy TypeScript, export Android và iOS, kiểm thử dữ liệu và xem ảnh Chromium. Cần kiểm tra lại toàn bộ luồng sau khi tích hợp màn quản trị.
+- Open from Profile at `#feedback` on web or `/feedback` in Expo. See `src/screens/feedback.js`, `src/screens/feedback.css` and `apps/mobile/app/feedback.tsx`. Both clients use `apps/mobile/src/data/feedback.ts` and the original SVG artwork in `apps/mobile/src/components/feedbackArt.ts`.
+- Equipment reports and general suggestions keep separate drafts while the screen is open. Area selection updates machine choices and issue tags. Receipts have a reference number and expandable history.
+- Web uses localStorage and Expo uses AsyncStorage, keyed by the demo member ID. Records stay on the device. Photo attachment uses a sample image, the quick picker uses a machine list and the notification switch stores a preference. There is no upload, real camera scan, ticket service or push delivery.
 
-## Bàn giao lúc 19:54 giờ Việt Nam
+## Progress · 53722ab
 
-- Góp ý và Tiến độ đã chốt mã. Kiểm tra hai workflow của commit bằng GitHub Actions trước khi xác nhận phát hành.
-- Đang làm Nhân sự cho quản trị web desktop. Hai tệp cục bộ `src/screens/admin.js` và `src/screens/registry.js` đã có thay đổi chưa commit, tách menu dùng chung và khai báo `#admin-staff`. Nếu tiếp quản từ main khi chưa có phần này, tạo lại mục Nhân sự cạnh Lịch lớp & PT trong thanh bên và khai báo màn trong registry.
-- Tiếp tục với `src/screens/adminStaff.js` và `adminStaff.css`. Cần xuất `staff` và `mountStaff` cho màn quản lý PT tự do và nhân viên. Làm tìm kiếm, lọc, xem chi tiết, thêm, sửa ca, hạn hợp tác và tạm ngưng. Lưu bản demo cục bộ. Kiểm tra desktop, tablet và điều hướng các màn quản trị cũ. Đừng đẩy import dở dang.
+- Both Home and Profile open `#progress-tab` or `/progress`. Preserve return navigation and the workout history links. See `src/screens/activity.js`, `src/screens/activity.css`, `apps/mobile/src/components/Activity.tsx` and shared math in `apps/mobile/src/data/progressMetrics.ts`.
+- Rings track sessions against the member's weekly goal, lifted weight against 16 tonnes and time against 180 minutes. The latter two are demo targets. Weekly duration starts at 145 minutes from the three logged sessions. The 760-minute total belongs to the month. The center percentage averages the three ratios capped individually at 100%. Numeric totals still show over-goal activity.
+- New workouts update the weekly rings, volume, calendar and monthly totals. The strength chart uses four sample dates per lift. Tap a point to inspect its value.
+
+## Staff management · in progress at 19:56 ICT
+
+- Desktop web only. Local work in `src/screens/admin.js`, `src/screens/registry.js`, `src/screens/adminStaff.js` and `src/screens/adminStaff.css` adds `#admin-staff` and consolidates four copies of the admin sidebar. This checkpoint does not yet contain those uncommitted files.
+- The screen covers freelance PT agreements, employee roles, contact details, shifts, expiry filters and reversible suspension. The demo date is 29 December 2026, matching the schedule. Changes remain local and do not control real access or payroll.
+- Next steps are to verify editing after scrolling, form validation, persistence, responsive navigation and both progress charts, then publish the web changes and record their deployment. Test commands are in AGENTS.md.

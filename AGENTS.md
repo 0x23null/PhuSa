@@ -2,7 +2,7 @@
 
 ## Khi tiếp nối công việc
 
-- Đọc [nhật ký triển khai](docs/work-log.md), cập nhật sau mỗi đợt thay đổi lớn. Ghi các luồng đã làm, tệp liên quan, giới hạn, kiểm tra đã chạy và việc còn lại.
+- Đọc [nhật ký triển khai](docs/work-log.md), cập nhật bằng tiếng Anh sau mỗi đợt thay đổi lớn. Ghi các luồng đã làm, tệp liên quan, giới hạn, kiểm tra đã chạy và việc còn lại.
 
 - Đọc `git status`, lịch sử gần nhất và so sánh với `origin/main` sau khi fetch nếu có mạng. Giữ thay đổi đang làm và tính năng đã gộp. Không khôi phục cả file từ một nhánh cũ chỉ vì ảnh chụp hoặc bản tóm tắt khác với hiện trạng.
 - Đối chiếu yêu cầu mới với [quy ước chuyển động](docs/motion-guidelines.md) và mã hiện tại. [Nhật ký dot](docs/dot-handoff.md) có nhiều phiên bản thử nghiệm nối tiếp nhau. Đọc kết luận sau cùng trước khi dùng lại thông số cũ.
