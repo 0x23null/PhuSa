@@ -24,19 +24,33 @@ const initial = [
   phone: '09000000' + (10 + i),
   paused: false,
 }));
-  function readRows() {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return initial;
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || !parsed.length ||
-        !parsed.every((r) => r && Number.isSafeInteger(r.id) && r.id > 0 &&
-          (r.access===undefined || permissionsValid(r.access)) && Number.isInteger(r.role) && roles[r.role] &&
-          typeof r.name === 'string' && r.name.trim() &&
-          typeof r.phone === 'string' && typeof r.expiry === 'string' &&
-          typeof r.note === 'string' && typeof r.paused === 'boolean' && validShift(r.start, r.end)) ||
-        new Set(parsed.map((r) => r.id)).size !== parsed.length) {
-      throw new Error('Invalid saved staff data');
-    }
-    return parsed;
+function readRows() {
+  const raw = localStorage.getItem(key);
+  if (raw === null) return initial;
+  const parsed = JSON.parse(raw);
+  if (
+    !Array.isArray(parsed) ||
+    !parsed.length ||
+    !parsed.every(
+      (r) =>
+        r &&
+        Number.isSafeInteger(r.id) &&
+        r.id > 0 &&
+        (r.access === undefined || permissionsValid(r.access)) &&
+        Number.isInteger(r.role) &&
+        roles[r.role] &&
+        typeof r.name === 'string' &&
+        r.name.trim() &&
+        typeof r.phone === 'string' &&
+        typeof r.expiry === 'string' &&
+        typeof r.note === 'string' &&
+        typeof r.paused === 'boolean' &&
+        validShift(r.start, r.end),
+    ) ||
+    new Set(parsed.map((r) => r.id)).size !== parsed.length
+  ) {
+    throw new Error('Invalid saved staff data');
   }
+  return parsed;
+}
 export { initial, key, roles, readRows };

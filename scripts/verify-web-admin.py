@@ -48,6 +48,10 @@ def workflows(p):
     assert 'Trần Minh Tuấn' in p.inner_text('.op-identity')
     act('back')
     assert p.input_value('.op-search input')=='minh tuan'
+    act('create')
+    assert p.locator('dialog [name=fullname]').evaluate('el=>el===document.activeElement')
+    close()
+    assert p.locator('[data-action=create]').evaluate('el=>el===document.activeElement')
     assert p.input_value('.op-search select')=='Sắp hết hạn'
     act('create')
     p.fill('dialog [name=fullname]','Nguyễn Hải Yến')
@@ -117,16 +121,23 @@ def workflows(p):
     submit()
     assert 'tồn kho' in p.inner_text('dialog[open] [role=alert]')
     p.fill('[name=qty]','2')
+    p.click('[data-add]')
+    p.click('[data-remove]')
+    p.click('[data-add]')
+    p.locator('.op-cart-row').last.locator('select').select_option('SP01')
+    p.locator('.op-cart-row').last.locator('input').fill('2')
+    assert '390.000đ' in p.inner_text('dialog[open] output')
+    snap('basket')
     submit()
-    assert '360.000đ' in p.inner_text('.op-ticket')
+    assert '390.000đ' in p.inner_text('.op-ticket')
     assert db()['products'][2]['stock']==0
     snap('pos')
     close()
     go('dashboard','.op-overview')
-    assert '6.810.000đ' in p.inner_text('.op-overview')
+    assert '6.840.000đ' in p.inner_text('.op-overview')
     act('tab','receipts')
     assert p.input_value('.op-search select')=='Hôm nay'
-    assert '360.000đ' in p.inner_text('.op-list')
+    assert '390.000đ' in p.inner_text('.op-list')
     print('PASS inventory → sale → receipt → dashboard',flush=True)
 
     go('schedule','[data-action=book]')
@@ -151,6 +162,9 @@ def workflows(p):
     p.locator('[data-attend]').first.select_option('present')
     p.locator('[data-attend]').nth(1).select_option('absent')
     p.click('#save-attendance')
+    act('session','10:30')
+    submit()
+    assert member('0520')['credits']==2
     p.reload()
     p.click('[data-slot="1-2"]')
     assert p.locator('[data-attend]').first.input_value()=='present'
@@ -217,6 +231,28 @@ def workflows(p):
     print('PASS save, preview, direct route denial and exit',flush=True)
 
 
+def cross_tab(browser):
+    context=browser.new_context(viewport={"width":1366,"height":768},reduced_motion='reduce')
+    a,b=context.new_page(),context.new_page()
+    for page in (a,b):
+        page.set_default_timeout(6000)
+        page.goto(BASE+'#admin-sales?tab=due')
+        page.click('[data-key="HD-103"]')
+        page.click('[data-action=pay][data-key="HD-103"]')
+        page.fill('[name=amount]','100000')
+    a.click('dialog[open] [type=submit]')
+    a.wait_for_selector('.op-ticket')
+    b.locator('dialog[open] [type=submit]:disabled').wait_for()
+    assert 'đã thay đổi' in b.inner_text('dialog[open] [role=alert]')
+    b.keyboard.press('Escape')
+    b.locator('[data-key="HD-103"]',has_text='790.000đ').wait_for()
+    b.click('[data-key="HD-103"]')
+    b.click('dialog [data-action=pay]')
+    assert b.input_value('[name=amount]')=='790000'
+    context.close()
+    print('PASS cross-tab payment conflict and refresh')
+
+
 if __name__=='__main__':
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=environ.get('PHUSA_CHROMIUM') or which('chromium'))
@@ -226,6 +262,7 @@ if __name__=='__main__':
         page.on('pageerror',lambda e:errors.append(str(e)))
         try:
             workflows(page)
+            cross_tab(browser)
             assert not errors,errors
         except Exception:
             print('Failed at',page.url,errors)

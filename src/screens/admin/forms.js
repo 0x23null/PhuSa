@@ -1,117 +1,302 @@
-import { balance,byId,cardState,eligible,methods,plans } from './records.js';
-import { button,date,empty,esc,icon,lockerState,money,profileLink,state,stockState } from './ui.js';
+import { balance, byId, cardState, eligible, methods, plans } from './records.js';
+import { button, date, empty, esc, icon, lockerState, money, profileLink, state, stockState } from './ui.js';
 
-function select(label,name,rows,selected,placeholder) {
- return `<label>${label}<select name="${name}" required>${placeholder?`<option value="">${placeholder}</option>`:''}${rows.map(([id,text])=>`<option value="${esc(id)}" ${selected===id?'selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
+function select(label, name, rows, selected, placeholder) {
+  return `<label>${label}<select name="${name}" required>${placeholder ? `<option value="">${placeholder}</option>` : ''}${rows.map(([id, text]) => `<option value="${esc(id)}" ${selected === id ? 'selected' : ''}>${esc(text)}</option>`).join('')}</select></label>`;
 }
-const hidden=(name,id)=>`<input type="hidden" name="${name}" value="${esc(id)}">`;
-const pair=(key,value)=>`<div class="op-pair"><span>${key}</span><strong>${value}</strong></div>`;
-const method=select('Hình thức','method',methods.map(s=>[s,s]));
-const fallback=()=>['Chi tiết',empty('Không tìm thấy bản ghi.')];
-const next=(action,label,id)=>button(action,label+icon('chevron_right'),id,'solid');
-
-export function formFor(db,staff,action,key) {
- const member=id=>byId(db.members,id);
- const m=member(key);
- const o=byId(db.orders,key);
- const receipt=byId(db.receipts,key);
- const product=byId(db.products,key);
- const locker=byId(db.lockers,key);
- const slot=byId(db.sessions,key);
- const chooseMember=(rows,selected)=>select('Hội viên','member',rows.map(r=>[r.id,r.name+' · '+r.id]),selected,'Chọn hội viên');
- switch(action){
- case 'create':
- case 'edit':
-  return [m?'Sửa hồ sơ':'Thêm hội viên',(m?hidden('member',key):'')+
-  `<label>Họ tên<input required name="fullname" maxlength="55" autocomplete="off" value="${esc(m?.name||'')}"></label>
-  <label>Điện thoại<input required name="phone" type="tel" maxlength="16" value="${esc(m?.phone||'')}"></label>`,'Lưu hồ sơ'];
- case 'freeze':
-  return [m.frozen?'Mở lại thẻ':'Bảo lưu thẻ',hidden('member',key)+pair('Hội viên',esc(m.name))+pair('Hạn thẻ',date(m.expiry)),'Xác nhận'];
- case 'contract':
-  return ['Tạo hợp đồng',chooseMember(db.members,key)+select('Gói tập','plan',plans.map(p=>[p.id,p.name]),'P3')+'<output></output>','Tạo hợp đồng'];
- case 'order': {
-  if(!o) return fallback();
-  const receipts=db.receipts.filter(r=>r.order===o.id);
-  return [o.id,pair('Hội viên',profileLink(member(o.member)))+pair('Nội dung',esc(o.title))+pair('Ngày lập',date(o.date))+
-  pair('Giá trị',money(o.total))+receipts.map(r=>pair(button('receipt',esc(r.id),r.id,'link'),money(r.amount))).join('')+
-  (o.expiry?pair('Gia hạn đến',date(o.expiry)):'')+(balance(db,o)?pair('Còn lại',money(balance(db,o)))+next('pay','Ghi nhận thu',o.id):state('Đã thu đủ'))];
- }
- case 'pay': {
-  const due=db.orders.filter(r=>balance(db,r)>0);
-  return due.length?['Ghi nhận thu',select('Hợp đồng','order',due.map(r=>[r.id,r.id+' · '+member(r.member).name]),key)+
-  '<output></output><label>Số tiền (đ)<input type="number" required min="1" step="1" name="amount"></label>'+method,'Xác nhận thu']:
-  ['Ghi nhận thu',empty('Đã thu đủ các hợp đồng.')+next('contract','Tạo hợp đồng','')];
- }
- case 'receipt': {
-  if(!receipt) return fallback();
-  const order=byId(db.orders,receipt.order);
-  return ['Phiếu thu '+receipt.id,`<div class="op-ticket">${icon('check_circle')}<strong>${money(receipt.amount)}</strong>${date(receipt.date)} · ${esc(receipt.method)}</div>`+
-   pair('Hội viên',profileLink(member(order.member)))+pair('Nội dung',esc(order.title))+
-   pair(order.plan?'Hợp đồng':'Đơn hàng',button('order',esc(order.id)+icon('chevron_right'),order.id,'link'))];
- }
- case 'product':
-  return [esc(product.name),pair('Mã',product.id)+pair('Đơn giá',money(product.price))+pair('Tồn kho',product.stock+' · '+stockState(product))+
-  button('stock','Nhập hàng',key)+(product.stock?next('sell','Bán hàng',key):'')];
- case 'stock':
- case 'sell': {
-  const sell=action==='sell';
-  const items=db.products.filter(p=>!sell||p.stock);
-  if(!items.length) return ['Hết hàng',next('stock','Nhập hàng','')];
-  return [sell?'Bán hàng':'Nhập hàng',select('Sản phẩm','product',items.map(p=>[p.id,p.name+' · còn '+p.stock]),key)+
-  (sell?chooseMember(db.members)+method:'')+`<label>Số lượng<input name="qty" type="number" value="1" min="1" max="999" required></label><output></output>`,sell?'Thu tiền & xuất hàng':'Xác nhận nhập'];
- }
- case 'chooseLocker':
- case 'locker': {
-  if(locker?.member) return ['Tủ '+key,hidden('locker',key)+pair('Hội viên',profileLink(member(locker.member)))+pair('Trạng thái',lockerState(locker)),'Xác nhận trả tủ','release'];
-  if(locker?.repair) return ['Tủ '+key,hidden('locker',key)+state('Bảo trì'),'Đưa vào sử dụng','repair'];
-  const available=db.lockers.filter(l=>!l.repair&&!l.member);
-  const clients=db.members.filter(c=>eligible(c)&&!db.lockers.some(l=>l.member===c.id));
-  const maintain=locker?button('maintenance','Bảo trì tủ',key,'link'):'';
-  if(m&&!eligible(m)) return ['Cấp tủ',pair(esc(m.name),state(cardState(m)))+empty('Cần thẻ đang hoạt động.')];
-  if(!available.length||!clients.length) return ['Cấp tủ',empty(available.length?'Chưa có hội viên đủ điều kiện.':'Đã hết tủ trống.')+maintain];
-  return ['Cấp tủ',select('Tủ trống','locker',locker? [[locker.id,locker.id]]:available.map(l=>[l.id,l.id]),locker?.id)+chooseMember(clients,m?.id)+maintain,'Xác nhận cấp tủ','assign'];
- }
- case 'maintenance':return ['Bảo trì tủ '+key,hidden('locker',key)+pair('Trạng thái mới','Bảo trì'),'Xác nhận','repair'];
- case 'book':
-  return ['Đặt lịch PT hôm nay',chooseMember(db.members.filter(r=>r.credits>0&&eligible(r)))+
-   select('Huấn luyện viên','coach',staff.filter(r=>[0,1].includes(r.role)&&!r.paused&&r.end>='19:30').map(r=>[r.id,r.name]),undefined,'Chọn HLV')+
-   select('Giờ bắt đầu · 60 phút','time',['18:30','19:00','19:30','20:00','20:30'].map(t=>[t,t])), 'Đặt lịch'];
- case 'future':
-  return ['Buổi PT sắp tới',pair('Hội viên',profileLink(member('0842')))+pair('Lịch',esc(key)), 'Huỷ & hoàn buổi'];
- case 'session': {
-  if(!slot) return fallback();
-  const client=member(slot.member);
-  const open=['Đã đến','Đã đặt'].includes(slot.state);
-  const fields=hidden('session',key)+pair('Hội viên',profileLink(client))+pair('HLV',esc(byId(staff,slot.coach)?.name||'—'))+
-  pair('Trạng thái',state(slot.state))+pair('Số buổi còn lại',client.credits)+(open?button('cancel','Huỷ lịch',key,'link'):'');
-  return ['PT 1:1 · '+(slot.time||slot.id),fields,!open?'':slot.state==='Đã đặt'?'Xác nhận đã đến':'Hoàn thành · trừ 1 buổi',slot.state==='Đã đặt'?'arrive':'complete'];
- }
- case 'cancel':return ['Huỷ lịch PT',hidden('session',key)+pair('Hội viên',esc(member(slot.member).name))+pair('Giờ hẹn',slot.time||key),'Xác nhận huỷ'];
- default:return fallback();
- }
+const hidden = (name, id) => `<input type="hidden" name="${name}" value="${esc(id)}">`;
+const pair = (key, value) => `<div class="op-pair"><span>${key}</span><strong>${value}</strong></div>`;
+const method = select(
+  'Hình thức',
+  'method',
+  methods.map((s) => [s, s]),
+);
+const cartRow = (items, id, removable = false) => `<div class="op-cart-row">
+ ${select(
+   'Sản phẩm',
+   'product',
+   items.map((p) => [p.id, p.name + ' · còn ' + p.stock]),
+   id,
+ )}
+ <label>Số lượng<input name="qty" type="number" value="1" min="1" max="999" required></label>
+ ${removable ? '<button type="button" data-remove aria-label="Bỏ sản phẩm">' + icon('close') + '</button>' : ''}</div>`;
+export function cartData(form) {
+  return [...form.querySelectorAll('.op-cart-row')].map((row) => ({
+    product: row.querySelector('select').value,
+    qty: Number(row.querySelector('input').value),
+  }));
 }
+const fallback = () => ['Chi tiết', empty('Không tìm thấy bản ghi.')];
+const next = (action, label, id) => button(action, label + icon('chevron_right'), id, 'solid');
 
-export function bindTotals(form,db,action) {
- const output=form.querySelector('output');
- if(!output)return;
- const field=name=>form.elements.namedItem(name);
- function update(e){
-  if(action==='pay'){
-   if(e && e.target!==field('order')) return;
-   const order=byId(db.orders,field('order').value);
-   const due=balance(db,order);
-   field('amount').value=due;
-   field('amount').max=due;
-   output.innerHTML=pair(esc(order.title),money(due));
-  } else if(action==='contract'){
-   const plan=byId(plans,field('plan').value);
-   output.innerHTML=pair('Giá trị',money(plan.price));
-  } else{
-   const p=byId(db.products,field('product').value);
-   const qty=Number(field('qty').value);
-   output.innerHTML=action==='stock'?pair('Tồn sau khi nhập',p.stock+qty):pair('Thành tiền',money(p.price*qty));
+export function formFor(db, staff, action, key) {
+  const member = (id) => byId(db.members, id);
+  const m = member(key);
+  const o = byId(db.orders, key);
+  const receipt = byId(db.receipts, key);
+  const product = byId(db.products, key);
+  const locker = byId(db.lockers, key);
+  const slot = byId(db.sessions, key);
+  const chooseMember = (rows, selected) =>
+    select(
+      'Hội viên',
+      'member',
+      rows.map((r) => [r.id, r.name + ' · ' + r.id]),
+      selected,
+      'Chọn hội viên',
+    );
+  switch (action) {
+    case 'create':
+    case 'edit':
+      return [
+        m ? 'Sửa hồ sơ' : 'Thêm hội viên',
+        (m ? hidden('member', key) : '') +
+          `<label>Họ tên<input required name="fullname" maxlength="55" autocomplete="off" value="${esc(m?.name || '')}"></label>
+  <label>Điện thoại<input required name="phone" type="tel" maxlength="16" value="${esc(m?.phone || '')}"></label>`,
+        'Lưu hồ sơ',
+      ];
+    case 'freeze':
+      return [
+        m.frozen ? 'Mở lại thẻ' : 'Bảo lưu thẻ',
+        hidden('member', key) + pair('Hội viên', esc(m.name)) + pair('Hạn thẻ', date(m.expiry)),
+        'Xác nhận',
+      ];
+    case 'contract':
+      return [
+        'Tạo hợp đồng',
+        chooseMember(db.members, key) +
+          select(
+            'Gói tập',
+            'plan',
+            plans.map((p) => [p.id, p.name]),
+            'P3',
+          ) +
+          '<output></output>',
+        'Tạo hợp đồng',
+      ];
+    case 'order': {
+      if (!o) return fallback();
+      const receipts = db.receipts.filter((r) => r.order === o.id);
+      return [
+        o.id,
+        pair('Hội viên', profileLink(member(o.member))) +
+          pair('Nội dung', esc(o.title)) +
+          pair('Ngày lập', date(o.date)) +
+          pair('Giá trị', money(o.total)) +
+          receipts.map((r) => pair(button('receipt', esc(r.id), r.id, 'link'), money(r.amount))).join('') +
+          (o.expiry ? pair('Gia hạn đến', date(o.expiry)) : '') +
+          (balance(db, o)
+            ? pair('Còn lại', money(balance(db, o))) + next('pay', 'Ghi nhận thu', o.id)
+            : state('Đã thu đủ')),
+      ];
+    }
+    case 'pay': {
+      const due = db.orders.filter((r) => balance(db, r) > 0);
+      return due.length
+        ? [
+            'Ghi nhận thu',
+            select(
+              'Hợp đồng',
+              'order',
+              due.map((r) => [r.id, r.id + ' · ' + member(r.member).name]),
+              key,
+            ) +
+              '<output></output><label>Số tiền (đ)<input type="number" required min="1" step="1" name="amount"></label>' +
+              method,
+            'Xác nhận thu',
+          ]
+        : ['Ghi nhận thu', empty('Đã thu đủ các hợp đồng.') + next('contract', 'Tạo hợp đồng', '')];
+    }
+    case 'receipt': {
+      if (!receipt) return fallback();
+      const order = byId(db.orders, receipt.order);
+      return [
+        'Phiếu thu ' + receipt.id,
+        `<div class="op-ticket">${icon('check_circle')}<strong>${money(receipt.amount)}</strong>${date(receipt.date)} · ${esc(receipt.method)}</div>` +
+          pair('Hội viên', profileLink(member(order.member))) +
+          (order.items
+            ? order.items.map((i) => pair(esc(i.name) + ' × ' + i.qty, money(i.price * i.qty))).join('')
+            : pair('Nội dung', esc(order.title))) +
+          pair(
+            order.plan ? 'Hợp đồng' : 'Đơn hàng',
+            button('order', esc(order.id) + icon('chevron_right'), order.id, 'link'),
+          ),
+      ];
+    }
+    case 'product':
+      return [
+        esc(product.name),
+        pair('Mã', product.id) +
+          pair('Đơn giá', money(product.price)) +
+          pair('Tồn kho', product.stock + ' · ' + stockState(product)) +
+          button('stock', 'Nhập hàng', key) +
+          (product.stock ? next('sell', 'Bán hàng', key) : ''),
+      ];
+    case 'stock':
+    case 'sell': {
+      const sell = action === 'sell';
+      const items = db.products.filter((p) => !sell || p.stock);
+      if (!items.length) return ['Hết hàng', next('stock', 'Nhập hàng', '')];
+      return [
+        sell ? 'Bán hàng' : 'Nhập hàng',
+        '<div class="op-cart">' +
+          cartRow(items, key) +
+          '</div>' +
+          (sell
+            ? '<button type="button" class="op-btn link" data-add>+ Thêm sản phẩm</button>' +
+              chooseMember(db.members) +
+              method
+            : '') +
+          '<output></output>',
+        sell ? 'Thu tiền & xuất hàng' : 'Xác nhận nhập',
+      ];
+    }
+    case 'chooseLocker':
+    case 'locker': {
+      if (locker?.member)
+        return [
+          'Tủ ' + key,
+          hidden('locker', key) +
+            pair('Hội viên', profileLink(member(locker.member))) +
+            pair('Trạng thái', lockerState(locker)),
+          'Xác nhận trả tủ',
+          'release',
+        ];
+      if (locker?.repair)
+        return ['Tủ ' + key, hidden('locker', key) + state('Bảo trì'), 'Đưa vào sử dụng', 'repair'];
+      const available = db.lockers.filter((l) => !l.repair && !l.member);
+      const clients = db.members.filter((c) => eligible(c) && !db.lockers.some((l) => l.member === c.id));
+      const maintain = locker ? button('maintenance', 'Bảo trì tủ', key, 'link') : '';
+      if (m && !eligible(m))
+        return ['Cấp tủ', pair(esc(m.name), state(cardState(m))) + empty('Cần thẻ đang hoạt động.')];
+      if (!available.length || !clients.length)
+        return [
+          'Cấp tủ',
+          empty(available.length ? 'Chưa có hội viên đủ điều kiện.' : 'Đã hết tủ trống.') + maintain,
+        ];
+      return [
+        'Cấp tủ',
+        select(
+          'Tủ trống',
+          'locker',
+          locker ? [[locker.id, locker.id]] : available.map((l) => [l.id, l.id]),
+          locker?.id,
+        ) +
+          chooseMember(clients, m?.id) +
+          maintain,
+        'Xác nhận cấp tủ',
+        'assign',
+      ];
+    }
+    case 'maintenance':
+      return [
+        'Bảo trì tủ ' + key,
+        hidden('locker', key) + pair('Trạng thái mới', 'Bảo trì'),
+        'Xác nhận',
+        'repair',
+      ];
+    case 'book':
+      return [
+        'Đặt lịch PT hôm nay',
+        chooseMember(db.members.filter((r) => r.credits > 0 && eligible(r))) +
+          select(
+            'Huấn luyện viên',
+            'coach',
+            staff
+              .filter((r) => [0, 1].includes(r.role) && !r.paused && r.end >= '19:30')
+              .map((r) => [r.id, r.name]),
+            undefined,
+            'Chọn HLV',
+          ) +
+          select(
+            'Giờ bắt đầu · 60 phút',
+            'time',
+            ['18:30', '19:00', '19:30', '20:00', '20:30'].map((t) => [t, t]),
+          ),
+        'Đặt lịch',
+      ];
+    case 'future':
+      return [
+        'Buổi PT sắp tới',
+        pair('Hội viên', profileLink(member('0842'))) + pair('Lịch', esc(key)),
+        'Huỷ & hoàn buổi',
+      ];
+    case 'session': {
+      if (!slot) return fallback();
+      const client = member(slot.member);
+      const open = ['Đã đến', 'Đã đặt'].includes(slot.state);
+      const fields =
+        hidden('session', key) +
+        pair('Hội viên', profileLink(client)) +
+        pair('HLV', esc(byId(staff, slot.coach)?.name || '—')) +
+        pair('Trạng thái', state(slot.state)) +
+        pair('Số buổi còn lại', client.credits) +
+        (open ? button('cancel', 'Huỷ lịch', key, 'link') : '');
+      return [
+        'PT 1:1 · ' + (slot.time || slot.id),
+        fields,
+        !open ? '' : slot.state === 'Đã đặt' ? 'Xác nhận đã đến' : 'Hoàn thành · trừ 1 buổi',
+        slot.state === 'Đã đặt' ? 'arrive' : 'complete',
+      ];
+    }
+    case 'cancel':
+      return [
+        'Huỷ lịch PT',
+        hidden('session', key) +
+          pair('Hội viên', esc(member(slot.member).name)) +
+          pair('Giờ hẹn', slot.time || key),
+        'Xác nhận huỷ',
+      ];
+    default:
+      return fallback();
   }
- }
- form.oninput=update;
- update();
+}
+
+export function bindTotals(form, db, action) {
+  const output = form.querySelector('output');
+  if (!output) return;
+  const field = (name) => form.elements.namedItem(name);
+  function update(e) {
+    if (action === 'pay') {
+      if (e && e.target !== field('order')) return;
+      const order = byId(db.orders, field('order').value);
+      const due = balance(db, order);
+      field('amount').value = due;
+      field('amount').max = due;
+      output.innerHTML = pair(esc(order.title), money(due));
+    } else if (action === 'contract') {
+      const plan = byId(plans, field('plan').value);
+      output.innerHTML = pair('Giá trị', money(plan.price));
+    } else if (action === 'sell') {
+      const total = cartData(form).reduce(
+        (sum, item) => sum + byId(db.products, item.product).price * item.qty,
+        0,
+      );
+      output.innerHTML = pair('Thành tiền', money(total));
+    } else {
+      const p = byId(db.products, field('product').value);
+      const qty = Number(field('qty').value);
+      output.innerHTML = pair('Tồn sau khi nhập', p.stock + qty);
+    }
+  }
+  if (action === 'sell') {
+    const available = db.products.filter((p) => p.stock);
+    const add = form.querySelector('[data-add]');
+    const rows = form.querySelector('.op-cart');
+    form.onclick = (event) => {
+      if (event.target.closest('[data-add]')) {
+        const used = cartData(form).map((i) => i.product);
+        const product = available.find((p) => !used.includes(p.id));
+        rows.insertAdjacentHTML('beforeend', cartRow(available, product?.id, true));
+        rows.lastElementChild.querySelector('select').focus();
+      } else if (event.target.closest('[data-remove]')) {
+        event.target.closest('.op-cart-row').remove();
+        add.focus();
+      } else return;
+      add.hidden = rows.children.length >= available.length;
+      update();
+    };
+  }
+  form.oninput = update;
+  update();
 }
