@@ -7,15 +7,17 @@ import { coaches, roster } from './admin/attendance.js';
 import { esc } from './admin/ui.js';
 import { mountDesk } from './admin/desk.js';
 import { STAFF_DEMO_TIME as now } from './staffMetrics.js';
-const today = scheduleData.days[1];
+import { classCounts, deskDay } from './admin/groupClasses.js';
+
+const todayIndex = deskDay(scheduleData.days);
+const today = scheduleData.days[todayIndex];
 const classes = scheduleData.days.map((date, i) => ({
   date,
-  day: ['Thứ Hai', 'Hôm nay', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'][i],
+  day: i === todayIndex ? 'Hôm nay' : ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'][i],
   sessions: slots.filter((c) => c.date === i),
 }));
 
 function dayBlock({ date, day, sessions }, index, db, staff) {
-  const todayIndex = classes.findIndex((entry) => entry.date === today);
   return `<section class="agenda-day" aria-label="${day} ${date}">
     <h3 ${date === today ? 'aria-current="date"' : ''}><span>${day}</span>${date}</h3>
     <div>
@@ -24,12 +26,9 @@ function dayBlock({ date, day, sessions }, index, db, staff) {
           const { time, title, room, capacity: total, key } = slot;
           const instructor = byId(staff, coaches[slot.id])?.name || slot.instructor;
           const [start, end] = time.split(' – ');
-          const attendees = roster(slot, enrolled);
-          const booked = attendees.booked.length;
-          const waiting = attendees.waiting.length;
-          const present = attendees.booked.filter((id) => db.attendance[key]?.[id] === 'present').length;
+          const { booked, waiting, present } = classCounts(slot, enrolled, db.attendance);
           return `
-        <button type="button" class="agenda-row" data-status="${waiting ? 'wait' : 'open'}"
+        <button type="button" class="agenda-row" data-status="${waiting ? 'wait' : booked >= total ? 'full' : 'open'}"
           data-slot="${key}" data-date="${date}" data-booked="${booked}" aria-haspopup="dialog"
           ${index < todayIndex || (date === today && start < now) ? 'data-past' : ''}>
           <span class="agenda-time">${start}<span> – </span>${end}</span>
@@ -130,8 +129,8 @@ export function mountSchedule(viewport, ctx) {
   }
   filters.forEach((button) => button.addEventListener('click', () => filter(button.dataset.show)));
 
-  viewport.querySelector('.week-rows').onclick = (event) => {
-    const row = event.target.closest('.agenda-row');
+  viewport.querySelector('.week-rows').onclick = (event) => openRoster(event.target.closest('.agenda-row'));
+  function openRoster(row) {
     if (!row) return;
     current = row;
     const { date, booked, status } = row.dataset;
@@ -143,7 +142,7 @@ export function mountSchedule(viewport, ctx) {
       status === 'cancelled' ? 'Đã huỷ' : booked + ' hội viên đã đặt';
     const slot = slots.find((s) => s.key === row.dataset.slot);
     const { booked: ids, waiting } = roster(slot, enrolled);
-    save.hidden = slot.date > 1 || status === 'cancelled';
+    save.hidden = slot.date > todayIndex || status === 'cancelled';
     action.hidden =
       row.hasAttribute('data-past') ||
       Object.values(db.attendance[slot.key] || {}).some((v) => v !== 'pending');
@@ -176,7 +175,7 @@ export function mountSchedule(viewport, ctx) {
     list.scrollTop = 0;
     action.textContent = status === 'cancelled' ? 'Khôi phục lớp' : 'Huỷ lớp';
     dialog.showModal();
-  };
+  }
   const cleanup = mountDesk(viewport, { ...ctx, drawClasses: draw }, 'schedule');
   save.onclick = () => {
     const slot = slots.find((s) => s.key === current.dataset.slot);
@@ -204,6 +203,21 @@ export function mountSchedule(viewport, ctx) {
     filter('all');
     notify(cancel ? 'Đã huỷ lớp' : 'Đã khôi phục lớp');
   });
+  const target = new URLSearchParams(ctx.search).get('slot');
+  const header = viewport.querySelector('.schedule header');
+  if (header && target !== null && ctx.previous === 'admin-dashboard' && ctx.back && !viewport.inert) {
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'op-btn';
+    back.textContent = '← Tổng quan';
+    back.onclick = ctx.back;
+    header.prepend(back);
+    const row = [...viewport.querySelectorAll('.agenda-row')].find((r) => r.dataset.slot === target);
+    if (row) {
+      row.focus();
+      openRoster(row);
+    } else back.focus();
+  }
   function notify(message) {
     toast.textContent = message;
     feedback?.cancel();
