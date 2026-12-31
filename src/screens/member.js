@@ -1569,12 +1569,6 @@ export const screens = {
         </div>
       </section>
 
-      <!-- Logout -->
-      <section class="pt-2">
-        <a data-sign-out href="../auth/Auth.html" class="w-full min-h-[48px] rounded-full border border-light-outline bg-light-surface text-light-primary font-label text-d5-button inline-flex items-center justify-center hover:bg-light-surface-container">
-          Đăng xuất
-        </a>
-      </section>
     </main>
 
   </div>`,

@@ -11,7 +11,7 @@ import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { activeWorkout, prefs, updatePrefs, setIsSignedIn, replaySplash, resetDemoState, showToast } =
+  const { activeWorkout, prefs, updatePrefs, replaySplash, resetDemoState, showToast } =
     useAppState();
   const { isChecking, isDownloading, isRestarting, isUpdatePending, isStartupProcedureRunning,
     checkError, downloadError } = Updates.useUpdates();
@@ -164,16 +164,6 @@ export default function SettingsScreen() {
             <Icon name="restart_alt" size={19} color={colors.alluvialBrown} />
           </PressableScale>
         </View>
-
-        <PressableScale
-          onPress={() => {
-            setIsSignedIn(false);
-            router.replace('/auth');
-          }}
-          style={styles.logoutBtn}
-        >
-          <Text style={styles.logoutText}>Đăng xuất</Text>
-        </PressableScale>
       </ScrollView>
     </SafeAreaView>
   );
@@ -212,15 +202,5 @@ const styles = StyleSheet.create({
   rowTitle: { fontFamily: fonts.bodySemiBold, fontSize: 14.5, color: colors.charcoal },
   rowSub: { fontFamily: fonts.bodyRegular, fontSize: 12.5, color: colors.mutedText },
   otaNote: { paddingHorizontal: 15, paddingBottom: 12, fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.alluvialBrown },
-  logoutBtn: {
-    marginTop: 6,
-    minHeight: 48,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: 'rgba(163, 55, 21, 0.25)',
-    backgroundColor: colors.dangerSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoutText: { fontFamily: fonts.bodySemiBold, fontSize: 14.5, color: colors.danger },
+
 });
