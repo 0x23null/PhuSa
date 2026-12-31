@@ -169,3 +169,9 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - Main `ac8b3b8` passed [GitHub Pages](https://github.com/0x23null/PhuSa/actions/runs/53016021694) and [Mobile EAS Update](https://github.com/0x23null/PhuSa/actions/runs/53016021703). The [preview group](https://expo.dev/accounts/0x23null/projects/phusa/updates/2041683a-d267-4bf5-8b50-8d8871eb09d2) targets runtime 1.0.0. Android ID ends in `bf814f4e`, iOS in `77466d43`. Publication does not confirm installation on a device.
 - The clean web-only archive and workspace builds matched. Both browser suites passed against the archive. Blocking the payment PNG request once stopped the meter at 15/16. Retry recovered Home with reduced motion. Two ordinary warm reloads including the logo took 1.05 and 1.14 s in local Chromium.
+
+## 2027-01-01 · Progress caption parity (web)
+
+- Compared the supplied Android and web screenshots of the weekly activity card. The web placed the week label and monthly summary next to one another at wide widths, while Android showed the month below. In `src/screens/activity.css`, stack and left-align both lines with a 6 px gap, without changing any labels, shared metrics, ring geometry, animation, or mobile files.
+- Clean Vite build passed. Chromium checks at 320×568, 390×844, 1366×768 and 1440×1000 confirmed stacked captions, no overflow, the default 78% and three rings, 16 monthly sessions and 12 hours 40 minutes. Verified the resulting screenshot against the Android reference. Added a responsive layout assertion to `scripts/verify-web-demo.py` using untransformed DOM layout coordinates.
+- Full Chromium demo regression passed, including the progress assertions during navigation at 390 px and 320 px.

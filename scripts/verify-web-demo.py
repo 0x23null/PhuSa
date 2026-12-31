@@ -82,10 +82,25 @@ def check_launch(browser):
         page.close()
 
 
+def check_progress_caption(page):
+    caption = page.locator(".activity-caption")
+    # Layout coordinates are unaffected by in-flight screen entry transforms.
+    assert caption.evaluate("""el => {
+        const week = el.querySelector('b'), month = el.querySelector(':scope > span');
+        return getComputedStyle(el).flexDirection === 'column'
+            && week.offsetParent === month.offsetParent
+            && Math.abs(week.offsetLeft - month.offsetLeft) < 1
+            && month.offsetTop >= week.offsetTop + week.offsetHeight + 3
+            && month.offsetWidth <= el.clientWidth;
+    }""")
+    assert "Tháng 12 ·" in caption.inner_text()
+
+
 def check_progress(page):
     page.locator(".weekly-shortcut").click()
     page.locator("#week-count").wait_for()
     assert page.locator("#week-count").inner_text() == "3 / 5 buổi"
+    check_progress_caption(page)
     assert page.locator("#activity-rings b").inner_text() == "78%"
     assert page.locator("#activity-rings circle.activity-fill").count() == 3
     page.locator("#volume-spark button").first.click()
@@ -113,6 +128,7 @@ def check_progress(page):
         link.locator(".weekly-dial").click()
         page.locator("#week-count").wait_for()
         assert page.locator("#week-count").inner_text() == f"3 / {goal} buổi"
+        check_progress_caption(page)
         page.locator("[data-progress-back]").click()
         link.wait_for()
         page.locator('[data-atlas-tab="home-d5"]').click()
