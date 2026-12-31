@@ -77,3 +77,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - The auth mascot stays static until the fluid overlay clears. Memoize the mascot and static landscape; parse the identical Alluvium SVG once at module load rather than during the route handoff. Keep the artwork, QR, Atlas nav, typography fix, demo revision reset and Vietnamese copy.
 - Tests: 24 shared logic groups, actual mounted provider and launch/login tests, new `verify-fluid-handoff.cjs` and `verify-onboarding-cta.cjs` covering cache, duplicate presses, cover-before-route, auth layout gate, timeout, reduced motion, and stale callbacks. Web build, TypeScript, Android and iOS Expo exports all passed. This verifies sequencing and lower work at the handoff, not measured frame-time on a handset. Re-test final CTA on Android.
 - Prepared on `dot` on top of the title/copy fix. Keep main/OTA unchanged until release approval.
+
+## 2026-12-31 · 21:13 ICT · Release checkpoint
+
+- [PR #8](https://github.com/0x23null/PhuSa/pull/8) merged Vietnamese title/copy and fluid handoff fixes at main `b2f40df`. [Pages](https://github.com/0x23null/PhuSa/actions/runs/52979349042) and [EAS Update](https://github.com/0x23null/PhuSa/actions/runs/52979349018) both succeeded.
+- Preview runtime `1.0.0`; EAS group `acc647a4-2316-4d44-bed5-175dd84dfc7f`, Android `19b44586`, iOS `1b50e3da`. Backup `backup/pre-fluid-handoff-c456d66` restores previous code/preview `8246166f`; it does not restore erased local demo data. Revision reset remains intentional. Await device confirmation of full glyphs and smooth Bắt đầu handoff.
