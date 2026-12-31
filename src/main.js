@@ -24,6 +24,7 @@ import {
 } from './animations/transitions.js';
 import { playSedimentReveal } from './animations/sedimentReveal.js';
 import { firstScreenReady, playAppOpenSplash } from './animations/splashReveal.js';
+import { clearMemberDemoStorage, RESET_NOTICE_KEY } from './resetDemo.js';
 
 // Map relative Stitch paths -> SPA screen IDs
 const DIR_TO_ID = Object.fromEntries(SCREEN_LIST.map((s) => [s.dir, s.id]));
@@ -265,7 +266,7 @@ function buildAppShell() {
             <button type="button" id="replay-splash-btn" class="col-span-2 px-2.5 py-1.5 rounded-md bg-deep-earth text-warm-ivory text-[12px] font-semibold hover:bg-rich-soil truncate">Mở app + Onboarding</button>
             <button type="button" data-quick-nav="qr-pass" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Check-in QR</button>
             <button type="button" data-quick-nav="renewal" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Gia hạn VietQR</button>
-            <button type="button" data-quick-nav="active-workout" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Đang tập</button>
+            <button type="button" id="reset-demo-btn" title="Đặt lại dữ liệu demo" aria-label="Đặt lại dữ liệu demo" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Reset</button>
             <button type="button" data-quick-nav="assistant-hub" class="px-2.5 py-1.5 rounded-md bg-light-surface border border-light-outline text-[12px] font-medium text-light-on-surface hover:bg-light-surface-container/60 truncate">Trợ lý AI</button>
           </div>
         </div>
@@ -462,6 +463,30 @@ function buildAppShell() {
     btn.addEventListener('click', () => {
       navigate(btn.dataset.quickNav, '', { navType: 'index' });
     });
+  });
+
+  // Reload the demo module graph as well as clearing persisted member data.
+  // This restores the in-memory class/PT bookings, assistant, workout and timers.
+  document.getElementById('reset-demo-btn').addEventListener('click', () => {
+    if (!window.confirm('Đặt lại dữ liệu demo hội viên? Lịch tập, đặt lịch và phản hồi trên trình duyệt này sẽ trở về mặc định.')) return;
+    try {
+      clearMemberDemoStorage(window.localStorage);
+    } catch {
+      showResetNotice('Không đặt lại được dữ liệu demo. Vui lòng thử lại.');
+      return;
+    }
+    navigationId++;
+    runCleanups();
+    stopWorkoutPillTimer();
+    minimizedWorkout = null;
+    historyStack.length = 0;
+    try {
+      sessionStorage.setItem(RESET_NOTICE_KEY, '1');
+    } catch {}
+    const url = new URL(window.location.href);
+    url.hash = '';
+    window.history.replaceState(null, '', url);
+    window.location.reload(); // resolveDefaultLanding() now starts at onboarding
   });
 
   // Wire replay app-open splash + onboarding shortcut
@@ -1129,8 +1154,29 @@ function showMobileAdminNotice() {
   notice.querySelector('button').addEventListener('click', dismiss, { once: true });
 }
 
+function showResetNotice(message) {
+  document.getElementById('demo-reset-notice')?.remove();
+  const notice = document.createElement('div');
+  notice.id = 'demo-reset-notice';
+  notice.className = 'demo-reset-notice';
+  notice.setAttribute('role', 'status');
+  notice.setAttribute('aria-atomic', 'true');
+  document.body.append(notice);
+  requestAnimationFrame(() => { notice.textContent = message; });
+  setTimeout(() => notice.remove(), 4500);
+}
+
+function showPendingResetNotice() {
+  try {
+    if (sessionStorage.getItem(RESET_NOTICE_KEY) !== '1') return;
+    sessionStorage.removeItem(RESET_NOTICE_KEY);
+    showResetNotice('Đã đặt lại dữ liệu demo');
+  } catch {}
+}
+
 // Boot
 buildAppShell();
+showPendingResetNotice();
 fitPhone(document.getElementById('device-frame'));
 motionMql.addEventListener('change', syncMascotVisibility);
 document.addEventListener('visibilitychange', syncMascotVisibility);
