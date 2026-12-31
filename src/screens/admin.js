@@ -2,13 +2,19 @@ import { reception, mountReception } from './reception.js';
 import { schedule, mountSchedule } from './adminSchedule.js';
 import { brand } from '../brand/index.js';
 
-export const screens = {
-  "admin-dashboard": {
-    ...{"id":"admin-dashboard","dir":"admin-dashboard","file":"AdminDashboard.html","label":"Tổng quan","group":"Quản trị (Web)","mode":"admin","hasNav":false,"url":"admin.phusa.vn/tong-quan"},
-    html: `<div class="min-h-full flex bg-light-surface">
+import { staff, mountStaff } from './adminStaff.js';
+import { SCREENS } from './registry.js';
 
-    <!-- Sidebar -->
-    <aside class="w-52 shrink-0 min-h-full bg-light-surface-dark text-light-on-surface-dark flex flex-col justify-between p-5">
+const links = [
+  ['../admin-dashboard/AdminDashboard.html', 'dashboard', 'Tổng quan'],
+  ['../admin-members/AdminMembers.html', 'group', 'Hội viên'],
+  ['../admin-member-detail/AdminMemberDetail.html', 'person', 'Chi tiết hội viên'],
+  ['../admin-schedule/AdminSchedule.html', 'calendar_month', 'Lịch lớp &amp; PT'],
+  ['#admin-staff', 'fitness_center', 'Nhân sự'],
+  ['../admin-qr-scanner/AdminQRScanner.html', 'qr_code_scanner', 'Quét QR'],
+];
+function sidebar(active) {
+  return `<aside class="w-52 shrink-0 min-h-full bg-light-surface-dark text-light-on-surface-dark flex flex-col justify-between p-5">
       <div class="flex flex-col gap-8">
         <div class="flex flex-col gap-0.5">
           ${brand}
@@ -16,26 +22,11 @@ export const screens = {
         </div>
 
         <nav aria-label="Điều hướng quản trị" class="flex flex-col gap-1.5">
-          <a href="../admin-dashboard/AdminDashboard.html" class="min-h-11 px-3.5 rounded-lg bg-light-surface text-light-surface-dark font-semibold text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">dashboard</span>
-            <span>Tổng quan</span>
-          </a>
-          <a href="../admin-members/AdminMembers.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">group</span>
-            <span>Hội viên</span>
-          </a>
-          <a href="../admin-member-detail/AdminMemberDetail.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">person</span>
-            <span>Chi tiết hội viên</span>
-          </a>
-          <a href="../admin-schedule/AdminSchedule.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">calendar_month</span>
-            <span>Lịch lớp &amp; PT</span>
-          </a>
-          <a href="../admin-qr-scanner/AdminQRScanner.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">qr_code_scanner</span>
-            <span>Quét QR</span>
-          </a>
+          ${links.map(([href,icon,label],i)=>`
+            <a href="${href}" ${active===i?'aria-current="page"':''} class="min-h-11 px-3.5 rounded-lg text-sm flex items-center gap-2.5 ${active===i?'bg-light-surface text-light-surface-dark font-semibold':'text-soft-sand hover:bg-light-surface-soil font-medium'}">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">${icon}</span>
+              <span>${label}</span>
+            </a>`).join('')}
         </nav>
       </div>
 
@@ -44,7 +35,21 @@ export const screens = {
         <span class="tabular-nums">05:30 – 22:00</span>
         <span>Ca chiều</span>
       </div>
-    </aside>
+    </aside>`;
+}
+
+export const screens = {
+  'admin-staff': {
+    ...SCREENS['admin-staff'],
+    html: `<div class="min-h-full flex bg-light-surface">${sidebar(4)}${staff}</div>`,
+    mount: mountStaff,
+  },
+  "admin-dashboard": {
+    ...{"id":"admin-dashboard","dir":"admin-dashboard","file":"AdminDashboard.html","label":"Tổng quan","group":"Quản trị (Web)","mode":"admin","hasNav":false,"url":"admin.phusa.vn/tong-quan"},
+    html: `<div class="min-h-full flex bg-light-surface">
+
+    <!-- Sidebar -->
+    ${sidebar(0)}
 
     <!-- Main Content -->
     <main class="flex-1 min-w-0 p-5 flex flex-col gap-3.5">
@@ -281,43 +286,7 @@ export const screens = {
     html: `<div class="min-h-full flex bg-light-surface">
 
     <!-- Sidebar -->
-    <aside class="w-52 shrink-0 min-h-full bg-light-surface-dark text-light-on-surface-dark flex flex-col justify-between p-5">
-      <div class="flex flex-col gap-8">
-        <div class="flex flex-col gap-0.5">
-          ${brand}
-          <span class="text-xs font-medium text-soft-sand/80">Quản trị phòng tập</span>
-        </div>
-
-        <nav aria-label="Điều hướng quản trị" class="flex flex-col gap-1.5">
-          <a href="../admin-dashboard/AdminDashboard.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">dashboard</span>
-            <span>Tổng quan</span>
-          </a>
-          <a href="../admin-members/AdminMembers.html" class="min-h-11 px-3.5 rounded-lg bg-light-surface text-light-surface-dark font-semibold text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">group</span>
-            <span>Hội viên</span>
-          </a>
-          <a href="../admin-member-detail/AdminMemberDetail.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">person</span>
-            <span>Chi tiết hội viên</span>
-          </a>
-          <a href="../admin-schedule/AdminSchedule.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">calendar_month</span>
-            <span>Lịch lớp &amp; PT</span>
-          </a>
-          <a href="../admin-qr-scanner/AdminQRScanner.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">qr_code_scanner</span>
-            <span>Quét QR</span>
-          </a>
-        </nav>
-      </div>
-
-      <div class="pt-6 border-t border-light-surface-soil flex flex-col gap-1 text-xs text-soft-sand/80">
-        <span class="font-semibold text-light-on-surface-dark">Phù Sa Riverside</span>
-        <span class="tabular-nums">05:30 – 22:00</span>
-        <span>Ca chiều</span>
-      </div>
-    </aside>
+    ${sidebar(1)}
 
     <!-- Main Content -->
     <main class="flex-1 min-w-0 p-8 flex flex-col gap-6">
@@ -372,43 +341,7 @@ export const screens = {
     html: `<div class="min-h-full flex bg-light-surface">
 
     <!-- Sidebar -->
-    <aside class="w-52 shrink-0 min-h-full bg-light-surface-dark text-light-on-surface-dark flex flex-col justify-between p-5">
-      <div class="flex flex-col gap-8">
-        <div class="flex flex-col gap-0.5">
-          ${brand}
-          <span class="text-xs font-medium text-soft-sand/80">Quản trị phòng tập</span>
-        </div>
-
-        <nav aria-label="Điều hướng quản trị" class="flex flex-col gap-1.5">
-          <a href="../admin-dashboard/AdminDashboard.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">dashboard</span>
-            <span>Tổng quan</span>
-          </a>
-          <a href="../admin-members/AdminMembers.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">group</span>
-            <span>Hội viên</span>
-          </a>
-          <a href="../admin-member-detail/AdminMemberDetail.html" class="min-h-11 px-3.5 rounded-lg bg-light-surface text-light-surface-dark font-semibold text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">person</span>
-            <span>Chi tiết hội viên</span>
-          </a>
-          <a href="../admin-schedule/AdminSchedule.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">calendar_month</span>
-            <span>Lịch lớp &amp; PT</span>
-          </a>
-          <a href="../admin-qr-scanner/AdminQRScanner.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">qr_code_scanner</span>
-            <span>Quét QR</span>
-          </a>
-        </nav>
-      </div>
-
-      <div class="pt-6 border-t border-light-surface-soil flex flex-col gap-1 text-xs text-soft-sand/80">
-        <span class="font-semibold text-light-on-surface-dark">Phù Sa Riverside</span>
-        <span class="tabular-nums">05:30 – 22:00</span>
-        <span>Ca chiều</span>
-      </div>
-    </aside>
+    ${sidebar(2)}
 
     <!-- Main Content -->
     <main class="flex-1 min-w-0 p-8 flex flex-col gap-6">
@@ -550,43 +483,7 @@ export const screens = {
     html: `<div class="min-h-full flex bg-light-surface">
 
     <!-- Sidebar -->
-    <aside class="w-52 shrink-0 min-h-full bg-light-surface-dark text-light-on-surface-dark flex flex-col justify-between p-5">
-      <div class="flex flex-col gap-8">
-        <div class="flex flex-col gap-0.5">
-          ${brand}
-          <span class="text-xs font-medium text-soft-sand/80">Quản trị phòng tập</span>
-        </div>
-
-        <nav aria-label="Điều hướng quản trị" class="flex flex-col gap-1.5">
-          <a href="../admin-dashboard/AdminDashboard.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">dashboard</span>
-            <span>Tổng quan</span>
-          </a>
-          <a href="../admin-members/AdminMembers.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">group</span>
-            <span>Hội viên</span>
-          </a>
-          <a href="../admin-member-detail/AdminMemberDetail.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">person</span>
-            <span>Chi tiết hội viên</span>
-          </a>
-          <a href="../admin-schedule/AdminSchedule.html" class="min-h-11 px-3.5 rounded-lg bg-light-surface text-light-surface-dark font-semibold text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">calendar_month</span>
-            <span>Lịch lớp &amp; PT</span>
-          </a>
-          <a href="../admin-qr-scanner/AdminQRScanner.html" class="min-h-11 px-3.5 rounded-lg text-soft-sand hover:bg-light-surface-soil font-medium text-sm flex items-center gap-3">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">qr_code_scanner</span>
-            <span>Quét QR</span>
-          </a>
-        </nav>
-      </div>
-
-      <div class="pt-6 border-t border-light-surface-soil flex flex-col gap-1 text-xs text-soft-sand/80">
-        <span class="font-semibold text-light-on-surface-dark">Phù Sa Riverside</span>
-        <span class="tabular-nums">05:30 – 22:00</span>
-        <span>Ca chiều</span>
-      </div>
-    </aside>
+    ${sidebar(3)}
 
     ${schedule}
   </div>`,

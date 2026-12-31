@@ -319,6 +319,16 @@ export const SCREEN_LIST = [
     "url": "admin.phusa.vn/lich-lop"
   },
   {
+    "id": "admin-staff",
+    "dir": "admin-staff",
+    "file": "AdminStaff.html",
+    "label": "Nhân sự",
+    "group": "Quản trị (Web)",
+    "mode": "admin",
+    "hasNav": false,
+    "url": "admin.phusa.vn/nhan-su"
+  },
+  {
     "id": "admin-qr-scanner",
     "dir": "admin-qr-scanner",
     "file": "AdminQRScanner.html",

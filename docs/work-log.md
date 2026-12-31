@@ -19,8 +19,10 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Rings track sessions against the member's weekly goal, lifted weight against 16 tonnes and time against 180 minutes. The latter two are demo targets. Weekly duration starts at 145 minutes from the three logged sessions. The 760-minute total belongs to the month. The center percentage averages the three ratios capped individually at 100%. Numeric totals still show over-goal activity.
 - New workouts update the weekly rings, volume, calendar and monthly totals. The strength chart uses four sample dates per lift. Tap a point to inspect its value.
 
-## Staff management · in progress at 19:56 ICT
+## 2026-12-31 · 19:59 ICT · Staff management
 
-- Desktop web only. Local work in `src/screens/admin.js`, `src/screens/registry.js`, `src/screens/adminStaff.js` and `src/screens/adminStaff.css` adds `#admin-staff` and consolidates four copies of the admin sidebar. This checkpoint does not yet contain those uncommitted files.
-- The screen covers freelance PT agreements, employee roles, contact details, shifts, expiry filters and reversible suspension. The demo date is 29 December 2026, matching the schedule. Changes remain local and do not control real access or payroll.
-- Next steps are to verify editing after scrolling, form validation, persistence, responsive navigation and both progress charts, then publish the web changes and record their deployment. Test commands are in AGENTS.md.
+- Desktop web only. Open **Nhân sự** in the admin sidebar or use `#admin-staff`. See `src/screens/adminStaff.js`, `src/screens/adminStaff.css` and `src/screens/registry.js`. The admin screens now share the sidebar in `src/screens/admin.js`.
+- Search by name, phone or ID. Filter employees and freelance trainers by contract status. Add and edit profiles, working hours and agreement dates. Suspension is reversible. The demo date is 29 December 2026, matching the class schedule.
+- Changes persist in localStorage under `phusa_staff_riverside_v1`. The schedule uses independent sample data. Staff edits do not change real access, payroll or bookings.
+- The clean web build passed. Chromium checks covered creating a profile, searching, suspending and reactivating a trainer. The full `scripts/verify-web-demo.py` suite passed, including editing after scrolling, shift validation, persistence, responsive navigation and both progress charts. See AGENTS.md for test commands.
+- This release only changes the web demo, tests and documentation. Check the Pages workflow for the staff commit when resuming. The Expo preview group above remains current.

@@ -69,6 +69,14 @@ def check_progress(page):
     page.locator(".weekly-shortcut").click()
     page.locator("#week-count").wait_for()
     assert page.locator("#week-count").inner_text() == "3 / 5 buổi"
+    assert page.locator("#activity-rings b").inner_text() == "78%"
+    assert page.locator("#activity-rings circle.activity-fill").count() == 3
+    page.locator("#volume-spark button").first.click()
+    assert page.inner_text("#week-tonnes") == "11,2 tấn"
+    page.click("[data-trend=squat]")
+    assert page.inner_text("#trend-current") == "80 kg"
+    page.locator("#lift-spark button").first.click()
+    assert page.inner_text("#trend-current") == "70 kg"
     page.locator("[data-progress-back]").click()
     page.locator(".weekly-shortcut").wait_for()
     check_frame(page, 320, 568)
@@ -149,6 +157,56 @@ def check_feedback(browser):
     page.close()
 
 
+def check_staff(browser):
+    page = browser.new_page(viewport={"width": 1366, "height": 768})
+    page.set_default_timeout(8000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(BASE + "#admin-dashboard")
+    page.click('aside [href="#admin-staff"]')
+    page.click('[data-filter-team="3"]')
+    assert page.locator(".team-row").count() == 2
+    page.click("[data-edit]")
+    page.fill('[name="expiry"]', "2027-02-01")
+    page.click(".team-editor .team-primary")
+    assert page.inner_text(".team-pass .team-badge") == "Hoạt động"
+    page.locator(".team-row").last.click()
+    page.click("[data-edit]")
+    assert page.evaluate("""() => {
+        const r = document.querySelector('.team-editor').getBoundingClientRect();
+        return Math.abs(r.top - document.querySelector('#screen-viewport').getBoundingClientRect().top)<2;
+    }""")
+    page.keyboard.press("Escape")
+    page.set_viewport_size({"width": 768, "height": 768})
+    page.click("[data-new]")
+    page.fill('[name="fullname"]', "Lê Ngọc An")
+    page.fill('[name="phone"]', "0900000040")
+    page.select_option('[name="role"]', "3")
+    assert not page.is_visible('[name="expiry"]')
+    page.fill('[name="end"]', "05:30")
+    page.click(".team-editor .team-primary")
+    assert "kết thúc" in page.inner_text(".team [role=alert]")
+    page.fill('[name="end"]', "13:30")
+    page.click(".team-editor .team-primary")
+    page.fill("#team-search", "le ngoc")
+    assert page.locator(".team-row").count() == 1
+    page.click("[data-pause]")
+    page.reload()
+    page.fill("#team-search", "0900000040")
+    assert page.inner_text("[data-pause]") == "Kích hoạt lại"
+    page.click("[data-pause]")
+    page.click('aside [href*="admin-schedule"]')
+    page.locator(".schedule").wait_for()
+    for width in (768, 890, 990, 1280):
+        page.set_viewport_size({"width": width, "height": 800})
+        page.wait_for_function("""() => {
+            const nav = document.querySelector('aside nav');
+            return nav.scrollWidth <= nav.clientWidth+1;
+        }""")
+    assert not errors, errors
+    page.close()
+
+
 def check_demo(browser):
     errors = []
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
@@ -204,6 +262,7 @@ if __name__ == "__main__":
             check_launch(browser)
             check_demo(browser)
             check_feedback(browser)
+            check_staff(browser)
         finally:
             browser.close()
-    print("PASS launch gates, progress, feedback, web frames, member QR, expiry, offline/retry, payment demo codes and admin switch")
+    print("PASS launch gates, activity, staff management, feedback, web frames, member QR, expiry, offline/retry, payment demo codes and admin switch")
