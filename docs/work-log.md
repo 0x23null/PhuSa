@@ -179,3 +179,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 ## 2027-01-01 · Progress caption release checkpoint
 
 - [PR #11](https://github.com/0x23null/PhuSa/pull/11) merged to main at `34a9b97` with user approval. [GitHub Pages](https://github.com/0x23null/PhuSa/actions/runs/53026030489) passed. Rollback is `backup/pre-progress-caption-7c0651b`. No mobile OTA was triggered; Android remains `bf814f4e`.
+
+## 2027-01-01 · Web prototype disclosure
+
+- Place the English label "UI prototype · No live backend" beneath the outer desktop presentation logo and inside the desktop screen index. Keep the existing logo position, device mockup, member/admin screens and mobile app unchanged. Only `src/main.js` and `src/index.css` changed. The preview label wraps beside the phone on narrow desktop screens and stays clear of the admin browser frame; it is hidden with the external presentation chrome on phone-width web.
+- Clean Vite build passed. Chromium verified the label and index panel in both member and admin modes at 1440×1000, 1366×768, 768×1000, and 768×500, with no overlap with the device frame, brand or menu. At 390×844 and 320×568 the disclosure stays outside the simulated app and hidden. No native code or backend changes.

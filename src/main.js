@@ -236,6 +236,7 @@ function buildAppShell() {
               <img src="./favicon.svg" width="32" height="32" alt="">
               <div class="flex flex-col">
                 <span class="index-brand">${brand}</span>
+                <span class="prototype-notice" lang="en">UI prototype · No live backend</span>
                 <span class="text-[11px] text-light-on-surface-muted tabular-nums">${SCREEN_LIST.length} màn hình tương tác</span>
               </div>
             </div>
@@ -275,7 +276,10 @@ function buildAppShell() {
 
       <!-- Main Presentation Canvas -->
       <div class="phusa-canvas">
-        <div class="stage-brand">${brand}</div>
+        <div class="stage-brand">
+          ${brand}
+          <p class="prototype-notice" lang="en">UI prototype · No live backend</p>
+        </div>
         <button type="button" id="reopen-index-btn" class="index-reopen-btn"
           aria-label="Mở danh mục màn hình" aria-controls="phusa-index" aria-expanded="false">
           <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
