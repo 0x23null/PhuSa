@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { usePathname } from 'expo-router';
@@ -19,22 +19,23 @@ import { FLUID_COVER, fluidRibbonTransform, fluidSilhouette } from './fluidRevea
 const STRATA = ['#41291c', '#cb5c2d', '#f6995d', '#ffddaf'];
 const COVER_DURATION = 470;
 const RELEASE_DURATION = 530;
-const ROUTE_FRAME_SETTLE = 50;
+const ROUTE_FRAME_SETTLE = 32; // roughly two 60 Hz frames after native layout
 const ROUTE_TIMEOUT = 2500;
 
 export function FluidRevealOverlay() {
-  const { fluidReveal, clearFluidReveal } = useRevealState();
+  const { fluidReveal, fluidDestinationReady, clearFluidReveal } = useRevealState();
   const reduced = useReducedMotion();
   const generation = useRef({ origin: fluidReveal, key: 0 });
   if (generation.current.origin !== fluidReveal) {
     generation.current = { origin: fluidReveal, key: generation.current.key + 1 };
   }
   if (!fluidReveal) return null;
-  return <ActiveReveal key={generation.current.key} origin={fluidReveal} clear={clearFluidReveal} reduced={reduced}/>;
+  return <ActiveReveal key={generation.current.key} origin={fluidReveal} destinationReady={fluidDestinationReady} clear={clearFluidReveal} reduced={reduced}/>;
 }
 
-function ActiveReveal({ origin, clear, reduced }: {
+function ActiveReveal({ origin, destinationReady, clear, reduced }: {
   origin: FluidOrigin;
+  destinationReady: boolean;
   clear: () => void;
   reduced: boolean;
 }) {
@@ -86,38 +87,36 @@ function ActiveReveal({ origin, clear, reduced }: {
     };
   }, [origin, reduced, clock, clear]);
 
+  const clearIfAlive = useCallback(() => {
+    if (alive.current) clear();
+  }, [clear]);
+
+  const release = useCallback(() => {
+    if (!alive.current || releaseStarted.current) return;
+    releaseStarted.current = true;
+    // Auth has laid out its static content; allow a short compositing settle,
+    // then run the original release duration. No second native stack fade.
+    clock.value = withDelay(ROUTE_FRAME_SETTLE, withTiming(1, {
+      duration: RELEASE_DURATION, easing: Easing.linear,
+    }, finished => {
+      if (finished) scheduleOnRN(clearIfAlive);
+    }));
+  }, [clock, clearIfAlive]);
+
   useEffect(() => {
-    if (!covered || reduced || releaseStarted.current) return;
-    let active = true;
-    const finish = () => {
-      if (alive.current) clear();
-    };
-    const release = () => {
-      if (!active || releaseStarted.current) return;
-      releaseStarted.current = true;
-      // The auth route disables its native fade for this particular transition.
-      // Wait for the route commit and a few composited frames before exposing it.
-      clock.value = withDelay(ROUTE_FRAME_SETTLE, withTiming(1, {
-        duration: RELEASE_DURATION, easing: Easing.linear,
-      }, finished => {
-        if (finished) scheduleOnRN(finish);
-      }));
-    };
-    if (pathname !== fromPath.current) {
-      release();
-    } else {
-      // If navigation is interrupted, don't leave an opaque overlay trapping input.
-      // This timeout recovers the existing screen; it never initiates navigation.
-      const timeout = setTimeout(release, ROUTE_TIMEOUT);
-      return () => {
-        active = false;
-        clearTimeout(timeout);
-      };
-    }
-    return () => {
-      active = false;
-    };
-  }, [covered, pathname, reduced, clock, clear]);
+    if (!covered || reduced) return;
+    // One bounded timeout for the whole covered transaction. Route changes
+    // must not restart this deadline or strand an opaque overlay.
+    const timeout = setTimeout(release, ROUTE_TIMEOUT);
+    return () => clearTimeout(timeout);
+  }, [covered, reduced, release]);
+
+  useEffect(() => {
+    if (!covered || reduced || pathname === fromPath.current) return;
+    if (pathname === '/auth' && !destinationReady) return;
+    // If the user/system redirected elsewhere, recover that route directly.
+    release();
+  }, [covered, reduced, pathname, destinationReady, release]);
 
   if (reduced) return null;
   return <View pointerEvents="auto" style={[StyleSheet.absoluteFill, styles.wrap]}>

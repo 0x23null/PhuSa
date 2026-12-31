@@ -32,7 +32,7 @@
 ## Mở app và dữ liệu đã lưu
 
 - Trên native, tải font song song với đọc AsyncStorage. Giữ lớp logo khi chuyển từ splash hệ thống. Chờ dữ liệu, bố cục màn đầu hoặc ảnh chính đã giải mã. Trên web, chờ route, font và ảnh đang hiển thị. Giới hạn chờ phụ cho tài nguyên là 1.200 ms. Giữ đường thoát khi ảnh lỗi và chế độ giảm chuyển động. Kiểm tra mở mới, mở lại cùng phiên bản và áp dụng OTA mới. Với kênh preview, mỗi bản chạy mới reset dữ liệu demo và đi lại splash → onboarding → đăng nhập; không reset khi chỉ tải OTA, mở lại cùng phiên bản, dev/production hoặc emergency fallback. Dùng ID bản chạy và marker riêng, chỉ xóa khóa dữ liệu demo và phản hồi. Tránh xóa cache, ghi lại toàn bộ dữ liệu ngay khi đọc hoặc chặn khởi động để chờ mạng OTA.
-- Onboarding dùng bốn dải SVG tĩnh. Giữ chuyển động trên transform và opacity, điều hướng một lần khi sóng đã phủ màn hình. Tách trạng thái hiệu ứng khỏi dữ liệu hội viên trong `AppStateContext.tsx`.
+- Onboarding dùng bốn dải SVG tĩnh. Giữ chuyển động trên transform và opacity, điều hướng một lần khi sóng đã phủ màn hình, chỉ rút khi layout auth của đúng transaction đã sẵn sàng hoặc timeout phục hồi. Cache đo CTA từ layout và dừng chuyển động minh họa dưới lớp phủ. Tách trạng thái hiệu ứng khỏi dữ liệu hội viên trong `AppStateContext.tsx`.
 - Ảnh Trang chủ và ảnh đại diện hội viên lấy từ `apps/mobile/assets/images/` để Vite đổi URL theo nội dung khi phát hành. QR hội viên và thanh toán dùng chung ảnh thử trong `apps/mobile/assets/qr/`. Kiểm tra hạn vé theo đồng hồ thực khi quay lại từ nền. Mã thử không cấp quyền ra vào và không chuyển tiền.
 
 ## Kiểm tra giao diện khi sửa luồng liên quan
@@ -40,5 +40,5 @@
 - Thử cửa sổ 1366 × 768 và 1440 × 1000, điện thoại 390 × 844 và 320 × 568. Đổi kích thước ngay khi đang mở app. Kiểm tra cả `#admin-schedule` nếu thay đổi khung.
 - Thử `?nav=atlas#home-d5` và `?nav=pill#home-d5`, đổi tab liên tiếp rồi kiểm tra tab cuối, vùng chạm và độ tương phản. Thử lại với chế độ giảm chuyển động. Kiểm tra đường quay lại khi đang chờ thanh toán.
 - Khi báo kết quả, phân biệt kiểm tra web bằng mô phỏng kích thước, kiểm tra TypeScript và chạy app trên thiết bị thật.
-- Chạy `node --test scripts/verify-mobile-parity.mjs scripts/verify-reveal-motion.mjs`, `node scripts/verify-reveal-provider.cjs` và `node scripts/verify-launch-gate.cjs`, `node --test scripts/verify-demo-revision.mjs` và `node scripts/verify-member-backdrop.cjs` từ thư mục gốc sau khi cài gói cho cả hai dự án.
+- Chạy `node --test scripts/verify-mobile-parity.mjs scripts/verify-reveal-motion.mjs`, `node scripts/verify-reveal-provider.cjs` và `node scripts/verify-launch-gate.cjs`, `node --test scripts/verify-demo-revision.mjs` và `node scripts/verify-member-backdrop.cjs`, `node scripts/verify-fluid-handoff.cjs`, `node scripts/verify-onboarding-cta.cjs` từ thư mục gốc sau khi cài gói cho cả hai dự án.
 - Chạy `python3 scripts/verify-demo-qr.py` và `python3 scripts/verify-web-demo.py` (sau build, để `npm run preview` chạy tại cổng 4173 hoặc truyền URL làm đối số). Chỉ môi trường kiểm thử cần Python với `opencv-python-headless`, `numpy`, `playwright` và Chromium.

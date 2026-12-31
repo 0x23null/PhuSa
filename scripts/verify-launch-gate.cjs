@@ -21,7 +21,7 @@ const rootHost=node('root',{});const fail=err=>{throw err};const root=r.createCo
 const vm = require('node:vm');
 const sync = fn => r.flushSyncFromReconciler(fn);
 let hideCalls=0, resolveHide, fontReady=true, hydrated=false, splashVisible=true, demoResetOnLaunch=false, pathname='/onboarding';
-let replaced=[], simulateLogin=false,signedIn=false, AuthScreen, TabsLayout, HomeScreen, homeReadiness=[];
+let replaced=[], simulateLogin=false,signedIn=false, AuthScreen, TabsLayout, HomeScreen, homeReadiness=[], mockFluid=null, readyReports=[];
 let timingCalls=0, dismissed=0, prevented=0, fadeCompletion, fadeReaction, reducedMotion=false;
 let id=0, timers=new Map();
 const later=(fn,ms)=>{timers.set(++id,{fn,ms});return id;};
@@ -34,7 +34,7 @@ const state={
   get hydrated(){return hydrated;}, get splashVisible(){return splashVisible;}, get demoResetOnLaunch(){return demoResetOnLaunch;},
   hasOnboarded:false,get isSignedIn(){return signedIn;},setIsSignedIn:v=>{signedIn=v},dismissSplash,showToast,member:{name:'Hải',planName:'Premium'},weeklyGoal:5,completedThisWeek:3,todayPlan:{title:'Ngực & tay sau',exercises:[]},history:[],unreadCount:0,activeWorkout:null,setMascotMood:noop,startWorkout:noop,
 };
-const mockState={AppStateProvider:({children})=>children,useAppState:()=>state};
+const mockState={AppStateProvider:({children})=>children,useAppState:()=>state,useRevealState:()=>({fluidReveal:mockFluid,reportFluidDestinationReady:origin=>readyReports.push(origin)})};
 let reportFrame;
 const Stack=({children})=>{
   reportFrame=react.useContext(mocks['@/components/skia/AppSplashOverlay'].FirstFrame);
@@ -66,6 +66,7 @@ const mocks={
   '@/components/MotionPrimitives':{PressableScale:'Button',BottomSheetModal:()=>null,FadeSlideIn:p=>{homeReadiness.push(p.ready);return e('FadeSlideIn',p,p.children)}},
   '@/data/demoData':{OCCUPANCY_DATA:Array.from({length:5},(_,i)=>({hour:String(i),ratio:.2,count:1,note:'Bình thường'}))},
   '@/components/AtlasBottomNav':{AtlasBottomNav:()=>null},
+  '@/components/AssistantDot':{AssistantDot:p=>e('Mascot',p)},
   '@/state/AppStateContext':mockState,'@/theme/tokens':{colors:{warmIvory:'#fffbf4',deepEarth:'#35251d'}},
   '../PhusaLogo':{PhusaLogo:()=>null},
 };
@@ -190,7 +191,15 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   // TabsLayout guard and Home component with simulated router/native hosts.
   sync(()=>fadeReaction(true,false));mount();await pause();
   sync(()=>fadeCompletion(true));mount();await pause();
+  mockFluid={x:20,y:800,width:350,height:54};readyReports=[];
   simulateLogin=true;pathname='/auth';mount();await pause();
+  assert.equal(readyReports.length,0,'route name alone does not mean actual auth layout');
+  assert.equal(find(rootHost,'Mascot').props.awake,false,'mascot is static until fluid clears');
+  function findLayout(n){if(n.type==='View'&&n.props.onLayout)return n;for(const c of n.children||[]){const result=findLayout(c);if(result)return result;}}
+  sync(()=>findLayout(rootHost).props.onLayout());await pause();
+  assert.deepEqual(readyReports,[mockFluid],'auth reports the current transaction after layout');
+  mockFluid=null;mount();await pause();
+  assert.equal(find(rootHost,'Mascot').props.awake,true,'mascot resumes when fluid is gone');
   function hasText(n,text){return n.value===text||(n.children||[]).some(c=>hasText(c,text));}
   function button(n,label){if(n.type==='Button'&&hasText(n,label))return n;for(const c of n.children||[]){const result=button(c,label);if(result)return result;}}
   const demo=button(rootHost,'Đăng nhập demo');
@@ -203,6 +212,6 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   assert.equal(find(rootHost,'Animated.Image'),undefined,'opening mark does not block signed-in Home');
   assert.equal(replaced.filter(p=>p==='/onboarding').length,1,'no reset redirect on login');
   unmount();
-  console.log('PASS launch gate: fonts → layout/hide → nativeReady + hydration + content → reveal, layout/fallback handoff once-only, Settings replay twice, skip, reduced motion, fresh preview redirect and demo login to Home');
+  console.log('PASS launch gate: fonts → layout/hide → nativeReady + hydration + content → reveal, layout/fallback handoff once-only, Settings replay twice, skip, reduced motion, fresh preview redirect, auth handoff and demo login to Home');
   process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1);});
