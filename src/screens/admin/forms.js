@@ -1,3 +1,4 @@
+import { reminders } from './crm.js';
 import { kindFor, upgradeFee, plusDays } from './contracts.js';
 import { remainingDays } from '../staffMetrics.js';
 import { today, balance, byId, cardState, eligible, methods, plans } from './records.js';
@@ -95,13 +96,29 @@ export function formFor(db, staff, action, key) {
           '<small>Demo · Ước tính 100.000đ mỗi buổi hoàn thành, chưa ghi chi.</small>',
       ];
     }
+    case 'remind': {
+      const rows = reminders(db, m);
+      return [
+        'Lời nhắc · demo',
+        hidden('member', key) +
+          pair('Hội viên', esc(m.name)) +
+          select(
+            'Nội dung',
+            'event',
+            rows.map((r) => [r.id, r.label]),
+          ) +
+          '<output aria-live="polite"></output><small>Chỉ lưu trong hồ sơ, không gửi ra ngoài.</small>',
+        'Lưu lời nhắc',
+      ];
+    }
     case 'create':
     case 'edit':
       return [
         m ? 'Sửa hồ sơ' : 'Thêm hội viên',
         (m ? hidden('member', key) : '') +
           `<label>Họ tên<input required name="fullname" maxlength="55" autocomplete="off" value="${esc(m?.name || '')}"></label>
-  <label>Điện thoại<input required name="phone" type="tel" maxlength="16" value="${esc(m?.phone || '')}"></label>`,
+  <label>Điện thoại<input required name="phone" type="tel" maxlength="16" value="${esc(m?.phone || '')}"></label>
+ <label>Ngày sinh<input name="birthday" type="date" min="1900-01-01" max="${plusDays(today, -1)}" value="${esc(m?.birthday || '')}"></label>`,
         'Lưu hồ sơ',
       ];
     case 'freeze':
@@ -373,7 +390,10 @@ export function bindTotals(form, db, action) {
   if (!output) return;
   const field = (name) => form.elements.namedItem(name);
   function update(e) {
-    if (action === 'pay') {
+    if (action === 'remind') {
+      output.textContent =
+        byId(reminders(db, byId(db.members, field('member').value)), field('event').value)?.text || '';
+    } else if (action === 'pay') {
       if (e && e.target !== field('order')) return;
       const order = byId(db.orders, field('order').value);
       const due = balance(db, order);

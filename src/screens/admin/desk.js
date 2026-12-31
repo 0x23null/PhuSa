@@ -10,6 +10,7 @@ import { renderSessions } from './sessions.js';
 
 const success = {
   create: 'Đã thêm hội viên',
+  remind: 'Đã lưu lời nhắc demo',
   edit: 'Đã lưu hồ sơ',
   reconcile: 'Đã đối soát',
   expense: 'Đã ghi chi',

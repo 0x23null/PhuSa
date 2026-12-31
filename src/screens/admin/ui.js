@@ -1,3 +1,4 @@
+import { reminders } from './crm.js';
 import { classes } from '../bookingState.js';
 import week from '../../../apps/mobile/src/data/schedule.json';
 import { eligible, byId, balance, paymentState, cardState, today } from './records.js';
@@ -58,6 +59,7 @@ export function memberDetail(db, m, sales, schedule) {
   const orders = db.orders.filter((o) => o.member === m.id);
   const receipts = db.receipts.filter((r) => orders.some((o) => o.id === r.order));
   const due = orders.reduce((n, o) => n + balance(db, o), 0);
+  const events = reminders(db, m);
   const sessions = db.sessions.filter((s) => s.member === m.id);
   const attendance = classes.flatMap((slot) => {
     const mark = db.attendance[slot.key]?.[m.id];
@@ -77,9 +79,18 @@ export function memberDetail(db, m, sales, schedule) {
  ${m.frozen ? '<b>Mở lại ' + date(m.resumeOn) + '</b>' : ''}
  ${sales && eligible(m) && m.plan === 'Tiêu chuẩn' ? button('upgrade', 'Nâng cấp Premium', m.id) : ''}
  ${sales && eligible(m) && !m.receivedFrom ? button('transfer', 'Chuyển nhượng', m.id) : ''}
+ ${events.length ? button('remind', 'Lời nhắc · ' + events.length, m.id) : ''}
+ ${m.birthday ? `<div><span>Ngày sinh</span><b>${date(m.birthday)}</b></div>` : ''}
  <div><span>Vào gần nhất</span><b>${esc(m.last)}</b></div>
  ${sessions.map((s) => `<div><span>PT · ${s.time || s.id}</span>${schedule ? button('session', esc(s.state) + icon('chevron_right'), s.id, 'link') : '<b>' + esc(s.state) + '</b>'}</div>`).join('')}
  ${attendance.join('')}</div>
+ ${
+   m.training
+     ? `<details class="op-events" open><summary>Lịch sử tập · ${m.training.height} cm · ${m.training.weight} kg · ${esc(m.training.goal)}</summary>
+ <div class="op-workouts">${m.training.workouts.map(([day, title, metrics]) => `<div>${day} · <strong>${esc(title)}</strong><small>${esc(metrics)}</small></div>`).join('')}</div></details>`
+     : ''
+ }
+ ${m.reminders.length ? `<details class="op-events"><summary>Đã nhắc · demo (${m.reminders.length})</summary>${m.reminders.map((r) => `<div>${date(r.date)} · ${esc(r.text)}</div>`).join('')}</details>` : ''}
  ${
    sales
      ? `${m.history.length ? `<details class="op-events"><summary>Lịch sử thẻ · ${m.history.length}</summary>${m.history.map((e) => `<div>${date(e.date)} · ${esc(e.text)} ${e.order ? button('order', esc(e.order), e.order, 'link') : ''}</div>`).join('')}</details>` : ''}

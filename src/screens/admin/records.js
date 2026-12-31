@@ -1,3 +1,4 @@
+import { hydrateProfile, recordReminder } from './crm.js';
 import {
   activate,
   balance,
@@ -136,7 +137,7 @@ export function seed(name) {
   ].map(([id, member, coach, state]) => ({ id, member, coach, state }));
   return migrateContracts({
     version: 0,
-    members,
+    members: members.map(hydrateProfile),
     orders,
     receipts,
     lockers,
@@ -170,6 +171,7 @@ export function readDesk(storage, name) {
     const known = new Set(db.members.map((m) => m.id));
     for (const m of seed(name).members.slice(10)) if (!known.has(m.id)) db.members.push(m);
   }
+  db.members.forEach(hydrateProfile);
   return migrateContracts(db);
 }
 function collect(db, order, amount, method) {
@@ -209,11 +211,15 @@ export function commit(storage, view, action, data, staff = [], booking) {
       check(name.length >= 2 && name.length <= 55 && /\p{L}/u.test(name), 'Nhập họ tên hội viên.');
       check(/^0[35789]\d{8}$/.test(phone), 'Số điện thoại không hợp lệ.');
       check(!db.members.some((r) => r.phone === phone && r !== m), 'Số điện thoại đã được sử dụng.');
+      const birthday = data.birthday ?? m?.birthday ?? '';
+      check(!birthday || (remainingDays(birthday) < 0 && birthday >= '1900-01-01'), 'Ngày sinh không hợp lệ.');
       if (action === 'create') {
         ref = String(Math.max(...db.members.map((r) => Number(r.id))) + 1).padStart(4, '0');
         db.members.unshift({
           id: ref,
           joined: today,
+          birthday,
+          reminders: [],
           history: [],
           name,
           phone,
@@ -223,9 +229,12 @@ export function commit(storage, view, action, data, staff = [], booking) {
           last: 'Chưa vào phòng',
           frozen: false,
         });
-      } else Object.assign(m, { name, phone });
+      } else Object.assign(m, { name, phone, birthday });
       break;
     }
+    case 'remind':
+      recordReminder(db, m, data.event);
+      break;
     case 'transfer':
     case 'freeze':
       changeCard(db, m, data, action === 'transfer', booking?.reserved);

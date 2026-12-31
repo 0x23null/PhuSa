@@ -896,3 +896,15 @@ button.op-row:hover,
     min-width: 100%;
   }
 }
+.op-workouts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.op-workouts > div,
+.op-dialog output[aria-live] {
+  padding: 14px;
+  background: #efe5d7;
+  color: var(--ink);
+  border-radius: 14px;
+}

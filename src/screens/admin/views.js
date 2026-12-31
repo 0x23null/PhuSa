@@ -1,3 +1,4 @@
+import { reminders } from './crm.js';
 import { report, thisMonth } from './report.js';
 import { methods, eligible, balance, byId, cardState, paymentState, today } from './records.js';
 import {
@@ -36,6 +37,7 @@ export function directory(view, tab, filter, query) {
   const filters = {
     report: methods,
     members: [
+      'Cần nhắc',
       'Thẻ còn hạn',
       'Khách mới tháng 12',
       'Hoạt động',
@@ -92,7 +94,9 @@ export function results(db, tab, filter, query, period, status) {
     rows = db.members.filter((m) =>
       matches(
         [m.name, 'PS-2026-' + m.id, m.phone].join(' '),
-        (filter === 'Thẻ còn hạn' && eligible(m)) || (filter === 'Khách mới tháng 12' && thisMonth(m.joined))
+        (filter === 'Cần nhắc' && reminders(db, m).length) ||
+          (filter === 'Thẻ còn hạn' && eligible(m)) ||
+          (filter === 'Khách mới tháng 12' && thisMonth(m.joined))
           ? filter
           : cardState(m),
       ),

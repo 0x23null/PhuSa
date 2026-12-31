@@ -244,3 +244,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Restored the tall Riverside gym photo, receipt sparkline, active-plan ring, VietQR review and striped hourly bars. Each KPI opens its source or desk action. New-member and active-card filters use member records. Front desk traffic starts at a simulated mid-shift snapshot including walk-ins, then updates with admissions.
 - Added monthly and daily reporting in Kinh doanh, with cash, card and VietQR filters, transaction review, expense entry and one-time reconciliation. PT estimates count completed sessions only and do not post expenses. Earlier December receipts populate the chart in fresh contexts only.
 - The first 1366 and 768 captures exposed a flex sizing issue on the shortcut arrows. Corrected it and inspected new captures. Vite build and 15 admin tests passed. Layout suite in progress. CRM reminders, browser coverage for the new paths and final evidence remain.
+
+### CRM and workflow checkpoint · follows dd15a51
+
+- Restored the primary profile's baseline workout history, measurements and goal. Added optional date of birth, a due-reminder filter and local previews tied to upcoming PT, card expiry or today's birthday. The profile stores a single copy per event. No messages are sent.
+- 16 admin tests passed. New Chromium lifecycle tests passed on 768 and 1440 with reduced motion, and 1366 with normal motion. These cover focus after Escape, reports and commission changes, reminders, paid unsigned contracts, confirmation validation, renewal, transfer, scanner and reload. Inspected the rendered tablet forms and report. Pending final hardening, fresh build, complete test matrix and evidence.

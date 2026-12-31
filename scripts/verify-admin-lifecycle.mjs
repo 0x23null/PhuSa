@@ -116,3 +116,19 @@ test('Reconciliation never creates receipts or changes totals. Expenses are sepa
   assert.equal(gross(), 4050000);
   assert.equal(read().expenses[0].reconciledOn, today);
 });
+test('Reminder eligibility follows card, birthday and uncancelled PT. Local copies are unique.', () => {
+  const { read, run, member } = desk();
+  assert.equal(member('0842').training.workouts.length, 3);
+  const remind = (member, event) => run('remind', { member, event });
+  remind('0419', 'expiry-2027-01-01');
+  remind('0911', 'birthday');
+  assert.throws(() => remind('0911', 'birthday'));
+  assert.throws(() => remind('0518', 'birthday'));
+  assert.throws(() =>
+    run('edit', { fullname: 'Lê Mai', phone: '0900900001', member: '0518', birthday: '2026-02-30' }),
+  );
+  const saved = read();
+  run('cancel', { session: '18:30' });
+  assert.throws(() => remind('0824', 'session-18:30'));
+  assert.equal(saved.members.find((m) => m.id === '0911').reminders.length, 1);
+});
