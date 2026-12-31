@@ -184,3 +184,7 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - Place the English label "UI prototype · No live backend" beneath the outer desktop presentation logo and inside the desktop screen index. Keep the existing logo position, device mockup, member/admin screens and mobile app unchanged. Only `src/main.js` and `src/index.css` changed. The preview label wraps beside the phone on narrow desktop screens and stays clear of the admin browser frame; it is hidden with the external presentation chrome on phone-width web.
 - Clean Vite build passed. Chromium verified the label and index panel in both member and admin modes at 1440×1000, 1366×768, 768×1000, and 768×500, with no overlap with the device frame, brand or menu. At 390×844 and 320×568 the disclosure stays outside the simulated app and hidden. No native code or backend changes.
+
+## 2027-01-01 · Web prototype disclosure release checkpoint
+
+- [PR #12](https://github.com/0x23null/PhuSa/pull/12) merged to main at `2c95bd0` with user approval. [GitHub Pages](https://github.com/0x23null/PhuSa/actions/runs/53035112453) passed. Rollback: `backup/pre-prototype-notice-103d0ef`. No mobile OTA was triggered; Android remains `bf814f4e`.
