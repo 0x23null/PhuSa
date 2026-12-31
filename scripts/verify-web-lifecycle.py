@@ -76,7 +76,7 @@ def exercise(p, width, motion):
     submit()
     p.wait_for_selector('.op-empty')
     select('status','done')
-    assert p.locator('[data-key="PT-502"]').count()==1
+    assert 'Đã đối soát' in p.inner_text('.op-results [data-key="PT-502"]')
     go('dashboard','.ps-class')
     action('tab','report')
     p.wait_for_selector('.op-summary')
