@@ -11,7 +11,7 @@ import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { activeWorkout, prefs, updatePrefs, replaySplash, resetDemoState, showToast } =
+  const { activeWorkout, prefs, updatePrefs, replaySplash, resetDemoState, setIsSignedIn, showToast } =
     useAppState();
   const { isChecking, isDownloading, isRestarting, isUpdatePending, isStartupProcedureRunning,
     checkError, downloadError } = Updates.useUpdates();
@@ -23,17 +23,14 @@ export default function SettingsScreen() {
   const build = Updates.isEmbeddedLaunch ? 'Bản cài sẵn' : 'OTA';
   const updateId = Updates.updateId ? ' · ' + Updates.updateId.slice(-8) : '';
   function updateStatus() {
-    if (disabled) return 'Bản cài này chưa bật cập nhật trực tiếp.';
-    if (isRestarting) return 'Đang mở lại ứng dụng…';
-    if (isDownloading) return 'Đang tải bản cập nhật…';
+    if (disabled) return 'Cập nhật chưa bật';
+    if (isRestarting) return 'Đang cài đặt…';
+    if (isDownloading) return 'Đang tải…';
     if (working) return 'Đang kiểm tra…';
-    if (isUpdatePending && activeWorkout) return 'Hãy lưu buổi tập trước khi mở lại ứng dụng.';
+    if (isUpdatePending && activeWorkout) return 'Hoàn thành buổi tập trước khi cài đặt';
     if (message) return message;
-    if (isUpdatePending) return Updates.channel === 'preview'
-      ? 'Đã tải xong. Mở lại sẽ đặt lại dữ liệu demo và chạy giới thiệu.'
-      : 'Đã tải xong bản cập nhật.';
-    if (downloadError) return 'Tải chưa xong. Chạm để thử lại.';
-    if (checkError) return 'Chưa kiểm tra được. Chạm để thử lại.';
+    if (isUpdatePending) return 'Bấm lần nữa để cài đặt';
+    if (downloadError || checkError) return 'Lỗi cập nhật. Bấm để thử lại';
     return '';
   }
   const status = updateStatus();
@@ -51,17 +48,17 @@ export default function SettingsScreen() {
       const update = await Updates.checkForUpdateAsync();
       if (!update.isAvailable && !update.isRollBackToEmbedded) {
         setMessage(update.reason === Updates.UpdateCheckResultNotAvailableReason.UPDATE_PREVIOUSLY_FAILED
-          ? 'Bản cập nhật trước không khởi động được. Ứng dụng đang giữ bản ổn định.'
-          : 'Chưa có bản mới phù hợp với thiết bị.');
+          ? 'Bản cập nhật trước gặp lỗi'
+          : 'Đã dùng bản mới nhất');
         return;
       }
       const result = await Updates.fetchUpdateAsync();
       if (!result.isNew && !result.isRollBackToEmbedded) {
-        setMessage('Chưa có bản mới để áp dụng.');
+        setMessage('Chưa có bản mới');
       }
     } catch {
-      setMessage(isUpdatePending ? 'Chưa thể mở lại. Hãy đóng rồi mở ứng dụng.'
-        : 'Không thể cập nhật. Kiểm tra kết nối và thử lại.');
+      setMessage(isUpdatePending ? 'Hãy mở lại ứng dụng'
+        : 'Kiểm tra kết nối rồi thử lại');
     } finally {
       setBusy(false);
     }
@@ -77,7 +74,7 @@ export default function SettingsScreen() {
         <View style={{ width: 42 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, activeWorkout?.minimized && { paddingBottom: 116 }]}>
         <Text style={styles.sectionTitle}>Thông báo</Text>
         <View style={styles.card}>
           {[
@@ -115,7 +112,7 @@ export default function SettingsScreen() {
             style={[styles.row, styles.divider]}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={styles.rowTitle}>
-                {isUpdatePending ? 'Mở lại để cập nhật' : 'Kiểm tra cập nhật'}
+                {isUpdatePending ? 'Cài đặt bản cập nhật' : 'Kiểm tra cập nhật'}
               </Text>
               <Text style={[styles.rowSub, tabularNums]}>
                 {Updates.runtimeVersion || Constants.expoConfig?.version} · {Updates.channel || 'Chưa có kênh'}
@@ -127,7 +124,7 @@ export default function SettingsScreen() {
           {status ? <Text accessibilityLiveRegion="polite" style={styles.otaNote}>{status}</Text> : null}
         </View>
 
-        <Text style={styles.sectionTitle}>Xem nhanh trạng thái demo</Text>
+        <Text style={styles.sectionTitle}>Demo</Text>
         <View style={styles.card}>
           <PressableScale
             onPress={() => {
@@ -148,7 +145,7 @@ export default function SettingsScreen() {
             <Icon name="chevron_right" size={19} color={colors.mutedText} />
           </PressableScale>
           <PressableScale onPress={() => router.push('/admin-dashboard')} style={[styles.row, styles.divider]}>
-            <Text style={[styles.rowTitle, { flex: 1 }]}>Thử mở trang Quản trị Web</Text>
+            <Text style={[styles.rowTitle, { flex: 1 }]}>Quản trị web</Text>
             <Icon name="laptop_mac" size={18} color={colors.mutedText} />
           </PressableScale>
           <PressableScale
@@ -164,6 +161,18 @@ export default function SettingsScreen() {
             <Icon name="restart_alt" size={19} color={colors.alluvialBrown} />
           </PressableScale>
         </View>
+        <PressableScale
+          accessibilityRole="button"
+          onPress={() => {
+            setIsSignedIn(false);
+            if (router.canDismiss()) router.dismissAll();
+            router.replace('/auth');
+          }}
+          style={styles.logoutBtn}
+        >
+          <Icon name="logout" size={18} color={colors.danger} />
+          <Text style={styles.logoutText}>Đăng xuất</Text>
+        </PressableScale>
       </ScrollView>
     </SafeAreaView>
   );
@@ -201,6 +210,22 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderTopColor: colors.outlineSoft },
   rowTitle: { fontFamily: fonts.bodySemiBold, fontSize: 14.5, color: colors.charcoal },
   rowSub: { fontFamily: fonts.bodyRegular, fontSize: 12.5, color: colors.mutedText },
+  logoutBtn: {
+    minHeight: 48,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: 'rgba(163, 55, 21, 0.28)',
+    backgroundColor: colors.dangerSoft,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  logoutText: {
+    fontFamily: fonts.bodySemiBold,
+    fontSize: 14.5,
+    color: colors.danger,
+  },
   otaNote: { paddingHorizontal: 15, paddingBottom: 12, fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.alluvialBrown },
 
 });

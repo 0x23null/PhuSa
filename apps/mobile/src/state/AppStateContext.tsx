@@ -158,7 +158,6 @@ interface AppStateContextValue extends RevealActions {
   prefs: NotificationPrefs;
   mascotMood: MascotMood;
   activeWorkout: ActiveWorkoutState | null;
-  toastMessage: string | null;
   splashVisible: boolean;
   // Actions
   updateMember: (patch: Partial<MemberProfile>) => void;
@@ -295,7 +294,37 @@ export function useRevealState(): RevealSnapshot & RevealActions {
 const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
-  return <RevealProvider><PersistedAppStateProvider>{children}</PersistedAppStateProvider></RevealProvider>;
+  return (
+    <RevealProvider>
+      <ToastProvider>
+        <PersistedAppStateProvider>{children}</PersistedAppStateProvider>
+      </ToastProvider>
+    </RevealProvider>
+  );
+}
+
+// Logging a set may show a toast. Only the banner needs the notification
+// text, especially when the timeout fires while another set is being edited.
+const ToastAction = createContext<AppStateContextValue['showToast'] | null>(null);
+const ToastText = createContext<string | null>(null);
+export const useToastMessage = () => useContext(ToastText);
+
+function ToastProvider({ children }: React.PropsWithChildren) {
+  const [message, setMessage] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const show = useCallback((text: string) => {
+    if (timer.current) clearTimeout(timer.current);
+    setMessage(text);
+    timer.current = setTimeout(() => setMessage(null), 2400);
+  }, []);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+  return (
+    <ToastAction.Provider value={show}>
+      <ToastText.Provider value={message}>{children}</ToastText.Provider>
+    </ToastAction.Provider>
+  );
 }
 
 function PersistedAppStateProvider({ children }: { children: React.ReactNode }) {
@@ -305,10 +334,8 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
   const [state, setState] = useState<PersistedState>(DEFAULT_PERSISTED);
   const [mascotMood, setMascotMood] = useState<MascotMood>('idle');
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkoutState | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const showToast = useContext(ToastAction)!;
   const [splashVisible, setSplashVisible] = useState(true);
-
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const lastStoredState = useRef<PersistedState | null>(null);
 
@@ -378,14 +405,6 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
     lastStoredState.current = state;
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
   }, [state, hydrated]);
-
-  const showToast = useCallback((msg: string) => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToastMessage(msg);
-    toastTimerRef.current = setTimeout(() => {
-      setToastMessage(null);
-    }, 2400);
-  }, []);
 
   const updateMember = useCallback((patch: Partial<MemberProfile>) => {
     setState((prev) => ({
@@ -723,7 +742,6 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
         prefs: state.prefs,
         mascotMood,
         activeWorkout,
-        toastMessage,
         splashVisible,
         updateMember,
         setHasOnboarded,

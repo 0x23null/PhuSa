@@ -129,11 +129,76 @@ def check_member_lists(browser):
             check_frame(page, 360, 792)
             assert lists.locator("button").count() == 6
             assert not page.is_visible("#wt-hourly-detail")
-            lists.locator("button").first.click()
+            first = lists.locator("button").first.element_handle()
+            first.click()
             page.fill("#ex-edit-weight", "62.5")
             page.click("#save-ex-btn")
+            assert first.evaluate("e => e.isConnected")
             assert page.inner_text(".exercise-weight >> nth=0") == "62.5 kg"
             assert page.locator("#wt-exercise-list button").count() == 6
+            page.click("#open-schedule-btn")
+            first_hour = page.locator("#wt-hourly-bars button").first.element_handle()
+            first_hour.click()
+            assert first_hour.get_attribute("aria-pressed") == "true"
+            assert "06:00" in page.inner_text("#wt-hourly-detail")
+            page.click("#close-schedule-btn")
+    page.close()
+
+
+def check_workout_return(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(BASE + "#home-d5")
+    page.click("#admin-notice button")
+    page.click(".member-brand")
+    assert page.url.endswith("#home-d5")
+    page.evaluate("""localStorage.setItem('phusa_demo_completed_sessions',
+        JSON.stringify([{exercises:[],volume:300},{exercises:[],volume:300}]))""")
+    page.reload()
+    page.wait_for_selector(".weekly-shortcut")
+    assert page.inner_text('[data-component-id="typography-hero-d5"]') == "5"
+    assert not page.locator(".weekly-bonus").count()
+    page.click('[data-atlas-tab="workout-tab"]')
+    page.click("#wt-start-btn")
+    page.click("#log-set-btn")
+    page.click("#minimize-btn")
+    page.wait_for_selector("#global-workout-pill-btn")
+    page.wait_for_selector(".workout-transition", state="detached")
+    page.click(".atlas-ask-btn")
+    page.wait_for_selector("#assistant-thread", state="attached")
+    assert page.locator("#global-workout-pill").is_hidden()
+    page.evaluate("location.hash='workout-tab'")
+    page.click("#global-workout-pill-btn")
+    page.wait_for_selector(".workout-transition", state="detached")
+    page.click("#finish-btn")
+    assert "600" in page.inner_text("#sum-vol")
+    assert page.inner_text("#save-session-btn").strip() == "Hoàn thành buổi tập"
+    page.click("#save-session-btn")
+    assert page.inner_text("#week-count") == "6 / 5 buổi"
+    page.click("[data-progress-back]")
+    assert "Bắt đầu" in page.inner_text("#wt-start-btn")
+    assert page.url.endswith("#workout-tab")
+    assert page.evaluate("localStorage.getItem('phusa_demo_active_session')") is None
+    assert page.locator("#global-workout-pill").is_hidden()
+    page.click('[data-atlas-tab="home-d5"]')
+    assert page.inner_text(".weekly-bonus") == "Vượt 1 buổi"
+    assert page.locator("#weekly-segments > span").count() == 5
+    check_frame(page, 320, 568)
+    assert page.locator(".weekly-shortcut").evaluate("e => e.scrollWidth <= e.clientWidth")
+    page.emulate_media(reduced_motion="reduce")
+    page.click("#d5-start-btn")
+    page.click("#finish-btn")
+    page.click("#save-session-btn")
+    assert page.inner_text("#week-count") == "7 / 5 buổi"
+    page.click("[data-progress-back]")
+    assert page.inner_text(".weekly-bonus") == "Vượt 2 buổi"
+    assert not page.locator(".weekly-bonus").evaluate("e=>e.getAnimations().length")
+    page.evaluate("location.hash='settings'")
+    page.click("[data-sign-out]")
+    page.wait_for_selector(".auth-companion img")
+    assert page.url.endswith("#auth")
+    assert not errors, errors
     page.close()
 
 
@@ -145,10 +210,10 @@ def check_profile_and_chat(browser):
     page.goto(BASE + "#profile-tab")
     page.click("#admin-notice button")
     page.evaluate("localStorage.setItem('phusa_demo_goal', '7')")
-    assert page.locator('[data-sign-out]').count() == 1
+    assert page.locator('[data-sign-out]').count() == 0
     page.click('.profile-head a[href="#settings"]')
     page.click('button[data-pref="workoutReminder"]')
-    assert page.locator('[data-sign-out]').count() == 0
+    assert page.locator('[data-sign-out]').count() == 1
     page.click('a[aria-label="Quay lại"]')
     page.click('#open-notif-btn')
     assert not page.is_checked('input[data-pref="workoutReminder"]')
@@ -445,6 +510,7 @@ if __name__ == "__main__":
     with sync_playwright() as app:
         browser = app.chromium.launch(executable_path=environ.get("PHUSA_CHROMIUM") or which("chromium"))
         try:
+            check_workout_return(browser)
             check_member_lists(browser)
             check_profile_and_chat(browser)
             check_launch(browser)

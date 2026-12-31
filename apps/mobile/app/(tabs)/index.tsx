@@ -12,6 +12,8 @@ import Svg, { Path } from 'react-native-svg';
 import { Icon } from '@/components/Icon';
 import { LazyMedia } from '@/components/LazyMedia';
 import { FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
+import { WeeklyBonusBadge } from '@/components/WeeklyBonusBadge';
+import { weeklyBonus } from '@/components/weeklyBonus';
 import { MemberBackdrop } from '@/components/MemberBackdrop';
 import { PhusaLogo } from '@/components/PhusaLogo';
 import { SkiaBarChart } from '@/components/skia/SkiaBarChart';
@@ -41,6 +43,7 @@ export default function HomeScreen() {
     startWorkout,
   } = useAppState();
 
+  const bonus = weeklyBonus(completedThisWeek, weeklyGoal);
   const entranceReady = hydrated && !splashVisible;
   const [selectedOccIdx, setSelectedOccIdx] = useState(3); // 18:00 default
 
@@ -86,16 +89,10 @@ export default function HomeScreen() {
               {/* Sediment contours */}
               <MemberBackdrop />
 
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel="Cá nhân"
-                onPress={() => router.push('/profile')}
-                style={styles.passTopRow}
-                hitSlop={8}
-              >
+              <View style={styles.passTopRow}>
                 <PhusaLogo width={100} color={colors.warmIvory} />
                 <Text style={styles.planLabel}>{member.planName}</Text>
-              </PressableScale>
+              </View>
 
               <PressableScale
                 style={styles.passMetricWrap}
@@ -105,9 +102,13 @@ export default function HomeScreen() {
                 onPress={() => router.push('/progress')}
               >
                 <View style={styles.metricRow}>
-                  <Text style={[styles.metricHero, tabularNums]}>{completedThisWeek}</Text>
+                  <Text style={[styles.metricHero, tabularNums, bonus ? styles.high : null]}>{completedThisWeek}</Text>
                   <Text style={[styles.metricDenom, tabularNums]}>/{weeklyGoal}</Text>
-                  <Text style={styles.metricSub}>buổi tuần này</Text>
+                  {bonus ? (
+                    <WeeklyBonusBadge label={bonus} ready={entranceReady} />
+                  ) : (
+                    <Text style={styles.metricSub}>buổi tuần này</Text>
+                  )}
                   <View style={styles.weeklyArrow}>
                     <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
                       <Path d="M5 19 19 5 M6 5H19V18" stroke="#FFF2E4" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" />
@@ -120,7 +121,7 @@ export default function HomeScreen() {
                       key={i}
                       style={[
                         styles.segment,
-                        { backgroundColor: i < completedThisWeek ? '#C0D4A1' : colors.richSoil },
+                        { backgroundColor: bonus ? '#FFCA7B' : i < completedThisWeek ? '#C0D4A1' : colors.richSoil },
                       ]}
                     />
                   ))}
@@ -346,6 +347,7 @@ const styles = StyleSheet.create({
     letterSpacing: -1.4,
     color: colors.warmIvory,
   },
+  high: { color: '#FFCA7B' },
   metricDenom: {
     fontFamily: fonts.displayMedium,
     fontSize: 30,

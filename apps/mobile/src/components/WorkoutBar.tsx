@@ -10,7 +10,6 @@ import { colors, fonts, shadows, tabularNums } from '@/theme/tokens';
 export const barHeight = 64;
 export const barWidth = (width: number) => Math.min(width - 28, 376);
 export const dockBottom = (bottom: number, route: string) => {
-  if (route === '/assistant-hub') return bottom + 128;
   return (
     Math.max(20, bottom) + (['/', '/workout', '/booking', '/profile'].includes(route) ? 76 : 0)
   );

@@ -119,6 +119,7 @@ function syncWorkoutPillContent() {
   const timerEl = document.getElementById('global-pill-timer');
   if (titleEl) titleEl.textContent = minimizedWorkout.title;
   if (subEl) subEl.textContent = minimizedWorkout.sub;
+  minimizedWorkout.elapsedSec = Math.floor((Date.now() - minimizedWorkout.startedAt) / 1000);
   if (timerEl) timerEl.textContent = formatElapsed(minimizedWorkout.elapsedSec);
 }
 
@@ -142,7 +143,7 @@ function shouldShowWorkoutPill(screen) {
       screen &&
       screen.mode === 'member' &&
       screen.group !== 'Xác thực' &&
-      !['active-workout','pt-packages','renewal','qr-pass','feedback'].includes(screen.id)
+      !['active-workout','assistant-hub','pt-packages','renewal','qr-pass','feedback'].includes(screen.id)
   );
 }
 
@@ -658,7 +659,6 @@ function syncChromeUI(screen) {
   if (pillWrap && deviceScreen) {
     const showPill = shouldShowWorkoutPill(screen);
     pillWrap.classList.toggle('has-bottom-nav', Boolean(screen.hasNav));
-    pillWrap.classList.toggle('has-assistant-composer', screen.id === 'assistant-hub');
     deviceScreen.classList.toggle('has-minimized-workout', showPill);
 
     if (showPill) {
@@ -668,9 +668,7 @@ function syncChromeUI(screen) {
     } else {
       pillWrap.hidden = true;
       gsap.set(pillWrap, { clearProps: 'transform,opacity' });
-      if (screen.id === 'active-workout') {
-        stopWorkoutPillTimer();
-      }
+      stopWorkoutPillTimer();
     }
   }
 }
@@ -909,7 +907,9 @@ function executeScreenScript(screen, viewport) {
     if (target.back) {
       goBack();
     } else {
-      navigate(target.id, target.search);
+      // Completing a workout replaces the live session. Back returns to its origin.
+      const completed = screen.id === 'active-workout' && target.id === 'progress-tab';
+      navigate(target.id, target.search, { pushHistory: !completed });
     }
   };
 

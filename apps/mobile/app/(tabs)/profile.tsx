@@ -29,7 +29,7 @@ export default function ProfileTabScreen() {
   const router = useRouter();
   const { width, height } = useWindowDimensions();
   const compact = height <= 640;
-  const { activeWorkout, completedThisWeek, weeklyGoal, member, unreadCount, prefs, updateMember, updatePrefs, setIsSignedIn, showToast } =
+  const { activeWorkout, completedThisWeek, weeklyGoal, member, unreadCount, prefs, updateMember, updatePrefs, showToast } =
     useAppState();
 
   const [metricsOpen, setMetricsOpen] = useState(false);
@@ -197,18 +197,6 @@ export default function ProfileTabScreen() {
           </View>
         </FadeSlideIn>
 
-        <FadeSlideIn delay={200}>
-          <PressableScale
-            onPress={() => {
-              setIsSignedIn(false);
-              router.replace('/auth');
-            }}
-            style={styles.logoutBtn}
-          >
-            <Icon name="logout" size={18} color={colors.danger} />
-            <Text style={styles.logoutText}>Đăng xuất</Text>
-          </PressableScale>
-        </FadeSlideIn>
       </ScrollView>
 
       {/* Body Metrics Sheet */}
@@ -516,22 +504,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodySemiBold,
     fontSize: 14,
     color: colors.deepEarth,
-  },
-  logoutBtn: {
-    minHeight: 48,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: 'rgba(163, 55, 21, 0.28)',
-    backgroundColor: colors.dangerSoft,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  logoutText: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: 14.5,
-    color: colors.danger,
   },
   sheetHead: {
     flexDirection: 'row',

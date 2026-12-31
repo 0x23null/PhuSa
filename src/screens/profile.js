@@ -52,8 +52,7 @@ export const profileList = `
     <button id="open-visits-btn"><span>Lịch sử ra vào</span>${chevron}</button>
     <button id="open-notif-btn"><span>Cài đặt thông báo</span>${chevron}</button>
     <div><span>Giờ mở cửa</span><small>05:30 – 22:00</small></div>
-  </section>
-  <a class="profile-logout" data-sign-out href="#auth">${icon('logout')}Đăng xuất</a>`;
+  </section>`;
 
 function readMetric(kind) {
   return parseMetric(

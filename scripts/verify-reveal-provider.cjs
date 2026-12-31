@@ -32,11 +32,13 @@ const updates={channel:null,updateId:null,runtimeVersion:'1.0.0',isEmergencyLaun
 const mocks={'@react-native-async-storage/async-storage':storage,'expo-updates':updates,'expo-constants':{platform:{android:{versionCode:1}}}};
 for(const ext of ['.ts','.tsx'])Module._extensions[ext]=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true,jsx:ts.JsxEmit.React}}).outputText,file);
 const orig=Module._load;Module._load=function(id,par,main){return Object.hasOwn(mocks,id)?mocks[id]:orig.call(this,id.startsWith('@/')?path.resolve(dir,'src',id.slice(2)):id,par,main)};
-const {AppStateProvider,useAppState,useRevealState}=npm('./src/state/AppStateContext');
+const {AppStateProvider,useAppState,useRevealState,useToastMessage}=npm('./src/state/AppStateContext');
 let appRenders=0,revealRenders=0,app,reveal;
+let toast;
+function Banner(){toast=useToastMessage();return e('Banner');}
 function App(){appRenders++;app=useAppState();return e('App');}
 function Reveal(){revealRenders++;reveal=useRevealState();return e('Reveal')}
-const mount=()=>r.flushSyncFromReconciler(()=>r.updateContainer(e(AppStateProvider,null,e(App),e(Reveal)),root,null));
+const mount=()=>r.flushSyncFromReconciler(()=>r.updateContainer(e(AppStateProvider,null,e(App),e(Reveal),e(Banner)),root,null));
 const unmount=()=>r.flushSyncFromReconciler(()=>r.updateContainer(null,root,null));
 mount();
 const sync=fn=>r.flushSyncFromReconciler(fn);
@@ -47,6 +49,9 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
  assert.equal(app.member.name,'An');
  assert.equal(writes.length,0,'reading persisted data should not write it back on launch');
  const initial=appRenders, initialReveal=revealRenders, stable=app.triggerAskRipple;
+ sync(()=>app.showToast('Đã ghi hiệp'));
+ assert.equal(toast,'Đã ghi hiệp');
+ assert.equal(appRenders, initial,'toasts leave the workout and hidden tabs alone');
  let ask=0, fluid=0, cta=0;
  const first=()=>ask++;const second=()=>ask+=100;
  sync(()=>{app.triggerAskRipple(20,30,first);app.triggerAskRipple(40,50,second);});

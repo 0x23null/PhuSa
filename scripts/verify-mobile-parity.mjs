@@ -209,3 +209,13 @@ test('assistant ranks free days, refines in Vietnamese and excludes collisions b
   }
   assert.equal(search(classQuery('Lớp Pilates thứ 7')).length,0);
 });
+
+test('Home celebrates only above the actual weekly goal', async () => {
+  const {weeklyBonus} = await sourceModule('components/weeklyBonus.ts');
+  for (const goal of [1, 3, 5, 7]) {
+    assert.equal(weeklyBonus(goal - 1, goal), '');
+    assert.equal(weeklyBonus(goal, goal), '');
+    assert.equal(weeklyBonus(goal + 1, goal), 'Vượt 1 buổi');
+    assert.equal(weeklyBonus(goal + 2, goal), 'Vượt 2 buổi');
+  }
+});

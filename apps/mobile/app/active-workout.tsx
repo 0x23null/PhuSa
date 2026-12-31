@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { WorkoutSheet } from '@/components/WorkoutSheet';
 import { Icon } from '@/components/Icon';
 import { BottomSheetModal, PressableScale } from '@/components/MotionPrimitives';
 import { WorkoutClock } from '@/components/WorkoutBar';
-import { formatNumberVN } from '@/data/demoData';
+import { type ExerciseItem, formatNumberVN } from '@/data/demoData';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, shadows, tabularNums } from '@/theme/tokens';
 
@@ -46,7 +46,6 @@ export default function ActiveWorkoutScreen() {
   const {
     todayPlan,
     activeWorkout,
-    startWorkout,
     setCurrentExerciseIndex,
     logWorkoutSet,
     undoWorkoutSet,
@@ -54,21 +53,15 @@ export default function ActiveWorkoutScreen() {
     showToast,
   } = useAppState();
 
+  const completed = useRef(false);
   useEffect(() => {
-    if (!activeWorkout) {
-      startWorkout(false);
-    }
-  }, []);
+    // Only explicit start/resume actions create sessions. A stale route cannot.
+    if (!activeWorkout && !completed.current) router.replace('/workout');
+  }, [activeWorkout, router]);
 
-  const volume = Object.values(activeWorkout?.setsByExercise || {})
-    .flat()
-    .reduce((sum, set) => sum + set.weightKg * set.reps, 0);
   const [quickOpen, setQuickOpen] = useState(false);
   const [switchOpen, setSwitchOpen] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
-  const [weightInput, setWeightInput] = useState('60');
-  const [repsInput, setRepsInput] = useState('10');
-
   const exercises = todayPlan.exercises;
   const curIdx = Math.min(activeWorkout?.currentExerciseIndex ?? 0, exercises.length - 1);
   const curEx = exercises[curIdx];
@@ -81,10 +74,19 @@ export default function ActiveWorkoutScreen() {
     showToast(`Đã ghi ${w > 0 ? `${w} kg × ` : ''}${r} lần`);
   };
 
+  const volume = finishOpen
+    ? Object.values(activeWorkout?.setsByExercise || {}).reduce(
+        (sum, sets) => sets.reduce((kg, set) => kg + set.weightKg * set.reps, sum),
+        0,
+      )
+    : 0;
+
   const handleComplete = () => {
-    const saved = finishWorkout();
+    if (!activeWorkout || completed.current) return;
+    completed.current = true;
+    finishWorkout();
     setFinishOpen(false);
-    router.replace({ pathname: '/workout-detail', params: { session: saved.id } });
+    router.replace('/progress');
   };
 
   return (
@@ -148,14 +150,7 @@ export default function ActiveWorkoutScreen() {
 
         {/* Controls */}
         <View style={styles.controlsRow}>
-          <PressableScale
-            onPress={() => {
-              setWeightInput(String(curEx.weightKg));
-              setRepsInput(curEx.reps.match(/\d+/g)?.pop() || '10');
-              setQuickOpen(true);
-            }}
-            style={styles.quickBtn}
-          >
+          <PressableScale onPress={() => setQuickOpen(true)} style={styles.quickBtn}>
             <Text style={styles.quickText}>Nhập nhanh</Text>
           </PressableScale>
           <PressableScale
@@ -192,54 +187,9 @@ export default function ActiveWorkoutScreen() {
       </ScrollView>
 
       {/* Quick Log Sheet */}
-      <BottomSheetModal visible={quickOpen} onClose={() => setQuickOpen(false)}>
-        <View style={styles.sheetHead}>
-          <Text style={styles.sheetTitle}>Nhập nhanh hiệp tập</Text>
-          <PressableScale onPress={() => setQuickOpen(false)} style={styles.closeBtn}>
-            <Icon name="close" size={20} color={colors.charcoal} />
-          </PressableScale>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
-          <PressableScale
-            onPress={() => handleQuickLog(curEx.weightKg, 10)}
-            style={styles.presetPill}
-          >
-            <Text style={[styles.presetText, tabularNums]}>{curEx.weightKg} kg × 10</Text>
-          </PressableScale>
-          <PressableScale
-            onPress={() => handleQuickLog(curEx.weightKg + 2.5, 8)}
-            style={styles.presetPill}
-          >
-            <Text style={[styles.presetText, tabularNums]}>{curEx.weightKg + 2.5} kg × 8</Text>
-          </PressableScale>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
-          <View style={{ flex: 1, gap: 6 }}>
-            <Text style={styles.fieldLabel}>Mức tạ (kg)</Text>
-            <TextInput
-              value={weightInput}
-              onChangeText={setWeightInput}
-              keyboardType="decimal-pad"
-              style={styles.input}
-            />
-          </View>
-          <View style={{ flex: 1, gap: 6 }}>
-            <Text style={styles.fieldLabel}>Số lần</Text>
-            <TextInput
-              value={repsInput}
-              onChangeText={setRepsInput}
-              keyboardType="number-pad"
-              style={styles.input}
-            />
-          </View>
-        </View>
-        <PressableScale
-          onPress={() => handleQuickLog(Number(weightInput) || 0, Number(repsInput) || 10)}
-          style={styles.primaryBtn}
-        >
-          <Text style={styles.primaryText}>Ghi hiệp</Text>
-        </PressableScale>
-      </BottomSheetModal>
+      {quickOpen && (
+        <QuickLog curEx={curEx} handleQuickLog={handleQuickLog} close={() => setQuickOpen(false)} />
+      )}
 
       {/* Switch Exercise Sheet */}
       <BottomSheetModal visible={switchOpen} onClose={() => setSwitchOpen(false)}>
@@ -249,27 +199,28 @@ export default function ActiveWorkoutScreen() {
             <Icon name="close" size={20} color={colors.charcoal} />
           </PressableScale>
         </View>
-        {exercises.map((ex, i) => (
-          <PressableScale
-            key={ex.id}
-            onPress={() => {
-              setCurrentExerciseIndex(i);
-              setSwitchOpen(false);
-            }}
-            style={[styles.switchRow, i > 0 && styles.divider]}
-          >
-            <Text style={[styles.switchName, i === curIdx && { color: colors.alluvialBrown }]}>
-              {i + 1}. {ex.name}
-            </Text>
-            {i === curIdx ? <Icon name="check" size={18} color={colors.alluvialBrown} /> : null}
-          </PressableScale>
-        ))}
+        {switchOpen &&
+          exercises.map((ex, i) => (
+            <PressableScale
+              key={ex.id}
+              onPress={() => {
+                setCurrentExerciseIndex(i);
+                setSwitchOpen(false);
+              }}
+              style={[styles.switchRow, i > 0 && styles.divider]}
+            >
+              <Text style={[styles.switchName, i === curIdx && { color: colors.alluvialBrown }]}>
+                {i + 1}. {ex.name}
+              </Text>
+              {i === curIdx ? <Icon name="check" size={18} color={colors.alluvialBrown} /> : null}
+            </PressableScale>
+          ))}
       </BottomSheetModal>
 
       {/* Finish Sheet */}
       <BottomSheetModal visible={finishOpen} onClose={() => setFinishOpen(false)}>
         <View style={styles.sheetHead}>
-          <Text style={styles.sheetTitle}>Hoàn thành buổi tập?</Text>
+          <Text style={styles.sheetTitle}>Tổng kết</Text>
           <PressableScale onPress={() => setFinishOpen(false)} style={styles.closeBtn}>
             <Icon name="close" size={20} color={colors.charcoal} />
           </PressableScale>
@@ -287,10 +238,75 @@ export default function ActiveWorkoutScreen() {
           </View>
         </View>
         <PressableScale onPress={handleComplete} style={styles.primaryBtn}>
-          <Text style={styles.primaryText}>Lưu buổi tập</Text>
+          <Text style={styles.primaryText}>Hoàn thành buổi tập</Text>
         </PressableScale>
       </BottomSheetModal>
     </WorkoutSheet>
+  );
+}
+
+function QuickLog({
+  curEx,
+  handleQuickLog,
+  close,
+}: {
+  curEx: ExerciseItem;
+  handleQuickLog: (weight: number, reps: number) => void;
+  close: () => void;
+}) {
+  const [weightInput, setWeightInput] = useState(String(curEx.weightKg).replace('.', ','));
+  const [repsInput, setRepsInput] = useState(curEx.reps.match(/\d+/g)?.pop() || '10');
+  return (
+    <BottomSheetModal visible onClose={close}>
+      <View style={styles.sheetHead}>
+        <Text style={styles.sheetTitle}>Nhập nhanh hiệp tập</Text>
+        <PressableScale onPress={close} style={styles.closeBtn}>
+          <Icon name="close" size={20} color={colors.charcoal} />
+        </PressableScale>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
+        <PressableScale
+          onPress={() => handleQuickLog(curEx.weightKg, 10)}
+          style={styles.presetPill}
+        >
+          <Text style={[styles.presetText, tabularNums]}>{curEx.weightKg} kg × 10</Text>
+        </PressableScale>
+        <PressableScale
+          onPress={() => handleQuickLog(curEx.weightKg + 2.5, 8)}
+          style={styles.presetPill}
+        >
+          <Text style={[styles.presetText, tabularNums]}>{curEx.weightKg + 2.5} kg × 8</Text>
+        </PressableScale>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text style={styles.fieldLabel}>Mức tạ (kg)</Text>
+          <TextInput
+            value={weightInput}
+            onChangeText={setWeightInput}
+            keyboardType="decimal-pad"
+            style={styles.input}
+          />
+        </View>
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text style={styles.fieldLabel}>Số lần</Text>
+          <TextInput
+            value={repsInput}
+            onChangeText={setRepsInput}
+            keyboardType="number-pad"
+            style={styles.input}
+          />
+        </View>
+      </View>
+      <PressableScale
+        onPress={() =>
+          handleQuickLog(Number(weightInput.replace(',', '.')) || 0, Number(repsInput) || 10)
+        }
+        style={styles.primaryBtn}
+      >
+        <Text style={styles.primaryText}>Ghi hiệp</Text>
+      </PressableScale>
+    </BottomSheetModal>
   );
 }
 

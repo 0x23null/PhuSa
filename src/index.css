@@ -704,7 +704,6 @@ body {
 .global-workout-pill-wrap.has-bottom-nav {
   bottom: calc(max(20px, env(safe-area-inset-bottom)) + 76px);
 }
-.global-workout-pill-wrap.has-assistant-composer { bottom: calc(128px + env(safe-area-inset-bottom)); }
 .session-bar {
   position: relative;
   display: flex;
@@ -1481,4 +1480,41 @@ header .session-clock { position: absolute; left: 66px; bottom: 12px; }
   #rest-banner { padding: 10px; }
   #rest-banner .gap-3 { gap: 6px; }
   #rest-banner button { padding-inline: 8px; }
+}
+
+.weekly-shortcut.over-goal [data-component-id="typography-hero-d5"] { color: #ffca7b; }
+[data-component-id="card-membership-d5"] .over-goal .sage-seg { background: #ffca7b; }
+.weekly-bonus {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 4px;
+  padding: 0 9px;
+  min-height: 28px;
+  border-radius: 14px;
+  color: #52250f;
+  background: #ffda98;
+  font: 600 12px/1.15 Inter, sans-serif;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .weekly-bonus.celebrate { animation: bonus-lift var(--bonus-duration) var(--bonus-delay) ease-in-out; }
+  .weekly-bonus.celebrate::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid #ffda98;
+    opacity: 0;
+    animation: bonus-burst var(--bonus-duration) var(--bonus-delay) linear;
+  }
+}
+@keyframes bonus-lift {
+  40% { transform: translateY(-5px) scale(1.08); }
+  72% { transform: translateY(1px) scale(.985); }
+}
+@keyframes bonus-burst {
+  27% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.38,2.4); }
 }

@@ -2,12 +2,12 @@ import React, { useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAppState } from '@/state/AppStateContext';
+import { useToastMessage } from '@/state/AppStateContext';
 import { colors, fonts, radius, shadows } from '@/theme/tokens';
 
 export function ToastBanner() {
   const insets = useSafeAreaInsets();
-  const { toastMessage } = useAppState();
+  const toastMessage = useToastMessage();
   const progress = useSharedValue(0);
 
   useEffect(() => {

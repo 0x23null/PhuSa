@@ -1,5 +1,26 @@
 import { weeklyContours, weeklyDial } from '../../apps/mobile/src/components/weeklyDial.ts';
 
+import { bonusMotion, ember, flame, weeklyBonus } from '../../apps/mobile/src/components/weeklyBonus.ts';
+
+let lastBonus = '';
+function showWeeklyBonus(link, count, goal) {
+  const label = weeklyBonus(count, goal);
+  const animate = label && lastBonus !== label;
+  lastBonus = label;
+  if (!label) return;
+  link.classList.add('over-goal');
+  const badge = link.querySelector('[data-week-label]');
+  badge.className = 'weekly-bonus';
+  badge.innerHTML = `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+    <path d="${flame}" fill="#B54416"/><path d="${ember}" fill="#FFF3BD"/>
+  </svg>${label}`;
+  if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    badge.classList.add('celebrate');
+    badge.style.setProperty('--bonus-duration', bonusMotion.duration + 'ms');
+    badge.style.setProperty('--bonus-delay', bonusMotion.delay + 'ms');
+  }
+}
+
 // The demo starts midway through the week, with three completed sessions.
 export function readProgress() {
   let goal = 5,
@@ -40,6 +61,7 @@ export function syncProgress(viewport, route, search) {
   } else if (route === 'home-d5') {
     get('[data-component-id="typography-hero-d5"]').textContent = completed;
     get('[data-design-text-token="d5-denom"]').textContent = '/' + goal;
+    showWeeklyBonus(get('.weekly-shortcut'), completed, goal);
     const segments = get('#weekly-segments');
     segments.setAttribute('aria-hidden', 'true');
     segments.style.gridTemplateColumns = 'repeat(' + goal + ',1fr)';

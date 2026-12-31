@@ -277,7 +277,7 @@
 .dot-spark { position:absolute; top:30%; pointer-events:none; font:700 23px/1 sans-serif; color:#d65a24; }
 @media (prefers-reduced-motion: no-preference) {
   .assistant-dot .dot-eyes { animation: dot-blink 5.3s ease-in-out infinite; }
-  .assistant-portrait .assistant-dot, .screen-viewport:not([inert]) .auth-companion .assistant-dot {
+  .assistant-portrait .assistant-dot {
     animation: zen-breath 4.6s ease-in-out infinite;
   }
   .assistant-dot.is-awake { animation: zen-breath 3.7s ease-in-out infinite; }

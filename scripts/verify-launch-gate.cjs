@@ -67,15 +67,16 @@ const mocks={
   '@/components/MotionPrimitives':{PressableScale:'Button',BottomSheetModal:()=>null,FadeSlideIn:p=>{homeReadiness.push(p.ready);return e('FadeSlideIn',p,p.children)}},
   '@/data/demoData':{OCCUPANCY_DATA:Array.from({length:5},(_,i)=>({hour:String(i),ratio:.2,count:1,note:'Bình thường'}))},
   '@/components/AtlasBottomNav':{AtlasBottomNav:()=>null},
-  '@/components/AssistantDot':{AssistantDot:p=>e('Mascot',p)},
+  'expo-image':{Image:'Image'},
   '@/state/AppStateContext':mockState,'@/theme/tokens':{colors:{warmIvory:'#fffbf4',deepEarth:'#35251d'}},
   '../PhusaLogo':{PhusaLogo:()=>null},
 };
 const load=file=>{
   const m={exports:{}};
   const js=ts.transpileModule(fs.readFileSync(path.resolve(dir,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true,jsx:ts.JsxEmit.React}}).outputText;
-  vm.runInNewContext(js,{module:m,exports:m.exports,setTimeout:later,clearTimeout:cancel,
+  vm.runInNewContext(js,{__DEV__:false,module:m,exports:m.exports,setTimeout:later,clearTimeout:cancel,
     require(name){
+      if(name==='@/components/weeklyBonus')return load('src/components/weeklyBonus.ts');
       if(Object.hasOwn(mocks,name))return mocks[name];
       if(name.endsWith('.ttf')||name.endsWith('splash-icon.png')||name.endsWith('.webp')||name.startsWith('@expo-google-fonts/'))return {};
       if(name.startsWith('@/components/'))return {[name.split('/').at(-1)]:()=>null};
@@ -195,14 +196,17 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   mockFluid={x:20,y:800,width:350,height:54};readyReports=[];
   authFocused=false;simulateLogin=true;pathname='/auth';mount();await pause();
   assert.equal(readyReports.length,0,'route name alone does not mean actual auth layout');
-  assert.equal(find(rootHost,'Mascot').props.awake,false,'mascot is static until fluid clears');
+  const companion=find(rootHost,'Image');
+  assert.equal(companion.props.transition,0,'static login artwork has no second fade');
   function findLayout(n){if(n.type==='View'&&n.props.onLayout)return n;for(const c of n.children||[]){const result=findLayout(c);if(result)return result;}}
   sync(()=>findLayout(rootHost).props.onLayout());await pause();
   assert.equal(readyReports.length,0,'a preloaded but unfocused auth cannot release the cover');
   authFocused=true;mount();await pause();
-  assert.deepEqual(readyReports,[mockFluid],'auth reports the current transaction after layout');
+  assert.equal(readyReports.length,0,'avoid revealing an undecoded mascot');
+  sync(()=>find(rootHost,'Image').props.onLoad());await pause();
+  assert.deepEqual(readyReports,[mockFluid],'auth reports the current transaction after layout and decode');
   mockFluid=null;mount();await pause();
-  assert.equal(find(rootHost,'Mascot').props.awake,true,'mascot resumes when fluid is gone');
+  assert.equal(find(rootHost,'Image'),companion,'login reuses the same bitmap through handoff');
   function hasText(n,text){return n.value===text||(n.children||[]).some(c=>hasText(c,text));}
   function button(n,label){if(n.type==='Button'&&(n.props.accessibilityLabel===label||hasText(n,label)))return n;for(const c of n.children||[]){const result=button(c,label);if(result)return result;}}
   const demo=button(rootHost,'Đăng nhập demo');
@@ -240,5 +244,70 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   assert.equal(find(rootHost,'Modal'),undefined);
   unmount();
   console.log('PASS Workout mounts hourly traffic only inside the weekly schedule and releases it on close');
+  // Keep an actual list row mounted while editing. Typing must not reconcile
+  // the row again or recreate its handler.
+  state.todayPlan.exercises=[{id:'press',name:'Đẩy tạ',sets:3,reps:'10',weightKg:20}];
+  let saved;
+  state.saveRoutine=plan=>{saved=plan};
+  const render=Screen=>sync(()=>r.updateContainer(e(Screen),root,null));
+  render(Workout);
+  const onRow=find(rootHost,'Pressable').props.onPress;
+  sync(onRow);
+  sync(()=>find(rootHost,'TextInput').props.onChangeText('4'));
+  assert.equal(find(rootHost,'Pressable').props.onPress,onRow);
+  sync(()=>button(rootHost,'Lưu thay đổi').props.onPress());
+  assert.equal(saved.exercises[0].sets,4);
+  unmount();
+
+  let finishes=0, starts=0;
+  state.activeWorkout={currentExerciseIndex:0,setsByExercise:{press:[{id:'1',weightKg:20,reps:10}]}};
+  state.startWorkout=()=>{starts++};
+  state.finishWorkout=()=>{finishes++;state.activeWorkout=null};
+  mocks['@/data/demoData'].formatNumberVN=String;
+  mocks['@/components/WorkoutSheet']={WorkoutSheet:'WorkoutSheet'};
+  mocks['@/components/WorkoutBar']={WorkoutClock:'Clock',WorkoutBar:'Bar',barWidth:()=>300,dockBottom:()=>80};
+  const Active=load('app/active-workout.tsx').default;
+  render(Active);
+  sync(()=>find(rootHost,'WorkoutSheet').props.onFinish());
+  const finish=button(rootHost,'Hoàn thành buổi tập').props.onPress;
+  sync(()=>{finish();finish()});
+  assert.equal(finishes,1);
+  assert.equal(replaced.at(-1),'/progress');
+  unmount();
+  render(Active);
+  assert.equal(starts,0,'reopening a stale route must never start another workout');
+  assert.equal(replaced.at(-1),'/workout');
+  unmount();
+
+  mocks['./WorkoutBar']=mocks['@/components/WorkoutBar'];
+  const Pill=load('src/components/GlobalWorkoutPill.tsx').GlobalWorkoutPill;
+  state.activeWorkout={minimized:true};
+  pathname='/assistant-hub';render(Pill);
+  assert.equal(find(rootHost,'Bar'),undefined);
+  pathname='/workout';render(Pill);
+  assert.ok(find(rootHost,'Bar'));
+  unmount();
+
+  let reloads=0;
+  mocks['react-native'].Switch='Switch';
+  mocks['expo-constants']={};
+  mocks['expo-updates']={isEnabled:true,runtimeVersion:'1.0.0',channel:'preview',
+    useUpdates:()=>({isUpdatePending:true}),reloadAsync:async()=>{reloads++}};
+  state.prefs={};
+  router.canDismiss=()=>false;
+  const Settings=load('app/settings.tsx').default;
+  render(Settings);
+  assert.equal(button(rootHost,'Cài đặt bản cập nhật').props.disabled,true);
+  state.activeWorkout=null;
+  render(Settings);
+  assert.ok(hasText(rootHost,'Bấm lần nữa để cài đặt'));
+  assert.equal(reloads,0);
+  sync(()=>button(rootHost,'Cài đặt bản cập nhật').props.onPress());
+  assert.equal(reloads,1);
+  sync(()=>button(rootHost,'Đăng xuất').props.onPress());
+  assert.equal(signedIn,false);
+  assert.equal(replaced.at(-1),'/auth');
+  unmount();
+  console.log('PASS exercise edit isolation, single finish, stale route, assistant pill, update and logout');
   process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1);});

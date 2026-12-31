@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { BottomSheetModal, FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
@@ -34,8 +34,8 @@ function ScheduleTraffic() {
                 ? colors.darkOlive
                 : colors.alluvialBrown
               : item.isQuiet
-              ? colors.sageGreen
-              : colors.softSand,
+                ? colors.sageGreen
+                : colors.softSand,
             labelColor: active
               ? item.isQuiet
                 ? colors.darkOlive
@@ -46,58 +46,49 @@ function ScheduleTraffic() {
         })}
       />
       <Text style={[styles.occNote, tabularNums]}>
-        {OCCUPANCY_DATA[selectedOcc].hour} · {OCCUPANCY_DATA[selectedOcc].count} lượt · {OCCUPANCY_DATA[selectedOcc].note}
+        {OCCUPANCY_DATA[selectedOcc].hour} · {OCCUPANCY_DATA[selectedOcc].count} lượt ·{' '}
+        {OCCUPANCY_DATA[selectedOcc].note}
       </Text>
     </View>
   );
 }
 
 export default function WorkoutTabScreen() {
+  const { activeWorkout, todayPlan, startWorkout } = useAppState();
+  return (
+    <WorkoutContent
+      todayPlan={todayPlan}
+      startWorkout={startWorkout}
+      inProgress={!!activeWorkout}
+      minimized={!!activeWorkout?.minimized}
+    />
+  );
+}
+
+// Keep app-wide toasts, other tabs and logged sets out of the list render path.
+type WorkoutProps = Pick<ReturnType<typeof useAppState>, 'todayPlan' | 'startWorkout'> & {
+  inProgress: boolean;
+  minimized: boolean;
+};
+const WorkoutContent = React.memo(function WorkoutContent({
+  todayPlan,
+  startWorkout,
+  inProgress,
+  minimized,
+}: WorkoutProps) {
   const router = useRouter();
-  const { activeWorkout, todayPlan, saveRoutine, startWorkout, showToast } = useAppState();
 
   const [scheduleSheetOpen, setScheduleSheetOpen] = useState(false);
   const [editingEx, setEditingEx] = useState<ExerciseItem | null>(null);
-  const [editSets, setEditSets] = useState('3');
-  const [editReps, setEditReps] = useState('10');
-  const [editWeight, setEditWeight] = useState('0');
-
   const totalSets = todayPlan.exercises.reduce((s, e) => s + e.sets, 0);
   const estMin = Math.max(20, todayPlan.exercises.length * 7 + 3);
-
-  const openExerciseSheet = (ex: ExerciseItem) => {
-    setEditingEx(ex);
-    setEditSets(String(ex.sets));
-    setEditReps(ex.reps);
-    setEditWeight(String(ex.weightKg));
-  };
-
-  const handleSaveExercise = () => {
-    if (!editingEx) return;
-    const nextExercises = todayPlan.exercises.map((ex) =>
-      ex.id === editingEx.id
-        ? {
-            ...ex,
-            sets: Math.max(1, Number(editSets) || ex.sets),
-            reps: editReps.trim() || ex.reps,
-            weightKg: Math.max(0, Number(editWeight) || 0),
-          }
-        : ex
-    );
-    saveRoutine({ ...todayPlan, exercises: nextExercises });
-    setEditingEx(null);
-    showToast('Đã lưu thay đổi bài tập');
-  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <Text style={styles.title}>Tập luyện</Text>
         <View style={styles.headerBtns}>
-          <PressableScale
-            onPress={() => router.push('/workout-plan')}
-            style={styles.planPill}
-          >
+          <PressableScale onPress={() => router.push('/workout-plan')} style={styles.planPill}>
             <Icon name="edit_note" size={18} color={colors.charcoal} />
             <Text style={styles.planPillText}>Giáo án</Text>
           </PressableScale>
@@ -112,7 +103,7 @@ export default function WorkoutTabScreen() {
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content,activeWorkout?.minimized && {paddingBottom:208}]}
+        contentContainerStyle={[styles.content, minimized && { paddingBottom: 208 }]}
         showsVerticalScrollIndicator={false}
       >
         {/* Hero Today Card */}
@@ -127,128 +118,176 @@ export default function WorkoutTabScreen() {
           <PressableScale
             onPress={() => {
               startWorkout(false);
-              router.push(activeWorkout ? { pathname:'/active-workout', params:{ origin:'/workout' } } : '/active-workout');
+              router.push(
+                inProgress
+                  ? { pathname: '/active-workout', params: { origin: '/workout' } }
+                  : '/active-workout',
+              );
             }}
             accessibilityRole="button"
-            accessibilityLabel={activeWorkout ? 'Tiếp tục buổi tập' : 'Bắt đầu buổi tập'}
+            accessibilityLabel={inProgress ? 'Tiếp tục buổi tập' : 'Bắt đầu buổi tập'}
             style={styles.heroCta}
           >
-            <Text style={styles.heroCtaText}>{activeWorkout ? 'Tiếp tục' : 'Bắt đầu'}</Text>
+            <Text style={styles.heroCtaText}>{inProgress ? 'Tiếp tục' : 'Bắt đầu'}</Text>
             <Icon name="arrow_forward" size={18} color={colors.deepEarth} />
           </PressableScale>
         </FadeSlideIn>
 
         {/* Exercises List */}
-        <FadeSlideIn delay={110} style={styles.section}>
+        <FadeSlideIn delay={45} offsetY={8} style={styles.section}>
           <View style={styles.sectionHead}>
             <Text style={styles.sectionTitle}>Bài tập</Text>
             <PressableScale onPress={() => router.push('/workout-plan')}>
               <Text style={styles.sectionLink}>Chỉnh giáo án</Text>
             </PressableScale>
           </View>
-          <View style={styles.listCard}>
-            {todayPlan.exercises.map((ex, idx) => (
-              <PressableScale
-                key={ex.id}
-                onPress={() => openExerciseSheet(ex)}
-                style={[styles.exRow, idx > 0 && styles.exDivider]}
-              >
-                <Text style={[styles.exIndex, tabularNums]}>
-                  {String(idx + 1).padStart(2, '0')}
-                </Text>
-                <View style={styles.exBody}>
-                  <Text style={styles.exName}>{ex.name}</Text>
-                  <Text style={[styles.exMeta, tabularNums]}>
-                    {ex.sets} hiệp × {ex.reps}
-                  </Text>
-                </View>
-                <Text style={[styles.exWeight, tabularNums]}>
-                  {ex.weightKg > 0 ? `${ex.weightKg} kg` : 'Không tạ'}
-                </Text>
-                <Icon name="chevron_right" size={19} color={colors.mutedText} />
-              </PressableScale>
-            ))}
-          </View>
+          <ExerciseList exercises={todayPlan.exercises} onEdit={setEditingEx} />
         </FadeSlideIn>
       </ScrollView>
 
       {/* Weekly Schedule Sheet */}
-      <BottomSheetModal visible={scheduleSheetOpen} onClose={() => setScheduleSheetOpen(false)}>
-        <View style={styles.sheetHead}>
-          <Text style={styles.sheetTitle}>Lịch tập tuần</Text>
-          <PressableScale onPress={() => setScheduleSheetOpen(false)} style={styles.closeBtn}>
-            <Icon name="close" size={20} color={colors.charcoal} />
-          </PressableScale>
-        </View>
-        <ScrollView contentContainerStyle={{ gap: 14 }} showsVerticalScrollIndicator={false}>
-          <View style={styles.weekList}>
-            {WEEK_SCHEDULE_ITEMS.map((item, i) => (
-              <View
-                key={item.day}
-                style={[
-                  styles.weekRow,
-                  i > 0 && styles.exDivider,
-                  item.today && styles.weekRowToday,
-                ]}
-              >
-                <Text style={[styles.weekDay, item.today && { color: colors.alluvialBrown }]}>
-                  {item.day}
-                </Text>
-                <Text
-                  style={[
-                    styles.weekLabel,
-                    item.done && { color: colors.darkOlive, fontFamily: fonts.bodySemiBold },
-                    item.today && { color: colors.deepEarth, fontFamily: fonts.bodySemiBold },
-                  ]}
-                >
-                  {item.label}
-                </Text>
-              </View>
-            ))}
-          </View>
-          <ScheduleTraffic />
-        </ScrollView>
-      </BottomSheetModal>
+      {scheduleSheetOpen && <ScheduleSheet close={() => setScheduleSheetOpen(false)} />}
 
       {/* Edit Exercise Sheet */}
-      <BottomSheetModal visible={Boolean(editingEx)} onClose={() => setEditingEx(null)}>
-        <View style={styles.sheetHead}>
-          <Text style={styles.sheetTitle} numberOfLines={1}>
-            {editingEx?.name}
-          </Text>
-          <PressableScale onPress={() => setEditingEx(null)} style={styles.closeBtn}>
-            <Icon name="close" size={20} color={colors.charcoal} />
-          </PressableScale>
-        </View>
-        <View style={styles.formGrid}>
-          <View style={styles.field}>
-            <Text style={styles.fieldLabel}>Số hiệp</Text>
-            <TextInput
-              value={editSets}
-              onChangeText={setEditSets}
-              keyboardType="number-pad"
-              style={styles.input}
-            />
-          </View>
-          <View style={styles.field}>
-            <Text style={styles.fieldLabel}>Số lần</Text>
-            <TextInput value={editReps} onChangeText={setEditReps} style={styles.input} />
-          </View>
-          <View style={styles.field}>
-            <Text style={styles.fieldLabel}>Mức tạ (kg)</Text>
-            <TextInput
-              value={editWeight}
-              onChangeText={setEditWeight}
-              keyboardType="decimal-pad"
-              style={styles.input}
-            />
-          </View>
-        </View>
-        <PressableScale onPress={handleSaveExercise} style={styles.saveBtn}>
-          <Text style={styles.saveBtnText}>Lưu thay đổi</Text>
-        </PressableScale>
-      </BottomSheetModal>
+      {editingEx && <ExerciseEditor editingEx={editingEx} close={() => setEditingEx(null)} />}
     </SafeAreaView>
+  );
+});
+
+const ExerciseList = React.memo(function ExerciseList({
+  exercises,
+  onEdit,
+}: {
+  exercises: ExerciseItem[];
+  onEdit: (ex: ExerciseItem) => void;
+}) {
+  return (
+    <View style={styles.listCard}>
+      {exercises.map((ex, idx) => (
+        <Pressable
+          key={ex.id}
+          onPress={() => onEdit(ex)}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.exRow,
+            idx > 0 && styles.exDivider,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={[styles.exIndex, tabularNums]}>{String(idx + 1).padStart(2, '0')}</Text>
+          <View style={styles.exBody}>
+            <Text style={styles.exName}>{ex.name}</Text>
+            <Text style={[styles.exMeta, tabularNums]}>
+              {ex.sets} hiệp × {ex.reps}
+            </Text>
+          </View>
+          <Text style={[styles.exWeight, tabularNums]}>
+            {ex.weightKg > 0 ? `${ex.weightKg} kg` : 'Không tạ'}
+          </Text>
+          <Icon name="chevron_right" size={19} color={colors.mutedText} />
+        </Pressable>
+      ))}
+    </View>
+  );
+});
+
+function ScheduleSheet({ close }: { close: () => void }) {
+  return (
+    <BottomSheetModal visible onClose={close}>
+      <View style={styles.sheetHead}>
+        <Text style={styles.sheetTitle}>Lịch tập tuần</Text>
+        <PressableScale onPress={close} style={styles.closeBtn}>
+          <Icon name="close" size={20} color={colors.charcoal} />
+        </PressableScale>
+      </View>
+      <ScrollView contentContainerStyle={{ gap: 14 }} showsVerticalScrollIndicator={false}>
+        <View style={styles.weekList}>
+          {WEEK_SCHEDULE_ITEMS.map((item, i) => (
+            <View
+              key={item.day}
+              style={[styles.weekRow, i > 0 && styles.exDivider, item.today && styles.weekRowToday]}
+            >
+              <Text style={[styles.weekDay, item.today && { color: colors.alluvialBrown }]}>
+                {item.day}
+              </Text>
+              <Text
+                style={[
+                  styles.weekLabel,
+                  item.done && { color: colors.darkOlive, fontFamily: fonts.bodySemiBold },
+                  item.today && { color: colors.deepEarth, fontFamily: fonts.bodySemiBold },
+                ]}
+              >
+                {item.label}
+              </Text>
+            </View>
+          ))}
+        </View>
+        <ScheduleTraffic />
+      </ScrollView>
+    </BottomSheetModal>
+  );
+}
+
+function ExerciseEditor({ editingEx, close }: { editingEx: ExerciseItem; close: () => void }) {
+  const { todayPlan, saveRoutine, showToast } = useAppState();
+  const [editSets, setEditSets] = useState(String(editingEx.sets));
+  const [editReps, setEditReps] = useState(editingEx.reps);
+  const [editWeight, setEditWeight] = useState(String(editingEx.weightKg).replace('.', ','));
+
+  const handleSaveExercise = () => {
+    const weight = Number(editWeight.replace(',', '.'));
+    const exercises = todayPlan.exercises.map((ex) =>
+      ex.id === editingEx.id
+        ? {
+            ...ex,
+            sets: Math.max(1, Number(editSets) || ex.sets),
+            reps: editReps.trim() || ex.reps,
+            weightKg: Number.isFinite(weight) ? Math.max(0, weight) : ex.weightKg,
+          }
+        : ex,
+    );
+    saveRoutine({ ...todayPlan, exercises });
+    close();
+    showToast('Đã lưu');
+  };
+  return (
+    <BottomSheetModal visible onClose={close}>
+      <View style={styles.sheetHead}>
+        <Text style={styles.sheetTitle} numberOfLines={1}>
+          {editingEx.name}
+        </Text>
+        <PressableScale onPress={close} style={styles.closeBtn}>
+          <Icon name="close" size={20} color={colors.charcoal} />
+        </PressableScale>
+      </View>
+      <View style={styles.formGrid}>
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Số hiệp</Text>
+          <TextInput
+            value={editSets}
+            onChangeText={setEditSets}
+            keyboardType="number-pad"
+            style={styles.input}
+          />
+        </View>
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Số lần</Text>
+          <TextInput value={editReps} onChangeText={setEditReps} style={styles.input} />
+        </View>
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Mức tạ (kg)</Text>
+          <TextInput
+            value={editWeight}
+            onChangeText={setEditWeight}
+            keyboardType="decimal-pad"
+            style={styles.input}
+          />
+        </View>
+      </View>
+      <PressableScale onPress={handleSaveExercise} style={styles.saveBtn}>
+        <Text style={styles.saveBtnText}>Lưu thay đổi</Text>
+      </PressableScale>
+    </BottomSheetModal>
   );
 }
 
@@ -389,6 +428,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.warmPaper,
     overflow: 'hidden',
   },
+  pressed: { backgroundColor: colors.outlineSoft },
   exRow: {
     flexDirection: 'row',
     alignItems: 'center',

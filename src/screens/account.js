@@ -1,5 +1,5 @@
 import { frameRect } from '../animations/frame.js';
-import { assistantDot } from './assistantDot.js';
+import companion from '../../apps/mobile/assets/images/login-companion.webp';
 import { brand, stackedBrand } from '../brand/index.js';
 import './account.css';
 
@@ -48,7 +48,7 @@ function page(kind, art, body) {
   </div>`;
 }
 
-export const auth = page('entry', `<button class="auth-companion" data-play type="button" aria-label="Chơi cùng trợ lý">${assistantDot('auth')}</button>`, `
+export const auth = page('entry', `<div class="auth-companion"><img class="assistant-dot" src="${companion}" width="672" height="672" alt=""></div>`, `
   <section class="account-choice">
     <h1>Chào mừng đến <em>Phù Sa.</em></h1>
     <button class="account-action" id="open-login-sheet-btn" type="button">Đăng nhập ${icon('arrow_forward')}</button>

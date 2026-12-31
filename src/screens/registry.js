@@ -413,8 +413,7 @@ const initialScreens = {
           data-component-id="card-membership-d5"
           data-component-type="card"
           data-component-variant="elevated"
-          onclick="window.location.href='../profile-tab/ProfileTab.html'"
-          class="relative -mt-16 mx-3 overflow-hidden bg-light-surface-dark text-light-on-surface-dark rounded-lg p-gutter-lg flex flex-col gap-gutter-md shadow-lg cursor-pointer"
+          class="relative -mt-16 mx-3 overflow-hidden bg-light-surface-dark text-light-on-surface-dark rounded-lg p-gutter-lg flex flex-col gap-gutter-md shadow-lg"
         >
           <!-- Organic Sediment Contour Graphics -->
           <svg aria-hidden="true" viewBox="0 0 330 210" fill="none" class="absolute inset-0 w-full h-full pointer-events-none opacity-65">
@@ -443,7 +442,7 @@ const initialScreens = {
                 >3</span>
                 <span data-design-text-token="d5-denom" class="font-display text-d5-denom text-soft-sand/75">/5</span>
               </div>
-              <span data-design-text-token="d5-support" class="font-body text-d5-support font-medium text-soft-sand">buổi tuần này</span>
+              <span data-week-label data-design-text-token="d5-support" class="font-body text-d5-support font-medium text-soft-sand">buổi tuần này</span>
               <span class="weekly-arrow" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
                   <path d="M5 19 19 5 M6 5H19V18" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>

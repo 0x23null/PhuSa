@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { AssistantDot } from '@/components/AssistantDot';
+import { Image } from 'expo-image';
 import { Icon } from '@/components/Icon';
 import { useWindowDimensions } from 'react-native';
 import { BottomSheetModal, PressableScale } from '@/components/MotionPrimitives';
@@ -52,7 +52,9 @@ export default function AuthScreen() {
   const focused = useIsFocused();
   const { fluidReveal, reportFluidDestinationReady } = useRevealState();
   const laidOut = React.useRef(false);
-  const { setIsSignedIn, showToast, splashVisible } = useAppState();
+  const artworkReady = React.useRef(false);
+  const { setIsSignedIn, showToast } = useAppState();
+  const companionSize = Math.min(224, Math.max(100, (height - 455) * 0.65));
   const [loginOpen, setLoginOpen] = useState(false);
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -62,11 +64,15 @@ export default function AuthScreen() {
   const reportReady = React.useCallback(() => {
     // A pathname update is not a native layout. Report only this transaction
     // and only when the destination is current (including a reused auth route).
-    if (!laidOut.current || !focused || pathname !== '/auth') return;
+    if (!laidOut.current || !artworkReady.current || !focused || pathname !== '/auth') return;
     reportFrame('/auth');
     if (fluidReveal) reportFluidDestinationReady(fluidReveal);
   }, [focused, pathname, fluidReveal, reportFrame, reportFluidDestinationReady]);
   useEffect(reportReady, [reportReady]);
+  const settleArtwork = React.useCallback(() => {
+    artworkReady.current = true;
+    reportReady();
+  }, [reportReady]);
 
   const submitLogin = () => {
     const cleaned = phone.replace(/\s+/g, '');
@@ -96,11 +102,15 @@ export default function AuthScreen() {
             </PressableScale>
           </View>
           <View style={styles.artWrap}>
-            <AssistantDot
-              size={Math.min(224, Math.max(100, (height - 455) * 0.65))}
-              playful
-              awake={focused && pathname === '/auth' && !splashVisible && !fluidReveal && !loginOpen}
-              instanceId="auth-dot"
+            <Image
+              source={require('../assets/images/login-companion.webp')}
+              style={{ width: companionSize, height: companionSize }}
+              contentFit="contain"
+              priority="high"
+              onLoad={settleArtwork}
+              onError={settleArtwork}
+              transition={0}
+              accessible={false}
             />
           </View>
         </SafeAreaView>
