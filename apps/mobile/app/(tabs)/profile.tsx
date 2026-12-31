@@ -123,6 +123,16 @@ export default function ProfileTabScreen() {
           </View>
         </FadeSlideIn>
 
+        <FadeSlideIn delay={105}>
+          <PressableScale accessibilityRole="button" style={styles.feedback} onPress={() => router.push('/feedback')}>
+            <View style={styles.feedbackIcon}>
+              <Icon name="edit_note" size={20} color="#864423" />
+            </View>
+            <Text style={[styles.rowTitle, { flex: 1, fontSize: 16 }]}>Góp ý &amp; báo lỗi</Text>
+            <Icon name="chevron_right" size={20} color={colors.deepEarth} />
+          </PressableScale>
+        </FadeSlideIn>
+
         {/* Payment History */}
         <FadeSlideIn delay={110} style={styles.section}>
           <Text style={styles.sectionTitle}>Lịch sử thanh toán</Text>
@@ -451,6 +461,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodySemiBold,
     fontSize: 14,
     color: colors.softSand,
+  },
+  feedback: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
+  feedbackIcon: {
+    width: 38, height: 38, borderRadius: 19, backgroundColor: '#F4DFCC',
+    alignItems: 'center', justifyContent: 'center',
   },
   section: { gap: 8 },
   sectionTitle: {

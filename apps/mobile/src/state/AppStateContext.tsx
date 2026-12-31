@@ -14,6 +14,7 @@ import {
   WorkoutHistoryItem,
   WorkoutRoutine,
 } from '@/data/demoData';
+import { feedbackKey } from '@/data/feedback';
 
 export type MascotMood = 'idle' | 'thinking' | 'success' | 'crowded';
 
@@ -677,7 +678,8 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
     setState(DEFAULT_PERSISTED);
     setActiveWorkout(null);
     AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
-  }, []);
+    AsyncStorage.removeItem(feedbackKey(state.member.memberId)).catch(() => {});
+  }, [state.member.memberId]);
 
   const unreadCount = state.notifications.filter((n) => n.unread).length;
 

@@ -15,6 +15,7 @@ const hidden = new Set([
   '/renewal',
   '/pt-packages',
   '/qr-pass',
+  '/feedback',
 ]);
 
 export function GlobalWorkoutPill() {

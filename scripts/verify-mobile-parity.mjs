@@ -92,3 +92,30 @@ test('one dial arc per planned session, including over-goal and single-session w
     }
   }
 });
+
+test('feedback respects area choices, persists receipts and keeps preferences per draft', async () => {
+  const {newDraft, changeArea, toggleTag, submitFeedback, readReceipts, areas, feedbackKey} =
+    await sourceModule('data/feedback.ts');
+  const existing = readReceipts(null);
+  assert.equal(existing.length, 2);
+  assert.deepEqual(readReceipts('not JSON'), existing);
+  assert.notEqual(feedbackKey('A'), feedbackKey('B'));
+  const topic = newDraft('general');
+  assert.equal(submitFeedback({...topic, note:'   '}, existing), existing);
+  const machine = {...newDraft('equipment'), machine:'Máy chạy bộ #04', tags:['Bị kẹt'], notify:false, photo:true};
+  const changed = changeArea(machine, 1);
+  assert.deepEqual(changed.tags, []);
+  assert.equal(changed.machine, '');
+  assert.equal(changed.notify, false);
+  assert.equal(changed.photo, true);
+  const tags = toggleTag(changed.tags, areas.equipment[1].tags[0]);
+  assert.deepEqual(toggleTag(tags, tags[0]), []);
+  const sent = submitFeedback({...changed, tags}, existing, new Date(2026, 11, 31, 8, 5));
+  assert.equal(sent[0].date, '31/12/2026 · 08:05');
+  assert.equal(sent[0].area, areas.equipment[1].name);
+  assert.deepEqual(readReceipts(JSON.stringify(sent)), sent);
+  const next = submitFeedback({...topic, note:'  Thêm lớp  '}, sent);
+  assert.deepEqual(next.map(item=>item.code), [104,103,102,96]);
+  assert.equal(next[0].note, 'Thêm lớp');
+  assert.equal(next[0].notify, true);
+});

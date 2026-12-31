@@ -197,6 +197,16 @@ export const SCREEN_LIST = [
     "url": "phusa.vn/ca-nhan"
   },
   {
+    "id": "feedback",
+    "dir": "feedback",
+    "file": "Feedback.html",
+    "label": "Góp ý & báo lỗi",
+    "group": "Tài khoản & Thanh toán",
+    "mode": "member",
+    "hasNav": false,
+    "url": "phusa.vn/gop-y"
+  },
+  {
     "id": "renewal",
     "dir": "renewal",
     "file": "Renewal.html",

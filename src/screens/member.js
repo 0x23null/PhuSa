@@ -6,8 +6,11 @@ import { brand } from '../brand/index.js';
 import { workoutBar } from './workoutBar.js';
 import { booking, creditPtSessions, mountBooking, mountClass } from './booking.js';
 import { assistantHub, mountAssistant } from './assistantHub.js';
+import { feedback, mountFeedback } from './feedback.js';
+import { SCREENS } from './registry.js';
 
 export const screens = {
+  feedback: { ...SCREENS.feedback, html: feedback, mount: mountFeedback },
   "notifications": {
     ...{"id":"notifications","dir":"notifications","file":"Notifications.html","label":"Thông báo","group":"Thành viên","mode":"member","hasNav":false,"url":"phusa.vn/thong-bao"},
     html: `<div class="app-shell flex flex-col max-w-md mx-auto bg-light-surface relative">
@@ -1156,6 +1159,11 @@ export const screens = {
         </div>
       </section>
 
+      <a class="fb-entry" href="#feedback">
+        <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+        Góp ý &amp; báo lỗi
+        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+      </a>
       <!-- Payment History (Tap to Receipt Detail) -->
       <section class="shrink-0 flex flex-col gap-gutter-sm">
         <h3 class="font-section text-d5-section text-light-on-surface">Lịch sử thanh toán</h3>

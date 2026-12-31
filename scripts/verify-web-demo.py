@@ -95,6 +95,60 @@ def check_progress(page):
     check_frame(page, 390, 844)
 
 
+def check_feedback(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
+    page.set_default_timeout(8000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(BASE + "#profile-tab")
+    tap = page.tap
+    tap("#admin-notice button")
+    tap(".fb-entry")
+    assert page.inner_text("#fb-history b") == "2"
+    tap("#fb-action")
+    page.locator(".fb [role=alert]").wait_for()
+    tap("[data-pick=area]")
+    page.keyboard.press("Escape")
+    page.locator(".fb-scrim").wait_for(state="hidden")
+    tap("[data-pick=area]")
+    tap('[data-choice="1"]')
+    tap("[data-pick=machine]")
+    tap('[data-choice="0"]')
+    tap('[data-tag="0"]')
+    tap("#fb-photo")
+    tap("#fb-notify")
+    tap("[data-kind=general]")
+    assert not page.is_visible("#fb-machine")
+    assert not page.is_visible("#fb-photo img")
+    page.fill(".fb textarea", "Thêm lớp yoga lúc 18 giờ")
+    tap("[data-kind=equipment]")
+    assert page.input_value("#fb-machine input") == "Máy kéo cáp #02"
+    assert page.inner_text('#fb-tags [aria-pressed=true]') == "Kẹt dây cáp"
+    tap("#fb-action")
+    assert page.inner_text(".fb-ticket strong") == "PS-FB-103"
+    tap("#fb-action")
+    tap("details:first-child summary")
+    assert page.is_visible("details:first-child img")
+    assert "Thông báo đã tắt" in page.inner_text("details:first-child")
+    tap("#fb-action")
+    tap("[data-kind=general]")
+    assert page.input_value(".fb textarea") == "Thêm lớp yoga lúc 18 giờ"
+    check_frame(page, 320, 568)
+    page.emulate_media(reduced_motion="reduce")
+    tap("#fb-action")
+    assert page.inner_text(".fb-ticket strong") == "PS-FB-104"
+    page.reload()
+    tap("#admin-notice button")
+    assert page.inner_text("#fb-history b") == "4"
+    tap("#fb-history")
+    tap("details:first-child summary")
+    assert "Thêm lớp yoga lúc 18 giờ" in page.inner_text("details:first-child")
+    tap(".fb-back")
+    page.locator(".progress-link").wait_for()
+    assert not errors, errors
+    page.close()
+
+
 def check_demo(browser):
     errors = []
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
@@ -149,6 +203,7 @@ if __name__ == "__main__":
         try:
             check_launch(browser)
             check_demo(browser)
+            check_feedback(browser)
         finally:
             browser.close()
-    print("PASS launch gates, progress, web frames, member QR, expiry, offline/retry, payment demo codes and admin switch")
+    print("PASS launch gates, progress, feedback, web frames, member QR, expiry, offline/retry, payment demo codes and admin switch")
