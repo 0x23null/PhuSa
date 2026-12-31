@@ -29,7 +29,9 @@ export default function SettingsScreen() {
     if (working) return 'Đang kiểm tra…';
     if (isUpdatePending && activeWorkout) return 'Hãy lưu buổi tập trước khi mở lại ứng dụng.';
     if (message) return message;
-    if (isUpdatePending) return 'Đã tải xong bản cập nhật.';
+    if (isUpdatePending) return Updates.channel === 'preview'
+      ? 'Đã tải xong. Mở lại sẽ đặt lại dữ liệu demo và chạy giới thiệu.'
+      : 'Đã tải xong bản cập nhật.';
     if (downloadError) return 'Tải chưa xong. Chạm để thử lại.';
     if (checkError) return 'Chưa kiểm tra được. Chạm để thử lại.';
     return '';

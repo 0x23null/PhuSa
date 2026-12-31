@@ -19,19 +19,26 @@ maySuspendCommit:()=>false,preloadInstance:()=>true,getInstanceFromNode:()=>null
 });
 const rootHost=node('root',{});const fail=err=>{throw err};const root=r.createContainer(rootHost,1,null,false,null,'',fail,fail,fail,noop);
 const writes=[];
+const storageKey='phusa_mobile_demo_state_v1',revisionKey='phusa_mobile_demo_revision_v1';
+const storageData=new Map([[storageKey,JSON.stringify({member:{name:'An'},completedThisWeek:4,weeklyGoal:6})]]);
 const storage={
-  getItem:async()=>JSON.stringify({member:{name:'An'},completedThisWeek:4,weeklyGoal:6}),
-  setItem:async(_,raw)=>writes.push(JSON.parse(raw)),
-  removeItem:async()=>{},
+  getItem:async(key)=>storageData.get(key)??null,
+  setItem:async(key,raw)=>{storageData.set(key,raw);if(key===storageKey)writes.push(JSON.parse(raw));},
+  removeItem:async(key)=>{storageData.delete(key);},
+  getAllKeys:async()=>[...storageData.keys()],
+  multiRemove:async(keys)=>{for(const key of keys)storageData.delete(key);},
 };
-const mocks={'@react-native-async-storage/async-storage':storage};
+const updates={channel:null,updateId:null,runtimeVersion:'1.0.0',isEmergencyLaunch:false};
+const mocks={'@react-native-async-storage/async-storage':storage,'expo-updates':updates,'expo-constants':{platform:{android:{versionCode:1}}}};
 for(const ext of ['.ts','.tsx'])Module._extensions[ext]=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true,jsx:ts.JsxEmit.React}}).outputText,file);
 const orig=Module._load;Module._load=function(id,par,main){return Object.hasOwn(mocks,id)?mocks[id]:orig.call(this,id.startsWith('@/')?path.resolve(dir,'src',id.slice(2)):id,par,main)};
 const {AppStateProvider,useAppState,useRevealState}=npm('./src/state/AppStateContext');
 let appRenders=0,revealRenders=0,app,reveal;
 function App(){appRenders++;app=useAppState();return e('App');}
 function Reveal(){revealRenders++;reveal=useRevealState();return e('Reveal')}
-r.flushSyncFromReconciler(()=>r.updateContainer(e(AppStateProvider,null,e(App),e(Reveal)),root,null));
+const mount=()=>r.flushSyncFromReconciler(()=>r.updateContainer(e(AppStateProvider,null,e(App),e(Reveal)),root,null));
+const unmount=()=>r.flushSyncFromReconciler(()=>r.updateContainer(null,root,null));
+mount();
 const sync=fn=>r.flushSyncFromReconciler(fn);
 (async()=>{
  // Wait for real AppStateProvider async hydration to settle before measuring.
@@ -74,6 +81,23 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
  assert.equal(writes.length,1,'one real change should persist once');
  assert.equal(writes[0].completedThisWeek,4);
  assert.equal(writes[0].weeklyGoal,6);
- console.log('PASS actual mounted providers: no broad screen rerender from reveal triggers/dismissals, no overlay rerender on unrelated persisted state, exactly-once navigation/callbacks, repeat triggers ignored, stale callbacks ignored, reopen after clear, stable API');
+ // Mount the same real provider on a new preview update, then same update.
+ unmount();
+ storageData.set('phusa_feedback_v1_PS-2026-0842','old feedback');
+ storageData.set('unrelated','keep');
+ updates.channel='preview';updates.updateId='release-1';
+ mount();await new Promise(resolve=>setTimeout(resolve,40));
+ assert.equal(app.hydrated,true);assert.equal(app.demoResetOnLaunch,true);
+ assert.equal(app.member.name,'Hải');assert.equal(app.completedThisWeek,3);assert.equal(app.weeklyGoal,5);
+ assert.equal(app.hasOnboarded,false);assert.equal(app.isSignedIn,false);assert.equal(app.splashVisible,true);
+ assert.equal(storageData.has(storageKey),false);assert.equal(storageData.has('phusa_feedback_v1_PS-2026-0842'),false);
+ assert.equal(storageData.get('unrelated'),'keep');assert.ok(storageData.get(revisionKey));
+ sync(()=>{app.setHasOnboarded(true);app.setIsSignedIn(true);app.setWeeklyGoal(7);});
+ await new Promise(resolve=>setTimeout(resolve,30));
+ unmount();mount();await new Promise(resolve=>setTimeout(resolve,40));
+ assert.equal(app.demoResetOnLaunch,false);assert.equal(app.hasOnboarded,true);assert.equal(app.isSignedIn,true);assert.equal(app.weeklyGoal,7);
+ unmount();updates.updateId='release-2';mount();await new Promise(resolve=>setTimeout(resolve,40));
+ assert.equal(app.demoResetOnLaunch,true);assert.equal(app.hasOnboarded,false);assert.equal(app.isSignedIn,false);assert.equal(app.weeklyGoal,5);
+ console.log('PASS actual mounted providers: no broad screen rerender from reveal triggers/dismissals, no overlay rerender on unrelated persisted state, exactly-once navigation/callbacks, repeat triggers ignored, stale callbacks ignored, reopen after clear, stable API, preview release resets once and same version preserves data');
  process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1)});
