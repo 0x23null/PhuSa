@@ -53,7 +53,7 @@ def run(browser,w,h,mode):
         p.wait_for_selector('.app-splash-overlay',state='detached')
         if p.is_visible('#admin-notice button'):
             p.click('#admin-notice button')
-        expect(p.get_by_text('Chọn bài để xem mẫu 3D hoặc chỉnh mục tiêu.')).to_be_visible()
+        expect(p.get_by_text('Chọn bài để xem mẫu 3D.')).to_be_visible()
         p.locator('#wt-exercise-list button').first.scroll_into_view_if_needed()
         p.wait_for_timeout(550)
         shot('discover')

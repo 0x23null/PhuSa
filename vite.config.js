@@ -1,17 +1,8 @@
-import { defineConfig } from 'vite';
-
-import { fileURLToPath } from 'node:url';
+import { defaultClientConditions, defineConfig } from 'vite';
 
 export default defineConfig(({ mode }) => ({
   resolve: {
-    alias: {
-      '#exercise-demo': fileURLToPath(
-        new URL(
-          mode === 'movekit-evaluation' ? './src/screens/exerciseDemo.js' : './src/screens/noExerciseDemo.js',
-          import.meta.url,
-        ),
-      ),
-    },
+    conditions: mode === 'movekit-evaluation' ? [...defaultClientConditions, mode] : defaultClientConditions,
   },
   base: './',
   // Shared liquidMotion.ts needs only type stripping. A string prevents Vite

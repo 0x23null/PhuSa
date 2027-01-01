@@ -216,7 +216,7 @@ const s = StyleSheet.create({
 export function ExerciseDemoHint() {
   return (
     <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.mutedText }}>
-      Chọn bài để xem mẫu 3D hoặc chỉnh mục tiêu.
+      Chọn bài để xem mẫu 3D.
     </Text>
   );
 }

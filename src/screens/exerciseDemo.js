@@ -81,11 +81,13 @@ function openDemo(clip, trigger) {
   }
   const fail = () => {
     release();
+    stage.hidden = true;
     state(navigator.onLine ? 'Không tải được video.' : 'Bạn đang ngoại tuyến.', 'Thử lại', load);
   };
   function load() {
     release();
     if (!navigator.onLine) return fail();
+    stage.hidden = false;
     const v = (video = document.createElement('video'));
     v.playsInline = v.muted = v.loop = true;
     v.disablePictureInPicture = true;
@@ -157,6 +159,6 @@ export function demoHint(list) {
   if (!local) return;
   const hint = document.createElement('p');
   hint.className = 'text-[13px] text-light-on-surface-muted';
-  hint.textContent = 'Chọn bài để xem mẫu 3D hoặc chỉnh mục tiêu.';
+  hint.textContent = 'Chọn bài để xem mẫu 3D.';
   list.before(hint);
 }

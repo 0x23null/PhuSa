@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#exercise-demo": {
+      "movekit-evaluation": "./src/screens/exerciseDemo.js",
+      "default": "./src/screens/noExerciseDemo.js"
+    }
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
