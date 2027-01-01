@@ -3,11 +3,12 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
 
 import { PressableScale } from '@/components/MotionPrimitives';
+import { classWarning } from '@/data/classHours';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 
 export default function BookedPanel() {
-  const { activeWorkout, bookings, cancelBooking, showToast } = useAppState();
+  const { activeWorkout, classes, bookings, cancelBooking, showToast } = useAppState();
   const reduced = useReducedMotion();
   const upcoming = bookings.filter((b) => b.isUpcoming);
   const past = bookings.filter((b) => !b.isUpcoming);
@@ -22,29 +23,34 @@ export default function BookedPanel() {
           <Text style={styles.emptyText}>Chưa có lịch hẹn nào sắp tới.</Text>
         </View>
       ) : (
-        upcoming.map((b) => (
-          <Animated.View layout={reduced ? undefined : LinearTransition.duration(260)} key={b.id} style={styles.card}>
-            <View style={styles.topRow}>
-              <Text style={[styles.time, tabularNums]}>{b.timeLabel}</Text>
-            </View>
-            <Text style={styles.cardTitle}>{b.title}</Text>
-            <Text style={styles.cardSub}>{b.subtitle}</Text>
-            <View style={styles.cardFoot}>
-              <Text style={styles.freeText}>{b.statusLabel}</Text>
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel={`Huỷ lịch ${b.title}, ${b.timeLabel}`}
-                onPress={() => {
-                  cancelBooking(b.id);
-                  showToast(`Đã huỷ ${b.title}`);
-                }}
-                style={styles.cancelBtn}
-              >
-                <Text style={styles.cancelText}>Huỷ lịch</Text>
-              </PressableScale>
-            </View>
-          </Animated.View>
-        ))
+        upcoming.map((b) => {
+          const slot = b.kind === 'class' && classes.find((c) => c.id === b.classId);
+          const warning = slot && classWarning(slot.dayIndex, slot.time);
+          return (
+            <Animated.View layout={reduced ? undefined : LinearTransition.duration(260)} key={b.id} style={styles.card}>
+              <View style={styles.topRow}>
+                <Text style={[styles.time, tabularNums]}>{b.timeLabel}</Text>
+              </View>
+              <Text style={styles.cardTitle}>{b.title}</Text>
+              <Text style={styles.cardSub}>{b.subtitle}</Text>
+              {warning ? <Text style={[styles.cardSub, { color: colors.alluvialBrown }]}>{warning}</Text> : null}
+              <View style={styles.cardFoot}>
+                <Text style={styles.freeText}>{b.statusLabel}</Text>
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityLabel={`Huỷ lịch ${b.title}, ${b.timeLabel}`}
+                  onPress={() => {
+                    cancelBooking(b.id);
+                    showToast(`Đã huỷ ${b.title}`);
+                  }}
+                  style={styles.cancelBtn}
+                >
+                  <Text style={styles.cancelText}>Huỷ lịch</Text>
+                </PressableScale>
+              </View>
+            </Animated.View>
+          );
+        })
       )}
 
       <Text style={[styles.sectionTitle, { marginTop: 8 }]}>Đã qua</Text>

@@ -1,3 +1,4 @@
+import { classWarning } from '../data/classHours';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
@@ -465,11 +466,12 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
   const toggleClassBooking = useCallback(
     (classId: string): boolean => {
       const current = state.classes.find((c) => c.id === classId);
-      if (!current) return false;
+      if (!current || (!current.isBooked && classWarning(current.dayIndex, current.time))) return false;
       const bookedNow = !current.isBooked;
       setState((prev) => {
         const target = prev.classes.find((c) => c.id === classId);
         if (!target || target.isBooked === bookedNow) return prev;
+        if (bookedNow && classWarning(target.dayIndex, target.time)) return prev;
         const classes = prev.classes.map((c) =>
           c.id === classId
             ? {

@@ -30,12 +30,14 @@ function dayBlock({ date, day, sessions }, index, db, staff) {
           const [start, end] = time.split(' – ');
           const { booked, waiting, present } = classCounts(slot, enrolled, db.attendance);
           return `
-        <button type="button" class="agenda-row" data-status="${waiting ? 'wait' : booked >= total ? 'full' : 'open'}"
+        <button type="button" class="agenda-row" data-status="${waiting ? 'wait' : booked >= total ? 'full' : slot.hoursWarning ? 'restricted' : 'open'}"
           data-subject="${esc(discipline(slot))}"
           data-slot="${key}" data-date="${date}" data-booked="${booked}" aria-haspopup="dialog"
           ${index < todayIndex || (date === today && start < now) ? 'data-past' : ''}>
           <span class="agenda-time">${start}<span> – </span>${end}</span>
-          <span class="agenda-title"><strong>${title}</strong><small>${esc(instructor)} · ${room}${db.attendance[key] ? ' · ' + present + ' đến' : ''}</small></span>
+          <span class="agenda-title"><strong>${title}</strong><small>${esc(instructor)} · ${room}${db.attendance[key] ? ' · ' + present + ' đến' : ''}</small>
+            ${slot.hoursWarning ? `<span class="agenda-hours">${esc(slot.hoursWarning)}</span>` : ''}
+          </span>
           <span class="agenda-capacity">
             <span><span class="sr-only">Đã đặt </span>${booked}/${total}</span>
             ${waiting ? `<span>${waiting} chờ</span>` : ''}
@@ -81,6 +83,7 @@ export const schedule = `
         <h2 class="font-section" id="class-name"></h2>
         <p id="class-when"></p>
         <p id="class-coach"></p>
+        <p class="agenda-hours" hidden></p>
         <p id="class-members"></p>
         <div class="op-roll"></div>
         <p role="alert"></p>
@@ -191,6 +194,9 @@ export function mountSchedule(viewport, ctx) {
     dialog.querySelector('#class-members').textContent =
       status === 'cancelled' ? 'Đã huỷ' : booked + ' hội viên đã đặt';
     const slot = slots.find((s) => s.key === row.dataset.slot);
+    const notice = dialog.querySelector('.agenda-hours');
+    notice.hidden = !slot.hoursWarning || status === 'cancelled';
+    notice.textContent = notice.hidden ? '' : slot.hoursWarning;
     const { booked: ids, waiting } = roster(slot, enrolled);
     save.hidden = slot.date > todayIndex || status === 'cancelled';
     action.hidden =

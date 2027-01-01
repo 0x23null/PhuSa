@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/MotionPrimitives';
+import { classWarning } from '@/data/classHours';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 
@@ -29,8 +30,11 @@ export default function ClassDetailScreen() {
     );
   }
 
+  const warning = classWarning(cls.dayIndex, cls.time);
   const handleToggle = () => {
+    if (warning && !cls.isBooked) return;
     const bookedNow = toggleClassBooking(cls.id);
+    if (!bookedNow && !cls.isBooked) return;
     showToast(
       bookedNow
         ? cls.isFull
@@ -61,7 +65,7 @@ export default function ClassDetailScreen() {
               <Text style={styles.catText}>{cls.category}</Text>
             </View>
             <Text style={[styles.spots, tabularNums]}>
-              {cls.isFull ? 'Đã đầy' : `Còn ${cls.spotsLeft}/${cls.capacity} chỗ`}
+              {warning ? 'Ngưng nhận đặt chỗ' : cls.isFull ? 'Đã đầy' : `Còn ${cls.spotsLeft}/${cls.capacity} chỗ`}
             </Text>
           </View>
           <Text style={styles.className}>{cls.title}</Text>
@@ -69,6 +73,7 @@ export default function ClassDetailScreen() {
             {cls.dayLabel} · {cls.time}
           </Text>
 
+          {warning ? <Text style={styles.spots}>{warning}</Text> : null}
           {cls.isBooked ? (
             <View style={styles.bookedRow}>
               <Icon name="check_circle" size={20} color={colors.darkOlive} filled />
@@ -114,7 +119,7 @@ export default function ClassDetailScreen() {
               <Text style={styles.primaryText}>Xem trong Lịch của tôi</Text>
             </PressableScale>
           </View>
-        ) : (
+        ) : warning ? null : (
           <PressableScale onPress={handleToggle} style={[styles.primaryBtn, { flex: 0 }]}>
             <Text style={styles.primaryText}>{cls.isFull ? 'Vào danh sách chờ' : 'Đặt chỗ'}</Text>
           </PressableScale>

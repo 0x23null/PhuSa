@@ -191,6 +191,7 @@
   line-height: 1.35;
 }
 .sw-name small {
+  white-space: pre-line;
   display: block;
   margin-top: 4px;
   color: var(--muted);

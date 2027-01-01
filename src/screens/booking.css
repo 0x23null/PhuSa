@@ -134,7 +134,7 @@
 .cs-class-card {
   display: grid;
   align-items: center;
-  grid-template-columns: 52px minmax(0, 1fr) auto 16px;
+  grid-template-columns: 52px minmax(0, 1fr) auto 17px;
   gap: 7px;
   min-height: 86px;
   border-bottom: 1px solid #e5ddd3;
@@ -172,6 +172,7 @@
   color: #336654;
   font-weight: 600;
 }
+.class-status[data-tone='restricted'],
 .class-status[data-tone='full'] {
   color: #875131;
 }
@@ -240,7 +241,7 @@
     padding-inline: 10px;
   }
   .cs-class-card {
-    grid-template-columns: 43px minmax(0, 1fr) auto 14px;
+    grid-template-columns: 43px minmax(0, 1fr) auto 17px;
     gap: 5px;
     font-size: 14px;
   }
@@ -254,4 +255,30 @@
   .booking-tabs a {
     font-size: 13.5px;
   }
+}
+
+.class-hours {
+  grid-column: 1 / -1;
+  font: 600 12px/1.5 Inter, sans-serif;
+  color: #875131;
+}
+.cs-class-card:has(.class-hours) {
+  padding-block: 16px;
+}
+[data-class='time'] + .class-hours {
+  color: #f4c79e;
+}
+section:has([data-class="time"] + .class-hours) #cd-spots-badge {
+  color: #f4c79e;
+  background: #ffffff12;
+}
+
+/* Keep the second class notice above the floating tabs on short phones. */
+@media (max-height: 640px) {
+  .book-calendar { padding-block: 12px; }
+  .book-week { margin-bottom: 10px; }
+  .book-days button { height: 56px; }
+  .book-filters { margin-block: 14px 4px; }
+  .cs-class-card { min-height: 72px; }
+  .cs-class-card:has(.class-hours) { padding-block: 10px; }
 }

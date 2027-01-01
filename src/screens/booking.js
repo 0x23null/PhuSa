@@ -15,14 +15,24 @@ let day = 3;
 let category = 0;
 import { classes, enrolled, pt, remaining, cancelled } from './bookingState.js';
 export { creditPtSessions } from './bookingState.js';
+const tone = (item) => {
+  if (item.full) return 'full';
+  if (enrolled.has(item.key)) return 'booked';
+  return item.hoursWarning ? 'restricted' : 'open';
+};
 const status = (item) =>
   enrolled.has(item.key)
     ? item.full
       ? 'Đang chờ'
       : 'Đã đặt'
-    : item.full
-      ? 'Đã đầy'
-      : `Còn ${item.spotsLeft} chỗ`;
+    : item.hoursWarning
+      ? 'Ngưng đặt'
+      : item.full
+        ? 'Đã đầy'
+        : `Còn ${item.spotsLeft} chỗ`;
+
+const warningLine = (item) => item.hoursWarning
+  ? `<span class="class-hours">${item.hoursWarning}</span>` : '';
 
 const calendar = `
   <section class="book-calendar" aria-label="Lịch tuần">
@@ -98,6 +108,7 @@ export function mountBooking(viewport, { previous }) {
           time: dateLabel(item.date) + ' · ' + item.time,
           detail: item.room + ' · ' + item.instructor,
           label: status(item),
+          hoursWarning: item.hoursWarning,
           cancel: () => enrolled.delete(item.key),
         }));
       pt.forEach((slot) => {
@@ -114,7 +125,7 @@ export function mountBooking(viewport, { previous }) {
         rows
           .map(
             (item) => `<article class="mb-booking-card">
-        <small>${item.time}</small><strong>${item.title}</strong><p>${item.detail}</p>
+        <small>${item.time}</small><strong>${item.title}</strong><p>${item.detail}</p>${warningLine(item)}
         <div><b>${item.label}</b><button class="mb-cancel-btn">Hủy lịch</button></div>
       </article>`
           )
@@ -149,8 +160,9 @@ export function mountBooking(viewport, { previous }) {
       <a class="cs-class-card" href="../class-detail/ClassDetail.html?slot=${item.key}">
         <time>${item.time.slice(0, 5)}<small>${item.time.slice(-5)}</small></time>
         <span class="class-name"><strong>${item.title}</strong><small>${item.instructor} · ${item.room}</small></span>
-        <span class="class-status" data-tone="${item.full ? 'full' : enrolled.has(item.key) ? 'booked' : 'open'}">${status(item)}</span>
+        <span class="class-status" data-tone="${tone(item)}">${status(item)}</span>
         ${icon('chevron_right')}
+        ${warningLine(item)}
       </a>`
         )
         .join('') || '<p class="book-empty">Ngày này chưa có lớp ' + categories[category] + '.</p>';
@@ -187,24 +199,32 @@ export function mountBooking(viewport, { previous }) {
 
 export function mountClass(viewport, { search }) {
   const slot = new URLSearchParams(search).get('slot');
-  const item = classes.find((c) => c.key === slot) || classes.find((c) => c.key === '3-0');
-  day = item.date;
+  const item = classes.find((c) => c.key === (slot ?? '3-0'));
   const get = (selector) => viewport.querySelector(selector);
+  if (!item) {
+    get('main').innerHTML = '<p class="book-empty">Không tìm thấy lớp này</p><a href="#class-schedule">Trở về lịch lớp nhóm</a>';
+    return;
+  }
+  day = item.date;
+  const warning = !cancelled.has(item.key) && item.hoursWarning;
+  if (warning) get('[data-class=time]').insertAdjacentHTML('afterend', warningLine(item));
   for (const field of ['title', 'category', 'instructor', 'room', 'level'])
     get('[data-class=' + field + ']').textContent = item[field];
   get('[data-class=time]').textContent = dateLabel(day) + ' · ' + item.time;
   function update() {
     const booked = !cancelled.has(item.key) && enrolled.has(item.key);
     get('#cd-confirmed-banner').hidden = get('#cd-my-bookings-link').hidden = !booked;
-    get('#cd-book-btn').hidden = booked || cancelled.has(item.key);
+    get('#cd-book-btn').hidden = booked || cancelled.has(item.key) || !!warning;
+    get('#cd-book-btn').disabled = get('#cd-book-btn').hidden;
     get('#cd-book-btn').textContent = item.full ? 'Vào danh sách chờ' : 'Đặt chỗ';
     get('[data-class=confirmed]').textContent = item.full ? 'Đang chờ chỗ' : 'Đã đặt chỗ';
-    get('#cd-spots-badge').textContent = cancelled.has(item.key) ? 'Đã huỷ lớp' : item.full
-      ? 'Đã đầy'
-      : `Còn ${item.spotsLeft - Number(booked)}/${item.capacity} chỗ`;
+    const spots = item.full ? 'Đã đầy' : `Còn ${item.spotsLeft - Number(booked)}/${item.capacity} chỗ`;
+    get('#cd-spots-badge').textContent = cancelled.has(item.key)
+      ? 'Đã huỷ lớp'
+      : warning ? 'Ngưng nhận đặt chỗ' : spots;
   }
   get('#cd-book-btn').onclick = () => {
-    enrolled.add(item.key);
+    if (!enrol(item.key, true)) return;
     update();
   };
   get('#cd-cancel-btn').onclick = () => {
@@ -226,8 +246,13 @@ export function assistantSchedule() {
 }
 
 export function confirmAssistantClass(id) {
+  return enrol(id, false);
+}
+
+function enrol(id, allowWaitlist) {
   const slot = classes.find(c => c.key === id);
-  if (cancelled.has(id) || !slot || slot.full || !slot.spotsLeft || enrolled.has(id)) return false;
+  if (!slot || slot.hoursWarning || cancelled.has(id) || enrolled.has(id)) return false;
+  if (slot.full ? !allowWaitlist : !slot.spotsLeft) return false;
   enrolled.add(id);
   return true;
 }

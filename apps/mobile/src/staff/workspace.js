@@ -79,6 +79,7 @@ export function workspace(storage, env) {
       const trainer = (id) => byId(staff, id);
       const groups = env.classes;
       const info = (s) => classInfo(s, staff, db, env);
+      const flagged = (s) => s.hoursWarning && !env.cancelled.has(s.key);
       const groupRow = (s, action) => {
         const g = info(s);
         const note = g.cancelled
@@ -92,10 +93,10 @@ export function workspace(storage, env) {
                 : s.room;
         row(
           s.title,
-          s.time + ' · ' + note,
+          s.time + ' · ' + note + (flagged(s) ? '\n' + s.hoursWarning : ''),
           g.cancelled ? '' : g.booked.length + '/' + s.capacity,
           action,
-          !g.covered || g.cancelled,
+          !g.covered || g.cancelled || !!s.hoursWarning,
         );
       };
       if (!session) {
@@ -248,6 +249,18 @@ export function workspace(storage, env) {
                 !g.covered,
               );
             }
+            const review = groups.filter(flagged);
+            if (review.length) section('Cần kiểm tra giờ lớp');
+            for (const s of review) {
+              const { coach } = info(s);
+              row(
+                s.title + ' · ' + env.days[s.date],
+                s.time + '\n' + s.hoursWarning,
+                coach?.name || 'Chưa có HLV',
+                coach ? open('person', coach.id) : '',
+                true,
+              );
+            }
           }
           section('Nhân sự');
           for (const r of staff)
@@ -293,7 +306,13 @@ export function workspace(storage, env) {
               const own = booked.filter((s) => s.coach === r.id);
               if (own.length) section('PT · 29/12');
               for (const s of own) row(member(s.member).name, time(s), s.state);
-              for (const s of groups.filter((c) => c.date === 1 && coaches[c.id] === r.id)) groupRow(s, '');
+              for (const s of groups.filter((c) => coaches[c.id] === r.id)) {
+                if (s.date === 1) groupRow(s, '');
+                else if (flagged(s)) {
+                  section(env.days[s.date]);
+                  groupRow(s, '');
+                }
+              }
             }
           }
         }
@@ -347,6 +366,7 @@ export function workspace(storage, env) {
               : g.booked.length + '/' + s.capacity + ' đã đặt · ' + g.waiting.length + ' chờ',
             g.cancelled ? 0 : g.booked.length / s.capacity,
           );
+          if (flagged(s)) text(s.hoursWarning, true);
           if (!g.cancelled && !g.covered) text('Ngoài giờ đã khai báo · ' + hours(actor), true);
           if (!g.cancelled) {
             section('Danh sách · ' + g.present + ' có mặt');

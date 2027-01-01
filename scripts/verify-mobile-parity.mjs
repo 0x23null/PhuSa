@@ -247,3 +247,64 @@ test('launch progress never counts an error, retry or pending task as finished',
   assert.equal(pending, 1);
   assert.deepEqual([...new Set(counts)], [0,1,2,3]);
 });
+
+test('Published hours apply to the entire group interval on the explicit fixture day', async () => {
+  const {classHours} = await sourceModule('data/classHours.ts');
+  const {deskSlots} = await sourceModule('staff/deskSlots.ts');
+  const slots = deskSlots();
+  assert.deepEqual(slots.filter(s => s.hoursWarning).map(s => s.key), ['4-2']);
+  assert.deepEqual(INITIAL_CLASSES.filter(c => classHours(c.dayIndex,c.time)?.outside).map(c => c.id), ['yoga-phuc-hoi-4']);
+  assert.equal(classHours(4,'18:30 – 19:30').reason, 'Ngoài giờ mở cửa · 07:00 – 19:00');
+  for (const time of ['07:00 – 08:00', '12:00 – 13:00', '18:00 – 19:00'])
+    assert.equal(classHours(4,time).outside, false);
+  for (const time of ['06:59 – 08:00', '18:30 – 19:01', '19:00 – 20:00'])
+    assert.equal(classHours(4,time).outside, true);
+  for (const day of [0,1,2,3,5,6]) {
+    assert.equal(classHours(day,'18:30 – 19:30').outside, false);
+    assert.equal(classHours(day,'05:30 – 22:00').outside, false);
+  }
+  for (const time of ['', '07:00', '18:60 – 19:30', '24:00 – 25:00', '18:00 – 18:00', '22:00 – 05:00'])
+    assert.equal(classHours(4,time), undefined);
+  for (const day of [-1,4.5,7,'4',null,NaN]) assert.equal(classHours(day,'18:30 – 19:30'), undefined);
+});
+
+test('Class recommendations respect dates, keep existing appointments and omit conflicts', async () => {
+  const {classQuery,findClasses} = await sourceModule('components/assistantClasses.ts');
+  const slots = structuredClone(INITIAL_CLASSES);
+  const ids = q => findClasses(classQuery(q),slots,[]).choices.map(c=>c.id);
+  assert.deepEqual(ids('Lớp thứ 6'), ['pilates-tham-4']);
+  assert.deepEqual(ids('Tìm lớp ngày 1/1'), ['pilates-tham-4']);
+  assert.deepEqual(ids('Yoga 01/01/2027'), []);
+  assert.deepEqual(ids('yoga thu 6'), []);
+  assert.deepEqual(ids('Yoga 1/1/2026'), []);
+  assert.deepEqual(ids('Yoga 03/01 sau 18h'), ['yoga-phuc-hoi-6']);
+  assert.deepEqual(slots, INITIAL_CLASSES);
+  slots.find(c=>c.id==='yoga-phuc-hoi-4').isBooked=true;
+  assert.deepEqual(ids('Lớp ngày 1/1'), ['pilates-tham-4']);
+  assert.equal(findClasses(classQuery('Yoga 1/1'),slots,[]).steps[1], 'Đã đối chiếu 1 lịch đã đặt');
+});
+
+test('Unverified day and interval require confirmation without inferred hours', async () => {
+  const {classWarning} = await sourceModule('data/classHours.ts');
+  for (const [day,time] of [[7,'09:00 – 10:00'],['4','12:00 – 13:00'],[1,null],[4,'07:00'],[4,'19:00 – 18:00']])
+    assert.equal(classWarning(day,time),'Cần xác nhận giờ học');
+  assert.equal(classWarning(4,'07:00 – 19:00'),'');
+  assert.equal(classWarning(0,'05:30 – 22:00'),'');
+});
+
+test('The assistant asks for confirmation on contradictory dates or invalid intervals', async () => {
+  const {classQuery,findClasses} = await sourceModule('components/assistantClasses.ts');
+  const slots = structuredClone(INITIAL_CLASSES);
+  const ask = q => findClasses(classQuery(q),slots,[]);
+  for (const q of ['Yoga 01/01/2026', 'Yoga 31/02', 'Yoga ngày 01/', 'Lớp thứ 8',
+    'Yoga 01/01 và 03/01', 'Lớp Chủ nhật 01/01', 'Lớp trước 25:00']) {
+    assert.deepEqual(ask(q).choices, [], q);
+    assert.match(ask(q).intro,/xác nhận/, q);
+  }
+  const slot = slots.find(c=>c.id==='pilates-tham-4');
+  slot.time = '07:00-19:00';
+  assert.deepEqual(ask('Lớp 1 / 1').choices.map(c=>c.id),[slot.id]);
+  slot.time = '12:00 – 12:00';
+  assert.deepEqual(ask('Lớp 1/1').choices,[]);
+  assert.match(ask('Lớp 1/1').intro,/xác nhận/);
+});

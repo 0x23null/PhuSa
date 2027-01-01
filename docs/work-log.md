@@ -519,3 +519,53 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Continued `codex/dot-visit-density` from the verified clean review head `03e79f2de12c2ea6c9c40facb7ebb7c79f3305e0`. Two regression groups reproduced the missing distinction between bare Tết, Lunar New Year and the January 1 fixture.
 - Updated only the shared visit resolver in product code. Bare Tết asks whether the user means the solar or lunar holiday. Tết ta, Tết Âm lịch and Tết Nguyên đán report that no Lunar holiday schedule is available. Conflicting holiday names or dates ask for clarification. Explicit Tết Dương lịch and January 1 retain the original 07:00–19:00 demo schedule and the minimum of 16 sample entries at noon. No calendar data, UI or motion changes.
 - All nine focused Node groups passed after the correction, including accented and accent-folded prompts. Updated the mounted Expo and Chromium checks to cover clarification, missing Lunar hours, conflicts and explicit solar queries in sequence. The clean candidate rerun and exact SHA are recorded with the review evidence in HEAD.txt and checks.txt. Browser and mocked-host evidence cannot establish physical device behavior. No merge or deployment.
+
+### Visit density release · PR #20
+
+- Lead confirmed main e243e358759d514f3edbfa26bc21ffb8470063e4 has the tested tree of faf9d1593dae254a339313a9b65e3a6e14f53c1a. Pages 53110533389 and EAS 53110533386 succeeded. Published at 15:05 ICT, runtime 1.0.0, group 8846fbda-c348-4eb1-acf2-0a9c84160d3c, Android 01a2d048-5808-7678-9373-13920c23630b, iOS 01a2d048-5808-77cb-bf74-f4b1d316014a.
+- Independent lead checks passed 88 Node cases, 12 Chromium suites (78 passes, 342 captures), six mounted scripts, 8 QR decodes and two clipping checks, typecheck and a 5.2 MB Android export. Live web verified ordinary hours, ambiguous Tết and Lunar New Year. No physical device verification.
+- Verified the accepted tree and fast-forwarded dot from 39e032626bc352f6b95b910ce9976bd12d559020 to the exact release. Preserved backup/post-user-plan-86e9b14 and backup/pre-dot-density-39e0326.
+
+### Class hours · isolated review plan
+
+- Resume on codex/dot-class-hours from e243e358759d514f3edbfa26bc21ffb8470063e4. Documentation only at this checkpoint. Audit the canonical week, published hours, identifiers, member mutations, deep links, assistant and operational views before changing code.
+- Compare full group intervals against explicit fixture dates. Flag conflicts, block only new joins and waitlist requests for conflicting slots, retain all existing records and cancellation paths. Do not alter schedules, shifts, KPI inputs, attendance, PT, eligibility, credits or refunds.
+- Verify January 1 Yoga versus Pilates and another day's Yoga, boundaries, unknown data, cancel/restore, assistant, web and Expo paths. Repeat full regression, build and offline export. Record evidence and limits here. Review only, no merge or deploy.
+
+### Class hours · rule and mutation checkpoint
+
+- The JSON supplies day/month labels and weekly class indices. The calendar header supplies the full year range. classHours.ts checks each label against that fixed UTC week and compares valid same-day intervals to visitDensity.ts. Equal opening or closing endpoints are valid. Missing or malformed intervals return unknown. The only conflict is 4-2 on web, yoga-phuc-hoi-4 in Expo. Neither device time nor the staff demo day is used.
+- deskSlots.ts decorates the operational view without changing the fixture. Web detail and assistant share a guarded enrolment function. The Expo provider rejects new bookings but retains removal and hydration by stable ID. Assistant searches support numeric fixture dates and skip conflicting or unverified classes while preserving existing appointments. No changes to stored data, PT or attendance.
+- Passed 14 mobile parity tests including two new groups, and mobile typecheck. Resume with listing, detail, existing booking, admin and scoped staff warnings. Add mounted and browser coverage, run the full clean suite and capture evidence before review.
+
+### Class hours · Keep existing member bookings cancellable and close unverified slots
+
+- Continued codex/dot-class-hours from 11b50b7bbb5c97f252121c4e3e0af07ed3efd94c in a clean separate worktree. Verified remote main and dot at e243e35 and the sealed backup at 86e9b14. Left the previous checkout intact.
+- Member listings, details and upcoming bookings now share the published warning on web and Expo. New bookings and waitlist controls are unavailable. Retained the existing cancellation paths and canonical Expo hydration. Invalid explicit web slot IDs no longer open a different class. Unknown days or invalid intervals need confirmation and cannot be joined.
+- Passed 15 mobile parity cases and Expo typecheck. Next: operational views, mounted and browser behavior, full regression and screenshots. No release actions.
+
+### Class hours · Surface class hours separately from coach shifts and attendance
+
+- Added an hours notice to the admin week and roster, excluding restricted sessions from the open-only filter. Cancellation suppresses the hours notice and restoration returns the original restriction. Capacity, attendance and the weekly mix still use the original records.
+- The shared staff view shows the dated conflict to schedule-authorized management and the assigned group coach, including the coach roster. Kept Tuesday shift coverage separate, with no new roster permissions or assignments.
+- Passed 16 staff workspace and admin class tests plus mounted Expo staff including manager, Yoga roster and reception isolation. Next: exercise the hydrated member provider and built browser flows, inspect visuals and run all suites.
+
+### Class hours · Exercise legacy class bookings and keep notices clear on short phones
+
+- Mounted the real Expo class picker with the assistant, calendar, detail, booked panel and persisted provider. The pilot passed normal booking, PT isolation, regular waitlisting, direct denial, existing booking restore and cancellation followed by a second hydration. Added Chromium coverage using isolated tab-local fixture state for pre-existing enrolment and a forced full slot, with no production test hooks.
+- Initial Chromium captures showed a chevron overrun and a warning behind the floating tabs on 320×568. Tightened short calendar spacing on both surfaces and reserved the full icon width. Rechecked 320 in both motion modes. A 768 reduced-motion pilot also verified the roster, cancel and restore.
+- Shared assistant lookup now checks contradictory or unsupported numeric days and invalid times before recommending classes. Reused parsed intervals and added confirmation tests. 16 parity cases passed. Full clean regression and visual review pending on this commit.
+
+### Class hours · Record clean class-hours build and member evidence
+
+- Testing code 40dc1c0201eaf9ad05fd8968dc7d9d4a0f0e65a9 from this branch. Clean root git archive plus npm ci and Vite production build passed without mobile dependencies. All 92 Node cases passed, including exact pinned upstream catalog verification. All six mounted suites, mobile tsc, eight raster decodes and two clipping checks passed.
+- Added member captures and guided checks under docs/class-hours. A separate React Native Web smoke harness rendered the Expo components with simulated services at 320 and 390 in both motion settings. This is supplementary layout evidence only. Native device behavior and FPS are unverified.
+- Pending at this evidence checkpoint: complete the 13 Chromium suites, review operational captures and verify offline Android export. Documentation only since the tested code commit.
+
+### Class hours · Document class-hours review results and operational captures
+
+- Review branch codex/dot-class-hours. Exact tested source and tests: 40dc1c0201eaf9ad05fd8968dc7d9d4a0f0e65a9. Both subsequent commits (92dea40 and this entry) contain documentation and captures only. No merge, deployment, OTA, runtime or dependency changes.
+- All 13 built Chromium suites passed with 86 PASS lines and 421 captures. The twelve prior suites covered the member demo, reset, catalog, history, density, staff, admin, layout, lifecycle, class dashboard, booking mix and desk motion. The new class-hours suite passed eight scenarios with 72 captures, using 320×568, 390×844, 768×768 and 1366×768 in normal and reduced motion. Checked keyboard focus and Escape, denial even with a re-enabled join or waitlist control, invalid links, assistant search, old booking cancellation, scoped staff views, open filtering, class cancellation and restore.
+- Inspected member, coach, manager, roster and admin captures. Playwright auto-centering can scroll the outer scaled desktop stage when targeting an offscreen row. Also checked ordinary wheel input at both desktop widths in both motion settings. The phone frame stayed between y=16 and y=752 and the management alert was fully visible. See [review steps and selected screenshots](class-hours/README.md).
+- The saved test enrolment holds 8/12 through admin cancellation and restoration. Only explicit member cancellation drops it to 7/12. Tuesday Yoga coverage and January 1 Pilates are unchanged. The earlier clean build, 92 Node checks, six mounted scripts, QR 8+2 and typecheck were followed by a successful offline Android export (5.3 MB Hermes bundle).
+- Local fixed-week demo only. No server, automatic refunds or schedule edits. Mounted and RN Web checks cannot establish physical Android rendering, safe areas or FPS. Ready for lead review.
