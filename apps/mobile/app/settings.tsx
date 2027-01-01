@@ -136,6 +136,13 @@ export default function SettingsScreen() {
             <Text style={[styles.rowTitle, { flex: 1 }]}>Mở lại Splash &amp; Giới thiệu</Text>
             <Icon name="chevron_right" size={19} color={colors.mutedText} />
           </PressableScale>
+          <PressableScale onPress={() => router.push('/staff-workspace')} accessibilityRole="button" style={[styles.row, styles.divider]}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowTitle}>Ca làm việc</Text>
+              <Text style={styles.rowSub}>Demo nhân sự</Text>
+            </View>
+            <Icon name="chevron_right" size={19} color={colors.mutedText} />
+          </PressableScale>
           <PressableScale onPress={() => router.push('/home-edge-states')} style={[styles.row, styles.divider]}>
             <Text style={[styles.rowTitle, { flex: 1 }]}>Trạng thái thẻ &amp; lịch tập</Text>
             <Icon name="chevron_right" size={19} color={colors.mutedText} />

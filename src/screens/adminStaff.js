@@ -223,7 +223,7 @@ export function mountStaff(viewport, ctx) {
       reportError('Hồ sơ đã được cập nhật ở tab khác. Mở lại hồ sơ rồi thử lại.');
       return;
     }
-    const r = { ...record, id: expected?.id ?? Math.max(0, ...current.map((item) => item.id)) + 1 };
+    const r = { ...expected, ...record, id: expected?.id ?? Math.max(0, ...current.map((item) => item.id)) + 1 };
     if (current.some((item) => item.id !== r.id && phoneKey(item.phone) === phoneKey(r.phone))) {
       reportError('Số điện thoại đã có trong danh sách.');
       return;

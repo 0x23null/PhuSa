@@ -1,6 +1,7 @@
 // This is a demo-only reset, not a general data migration or cache purge.
 // Keep the revision marker separate from the stored member snapshot.
 export const DEMO_STATE_KEY = 'phusa_mobile_demo_state_v1';
+export const DEMO_STAFF_KEY = 'phusa_mobile_staff_v1';
 export const DEMO_REVISION_KEY = 'phusa_mobile_demo_revision_v1';
 const FEEDBACK_PREFIX = 'phusa_feedback_v1_';
 
@@ -37,7 +38,7 @@ export async function readDemoState(storage: DemoStorage, revision: string | nul
   // Remove only known local demo records. Do not clear AsyncStorage, Expo's
   // image/update caches, or unrelated application keys.
   const keys = (await storage.getAllKeys()).filter(
-    key => key === DEMO_STATE_KEY || key.startsWith(FEEDBACK_PREFIX),
+    key => key === DEMO_STATE_KEY || key === DEMO_STAFF_KEY || key.startsWith(FEEDBACK_PREFIX),
   );
   if (keys.length) await storage.multiRemove(keys);
   // Record the applied release only after cleanup finishes. A failed or

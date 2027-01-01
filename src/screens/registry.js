@@ -237,6 +237,16 @@ export const SCREEN_LIST = [
     "url": "phusa.vn/thanh-toan-that-bai"
   },
   {
+    "id": "staff-workspace",
+    "dir": "staff-workspace",
+    "file": "Staff.html",
+    "label": "Ca làm việc · Nhân sự",
+    "group": "Xác thực",
+    "mode": "member",
+    "hasNav": false,
+    "url": "phusa.vn/nhan-su"
+  },
+  {
     "id": "settings",
     "dir": "settings",
     "file": "Settings.html",

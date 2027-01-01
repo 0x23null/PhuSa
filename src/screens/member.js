@@ -15,6 +15,25 @@ import { feedback, mountFeedback } from './feedback.js';
 import { SCREENS } from './registry.js';
 
 export const screens = {
+  'staff-workspace': {
+    ...SCREENS['staff-workspace'],
+    html: '<div class="app-shell staff-app"><main class="app-main" aria-busy="true"></main></div>',
+    mount(viewport,ctx) {
+      const root=viewport.querySelector('.staff-app');
+      let dispose,closed=false;
+      function load(){
+        import('./staffApp.js').then(({mountStaffApp})=>{
+          if(!closed)dispose=mountStaffApp(root,ctx);
+        }).catch(()=>{
+          if(closed)return;
+          root.innerHTML='<button type="button">Tải lại ca làm việc</button>';
+          root.querySelector('button').onclick=()=>ctx.navigate('staff-workspace','',{pushHistory:false});
+        });
+      }
+      load();
+      return ()=>{closed=true;dispose?.();};
+    },
+  },
   feedback: { ...SCREENS.feedback, html: feedback, mount: mountFeedback },
   "notifications": {
     ...{"id":"notifications","dir":"notifications","file":"Notifications.html","label":"Thông báo","group":"Thành viên","mode":"member","hasNav":false,"url":"phusa.vn/thong-bao"},
@@ -1559,6 +1578,9 @@ export const screens = {
         </div>
       </section>
 
+      <a href="#staff-workspace" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-light-surface-dark text-light-on-surface-dark font-semibold">
+        <span>Ca làm việc · Demo nhân sự</span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+      </a>
       <a class="profile-logout" data-sign-out href="#auth">
         <span class="material-symbols-outlined" aria-hidden="true">logout</span>Đăng xuất
       </a>

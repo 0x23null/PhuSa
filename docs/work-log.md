@@ -376,3 +376,49 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Compared clean release and candidate captures with the same demo profile. All 38 images matched pixel for pixel across admin 1440×1000, 1366×768, 768×768 and the 390/320 gate. Admin code, chart, assistant, splash and liquid navigation are untouched.
 - A separate clean mobile npm ci, typecheck and offline Android Expo export passed. The Hermes bundle includes localized text, MoveKit credit and CC BY 4.0. No preview endpoint is included. The runtime remains appVersion 1.0.0 with unchanged native dependencies and configuration. No OTA, APK, deployment or physical device test. Device keyboard behavior, physical FPS and installation remain unverified. The web flow runs offline after the app loads. Active-session edits prepare the next plan and leave the live log intact.
 - Review only on codex/plan-04-exercise-catalog. No main or dot push, no Task 5.
+
+### Task 4 release and Task 5 handoff
+
+- Lead-confirmed [PR #17](https://github.com/0x23null/PhuSa/pull/17) merged at f59db6e6517d23cc7502d44b672326f020e47323. [Pages 53073863134](https://github.com/0x23null/PhuSa/actions/runs/53073863134) and [EAS preview 53073863105](https://github.com/0x23null/PhuSa/actions/runs/53073863105) succeeded. Runtime 1.0.0, group 4b459f37-743f-4b61-b2ae-cd0fa72c0376, Android 01a2cf04-1076-74e6-ba4a-c9b1658110f9, iOS 01a2cf04-1076-7843-8211-2706c74d462f. Rollback backup/pre-plan-04-47fd41c.
+- Dot independently verified the pinned MoveKit checksum, 36 records and licenses, clean build, 27 admin/catalog data tests, five provenance checks, nine Chromium suites, mounted native editor/provider/launch/fluid/onboarding checks, 26 mobile logic tests, typecheck and Android export. Live web exposed 36 exercises and a Goblet search added a real draft item which was then removed.
+- Clean checkout verified against fetched main above. Task 5 starts on codex/plan-05-staff-workspaces. Next audit the staff directory, preview access, metrics, operational stores and Expo auth and routes. Implement local role selection and four scoped workspaces on Expo and web, then test access denials, assignments, agreements, state isolation and reset, keyboard, motion, screen sizes and native export. No product changes or tests yet in this checkpoint. Continue on this review branch only. No production push, update or deploy.
+
+### Task 5 · Shared desk checkpoint from 8f0c6ac
+
+- Fetched and verified origin/main f59db6e and existing review checkpoint 8f0c6ac. The prior local branch was clean and remains untouched. The lead identifies Android preview as 658110f9 on runtime 1.0.0. No release action here.
+- Audited the directory, grants, preview, metrics, member contracts, scanner, locker, sessions, classes, Expo launch guard and settings. Moved platform-independent desk logic under apps/mobile/src/staff so Metro and Vite can use the same records and mutations. Existing web imports re-export the shared code. No package or native changes.
+- Added scoped identity and class coverage tests. ID 5 is assigned to both Tuesday Yoga sessions, on shift at 18:02, outside declared hours at 07:00 and within hours at 18:30. No assignment or hours changed. 28 initial admin and staff checks passed.
+- Next implement role workflows, native and browser presentation, isolated persistence, revision cleanup, mounted and browser coverage. Billing requires an explicit stored grant. No edits to default reception rights.
+
+### Task 5 · Guard desk mutations by staff role, grant, revision and assignment
+
+- Following 56766c4, implemented shift actions with the shared desk transaction validator. Six staff tests passed including scoped access, duplicate completion, attendance, credit changes, stale writes, manager-only renewal, settlement and revocation of the persisted Sale grant. The built-in operator is separate from editable staff. The explicit Sale provisioning action adds a dedicated staff record, never a grant to reception.
+- Pending shared view model, native and web surfaces, storage isolation and full QA. No release.
+
+### Task 5 · Render scoped staff workspace on mobile web
+
+- Following 6a25461, added the shared screen controller, web demo route, Settings entry and web desk integration. Smoke checked the selector, manager, PT and both Yoga assignments in Chromium. Nine data tests passed.
+- Next on this branch: mount in Expo with isolated storage, verify persistence and revision reset, run responsive action tests and all regressions. No release.
+
+### Task 5 · Connect Expo staff screens and isolate local operations
+
+- After 269753d, mounted native controls via Settings → Ca làm việc. Expo uses the same controller, schedule and grants with a separate AsyncStorage envelope. The member profile and bookings are read only. The existing preview revision policy now includes that envelope. No package, runtime, launch gate or navigation redesign.
+- Expo typecheck and eight revision tests passed. Next verify mounted actions, web desk sharing, screenshots, clean build, Android export and full regression on this branch.
+
+### Task 5 · Test mounted and browser staff actions and close revoked routes
+
+- After 46eb5a0 the mounted Expo test exercised the five roles, staff storage re-open, one reset, hardware back, save failure, notes and attendance with mocked platform controls. All 11 staff logic tests passed. The first browser pass on 320×568 succeeded. At 390×844 a live revocation removed client data but left an extra back step. The controller now discards that stack and guards partially revoked reception views. A tapped free locker is preselected and PT rows show remaining credits.
+- Next rerun Chromium from a clean build including both motion settings, inspect evidence, complete regression, typecheck and offline export. No physical-device claims or deployment.
+
+### Task 5 · Document staff review paths and browser evidence
+
+- Product and executable tests at 6280ae52cca91c4a38ca25622aeeceaed40a2b4b passed a clean archived root npm ci and Vite build, 70 Node tests including 11 staff cases and pinned MoveKit verification, all six mounted and native QA scripts, demo QR decode, mobile typecheck and offline Android Metro export. Bundle entry-38a328a59a91f9ec801b34d571619d48.hbc. No dependencies added to the project.
+- [Review guide and images](staff-workspaces.md) include both the web demo and a temporary React Native Web 0.21.2 browser host for the actual Expo screen with mocked platform services. Both passed 320×568 and 390×844 in normal and reduced motion. Desktop attendance and staff revocation reflected in the open web staff screen. The previously failing return after revocation now passes. Inspected the role, action, denial and admin captures. No device acceptance.
+- Prior web regression runs still in progress. Await final results before acceptance. Review branch only.
+
+### Task 5 · Record completed Task 5 regression and live permission checks
+
+- Review candidate on codex/plan-05-staff-workspaces. Tested product and scripts at 6280ae52cca91c4a38ca25622aeeceaed40a2b4b, based on f59db6e via the existing 8f0c6ac handoff. Only documentation and actual browser images follow the tested commit.
+- All nine prior Chromium suites passed on the clean build (admin layout, web admin, booking mix, catalog, classes, demo, desk motion, lifecycle, reset). The new web staff suite passed four size and motion combinations with 94 screenshots. Admin coverage included 768×768, 1366×768 and 1440×1000. The additional native browser host produced 52 images. See [review steps, evidence and boundaries](staff-workspaces.md).
+- Extra checks through the desktop UI verified ID 5 after rename, suspension and reactivation, removal of the Sale grant during collection, denial in a restricted desktop preview and the Tuesday evening cancellation after resizing to mobile. The morning assignment remains outside declared hours. No substitution or shift edit was made.
+- Reports and settlements use demo values. Local stores do not sync across devices. Real authorization, payroll, payment processing, device FPS and physical Android visual or keyboard checks remain outside this evidence. No main or dot push, merge, OTA, or deployment. Lead review is next.
