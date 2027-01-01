@@ -198,22 +198,24 @@ export function SkiaMiniCrowdChart({ height = 38 }: { height?: number }) {
   const barW = (width - gap * (normalVisits.length - 1)) / normalVisits.length;
   return (
     <View style={{ height }} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-      {width > 0 && <Canvas style={{ width, height }}>
-      {normalVisits.map((item, i) => {
-        const h = item.ratio * height;
-        return (
-          <RoundedRect
-            key={i}
-            x={i * (barW + gap)}
-            y={height - h}
-            width={barW}
-            height={h}
-            r={4}
-            color={item.isQuiet ? '#506442' : '#AFBD95'}
-          />
-        );
-      })}
-      </Canvas>}
+      {width > 0 && (
+        <Canvas style={{ width, height }}>
+          {normalVisits.map((item, i) => {
+            const h = item.ratio * height;
+            return (
+              <RoundedRect
+                key={item.hour}
+                x={i * (barW + gap)}
+                y={height - h}
+                width={barW}
+                height={h}
+                r={4}
+                color={item.isQuiet ? '#506442' : '#AFBD95'}
+              />
+            );
+          })}
+        </Canvas>
+      )}
     </View>
   );
 }

@@ -397,6 +397,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   sectionHead: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

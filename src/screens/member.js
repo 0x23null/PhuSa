@@ -117,7 +117,7 @@ export const screens = {
                   <span class="unread-dot w-2 h-2 rounded-full bg-light-primary" aria-label="Chưa đọc"></span>
                 </div>
               </div>
-              <p class="text-d5-support font-medium text-light-on-surface-muted line-clamp-1">${hoursNotice.subtitle}</p>
+              <p class="text-d5-support font-medium text-light-on-surface-muted whitespace-pre-line">${hoursNotice.subtitle}</p>
             </div>
           </button>
         </div>
@@ -382,7 +382,7 @@ export const screens = {
         </div>
 
         <div class="pt-2.5 border-t border-light-outline/70 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap gap-1 items-center justify-between">
             <h3 class="text-[14px] font-semibold text-light-on-surface">Lượt vào theo giờ</h3>
             <span class="text-[12px] font-medium text-light-on-surface-muted">${chartLabel}</span>
           </div>

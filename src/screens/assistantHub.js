@@ -47,7 +47,7 @@ export const assistantHub = `
           <button class="idea quiet" data-question="1">
             <span>Giờ vắng ${icon('arrow_forward')}</span>
             <strong>${quietVisit.hour}</strong>
-            <small>${quietVisit.count} lượt vào mẫu</small>
+            <small>Ngày thường<br>${quietVisit.count} lượt vào mẫu</small>
             <span class="mini-crowd" aria-hidden="true">${normalVisits.map(v=>`<i class="${v.isQuiet ? 'minimum' : ''}" style="height:${v.ratio*100}%"></i>`).join('')}</span>
           </button>
         </div>

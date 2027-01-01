@@ -359,7 +359,7 @@ export default function AssistantHubScreen() {
                         <Icon name="arrow_forward" size={16} color="#38472B" />
                       </View>
                       <Text style={[styles.ideaQuietTitle, tabularNums]}>{quietVisit.hour}</Text>
-                      <Text style={styles.ideaQuietMeta}>{quietVisit.count} lượt vào mẫu</Text>
+                      <Text style={styles.ideaQuietMeta}>Ngày thường{'\n'}{quietVisit.count} lượt vào mẫu</Text>
                       <View style={{ marginTop: 'auto' }}>
                         <SkiaMiniCrowdChart height={36} />
                       </View>

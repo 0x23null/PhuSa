@@ -17,8 +17,8 @@ export type Hours = { open: string; close: string };
 export const hoursText = ({ open, close }: Hours) => `${open} – ${close}`;
 const { normal, holiday } = publishedHours;
 export const hoursNotice = {
-  title: `Giờ mở cửa ${hoursText(normal)}`,
-  subtitle: `Tết Dương lịch ${holiday.date.slice(0, 5)} mở ${hoursText(holiday)}`,
+  title: 'Giờ mở cửa',
+  subtitle: `Ngày thường · ${hoursText(normal)}\n${holiday.date} · ${hoursText(holiday)}`,
   body: `Lịch mẫu ngày thường: ${hoursText(normal)}. Tết Dương lịch ${holiday.date}: ${hoursText(holiday)}.`,
 };
 
@@ -29,17 +29,20 @@ export function minutes(hour: string) {
 
 export function visitSeries(samples: readonly Sample[], hours: Hours) {
   const entries = samples.filter(({ hour }) => hour >= hours.open && hour < hours.close);
-  const max = Math.max(0, ...entries.map(item => item.count));
-  const min = Math.min(...entries.map(item => item.count));
+  const max = Math.max(0, ...entries.map((item) => item.count));
+  const min = Math.min(...entries.map((item) => item.count));
   return entries.map(({ hour, count }) => ({
-    hour, count, ratio: max ? count / max : 0,
-    isPeak: count === max, isQuiet: count === min,
+    hour,
+    count,
+    ratio: max ? count / max : 0,
+    isPeak: count === max,
+    isQuiet: count === min,
     detail: `${hour} · ${count} lượt vào`,
   }));
 }
 
 export const normalVisits = visitSeries(visitSamples, normal);
-export const quietVisit = normalVisits.find(item => item.isQuiet)!;
-export const peakVisit = normalVisits.find(item => item.isPeak)!;
+export const quietVisit = normalVisits.find((item) => item.isQuiet)!;
+export const peakVisit = normalVisits.find((item) => item.isPeak)!;
 export const chartLabel = 'Mẫu ngày thường';
 export const quietHint = `Ít nhất · ${quietVisit.hour}`;
