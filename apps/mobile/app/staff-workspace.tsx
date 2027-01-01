@@ -306,7 +306,6 @@ export default function StaffWorkspace() {
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
-          <Text style={[s.badge, { letterSpacing: 1.3, fontSize: 10 }]}>DEMO · 29/12/2026</Text>
           {error ? (
             <Pressable accessibilityRole="button" style={s.button} onPress={() => setRetry((n) => n + 1)}>
               <Text style={s.label}>Không thể cập nhật ca · Mở lại</Text>

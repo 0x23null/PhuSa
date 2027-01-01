@@ -238,7 +238,7 @@ export function workspace(storage, env) {
             );
           }
           if (can('schedule')) {
-            section('Phân công lớp · 29/12');
+            section('Phân công lớp');
             for (const s of groups.filter((c) => c.date === 1)) {
               const g = info(s);
               row(
@@ -304,7 +304,7 @@ export function workspace(storage, env) {
             if (isFreelance(r)) agreement(r);
             if (can('schedule')) {
               const own = booked.filter((s) => s.coach === r.id);
-              if (own.length) section('PT · 29/12');
+              if (own.length) section('PT');
               for (const s of own) row(member(s.member).name, time(s), s.state);
               for (const s of groups.filter((c) => coaches[c.id] === r.id)) {
                 if (s.date === 1) groupRow(s, '');
@@ -422,7 +422,7 @@ export function workspace(storage, env) {
           actor.note || 'PT 1:1',
         );
         stats([count, 'Hoàn thành'], [money(count * commission), 'Hoa hồng dự tính']);
-        section('Khách của tôi · 29/12');
+        section('Khách của tôi');
         if (!mine.length) text('Chưa có lịch PT.');
         for (const s of mine) appointment(s);
         text('Demo · 100.000đ mỗi buổi hoàn thành.');
@@ -439,7 +439,7 @@ export function workspace(storage, env) {
             button(can('qr-scanner') ? 'Check-in hội viên' : 'Tra cứu hội viên', open('members'));
           if (can('members')) row('Tủ đồ', free.length + ' tủ trống', '', open('lockers'));
           if (can('schedule')) {
-            section('Lịch PT · 29/12');
+            section('Lịch PT');
             if (!booked.length) text('Chưa có lịch hẹn.');
             for (const s of booked) appointment(s);
           }
