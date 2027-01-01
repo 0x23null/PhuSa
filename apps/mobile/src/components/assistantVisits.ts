@@ -9,6 +9,8 @@ import {
 
 const { normal, holiday } = publishedHours;
 const calendarHelp = `Mình chỉ có lịch mẫu ngày thường và Tết Dương lịch ${holiday.date}. Bạn muốn xem lịch nào?`;
+const holidayHelp = 'Bạn muốn hỏi Tết Dương lịch hay Tết Âm lịch?';
+const lunarUnavailable = 'Mình chưa có lịch mở cửa dịp Tết Âm lịch.';
 const timeHelp = 'Bạn ghi rõ giờ theo dạng 24 giờ nhé, ví dụ 06:00 hoặc 18:00.';
 const live = 'Mình chưa có số người đang tập. Biểu đồ chỉ ghi lượt vào mẫu.';
 const machines = 'Mình không có dữ liệu về máy trống hay thời gian chờ máy.';
@@ -30,12 +32,19 @@ function calendar(q: string) {
     .replace(/\b(\d{1,2}) thang (\d{1,2})(?: nam (\d{4}))?\b/g, (_, d, m, y) =>
       [d, m, y].filter(Boolean).join('/'),
     );
-  const named = /\b(tet|nam moi)\b/.test(q);
-  if (named) q = q.replace(new RegExp(`(tet(?: duong lich)?|nam moi) ${holiday.date.slice(-4)}\\b`), '$1');
+  const named = /\b(tet (duong|tay)|nam moi)\b/.test(q);
+  if (named)
+    q = q.replace(new RegExp(`(tet (?:duong(?: lich)?|tay)|nam moi) ${holiday.date.slice(-4)}\\b`), '$1');
   const dates = [...q.matchAll(/\b(\d{1,2})\s*[/-]\s*(\d{1,2})(?:\s*[/-]\s*(\d{4}))?\b/g)];
+  // A numeric January 1 can qualify bare Tết, but cannot override a Lunar holiday name.
+  if (/\b(tet ta|am lich|nguyen dan)\b/.test(q)) {
+    const conflict = named || dates.length > 0 || /\b(duong lich|ngay thuong)\b/.test(q);
+    return conflict ? holidayHelp : lunarUnavailable;
+  }
+  if (/\btet\b/.test(q) && !named && !dates.length) return holidayHelp;
   if (
     dates.length > 1 ||
-    /\b(am lich|nguyen dan|hom nay|ngay mai|hom qua|cuoi tuan|thu [2-7]|chu nhat|mai|toi nay|sang nay|chieu nay|tuan sau|le khac)\b/.test(
+    /\b(hom nay|ngay mai|hom qua|cuoi tuan|thu [2-7]|chu nhat|mai|toi nay|sang nay|chieu nay|tuan sau|le khac)\b/.test(
       q,
     )
   )
@@ -128,14 +137,17 @@ export function visitReply(
   const datedTime = cutoff && /\d[/-]\d|\btet\b|\bngay\s+\d/.test(q);
   if (equipment) return { text: machines, topic: 4 };
   if (traffic && current) return { text: live, topic: 4 };
-  if (!hours && !traffic && !datedTime) return;
-  if (/\bdong (khong|ko|lam)\b/.test(q) && !/\d/.test(q)) return { text: live, topic: 4 };
+  // Also accept holiday names on their own as replies to the clarification.
+  const holidayQuestion = /\btet\b/.test(q) && !/\b(tap gi|tuan nay|buoi tap)\b/.test(q);
+  if (!hours && !traffic && !datedTime && !holidayQuestion) return;
   const day = calendar(q);
+  if (typeof day === 'string') return { text: day, topic: 3 };
+  if (/\bdong (khong|ko|lam)\b/.test(q) && !/\d/.test(q)) return { text: live, topic: 4 };
   if (!day) return { text: calendarHelp, topic: 3 };
   const label = day.special ? holiday.date : 'Ngày thường';
   const schedule = `${label} · ${hoursText(day.hours)}`;
   const topic = day.special ? 3 : 1;
-  if (hours && !traffic)
+  if (!traffic && (hours || !datedTime))
     return { text: `Lịch mẫu ${label.toLowerCase()} · ${hoursText(day.hours)}`, topic: 3 };
   const window = timeWindow(day.text);
   if (!window) return { text: timeHelp, topic };

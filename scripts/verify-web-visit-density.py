@@ -131,7 +131,13 @@ def run(browser, width, height, motion):
             assert 'ngoài giờ mở cửa' in ask('Lúc 20:30 ngày 1/1 có vắng không?')
             assert 'Bạn muốn xem lịch nào' in ask('Giờ nào vắng ngày 31/2?')
             assert '24 giờ' in ask('sau 6h lúc nào vắng?')
-            assert '07:00 – 19:00' in ask('Tết phòng mở mấy giờ?')
+            assert ask('Tết phòng mở mấy giờ?') == 'Bạn muốn hỏi Tết Dương lịch hay Tết Âm lịch?'
+            assert ask('tet ta gio nao vang?') == 'Mình chưa có lịch mở cửa dịp Tết Âm lịch.'
+            mixed = ask('Tết Nguyên đán 1/1 lúc nào vắng?')
+            assert mixed.endswith('?') and 'lượt vào' not in mixed and '07:00' not in mixed
+            shot('tet', region)
+            assert '07:00 – 19:00' in ask('Tết Dương lịch phòng mở mấy giờ?')
+            assert '12:00 · 16 lượt vào mẫu' in ask('tet duong lich gio nao vang?')
             assert '19/01/2027' in ask('Gói của tôi còn bao nhiêu ngày?')
             assert 'Chưa có' in ask('DB Bench Press')
         assert p.evaluate(storage) == before and not errors, errors

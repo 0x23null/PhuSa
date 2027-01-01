@@ -45,6 +45,9 @@ test('Explicit New Year keeps only open hours and uses no device clock', () => {
     'Ngày 1/1 lúc nào vắng?',
     'ngay 01/01/2027 gio nao vang',
     'Tết Dương lịch lúc nào ít người?',
+    'tet duong lich gio nao vang?',
+    'Tết 1/1 lúc nào vắng?',
+    'Tet Duong lich 01/01 gio nao vang?',
     'Tết Dương lịch 2027 lúc nào vắng?',
     '1-1 gio nao vang',
     'ngày 1 tháng 1 năm 2027 lúc nào vắng?',
@@ -54,8 +57,38 @@ test('Explicit New Year keeps only open hours and uses no device clock', () => {
     assert.doesNotMatch(ask(q), /06:00|20:30/);
   }
   assert.match(ask('Ngày 1/1 lúc nào vắng?'), /ít nhất trong 3 mốc/);
-  assert.match(ask('Tết phòng mở mấy giờ?'), /01\/01\/2027 · 07:00 – 19:00/);
+  assert.match(ask('Tết Dương lịch phòng mở mấy giờ?'), /01\/01\/2027 · 07:00 – 19:00/);
   assert.match(ask('Phòng mở cửa mấy giờ?'), /ngày thường · 05:30 – 22:00/);
+});
+test('Bare Tết asks which calendar and Lunar New Year has no published hours', () => {
+  for (const q of ['Tết', 'tet', 'Tết phòng mở mấy giờ?', 'tet gio nao vang?', 'Tết 2027 mở cửa lúc nào?']) {
+    assert.equal(ask(q), 'Bạn muốn hỏi Tết Dương lịch hay Tết Âm lịch?', q);
+  }
+  for (const name of ['Tết ta', 'tet ta', 'Tết Âm lịch', 'tet am lich', 'Tết Nguyên đán', 'tet nguyen dan']) {
+    for (const q of [name, name + ' mở cửa mấy giờ?', name + ' gio nao vang?']) {
+      assert.equal(ask(q), 'Mình chưa có lịch mở cửa dịp Tết Âm lịch.', q);
+    }
+  }
+  assert.match(ask('Tết Dương lịch'), /01\/01\/2027 · 07:00 – 19:00/);
+  assert.equal(visitReply('Lớp Yoga dịp Tết ta lúc nào vắng?'), undefined);
+  assert.equal(visitReply('Dịp Tết tập gì?'), undefined);
+});
+test('Conflicting holiday names or dates never select a sample or hours', () => {
+  for (const q of [
+    'Tết ta ngày 1/1 lúc nào vắng?',
+    '01/01/2027 tet am lich mo cua may gio?',
+    'Ngày 1 tháng 1 Tết Nguyên đán có vắng không?',
+    'Tết Dương lịch hay Tết ta?',
+    'Tết Âm lịch hay Dương lịch?',
+    'tet nguyen dan va tet duong lich gio nao vang?',
+    'Tết Dương lịch 02/01 mở cửa mấy giờ?',
+    'tet duong lich 01/01/2026 gio nao vang?',
+    'Tết Dương lịch 1/1 và 2/1 lúc nào vắng?',
+  ]) {
+    const answer = ask(q);
+    assert.match(answer, /\?$/, q);
+    assert.doesNotMatch(answer, /\d:\d|lượt vào/, q);
+  }
 });
 test('After is exclusive, from is inclusive, closed and unsampled are different', () => {
   for (const q of [
@@ -78,16 +111,7 @@ test('After is exclusive, from is inclusive, closed and unsampled are different'
     assert.match(ask(q), /ngoài giờ mở cửa/);
 });
 test('Unknown dates, invalid clocks and ambiguous cutoffs never invent a result', () => {
-  for (const q of [
-    'ngày 2/1',
-    '31/02/2027',
-    '01/01/2026',
-    '1/1/27',
-    '1/1/20277',
-    'Tết âm lịch',
-    'ngày mai',
-    '1/1 và 2/1',
-  ])
+  for (const q of ['ngày 2/1', '31/02/2027', '01/01/2026', '1/1/27', '1/1/20277', 'ngày mai', '1/1 và 2/1'])
     assert.match(ask(q + ' giờ nào vắng?'), /Bạn muốn xem lịch nào/);
   for (const q of [
     'sau 6h',
