@@ -446,3 +446,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - After 2532654, audited web completed sessions and Expo AppStateContext. The web store retained done flags but only a relative date. Expo retained a final-set summary and a session timestamp in its ID. Existing finish paths now keep a completion timestamp and Expo also retains the canonical ID, unit and logged sets. No migration or assistant write.
 - Added the shared read-only resolver and six passing logic tests plus the existing web history check. Static routine targets and demo sample summaries are excluded from personal records. Old undated web saves show an unknown date. Next integrate quick questions, verify both UIs and run full regression.
+
+### Dot assistant · Connect both assistant composers and exercise clarification chips
+
+- Integrated the same question, context lookup and exercise choices in assistantHub.js and assistant-hub.tsx. The current exercise supplies identity only. Other assistant prompts and the borderless thinking timer are unchanged. The assistant never writes training data.
+- Preliminary typecheck, Vite build, 76 Node checks and six native QA scripts passed. The mounted provider test now finishes real sets, keeps an active workout isolated and checks the same answer after remount. The initial 320 px Chromium run verified actual finish, keyboard submit, no-log response and clarification. Next finish edge cases, rerun all suites on an exact candidate and inspect evidence.

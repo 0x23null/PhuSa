@@ -89,6 +89,7 @@
 #assistant-thread article { display:grid; gap:18px; margin:20px 0; font-size:15px; line-height:1.55; overflow-wrap:anywhere; }
 .ask { border-radius:20px 20px 5px; background:#f5e0cb; justify-self:end; padding:12px 16px; max-width:86%; }
 .reply { display:grid; grid-template-columns:40px minmax(0,1fr); overflow-wrap:anywhere; gap:8px; }
+.reply > div > p { white-space: pre-line; }
 .reply a { display:inline-flex; gap:6px; align-items:center; font-size:13px; min-height:44px; font-weight:600; color:#99431e; }
 #follow-ups { display:flex; gap:7px; overflow:auto; scrollbar-width:none; padding-bottom:10px; }
 #follow-ups button { min-height:40px; padding-inline:12px; border-radius:30px; border:1px solid #ded1bf; font-size:12px; white-space:nowrap; width:auto; }

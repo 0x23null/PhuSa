@@ -161,5 +161,64 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
  assert.deepEqual(app.todayPlan.exercises,original.exercises);
  console.log('PASS mounted Expo editor, search, targets, save/start, remove while minimized, resume and finish');
  console.log('PASS actual mounted providers: no broad screen rerender from reveal triggers/dismissals, no overlay rerender on unrelated persisted state, exactly-once navigation/callbacks, repeat triggers ignored, stale callbacks ignored, reopen after clear, stable API, preview release resets once and same version preserves data');
+ // Keep the real provider and saved RDL session. Only platform and visual primitives are stubbed.
+ primitives.FadeSlideIn='Fade';
+ mocks['expo-router'].useIsFocused=()=>true;
+ mocks['react-native'].Platform={OS:'android'};
+ mocks['react-native'].Keyboard.metrics=()=>null;
+ mocks['react-native-safe-area-context'].useSafeAreaInsets=()=>({bottom:20});
+ Object.assign(mocks,{
+  'expo-linear-gradient':{LinearGradient:'Gradient'},
+  'react-native-reanimated':{useReducedMotion:()=>true},
+  '@/components/AssistantDot':{AssistantDot:'Dot'},
+  '@/components/AssistantClassPicker':{AssistantClassPicker:'Classes'},
+  '@/components/AssistantThinking':{AssistantThinking:'Thinking'},
+  '@/components/skia/SkiaBarChart':{SkiaMiniCrowdChart:'Chart'},
+ });
+ const Hub=npm('./app/assistant-hub').default;
+ const showHub=()=>sync(()=>r.updateContainer(e(AppStateProvider,null,e(App),e(Hub)),root,null));
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const prompt='Lần trước tôi tập bài này bao nhiêu?';
+ const composer=()=>find('TextInput',n=>n.props.accessibilityLabel==='Hỏi Phù Sa');
+ async function askHistory(q){
+  composer().clear=noop;
+  if(q===prompt)press(q);
+  else sync(()=>composer().props.onSubmitEditing({nativeEvent:{text:q}}));
+  assert.ok(nodes(rootHost).some(n=>n.type==='Thinking'));
+  await wait(1100);
+  return text(nodes(rootHost).filter(n=>n.type==='Text' && n.props.accessibilityLiveRegion==='polite').at(-1));
+ }
+ showHub();
+ await wait(40);
+ const beforeAsk=writes.length;
+ assert.match(await askHistory(prompt),/Bạn muốn xem bài nào/);
+ assert.match(await askHistory('Romanian deadlift tạ đòn'),/12,5 kg × 8 lần/);
+ assert.match(await askHistory('DB Bench Press'),/Chưa có/);
+ assert.match(await askHistory('day ta don ghe phang lan truoc'),/Bạn muốn xem bài nào/);
+ assert.equal(writes.length,beforeAsk);
+ sync(()=>app.startWorkout(true));
+ sync(()=>app.logWorkoutSet('bp',48,11));
+ sync(()=>app.logWorkoutSet('bp',52.5,7));
+ sync(()=>app.minimizeWorkout());
+ find('ScrollView',n=>!n.props.horizontal).scrollTo=noop;
+ press('Cuộc trò chuyện mới');
+ const live=app.activeWorkout;
+ assert.match(await askHistory(prompt),/Chưa có/);
+ assert.equal(app.activeWorkout,live);
+ sync(()=>app.finishWorkout());
+ await wait(45);
+ const completed=app.history[0];
+ assert.equal(completed.exercises[0].id,'bp');
+ assert.equal(completed.exercises[0].sets.length,2);
+ assert.ok(completed.completedAt>0);
+ const saved=writes.length;
+ const reply=await askHistory('Đẩy tạ đòn ghế phẳng lần trước bao nhiêu?');
+ assert.match(reply,/Hiệp cuối · 52,5 kg × 7 lần/);
+ assert.ok(reply.includes(completed.title));
+ assert.equal(writes.length,saved);
+ unmount();showHub();await wait(45);
+ assert.equal(await askHistory('BB Bench Press'),reply);
+ assert.equal(writes.length,saved);
+ console.log('PASS mounted Expo assistant and real provider, completed sessions, active isolation, typing, quick prompt, remount and read-only answers');
  process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1)});
