@@ -638,3 +638,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - From `d14271b`, removed the dated line above staff headings on web and Expo, the directory date suffix and four fixed section dates. Kept the actual class day labels, roster dates, fixed demo clock, shift rules and both web notices. The identical five-file UI patch is the only change on `codex/dot-staff-captions-eval` at `d1a0fdd4a9ef0ae80eb00e75581605d9f341bbd1`, directly above `aca294941dcd67c1f23b269fa62ef4cf5e256f5d`. Pages still pins the latter pending independent QA.
 - Both clean Vite builds passed Chromium staff flows at 320/390 and roster flows at 768/1366/1440 in both motion modes. Reviewed directory, manager and role captures. The combined local Pages checks passed scoped storage, resets and failed-stream retry. Staff tests use Storage methods so the same assertions exercise both variants.
 - Standard Android passed six mounted checks, QR validation, typecheck and offline Expo export. React Native Web captures used the Expo staff component with simulated storage, routing and safe area. No device test, APK rebuild, OTA or deployment.
+
+### Staff captions · Pages review pin
+
+- After independent QA of both variants, pinned the review workflow to `d1a0fdd4a9ef0ae80eb00e75581605d9f341bbd1`. The original `aca2949` remains available for rollback. The admin test now reads desk data with `Storage.getItem` so it respects the evaluation storage scope.
+- The combined local build matched the reviewed files byte for byte. All 12 admin cases passed using the same script across both variants, along with all 11 Pages isolation and retry checks. No product, APK, OTA or live deployment changes.

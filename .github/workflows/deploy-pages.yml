@@ -45,7 +45,7 @@ jobs:
       - name: Checkout pinned evaluation source
         uses: actions/checkout@v4
         with:
-          ref: aca294941dcd67c1f23b269fa62ef4cf5e256f5d
+          ref: d1a0fdd4a9ef0ae80eb00e75581605d9f341bbd1
           path: .evaluation-source
           persist-credentials: false
 

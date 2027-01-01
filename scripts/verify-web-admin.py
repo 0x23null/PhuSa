@@ -30,7 +30,7 @@ def workflows(p):
         p.keyboard.press('Escape')
         p.locator('dialog[open]').wait_for(state='detached')
     def db():
-        return p.evaluate("JSON.parse(localStorage.phusa_riverside_desk_v1)")
+        return p.evaluate("JSON.parse(localStorage.getItem('phusa_riverside_desk_v1'))")
     def member(mid):
         return next(r for r in db()['members'] if r['id']==mid)
     def snap(name):
