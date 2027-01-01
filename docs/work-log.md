@@ -399,3 +399,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - Following 6a25461, added the shared screen controller, web demo route, Settings entry and web desk integration. Smoke checked the selector, manager, PT and both Yoga assignments in Chromium. Nine data tests passed.
 - Next on this branch: mount in Expo with isolated storage, verify persistence and revision reset, run responsive action tests and all regressions. No release.
+
+### Task 5 · Connect Expo staff screens and isolate local operations
+
+- After 269753d, mounted native controls via Settings → Ca làm việc. Expo uses the same controller, schedule and grants with a separate AsyncStorage envelope. The member profile and bookings are read only. The existing preview revision policy now includes that envelope. No package, runtime, launch gate or navigation redesign.
+- Expo typecheck and eight revision tests passed. Next verify mounted actions, web desk sharing, screenshots, clean build, Android export and full regression on this branch.

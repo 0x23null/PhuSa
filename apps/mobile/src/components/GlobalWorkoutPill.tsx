@@ -18,6 +18,7 @@ const hidden = new Set([
   '/pt-packages',
   '/qr-pass',
   '/feedback',
+  '/staff-workspace',
 ]);
 
 export function GlobalWorkoutPill() {

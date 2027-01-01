@@ -11,7 +11,7 @@ const {outputFiles: [compiled]} = await build({
   entryPoints: [fileURLToPath(new URL('../apps/mobile/src/state/demoRevision.ts', import.meta.url))],
   bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent',
 });
-const {DEMO_STATE_KEY, DEMO_REVISION_KEY, demoRevision, readDemoState} =
+const {DEMO_STATE_KEY, DEMO_STAFF_KEY, DEMO_REVISION_KEY, demoRevision, readDemoState} =
   await import('data:text/javascript;base64,' + Buffer.from(compiled.contents).toString('base64'));
 
 const feedbackA = 'phusa_feedback_v1_PS-2026-0842';
@@ -199,4 +199,13 @@ test('marker write waits for async cleanup and failed marker write is retryable'
   const healthy = inMemory([...failed.values.entries()]);
   assert.deepEqual(await readDemoState(healthy.storage, revisionB), {raw:null, reset:true});
   assert.equal(healthy.values.get(DEMO_REVISION_KEY), revisionB);
+});
+
+test('preview removes the staff workspace once per revision', async () => {
+  const {storage} = inMemory([[DEMO_STAFF_KEY, 'previous']]);
+  await readDemoState(storage, revisionA);
+  assert.equal(await storage.getItem(DEMO_STAFF_KEY), null);
+  await storage.setItem(DEMO_STAFF_KEY, 'new');
+  await readDemoState(storage, revisionA);
+  assert.equal(await storage.getItem(DEMO_STAFF_KEY), 'new');
 });
