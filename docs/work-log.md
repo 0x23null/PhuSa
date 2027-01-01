@@ -608,3 +608,9 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - All six PT browser scenarios passed on the isolated build at 75ccef2df816cc359768b25e79a0c6cbe5bbd9cd. Browser-wide auto-centering for the legacy screenshot could scroll the presentation stage. Limited the QA scroll to the inner list and checked desktop frame bounds in every shot. Repeated all six PT scenarios successfully and inspected the revised images. This change is confined to the test and documentation.
 - Offline Android export succeeded with a 5.4 MB Hermes bundle. The prior group-hours browser suite also passed all eight combinations. Waiting for the last catalog, booking mix and density scenarios before final sign-off.
+
+### Member PT hours · Record complete member PT regression and review handoff
+
+- All 14 Chromium suites passed, 92 PASS lines and 445 captures on the clean root-only build. The 13 prior suites account for 86 passes. The PT suite contributed six at 320×568, 390×844 and 1366×768, normal and reduced motion. The separate repeat using the tightened frame assertions in 4395837f30de3312c120e5589b3c2df3a4a1ae61 also passed all six and is excluded from those totals.
+- Application code is unchanged from 75ccef2df816cc359768b25e79a0c6cbe5bbd9cd. Verified 94 Node checks including pinned provenance, all six mounted scripts, eight QR decodes and two clipping checks, mobile typecheck and offline Android export. Reviewed the revised desktop captures and both compact phone sizes. The [review guide](pt-hours/README.md) identifies the simulated layouts and limits.
+- The four dates and existing trainer names are fixed demo data. The web reservation set is tab-local. Expo retains records in the current demo revision. No live scheduling, physical Android, performance trace or backend claims. No changes to staff shifts, group classes, credit storage, package dependencies, navigation or launch. Ready for lead review on codex/dot-pt-hours only.
