@@ -422,3 +422,22 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - All nine prior Chromium suites passed on the clean build (admin layout, web admin, booking mix, catalog, classes, demo, desk motion, lifecycle, reset). The new web staff suite passed four size and motion combinations with 94 screenshots. Admin coverage included 768×768, 1366×768 and 1440×1000. The additional native browser host produced 52 images. See [review steps, evidence and boundaries](staff-workspaces.md).
 - Extra checks through the desktop UI verified ID 5 after rename, suspension and reactivation, removal of the Sale grant during collection, denial in a restricted desktop preview and the Tuesday evening cancellation after resizing to mobile. The morning assignment remains outside declared hours. No substitution or shift edit was made.
 - Reports and settlements use demo values. Local stores do not sync across devices. Real authorization, payroll, payment processing, device FPS and physical Android visual or keyboard checks remain outside this evidence. No main or dot push, merge, OTA, or deployment. Lead review is next.
+
+### Sealed milestone · All five user-plan tasks accepted and released
+
+| PR | Released scope | Main commit |
+| --- | --- | --- |
+| #14 | Actionable class bento | 9ecbb69aa578158946b99fb0b4df6720525f8273 |
+| #15 | Segmented booking chart | 04d20e647b5f1f33478cd89e66f0cd159a48a35c |
+| #16 | Shared element transitions | 47fd41c375c201759e879e53bc4f19cc09a761bd |
+| #17 | Exercise catalog and workout editor | f59db6e6517d23cc7502d44b672326f020e47323 |
+| #18 | Staff workspaces | 86e9b1477939576970a2c2abdd7ae9704b70960a |
+
+- Lead accepted candidate 3ce912184c5157c66ae0d3f564973ed60a3bc803 with tested code 6280ae52cca91c4a38ca25622aeeceaed40a2b4b. [Pages 53086613246](https://github.com/0x23null/PhuSa/actions/runs/53086613246) succeeded. [EAS preview 53086613221](https://github.com/0x23null/PhuSa/actions/runs/53086613221) succeeded at 11:12 ICT. Runtime 1.0.0, group e9164838-8c28-4ec9-9588-7491f5c5710e, Android 01a2cf72-8cc4-7fb9-93dd-dd1b2f310c70 (2f310c70), iOS 01a2cf72-8cc4-7f37-a7fd-d293a79cf80f.
+- Independent lead verification covered the exact merged tree, Vite, 68 Node checks plus exact MoveKit provenance, six mounted native QA scripts including staff, ten Chromium suites, eight QR decodes and two clipping checks, mobile typecheck, offline Android export and actual role and desktop captures. Live #staff-workspace showed 6/9 on shift for the manager. Switching to coach 5 showed both assigned Yoga rosters and the morning warning. No physical device or FPS sign-off. Authorization, payment and payroll remain simulations.
+- Verified protected recovery points on origin. Preserve backup/pre-plan-05-f59db6e at f59db6e6517d23cc7502d44b672326f020e47323 and the immutable backup/post-user-plan-86e9b14 at 86e9b1477939576970a2c2abdd7ae9704b70960a. Never move or overwrite either. The latter seals the five-task release baseline.
+
+### Dot experiment · Read-only workout history
+
+- Verified a clean tree, fetched main and dot, confirmed ancestry and exact old dot 3cdf0cb. A normal push fast-forwarded dot to the sealed 86e9b14. Started codex/dot-assistant-history at that exact point.
+- Documentation checkpoint only. Next audit saved sets, canonical IDs, legacy records and both assistant screens. Replace only the canned load suggestion. Review branch only, no merge, deployment or OTA.
