@@ -26,6 +26,9 @@ def run(browser, width, height, motion):
         bad = p.eval_on_selector_all(selector, """els => els.filter(e=>e.scrollWidth>e.clientWidth+1)
                                       .map(e=>e.outerHTML.slice(0,90))""")
         assert not bad, (width, name, bad)
+        if not touch:
+            frame=p.locator('.device-frame').bounding_box()
+            assert frame['y']>=0 and frame['y']+frame['height']<=height+1, (name, frame)
         if OUT:
             p.screenshot(path=OUT/f'{width}-{motion}-{name}.png')
 
@@ -71,7 +74,13 @@ def run(browser, width, height, motion):
         card = 'section[aria-label="Mật độ phòng"]'
         p.locator(card).wait_for()
         p.wait_for_timeout(850)
-        p.locator(card).evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+        # Scroll only the phone viewport. Centering every ancestor also shifts the desktop canvas.
+        p.locator(card).evaluate('''el=>{
+            const view=el.closest('.app-scroll-area')
+            const scale=view.getBoundingClientRect().height/view.clientHeight
+            view.scrollTop += (el.getBoundingClientRect().top-view.getBoundingClientRect().top)/scale
+                              -(view.clientHeight-el.offsetHeight)/2
+        }''')
         p.wait_for_timeout(180)
         box=p.locator(card).bounding_box()
         assert box['y']>0 and box['y']+box['height']<height-75,box
