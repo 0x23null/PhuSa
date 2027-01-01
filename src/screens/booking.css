@@ -255,3 +255,19 @@
     font-size: 13.5px;
   }
 }
+
+.class-hours {
+  grid-column: 1 / -1;
+  font: 600 12px/1.5 Inter, sans-serif;
+  color: #875131;
+}
+.cs-class-card:has(.class-hours) {
+  padding-block: 16px;
+}
+[data-class='time'] + .class-hours {
+  color: #f4c79e;
+}
+section:has([data-class="time"] + .class-hours) #cd-spots-badge {
+  color: #f4c79e;
+  background: #ffffff12;
+}

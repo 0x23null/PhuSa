@@ -16,6 +16,7 @@ import { FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
 import TrainerPanel from '@/components/TrainerPanel';
 import BookedPanel from '@/components/BookedPanel';
 import { SCHEDULE_DAYS } from '@/data/demoData';
+import { classWarning } from '@/data/classHours';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, tabularNums } from '@/theme/tokens';
 
@@ -203,6 +204,7 @@ export default function Booking() {
               )}
               {items.map((c, i) => {
                 const [start, end] = c.time.split(' – ');
+                const warning = classWarning(c.dayIndex, c.time);
                 return (
                   <FadeSlideIn key={c.id} delay={Math.min(i * 22, 88)} offsetY={6}>
                     <PressableScale
@@ -213,32 +215,37 @@ export default function Booking() {
                       }
                       style={styles.session}
                     >
-                      <View style={styles.time}>
-                        <Text style={[styles.name, tabularNums]}>{start}</Text>
-                        <Text style={[styles.detail, tabularNums]}>{end}</Text>
-                      </View>
-                      <View style={{ flex: 1, gap: 6 }}>
-                        <Text style={styles.name}>{c.title}</Text>
-                        <Text style={styles.detail}>
-                          {c.instructor} · {c.room}
+                      <View style={styles.sessionRow}>
+                        <View style={styles.time}>
+                          <Text style={[styles.name, tabularNums]}>{start}</Text>
+                          <Text style={[styles.detail, tabularNums]}>{end}</Text>
+                        </View>
+                        <View style={{ flex: 1, gap: 6 }}>
+                          <Text style={styles.name}>{c.title}</Text>
+                          <Text style={styles.detail}>
+                            {c.instructor} · {c.room}
+                          </Text>
+                        </View>
+                        <Text
+                          style={[
+                            styles.status,
+                            c.isBooked && styles.booked,
+                            (c.isFull || (!!warning && !c.isBooked)) && { color: colors.alluvialBrown },
+                          ]}
+                        >
+                          {c.isBooked
+                            ? c.isFull
+                              ? 'Đang chờ'
+                              : 'Đã đặt'
+                            : warning
+                              ? 'Ngưng đặt'
+                              : c.isFull
+                                ? 'Đã đầy'
+                                : 'Còn ' + c.spotsLeft + ' chỗ'}
                         </Text>
+                        <Icon name="chevron_right" size={16} color={colors.mutedText} />
                       </View>
-                      <Text
-                        style={[
-                          styles.status,
-                          c.isBooked && styles.booked,
-                          c.isFull && { color: colors.alluvialBrown },
-                        ]}
-                      >
-                        {c.isBooked
-                          ? c.isFull
-                            ? 'Đang chờ'
-                            : 'Đã đặt'
-                          : c.isFull
-                            ? 'Đã đầy'
-                            : 'Còn ' + c.spotsLeft + ' chỗ'}
-                      </Text>
-                      <Icon name="chevron_right" size={16} color={colors.mutedText} />
+                      {warning ? <Text style={styles.warning}>{warning}</Text> : null}
                     </PressableScale>
                   </FadeSlideIn>
                 );
@@ -331,9 +338,10 @@ const styles = StyleSheet.create({
   },
   active: { backgroundColor: colors.deepEarth, borderColor: colors.deepEarth },
   filterLabel: { color: '#6f6056', fontSize: 13, fontFamily: fonts.bodyMedium },
+  sessionRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  warning: { color: colors.alluvialBrown, fontFamily: fonts.bodySemiBold, fontSize: 12 },
   session: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    justifyContent: 'center',
     minHeight: 86,
     borderBottomColor: '#e5dbcd',
     borderBottomWidth: 1,

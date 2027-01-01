@@ -6,7 +6,7 @@ import { hoursText, publishedHours } from './visitDensity';
 const dates = schedule.days.map((label, index) => {
   const date = new Date(Date.UTC(2026, 11, 28 + index));
   const full = date.toISOString().slice(0, 10).split('-').reverse().join('/');
-  return index < 7 && full.startsWith(label + '/') ? full : undefined;
+  return index < 7 && full.slice(0, 5) === label ? full : undefined;
 });
 
 export function fixtureDay(day: string, month: string, year?: string) {
@@ -17,6 +17,7 @@ export function fixtureDay(day: string, month: string, year?: string) {
 const interval = /^((?:[01]\d|2[0-3]):[0-5]\d)\s*[–-]\s*((?:[01]\d|2[0-3]):[0-5]\d)$/;
 
 export function classHours(dayIndex: number, time: string) {
+  if (!Number.isInteger(dayIndex) || typeof time !== 'string') return;
   const date = dates[dayIndex];
   const range = interval.exec(time);
   if (!date || !range || range[1] >= range[2]) return;
@@ -26,4 +27,8 @@ export function classHours(dayIndex: number, time: string) {
     outside,
     reason: outside ? 'Ngoài giờ mở cửa · ' + hoursText(hours) : '',
   };
+}
+
+export function classWarning(dayIndex: number, time: string) {
+  return classHours(dayIndex, time)?.reason ?? 'Cần xác nhận giờ học';
 }

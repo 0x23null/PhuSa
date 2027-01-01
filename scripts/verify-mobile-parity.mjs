@@ -265,7 +265,7 @@ test('Published hours apply to the entire group interval on the explicit fixture
   }
   for (const time of ['', '07:00', '18:60 – 19:30', '24:00 – 25:00', '18:00 – 18:00', '22:00 – 05:00'])
     assert.equal(classHours(4,time), undefined);
-  for (const day of [-1,4.5,7]) assert.equal(classHours(day,'18:30 – 19:30'), undefined);
+  for (const day of [-1,4.5,7,'4',null,NaN]) assert.equal(classHours(day,'18:30 – 19:30'), undefined);
 });
 
 test('Class recommendations respect dates, keep existing appointments and omit conflicts', async () => {
@@ -282,4 +282,12 @@ test('Class recommendations respect dates, keep existing appointments and omit c
   slots.find(c=>c.id==='yoga-phuc-hoi-4').isBooked=true;
   assert.deepEqual(ids('Lớp ngày 1/1'), ['pilates-tham-4']);
   assert.equal(findClasses(classQuery('Yoga 1/1'),slots,[]).steps[1], 'Đã đối chiếu 1 lịch đã đặt');
+});
+
+test('Unverified day and interval require confirmation without inferred hours', async () => {
+  const {classWarning} = await sourceModule('data/classHours.ts');
+  for (const [day,time] of [[7,'09:00 – 10:00'],['4','12:00 – 13:00'],[1,null],[4,'07:00'],[4,'19:00 – 18:00']])
+    assert.equal(classWarning(day,time),'Cần xác nhận giờ học');
+  assert.equal(classWarning(4,'07:00 – 19:00'),'');
+  assert.equal(classWarning(0,'05:30 – 22:00'),'');
 });

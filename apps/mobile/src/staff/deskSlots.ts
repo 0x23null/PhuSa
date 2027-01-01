@@ -1,4 +1,4 @@
-import { classHours } from '../data/classHours';
+import { classWarning } from '../data/classHours';
 import schedule from '../data/schedule.json';
 import { scheduleSlots } from './slots.js';
 
@@ -6,6 +6,6 @@ import { scheduleSlots } from './slots.js';
 export function deskSlots() {
   return scheduleSlots(schedule).map((slot: (typeof schedule.classes)[number] & { date: number; key: string; full: boolean }) => ({
     ...slot,
-    hoursWarning: classHours(slot.date, slot.time)?.reason,
+    hoursWarning: classWarning(slot.date, slot.time),
   }));
 }
