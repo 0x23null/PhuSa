@@ -552,7 +552,24 @@ const initialScreens = {
     
 
   </div>`,
-    script: "try {\n      const plan = JSON.parse(localStorage.getItem('phusa_demo_plan_exercises') || 'null');\n      if (Array.isArray(plan) && plan.length > 0) {\n        const meta = document.getElementById('d5-today-meta');\n        if (meta) meta.textContent = plan.length + ' bài · ' + Math.max(20, plan.length * 7 + 3) + ' phút';\n      }\n      const startBtn = document.getElementById('d5-start-btn');\n      const active = JSON.parse(localStorage.getItem('phusa_demo_active_session') || 'null');\n      if (startBtn && (!active || !active.startedAt)) {\n        startBtn.href = '../active-workout/ActiveWorkout.html?fresh=1';\n      }\n    } catch {}"
+    script: `try {
+      const active = JSON.parse(localStorage.getItem('phusa_demo_active_session') || 'null');
+      const running = active?.exercises?.length;
+      const routine = running ? active : JSON.parse(localStorage.getItem('phusa_demo_plan') || 'null');
+      const plan = routine?.exercises || JSON.parse(localStorage.getItem('phusa_demo_plan_exercises') || 'null');
+      if (Array.isArray(plan) && plan.length) {
+        const title = document.getElementById('d5-today-title');
+        if (routine?.title) {
+          title.textContent = routine.title;
+          title.style.overflowWrap = 'anywhere';
+        }
+        document.getElementById('d5-today-meta').textContent =
+          plan.length + ' bài · ' + Math.max(20, plan.length * 7 + 3) + ' phút';
+      }
+      const startBtn = document.getElementById('d5-start-btn');
+      if (running) startBtn.firstElementChild.textContent = 'Tiếp tục';
+      else startBtn.href = '../active-workout/ActiveWorkout.html?fresh=1';
+    } catch {}`
   },
   "qr-pass": {
     ...{"id":"qr-pass","dir":"qr-pass","file":"QRPass.html","label":"Mã QR thành viên","group":"Thành viên","mode":"member","hasNav":false,"url":"phusa.vn/ma-qr"},
