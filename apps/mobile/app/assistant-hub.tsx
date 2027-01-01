@@ -612,6 +612,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   input: {
+    minWidth: 0,
     flex: 1,
     fontFamily: fonts.bodyRegular,
     fontSize: 15,

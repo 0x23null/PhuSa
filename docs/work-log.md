@@ -456,3 +456,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - After f6aa69b, clarified bare ambiguous searches, added indexed legacy matching, excluded marked incomplete sessions and prioritized dated records. Retained source order on ties. The old Expo session timestamp takes precedence over the former demo date label. Eight focused tests and typecheck passed.
 - Next run a clean archived build, all prior Chromium suites, the new assistant matrix, full Node and mounted QA, QR checks and offline Android export against this candidate.
+
+### Dot assistant · Keep the assistant send control within a narrow composer
+
+- Browser inspection of the actual Expo screen in a temporary React Native Web host found that the input's default intrinsic minimum put Send at x=321 at 320 px width. A single native-only minWidth rule keeps the existing button at x=255–297. Verified the new geometry. The production Vite composer already uses min-width 0.
+- 1e9eb66293af3b5f323f8cda965a9bc48a45b0aa passed 78 Node tests, six mounted scripts, QR, typecheck and offline export. A first run of the pre-existing mounted staff script checked its 25 ms loading state too early. The unchanged full rerun passed. Recheck native on this fix and compare the clean web artifact byte for byte with the artifact undergoing Chromium regression.
