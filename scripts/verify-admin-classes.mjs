@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import schedule from '../apps/mobile/src/data/schedule.json' with { type: 'json' };
 import { roster } from '../src/screens/admin/attendance.js';
-import { classCounts, deskDay, featuredClass } from '../src/screens/admin/groupClasses.js';
+import { classCounts, deskDay, featuredClass, weeklyBookings } from '../src/screens/admin/groupClasses.js';
 
 const day = deskDay(schedule.days);
 const slots = schedule.week.flatMap((ids, date) =>
@@ -41,4 +41,57 @@ test('Only enrolled participants consume seats and count as present', () => {
   assert.deepEqual(counts({ ...slot, spotsLeft: 1 }), { booked: 12, waiting: 0, present: 2 });
   enrolled.delete(slot.key);
   assert.deepEqual(counts({ ...slot, spotsLeft: slot.capacity }), { booked: 0, waiting: 0, present: 0 });
+});
+
+test('Weekly composition counts booked seats across formats with contiguous arc boundaries', () => {
+  const week = slots.map((s) => ({ ...s, full: s.key === '3-1' }));
+  const enrolled = new Set(['3-2']);
+  const mix = () => weeklyBookings(week, enrolled, new Set());
+  assert.deepEqual(mix(), {
+    total: 159,
+    groups: [
+      { name: 'Yoga', count: 71, start: 0 },
+      { name: 'Zumba', count: 40, start: 71 },
+      { name: 'Pilates', count: 48, start: 111 },
+    ],
+  });
+  enrolled.add('3-1'); // Another person in the queue cannot consume a seat.
+  assert.equal(mix().total, 159);
+  enrolled.add('1-2');
+  assert.equal(mix().total, 160);
+  assert.equal(mix().groups[0].count, 72);
+  const cancelled = weeklyBookings(week, enrolled, new Set(['1-2', '3-1']));
+  assert.equal(cancelled.total, 140);
+  assert.deepEqual(
+    cancelled.groups.map((g) => g.count),
+    [64, 40, 36],
+  );
+  assert.deepEqual(
+    cancelled.groups.map((g) => g.start),
+    [0, 64, 104],
+  );
+});
+
+test('Empty week, zero seats, a single discipline and cancellations preserve meaningful filters', () => {
+  const empty = new Set();
+  assert.deepEqual(weeklyBookings([], empty, empty), { total: 0, groups: [] });
+  const allCancelled = weeklyBookings(slots, empty, new Set(slots.map((s) => s.key)));
+  assert.equal(allCancelled.total, 0);
+  assert.equal(allCancelled.groups.length, 3);
+  assert.ok(allCancelled.groups.every((g) => g.start === 0 && g.count === 0));
+  const single = weeklyBookings(
+    [
+      { ...slots[0], spotsLeft: slots[0].capacity },
+      { ...slots[1], category: 'Mobility' },
+    ],
+    empty,
+    empty,
+  );
+  assert.deepEqual(single, {
+    total: 7,
+    groups: [
+      { name: 'Yoga', count: 0, start: 0 },
+      { name: 'Mobility', count: 7, start: 0 },
+    ],
+  });
 });
