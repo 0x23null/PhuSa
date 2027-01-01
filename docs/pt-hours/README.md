@@ -1,6 +1,8 @@
 # Member PT hours review
 
-Branch `codex/dot-pt-hours` starts at the PR #21 release `d9acf36fb605068f03cb16c1d765ad87b5ded4fd`. The tested code and test scripts are at `75ccef2df816cc359768b25e79a0c6cbe5bbd9cd`.
+Branch `codex/dot-pt-hours` starts at the PR #21 release `d9acf36fb605068f03cb16c1d765ad87b5ded4fd`. The full run used application code and tests at `75ccef2df816cc359768b25e79a0c6cbe5bbd9cd`.
+
+The focused Chromium suite also passed a repeat run with an added desktop frame assertion and scrolling limited to the member list. The application build was unchanged. See the [1366 × 768 frame](1366-reduce-legacy.png).
 
 ## Check the picker
 

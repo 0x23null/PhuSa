@@ -603,3 +603,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Exact candidate under test: 75ccef2df816cc359768b25e79a0c6cbe5bbd9cd. A fresh git archive with root-only npm ci passed the Vite build. All 94 Node checks passed with the pinned catalog input. All six mounted scripts passed including the real provider and both PT panels. QR eight plus two and mobile typecheck also passed.
 - Added [review steps and selected captures](pt-hours/README.md) including the narrow web picker and supplementary Expo component layouts in React Native Web. Verified the retained selection, explicit credit debit, unchanged defaults and older cancellation view. Native device layout and FPS remain untested.
 - Documentation only since the candidate. Full 14-suite Chromium run and offline Android export still in progress.
+
+### Member PT hours · Check desktop phone bounds while capturing the PT reservation list
+
+- All six PT browser scenarios passed on the isolated build at 75ccef2df816cc359768b25e79a0c6cbe5bbd9cd. Browser-wide auto-centering for the legacy screenshot could scroll the presentation stage. Limited the QA scroll to the inner list and checked desktop frame bounds in every shot. Repeated all six PT scenarios successfully and inspected the revised images. This change is confined to the test and documentation.
+- Offline Android export succeeded with a 5.4 MB Hermes bundle. The prior group-hours browser suite also passed all eight combinations. Waiting for the last catalog, booking mix and density scenarios before final sign-off.

@@ -53,6 +53,9 @@ def run(browser, width, height, motion):
         box = target.bounding_box()
         if touch:
             assert box['y']+box['height'] < height-65, (name, box)
+        else:
+            frame = loc('.device-frame').bounding_box()
+            assert frame['y'] >= 0 and frame['y'] + frame['height'] <= height + 1, (name, frame)
         overflow = p.eval_on_selector_all('.pt-options,.pt-day-btn,.pt-slot-btn,.pt-confirm,.mb-booking-card',
             """els=>els.filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+1).map(e=>e.className)""")
         assert not overflow, (width,name,overflow)
@@ -140,7 +143,14 @@ def run(browser, width, height, motion):
     go('my-bookings','#upcoming')
     legacy = loc('#upcoming article',has_text=warning)
     expect(legacy).to_contain_text('Lê Đức Thắng')
-    legacy.evaluate("e=>e.scrollIntoView({block:'center'})")
+    # Scroll the member list only. Scrolling outer ancestors can crop
+    # the scaled desktop presentation even though the list has room.
+    legacy.evaluate("""e=>{
+      const list=e.closest('.app-scroll-area')
+      const scale=list.getBoundingClientRect().height/list.offsetHeight
+      const top=(e.getBoundingClientRect().top-list.getBoundingClientRect().top)/scale
+      list.scrollTop+=Math.max(0,top+(e.offsetHeight-list.clientHeight)/2)
+    }""")
     shot('legacy',legacy.locator('button'))
     legacy.locator('button').evaluate('b=>{b.click();b.click()}')
     expect(legacy).to_have_count(0)
