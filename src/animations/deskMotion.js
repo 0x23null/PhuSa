@@ -22,6 +22,8 @@ function elements(view, link, dashboard) {
     return [button, label && button?.querySelector(label)];
   }
   const panel = view.querySelector(destination);
+  // Another roster may have replaced the one that originated on the dashboard.
+  if (link.key === 'classRoster' && panel && panel.dataset.roster !== link.slot) return [];
   if (link.key === 'classRoster' && !panel) {
     const row = [...view.querySelectorAll('.agenda-row')].find((el) => el.dataset.slot === link.slot);
     return [row, row?.querySelector('strong')];

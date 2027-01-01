@@ -1020,7 +1020,7 @@ function executeScreenScript(screen, viewport) {
 
 function goBack() {
   if (historyStack.length > 0) {
-    if (historyStack.at(-1).bento) return navigate('admin-dashboard');
+    if (historyStack.at(-1).bento?.route === currentScreenId) return navigate('admin-dashboard');
     const prev = historyStack.pop();
     navigate(prev.id, prev.search, { pushHistory: false, navType: 'back', scrollTop: prev.scrollTop, deskTop: prev.deskTop });
   } else {
@@ -1029,6 +1029,9 @@ function goBack() {
 }
 
 let navigationId = 0;
+let pendingDeskBack = false;
+// Only the live tab needs the last directory query and scroll position on browser Forward.
+let resumeDesk;
 async function navigate(screenId, search = '', options = {}) {
   const { pushHistory = true, updateHash = true } = options;
   const request = ++navigationId;
@@ -1060,17 +1063,24 @@ async function navigate(screenId, search = '', options = {}) {
   const returning = screen.id === 'admin-dashboard' && last?.bento?.route === currentScreenId;
   if (returning && updateHash && history.state?.deskLink) {
     // Use the browser's real dashboard entry for both the UI return and browser Back.
-    history.back();
+    if (!pendingDeskBack) history.back();
+    pendingDeskBack = true;
     return;
   }
   const opening = currentScreenId === 'admin-dashboard' && options.bento;
-  const bento = returning ? last.bento : opening && { ...opening, route: screen.id };
+  const bento = returning ? last.bento : opening && { entry: request, ...opening, route: screen.id };
   function render() {
     if (request !== navigationId) return false;
-    if (returning) historyStack.pop();
-    renderRoute(screen, viewport, search, {
-      ...options, bento, pushHistory: !returning && pushHistory,
-      deskTop: returning ? last.deskTop : options.deskTop,
+    const resume = opening && resumeDesk?.entry === bento.entry ? resumeDesk : null;
+    if (returning) {
+      historyStack.pop();
+      resumeDesk = { entry: bento.entry, search: returnSearch, deskTop: viewport.scrollTop };
+    }
+    renderRoute(screen, viewport, resume?.search || search, {
+      ...options,
+      bento,
+      pushHistory: !returning && pushHistory,
+      deskTop: returning ? last.deskTop : resume?.deskTop ?? options.deskTop,
     });
     return true;
   }
@@ -1111,7 +1121,11 @@ function renderRoute(screen, viewport, search, options) {
     if (window.location.hash !== newHash) {
       if (bento && prevId === 'admin-dashboard') {
         window.history.pushState({ deskLink: bento }, '', newHash);
-      } else window.history.replaceState(null, '', newHash);
+      } else {
+        const parent = historyStack.at(-1)?.bento;
+        const restore = options.navType === 'back' && parent?.route === screen.id;
+        window.history.replaceState(restore ? { deskLink: parent } : null, '', newHash);
+      }
     }
   }
 
@@ -1255,10 +1269,15 @@ mobileMql.addEventListener('change', () => {
 });
 
 window.addEventListener('hashchange', () => {
+  pendingDeskBack = false;
   const next = parseInitialHash();
   if (next.id !== currentScreenId || next.search !== currentSearch || document.querySelector('#screen-viewport[aria-busy]')) {
     const link = history.state?.deskLink;
     const bento = currentScreenId === 'admin-dashboard' && link?.route === next.id ? link : null;
     navigate(next.id, next.search, { pushHistory: !!bento, updateHash: false, bento });
+  } else if (document.documentElement.hasAttribute('data-desk-motion')) {
+    // A fast Forward can undo Back while the browser is still capturing the outgoing page.
+    navigationId++;
+    interruptDeskMotion();
   }
 });

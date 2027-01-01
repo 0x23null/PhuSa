@@ -182,6 +182,7 @@ export function mountSchedule(viewport, ctx) {
   function openRoster(row) {
     if (!row) return;
     current = row;
+    dialog.dataset.roster = row.dataset.slot;
     const { date, booked, status } = row.dataset;
     const time = row.querySelector('.agenda-time').textContent;
     dialog.querySelector('#class-name').textContent = row.querySelector('strong').textContent;
