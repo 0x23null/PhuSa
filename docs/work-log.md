@@ -519,3 +519,15 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Continued `codex/dot-visit-density` from the verified clean review head `03e79f2de12c2ea6c9c40facb7ebb7c79f3305e0`. Two regression groups reproduced the missing distinction between bare Tết, Lunar New Year and the January 1 fixture.
 - Updated only the shared visit resolver in product code. Bare Tết asks whether the user means the solar or lunar holiday. Tết ta, Tết Âm lịch and Tết Nguyên đán report that no Lunar holiday schedule is available. Conflicting holiday names or dates ask for clarification. Explicit Tết Dương lịch and January 1 retain the original 07:00–19:00 demo schedule and the minimum of 16 sample entries at noon. No calendar data, UI or motion changes.
 - All nine focused Node groups passed after the correction, including accented and accent-folded prompts. Updated the mounted Expo and Chromium checks to cover clarification, missing Lunar hours, conflicts and explicit solar queries in sequence. The clean candidate rerun and exact SHA are recorded with the review evidence in HEAD.txt and checks.txt. Browser and mocked-host evidence cannot establish physical device behavior. No merge or deployment.
+
+### Visit density release · PR #20
+
+- Lead confirmed main e243e358759d514f3edbfa26bc21ffb8470063e4 has the tested tree of faf9d1593dae254a339313a9b65e3a6e14f53c1a. Pages 53110533389 and EAS 53110533386 succeeded. Published at 15:05 ICT, runtime 1.0.0, group 8846fbda-c348-4eb1-acf2-0a9c84160d3c, Android 01a2d048-5808-7678-9373-13920c23630b, iOS 01a2d048-5808-77cb-bf74-f4b1d316014a.
+- Independent lead checks passed 88 Node cases, 12 Chromium suites (78 passes, 342 captures), six mounted scripts, 8 QR decodes and two clipping checks, typecheck and a 5.2 MB Android export. Live web verified ordinary hours, ambiguous Tết and Lunar New Year. No physical device verification.
+- Verified the accepted tree and fast-forwarded dot from 39e032626bc352f6b95b910ce9976bd12d559020 to the exact release. Preserved backup/post-user-plan-86e9b14 and backup/pre-dot-density-39e0326.
+
+### Class hours · isolated review plan
+
+- Resume on codex/dot-class-hours from e243e358759d514f3edbfa26bc21ffb8470063e4. Documentation only at this checkpoint. Audit the canonical week, published hours, identifiers, member mutations, deep links, assistant and operational views before changing code.
+- Compare full group intervals against explicit fixture dates. Flag conflicts, block only new joins and waitlist requests for conflicting slots, retain all existing records and cancellation paths. Do not alter schedules, shifts, KPI inputs, attendance, PT, eligibility, credits or refunds.
+- Verify January 1 Yoga versus Pilates and another day's Yoga, boundaries, unknown data, cancel/restore, assistant, web and Expo paths. Repeat full regression, build and offline export. Record evidence and limits here. Review only, no merge or deploy.
