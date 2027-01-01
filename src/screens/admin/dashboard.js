@@ -97,7 +97,7 @@ export function dashboard(db) {
  <div><strong>${expiring.length}</strong>trong 7 ngày</div></button>
  <button data-action="tab" data-key="due"><span>Còn phải thu ${arrow}</span><strong>${money(due)}</strong></button></section>
  <div class="op-columns ps-bottom">
- <button class="tile-card ps-chart" data-action="scan"><span>Mức đông theo giờ <b>${count} người lúc 18:00</b></span>
+ <button class="tile-card ps-chart" data-action="scan"><span>Mật độ phòng <b>${count} người lúc 18:00</b></span>
  <div>${[15, 11, 19, 23, 28, count].map((n, i) => `<span><i style="height:${(n / count) * 100}%"></i>${['06', '09', '12', '15', '17', '18'][i]}h</span>`).join('')}</div></button>
  <section class="tile-card ps-links">${stripe('schedule', 'Buổi PT hôm nay', sessions.length)}${stripe('lockers', 'Tủ trống', db.lockers.filter((l) => lockerState(l) === 'Trống').length)}${stripe('tab', 'Sắp hết hàng', db.products.filter((p) => p.stock <= 5).length, 'stock')}</section>
  </div></div>`;
