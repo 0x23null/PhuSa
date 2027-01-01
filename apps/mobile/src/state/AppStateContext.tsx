@@ -1,8 +1,9 @@
+import { ptWarning } from '../data/ptHours';
 import { classWarning } from '../data/classHours';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BookingItem,
   ClassItem,
@@ -512,21 +513,35 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
     [state.classes]
   );
 
+  // A confirmation belongs to one committed balance and booking list. Consume it
+  // synchronously so a second tap in the same render can't report another success.
+  const ptSnapshot = useMemo(
+    () => ({ bookings: state.bookings, credits: state.ptRemaining }),
+    [state.bookings, state.ptRemaining]
+  );
+  const currentPt = useRef<typeof ptSnapshot | null>(null);
+  useLayoutEffect(() => {
+    currentPt.current = hydrated ? ptSnapshot : null;
+    return () => { currentPt.current = null; };
+  }, [hydrated, ptSnapshot]);
+
   const addPtBooking = useCallback(
     (trainerName: string, dayLabel: string, timeLabel: string): boolean => {
+      if (currentPt.current !== ptSnapshot || ptWarning(trainerName, dayLabel, timeLabel)) return false;
       const title = 'PT 1:1 · ' + trainerName;
       const time = dayLabel + ' · ' + timeLabel;
       const duplicate = (b: BookingItem) =>
         b.isUpcoming && b.title === title && b.timeLabel === time;
-      if (state.ptRemaining <= 0 || state.bookings.some(duplicate)) return false;
+      if (!Number.isInteger(ptSnapshot.credits) || ptSnapshot.credits <= 0 || ptSnapshot.bookings.some(duplicate)) return false;
+      currentPt.current = null;
       setState((prev) => {
         if (prev.ptRemaining <= 0 || prev.bookings.some(duplicate)) return prev;
         const nextRemaining = Math.max(0, prev.ptRemaining - 1);
         const newBooking: BookingItem = {
           id: `bk-pt-${Date.now()}`,
           kind: 'pt',
-          title: `PT 1:1 · ${trainerName}`,
-          timeLabel: `${dayLabel} · ${timeLabel}`,
+          title,
+          timeLabel: time,
           subtitle: 'Khu tạ tự do',
           statusLabel: 'Đã xác nhận',
           statusTone: 'clay',
@@ -540,7 +555,7 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
       });
       return true;
     },
-    [state.ptRemaining, state.bookings]
+    [ptSnapshot]
   );
 
   const cancelBooking = useCallback((bookingId: string) => {

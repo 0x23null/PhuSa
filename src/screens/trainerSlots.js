@@ -1,22 +1,18 @@
 import { frameRect } from '../animations/frame.js';
 import './trainerSlots.css';
 
-const days = ['T5 · 31/12', 'T6 · 01/01', 'T7 · 02/01', 'CN · 03/01'];
-const times = ['07:00', '09:00', '10:30', '14:00', '17:00', '18:30'];
-const trainers = [
-  ['Trần Quốc Anh', 'QA', '4.9', 'Sức mạnh & kỹ thuật Squat', '650.000đ', 2, '09:00'],
-  ['Nguyễn Mai Linh', 'ML', '4.8', 'Cơ lõi & phục hồi tư thế', '600.000đ', 1, '17:00'],
-  ['Lê Đức Thắng', 'ĐT', '4.9', 'Tăng cơ & sức bền', '650.000đ', 3, '10:00'],
-];
+import { PT_DAYS as days, TRAINERS } from '../../apps/mobile/src/data/demoData.ts';
+import { trainerTimes, ptWarning, ptHolidayHours, ptConfirmLabel } from '../../apps/mobile/src/data/ptHours.ts';
+import { pt, remaining, ptKey, addPtBooking } from './bookingState.js';
 
-export const trainerSlots = trainers.map(([name, initials, stars, focus, price, day, time], index) => `
+export const trainerSlots = TRAINERS.map(({id, name, initials, rating: stars, focus, price, defaultDayIdx: day, defaultTime: time}, index) => `
   <div class="trainer">
     <button type="button" class="pt-card" aria-expanded="${!index}" aria-controls="slots-${index}" data-pt="${name}">
       <span class="pt-initials">${initials}</span>
       <span>
         <strong class="font-section">${name} <small>${stars} ★</small></strong>
         <span>${focus}</span>
-        <span>${price}/buổi · ${days[day].split(' ')[0]} lúc ${time}</span>
+        <span class="pt-summary">${price}/buổi · ${days[day].split(' ')[0]} lúc ${time}</span>
       </span>
       <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
     </button>
@@ -25,17 +21,16 @@ export const trainerSlots = trainers.map(([name, initials, stars, focus, price, 
         <section class="pt-options" aria-label="Chọn khung giờ PT">
           <h3>Lịch trống <span>60 phút/buổi</span></h3>
           <div class="pt-days">${days.map((d,i) => `<button class="pt-day-btn" aria-pressed="${i === day}">${d}</button>`).join('')}</div>
-          <div class="pt-times">${times.map((t,i) => {
-            const slot = index === 2 && i === 2 ? '10:00' : t;
-            return `<button class="pt-slot-btn" data-slot="${slot}" aria-pressed="${slot === time}" ${i === 0 || i === 3 ? 'disabled' : ''}>${slot}</button>`;
+          <div class="pt-times">${trainerTimes(id).map(slot => {
+            return `<button class="pt-slot-btn" data-slot="${slot}" aria-pressed="${slot === time}" ${ptWarning(name, days[day], slot) ? 'disabled' : ''}>${slot}</button>`;
           }).join('')}</div>
-          <button class="pt-confirm">Đặt buổi PT</button>
+          <button class="pt-confirm" aria-live="polite">Đặt buổi PT</button>
         </section>
       </div>
     </div>
   </div>`).join('');
 
-export function mountTrainerSlots(viewport, bookings, remaining) {
+export function mountTrainerSlots(viewport) {
   const cards = [...viewport.querySelectorAll('.pt-card')];
   const note = viewport.querySelector('#pt-booked-note');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -60,18 +55,33 @@ export function mountTrainerSlots(viewport, bookings, remaining) {
     });
   }
   expand(cards[0]);
-  for (const card of cards) {
+  for (const [index, card] of cards.entries()) {
     const drawer = card.nextElementSibling;
     const confirm = drawer.querySelector('.pt-confirm');
-    function selection() {
-      const day = drawer.querySelector('.pt-day-btn[aria-pressed=true]').textContent;
-      const time = drawer.querySelector('.pt-slot-btn[aria-pressed=true]').textContent;
-      return `${time}, ${day} với ${card.dataset.pt}`;
-    }
+    const trainer = TRAINERS[index];
+    const times = trainerTimes(trainer.id);
+    const dates = [...drawer.querySelectorAll('.pt-day-btn')];
+    const slots = [...drawer.querySelectorAll('.pt-slot-btn')];
+    const heading = drawer.querySelector('h3');
+    let day = trainer.defaultDayIdx;
+    let time = trainer.defaultTime;
+
+    // Keep the selection independent of editable labels and aria attributes.
     function sync() {
-      const booked = bookings.has(selection());
-      confirm.disabled = booked || remaining() <= 0;
-      confirm.textContent = booked ? 'Đã đặt buổi PT' : remaining() <= 0 ? 'Đã dùng hết gói PT' : 'Đặt buổi PT';
+      const label = days[day];
+      card.querySelector('.pt-summary').textContent = `${trainer.price}/buổi · ${label.split(' ')[0]} lúc ${time}`;
+      const hours = ptHolidayHours(label);
+      const warning = ptWarning(trainer.name, label, time);
+      const booked = pt.has(ptKey(trainer.name, label, time));
+      heading.firstChild.textContent = hours ? 'Buổi PT · 60 phút ' : 'Lịch trống ';
+      heading.lastElementChild.textContent = hours ? 'Mở cửa ' + hours : '60 phút/buổi';
+      dates.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === day)));
+      slots.forEach((btn, i) => {
+        btn.disabled = !!ptWarning(trainer.name, label, times[i]);
+        btn.setAttribute('aria-pressed', String(times[i] === time));
+      });
+      confirm.disabled = !!warning || booked || remaining() <= 0;
+      confirm.textContent = ptConfirmLabel(warning, booked, remaining());
     }
     sync();
     card.onclick = () => {
@@ -84,19 +94,31 @@ export function mountTrainerSlots(viewport, bookings, remaining) {
     };
     drawer.onclick = e => {
       const button = e.target.closest('button');
-      if (!button) return;
+      if (!button || drawer.inert || !drawer.isConnected || card.getAttribute('aria-expanded') !== 'true') return;
       if (button === confirm) {
-        bookings.add(selection());
-        note.textContent = `Đã đặt ${selection()}.`;
+        const valid = card.dataset.pt === trainer.name &&
+          dates.every((btn, i) => btn.textContent === days[i] && btn.getAttribute('aria-pressed') === String(i === day)) &&
+          slots.every((btn, i) => btn.dataset.slot === times[i] && btn.textContent === times[i] &&
+            btn.getAttribute('aria-pressed') === String(times[i] === time));
+        if (!valid || confirm.disabled || !addPtBooking(trainer.name, days[day], time)) {
+          sync();
+          return;
+        }
+        note.textContent = `Đã đặt ${ptKey(trainer.name, days[day], time)}.`;
         note.hidden = false;
         viewport.querySelector('#pt-package-count').textContent = `Còn ${remaining()} buổi PT`;
         drawer.querySelector('section').append(note);
-        reveal(drawer);
       } else {
+        const di = dates.indexOf(button);
+        const ti = slots.indexOf(button);
+        if (di >= 0 && button.textContent === days[di]) day = di;
+        else if (ti >= 0 && button.dataset.slot === times[ti] && button.textContent === times[ti] &&
+          !ptWarning(trainer.name, days[day], times[ti])) time = times[ti];
+        else return sync();
         note.hidden = true;
-        for (const option of button.parentElement.children) option.setAttribute('aria-pressed', String(option === button));
       }
       sync();
+      reveal(drawer);
     };
   }
 }

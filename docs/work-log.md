@@ -569,3 +569,59 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Inspected member, coach, manager, roster and admin captures. Playwright auto-centering can scroll the outer scaled desktop stage when targeting an offscreen row. Also checked ordinary wheel input at both desktop widths in both motion settings. The phone frame stayed between y=16 and y=752 and the management alert was fully visible. See [review steps and selected screenshots](class-hours/README.md).
 - The saved test enrolment holds 8/12 through admin cancellation and restoration. Only explicit member cancellation drops it to 7/12. Tuesday Yoga coverage and January 1 Pilates are unchanged. The earlier clean build, 92 Node checks, six mounted scripts, QR 8+2 and typecheck were followed by a successful offline Android export (5.3 MB Hermes bundle).
 - Local fixed-week demo only. No server, automatic refunds or schedule edits. Mounted and RN Web checks cannot establish physical Android rendering, safe areas or FPS. Ready for lead review.
+
+### Class hours · PR #21 released
+
+- The lead accepted PR #21 at main d9acf36fb605068f03cb16c1d765ad87b5ded4fd. Verified its tree is identical to 1804577e062afa8bc51557b83bd6fcdd389ddc8b. Pages 53118762692 and EAS 53118762651 succeeded. Published at 16:24 ICT on runtime 1.0.0, update group 7f0e42c0-5a97-47c4-abcb-a405e7eaf81c, Android 01a2d090-db36-7f82-afe2-2a0a45256cdd and iOS 01a2d090-db36-7483-bab2-250b52f7c984.
+- Lead verification passed a clean Vite build, 92 Node checks, 13 Chromium suites (86 passes and 406 captures), six mounted suites, eight QR decodes and two clipping checks, TypeScript and a 5.2 MB Android export. The live read-only check of #class-detail?slot=4-2 showed the warning and no booking action. No physical Android verification.
+
+### Member PT hours · review plan
+
+- Verified the unchanged dot tip e243e358759d514f3edbfa26bc21ffb8470063e4 was an ancestor, then fast-forwarded dot normally to the release SHA. Started codex/dot-pt-hours in a separate worktree. No edits to the older checkouts or backups.
+- Audit only the member 60-minute picker and local booking paths. Reuse the released fixture calendar and published hours. Retain selected times on day changes, reject invalid or stale writes, and keep legacy bookings visible and cancellable with one refund. Leave staff operations, group scheduling, fixtures, storage keys and motion unchanged.
+- Pending: implementation, web and mounted Expo actions, narrow and desktop captures, full regression, typecheck and offline export. Review only.
+
+### Member PT hours · Validate member PT intervals and protect local booking writes
+
+- Member-only ptHours.ts resolves exact PT labels through fixtureDay and classHours. Both surfaces use the existing trainer data, the 60-minute end, fixed exclusions, Thắng's 10:00 exception and unchanged defaults. Web state now validates all inputs before inserting. The Expo provider checks the current hydrated snapshot and rejects stale or same-render double submissions. No storage key changes.
+- Web drawers retain each trainer's selection and independently validate controls. Both upcoming lists flag saved conflicts without editing the record or the existing cancellation/refund path.
+- Pilot Vite build, typecheck and 17 parity checks passed including the full PT matrix. Still pending Expo picker, browser and mounted action tests, responsive visual review and full regression.
+
+### Member PT hours · Retain blocked PT picks and verify restored Expo reservations
+
+- Kept 18:30 selected across day changes. Both pickers show holiday hours, a crossed-out selected chip, and an unavailable confirmation until the user explicitly changes the day or time. Web now mirrors the Expo selection summary. Reused the drawer scroll behavior to reveal the confirmation when needed. No changes to app navigation or motion settings.
+- The production provider and picker passed the mounted pilot covering stale handlers, disabled presses, invalid pairs, batched duplicates, zero balance, legacy hydration, one cancellation refund, remount and group isolation. All 18 parity cases passed, including direct web mutation tests.
+- Initial 320 captures revealed a web control under the floating navigation and a shortened Sunday label in the React Native Web harness. Rechecked both after adjusting the PT panel reveal and compact spacing. Next: focused browser interactions, full regression, fresh build and export.
+
+### Member PT hours · Cover PT date switches, forged confirmations and member isolation in Chromium
+
+- The focused built-preview script exercises touch and keyboard, trainer-specific slots, holding 18:30 across days, explicit 17:00 confirmation, disabled and altered controls, a detached confirmation and repeated submission. Tab-local fixtures simulate a legacy PT record and empty balance, with no production hook. The test also checks the released January 1 class warning.
+- The 320 reduced-motion pilot passed. Inspected narrow captures including the retained chip, Thắng's slot and the legacy cancellation. The React Native Web pilot passed both 320 and 390 in both motion settings after the Sunday spacing fix. Full clean QA starting from this candidate.
+
+### Member PT hours · Attach PT picker and legacy reservation evidence
+
+- Exact candidate under test: 75ccef2df816cc359768b25e79a0c6cbe5bbd9cd. A fresh git archive with root-only npm ci passed the Vite build. All 94 Node checks passed with the pinned catalog input. All six mounted scripts passed including the real provider and both PT panels. QR eight plus two and mobile typecheck also passed.
+- Added [review steps and selected captures](pt-hours/README.md) including the narrow web picker and supplementary Expo component layouts in React Native Web. Verified the retained selection, explicit credit debit, unchanged defaults and older cancellation view. Native device layout and FPS remain untested.
+- Documentation only since the candidate. Full 14-suite Chromium run and offline Android export still in progress.
+
+### Member PT hours · Check desktop phone bounds while capturing the PT reservation list
+
+- All six PT browser scenarios passed on the isolated build at 75ccef2df816cc359768b25e79a0c6cbe5bbd9cd. Browser-wide auto-centering for the legacy screenshot could scroll the presentation stage. Limited the QA scroll to the inner list and checked desktop frame bounds in every shot. Repeated all six PT scenarios successfully and inspected the revised images. This change is confined to the test and documentation.
+- Offline Android export succeeded with a 5.4 MB Hermes bundle. The prior group-hours browser suite also passed all eight combinations. Waiting for the last catalog, booking mix and density scenarios before final sign-off.
+
+### Member PT hours · Record complete member PT regression and review handoff
+
+- All 14 Chromium suites passed, 92 PASS lines and 445 captures on the clean root-only build. The 13 prior suites account for 86 passes. The PT suite contributed six at 320×568, 390×844 and 1366×768, normal and reduced motion. The separate repeat using the tightened frame assertions in 4395837f30de3312c120e5589b3c2df3a4a1ae61 also passed all six and is excluded from those totals.
+- Application code is unchanged from 75ccef2df816cc359768b25e79a0c6cbe5bbd9cd. Verified 94 Node checks including pinned provenance, all six mounted scripts, eight QR decodes and two clipping checks, mobile typecheck and offline Android export. Reviewed the revised desktop captures and both compact phone sizes. The [review guide](pt-hours/README.md) identifies the simulated layouts and limits.
+- The four dates and existing trainer names are fixed demo data. The web reservation set is tab-local. Expo retains records in the current demo revision. No live scheduling, physical Android, performance trace or backend claims. No changes to staff shifts, group classes, credit storage, package dependencies, navigation or launch. Ready for lead review on codex/dot-pt-hours only.
+
+### PT review · Checkpoint desktop chart focus investigation
+
+- Continuing codex/dot-pt-hours from d5e4b3eabcaf62118d3da4dbe5948bab989dbf52. The lead reproduced a failed sheet frame assertion twice on desktop at 1366×768 with motion enabled. The reported top was −47 px. Earlier local runs passed, so investigate timing and scroll ownership before attributing it to the picker.
+- Compare fresh offline builds of the original candidate and accepted d9acf36fb605068f03cb16c1d765ad87b5ded4fd. Measure focus, outer and inner scroll positions across the home-to-workout path, real keyboard navigation and pointer use. Keep the original assertion, motion, scaling, native code and PT implementation intact. Pending diagnosis, regression, evidence and complete QA. No release actions.
+
+### PT review · Keep desktop phone stationary during chart focus and sheet opening
+
+- Observed the identical 1366×768 failure on offline builds of d9acf36 and d5e4b3e. The scaled frame started at y=16 with height 736. In both traces the canvas moved 63px before the opener received focus, while document and stage offsets stayed zero. A 14px workout list movement was separate. Early bar focus could temporarily scroll the translated workout shell, which returned to zero. The canvas stayed at 63px and y stayed at −47. Some runs and ordinary Tab sequences had no external shift. The evidence rules out a PT-only regression.
+- The hidden-overflow desktop canvas retained a scroll range despite the phone fitting after scale. Changed only the desktop member canvas to overflow: clip. No scroll resets or scale changes. Actual Tab traversal also visited covered workout controls. Focus now enters the weekly sheet on its close button and returns to its opener on close, backdrop or Escape with preventScroll.
+- The original visit-density suite and frame bounds are untouched. A new focus probe reproduced a deterministic 57px outer scroll on both old trees by requesting a centered reveal. The first patched 1366 pilot passed. Remaining work: complete the focus matrix, review evidence and repeat all prior QA.

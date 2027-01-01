@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
 
 import { PressableScale } from '@/components/MotionPrimitives';
+import { savedPtWarning } from '@/data/ptHours';
 import { classWarning } from '@/data/classHours';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
@@ -25,7 +26,9 @@ export default function BookedPanel() {
       ) : (
         upcoming.map((b) => {
           const slot = b.kind === 'class' && classes.find((c) => c.id === b.classId);
-          const warning = slot && classWarning(slot.dayIndex, slot.time);
+          const warning = b.kind === 'pt'
+            ? savedPtWarning(b.title, b.timeLabel)
+            : slot && classWarning(slot.dayIndex, slot.time);
           return (
             <Animated.View layout={reduced ? undefined : LinearTransition.duration(260)} key={b.id} style={styles.card}>
               <View style={styles.topRow}>
