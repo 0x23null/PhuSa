@@ -247,3 +247,39 @@ test('launch progress never counts an error, retry or pending task as finished',
   assert.equal(pending, 1);
   assert.deepEqual([...new Set(counts)], [0,1,2,3]);
 });
+
+test('Published hours apply to the entire group interval on the explicit fixture day', async () => {
+  const {classHours} = await sourceModule('data/classHours.ts');
+  const {deskSlots} = await sourceModule('staff/deskSlots.ts');
+  const slots = deskSlots();
+  assert.deepEqual(slots.filter(s => s.hoursWarning).map(s => s.key), ['4-2']);
+  assert.deepEqual(INITIAL_CLASSES.filter(c => classHours(c.dayIndex,c.time)?.outside).map(c => c.id), ['yoga-phuc-hoi-4']);
+  assert.equal(classHours(4,'18:30 – 19:30').reason, 'Ngoài giờ mở cửa · 07:00 – 19:00');
+  for (const time of ['07:00 – 08:00', '12:00 – 13:00', '18:00 – 19:00'])
+    assert.equal(classHours(4,time).outside, false);
+  for (const time of ['06:59 – 08:00', '18:30 – 19:01', '19:00 – 20:00'])
+    assert.equal(classHours(4,time).outside, true);
+  for (const day of [0,1,2,3,5,6]) {
+    assert.equal(classHours(day,'18:30 – 19:30').outside, false);
+    assert.equal(classHours(day,'05:30 – 22:00').outside, false);
+  }
+  for (const time of ['', '07:00', '18:60 – 19:30', '24:00 – 25:00', '18:00 – 18:00', '22:00 – 05:00'])
+    assert.equal(classHours(4,time), undefined);
+  for (const day of [-1,4.5,7]) assert.equal(classHours(day,'18:30 – 19:30'), undefined);
+});
+
+test('Class recommendations respect dates, keep existing appointments and omit conflicts', async () => {
+  const {classQuery,findClasses} = await sourceModule('components/assistantClasses.ts');
+  const slots = structuredClone(INITIAL_CLASSES);
+  const ids = q => findClasses(classQuery(q),slots,[]).choices.map(c=>c.id);
+  assert.deepEqual(ids('Lớp thứ 6'), ['pilates-tham-4']);
+  assert.deepEqual(ids('Tìm lớp ngày 1/1'), ['pilates-tham-4']);
+  assert.deepEqual(ids('Yoga 01/01/2027'), []);
+  assert.deepEqual(ids('yoga thu 6'), []);
+  assert.deepEqual(ids('Yoga 1/1/2026'), []);
+  assert.deepEqual(ids('Yoga 03/01 sau 18h'), ['yoga-phuc-hoi-6']);
+  assert.deepEqual(slots, INITIAL_CLASSES);
+  slots.find(c=>c.id==='yoga-phuc-hoi-4').isBooked=true;
+  assert.deepEqual(ids('Lớp ngày 1/1'), ['pilates-tham-4']);
+  assert.equal(findClasses(classQuery('Yoga 1/1'),slots,[]).steps[1], 'Đã đối chiếu 1 lịch đã đặt');
+});

@@ -1,7 +1,7 @@
 import type { ClassItem } from '../data/demoData';
 import schedule from '../data/schedule.json';
 import { DEMO_STAFF_KEY } from '../state/demoRevision';
-import { scheduleSlots } from './slots.js';
+import { deskSlots } from './deskSlots';
 import { workspace } from './workspace.js';
 import { blocked } from './operations.js';
 
@@ -34,7 +34,7 @@ type Storage = {
 export async function openDesk(storage: Storage, name: string, bookings: ClassItem[], deepLink: boolean) {
   let saved = await storage.getItem(DEMO_STAFF_KEY);
   const data: Record<string, string> = JSON.parse(saved ?? '{}');
-  const classes = scheduleSlots(schedule);
+  const classes = deskSlots();
   const enrolled = new Set(
     classes
       .filter((slot: { date: number; id: string }) =>

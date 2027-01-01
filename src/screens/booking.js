@@ -204,7 +204,7 @@ export function mountClass(viewport, { search }) {
       : `Còn ${item.spotsLeft - Number(booked)}/${item.capacity} chỗ`;
   }
   get('#cd-book-btn').onclick = () => {
-    enrolled.add(item.key);
+    if (!enrol(item.key, true)) return;
     update();
   };
   get('#cd-cancel-btn').onclick = () => {
@@ -226,8 +226,13 @@ export function assistantSchedule() {
 }
 
 export function confirmAssistantClass(id) {
+  return enrol(id, false);
+}
+
+function enrol(id, allowWaitlist) {
   const slot = classes.find(c => c.key === id);
-  if (cancelled.has(id) || !slot || slot.full || !slot.spotsLeft || enrolled.has(id)) return false;
+  if (!slot || slot.hoursWarning || cancelled.has(id) || enrolled.has(id)) return false;
+  if (slot.full ? !allowWaitlist : !slot.spotsLeft) return false;
   enrolled.add(id);
   return true;
 }

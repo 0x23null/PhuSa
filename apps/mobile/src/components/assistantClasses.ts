@@ -1,3 +1,4 @@
+import { classHours, fixtureDay } from '../data/classHours';
 import type { ClassItem } from '../data/demoData';
 
 export const CLASS_PROMPT = 'Tìm lớp phù hợp cuối tuần';
@@ -33,6 +34,7 @@ export function classQuery(text: string, previous?: ClassQuery): ClassQuery | un
   const q = plain(text);
   const subject = q.match(/yoga|pilates|zumba|nhay/)?.[0];
   const day = q.match(/\b(?:thu\s*|t)([2-7])\b/);
+  const date = q.match(/\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d+))?\b/);
   const weekend = q.includes('cuoi tuan');
   const sunday = /chu nhat|\bcn\b|ngay mai|^mai\b/.test(q);
   const today = /hom nay|(?:sang|trua|chieu|toi) nay/.test(q);
@@ -42,10 +44,10 @@ export function classQuery(text: string, previous?: ClassQuery): ClassQuery | un
     (/(^|\s)tối(\s|$)/i.test(text) ? 'buoi toi' : undefined);
   const refine =
     previous &&
-    (day || weekend || sunday || today || time || period || subject) &&
+    (date || day || weekend || sunday || today || time || period || subject) &&
     !/tien do|goi|the |gio vang|tap gi|mo cua|tang ta|tuan nay toi/.test(q);
   if (!subject && !/\blop\b/.test(q) && !refine) return;
-  const days = weekend
+  let days = weekend
     ? [5, 6]
     : sunday
       ? [6]
@@ -54,6 +56,10 @@ export function classQuery(text: string, previous?: ClassQuery): ClassQuery | un
         : day
           ? [Number(day[1]) - 2]
           : (previous?.days ?? [5, 6]);
+  if (date) {
+    const index = fixtureDay(date[1], date[2], date[3]);
+    days = index < 0 || (day && Number(day[1]) - 2 !== index) ? [] : [index];
+  }
   let [from, until] =
     period === 'sang'
       ? [0, 720]
@@ -110,6 +116,7 @@ export function findClasses(query: ClassQuery, slots: ClassSlot[], ptLabels: str
   const matches = days.filter((c) => {
     const [start, end] = c.time.split(' – ').map(minutes);
     return (
+      classHours(c.dayIndex, c.time)?.outside === false &&
       !c.isBooked &&
       !c.isFull &&
       c.spotsLeft > 0 &&
