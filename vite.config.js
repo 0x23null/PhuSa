@@ -5,10 +5,12 @@ import { fileURLToPath } from 'node:url';
 export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
-      '#exercise-demo': fileURLToPath(new URL(
-        mode === 'movekit-evaluation' ? './src/screens/exerciseDemo.js' : './src/screens/noExerciseDemo.js',
-        import.meta.url,
-      )),
+      '#exercise-demo': fileURLToPath(
+        new URL(
+          mode === 'movekit-evaluation' ? './src/screens/exerciseDemo.js' : './src/screens/noExerciseDemo.js',
+          import.meta.url,
+        ),
+      ),
     },
   },
   base: './',

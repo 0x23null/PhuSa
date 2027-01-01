@@ -111,7 +111,11 @@ test('editable targets accept rep ranges and decimal commas, reject invalid valu
 
 const media = buildSync({
   entryPoints: [fileURLToPath(new URL('exercisePreview.ts', data))],
-  bundle: true, write: false, format: 'esm', platform: 'node', tsconfigRaw: '{}',
+  bundle: true,
+  write: false,
+  format: 'esm',
+  platform: 'node',
+  tsconfigRaw: '{}',
 });
 const { exercisePreview } = await import(
   'data:text/javascript;base64,' + Buffer.from(media.outputFiles[0].contents).toString('base64')
@@ -120,24 +124,25 @@ const { exercisePreview } = await import(
 test('Evaluation identity is exact and accent-sensitive, with no fallback to a similar movement', () => {
   for (const entry of catalog) {
     const preview = exercisePreview(entry);
-    assert.deepEqual(exercisePreview({name:entry.name}), preview);
-    assert.equal(preview.sourceId, rows.find(row=>row.id===entry.id).sourceId);
+    assert.deepEqual(exercisePreview({ name: entry.name }), preview);
+    assert.equal(preview.sourceId, rows.find((row) => row.id === entry.id).sourceId);
   }
-  assert.equal(exercisePreview({name:'Đẩy tạ đòn ghế phẳng'}).sourceId, '19');
-  assert.equal(exercisePreview({name:'Đẩy tạ đơn ghế phẳng'}).sourceId, '89');
-  assert.equal(exercisePreview({name:'day ta don ghe phang'}), undefined);
-  assert.equal(exercisePreview({id:'plank',name:'Plank giữ cơ lõi'}), undefined);
-  assert.equal(exercisePreview({id:'unknown',name:catalog[0].name}), undefined);
+  assert.equal(exercisePreview({ name: 'Đẩy tạ đòn ghế phẳng' }).sourceId, '19');
+  assert.equal(exercisePreview({ name: 'Đẩy tạ đơn ghế phẳng' }).sourceId, '89');
+  assert.equal(exercisePreview({ name: 'day ta don ghe phang' }), undefined);
+  assert.equal(exercisePreview({ id: 'plank', name: 'Plank giữ cơ lõi' }), undefined);
+  assert.equal(exercisePreview({ id: 'bp', name: 'Đẩy tạ đơn ghế phẳng' }), undefined);
+  assert.equal(exercisePreview({ id: 'unknown', name: catalog[0].name }), undefined);
 });
 
 if (process.env.MOVEKIT_JSON)
   test('Every evaluation address is identical to its upstream ID and slug pair', () => {
     const source = JSON.parse(readFileSync(process.env.MOVEKIT_JSON)).exercises;
-    assert.equal(source.length,850);
+    assert.equal(source.length, 850);
     for (const item of catalog) {
-      const {sourceId,slug,video,poster}=exercisePreview(item);
-      const exact=source.find(entry=>entry.id===sourceId && entry.slug===slug);
-      assert.equal(video,exact.preview);
-      assert.equal(poster,exact.poster);
+      const { sourceId, slug, video, poster } = exercisePreview(item);
+      const exact = source.find((entry) => entry.id === sourceId && entry.slug === slug);
+      assert.equal(video, exact.preview);
+      assert.equal(poster, exact.poster);
     }
   });

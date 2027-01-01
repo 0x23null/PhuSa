@@ -1,3 +1,4 @@
+import { activeDemo, closeDemo } from '#exercise-demo';
 import { interruptDeskMotion, moveDesk } from './animations/deskMotion.js';
 import { liquidNav } from './animations/liquidNav.js';
 import { syncProgress } from './screens/progress.js';
@@ -758,8 +759,6 @@ function wireInlineOnclickNavs(viewport) {
     }
   });
 }
-
-import { activeDemo, closeDemo } from '#exercise-demo';
 
 function wireScreenPolishHooks(screen, viewport, previous) {
   const navWrap = document.getElementById('persistent-bottom-nav');

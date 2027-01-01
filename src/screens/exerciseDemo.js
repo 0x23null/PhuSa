@@ -16,7 +16,8 @@ export function demoAfter(anchor, exercise, dark = false) {
   const trigger = document.createElement('button');
   trigger.className = 'demo-link' + (dark ? ' demo-dark' : '');
   trigger.type = 'button';
-  trigger.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 6.5v7l5.5-3.5Z" fill="currentColor"/></svg>Xem mẫu 3D';
+  trigger.innerHTML =
+    '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 6.5v7l5.5-3.5Z" fill="currentColor"/></svg>Xem mẫu 3D';
   trigger.onclick = () => {
     const selected = typeof exercise === 'function' ? exercise() : exercise;
     openDemo(selected && exercisePreview(selected), trigger);
@@ -27,15 +28,21 @@ export function demoAfter(anchor, exercise, dark = false) {
 export function activeDemo(viewport) {
   const name = viewport.querySelector('#cur-ex-name');
   const quick = viewport.querySelector('#open-quick-log-btn');
-  demoAfter(quick, () => {
-    // Use the active snapshot rather than the (independently editable) plan.
-    try {
-      const session = JSON.parse(localStorage.getItem('phusa_demo_active_session'));
-      const current = session?.exercises?.[session.curEx];
-      if (current) return current.name === name.textContent ? current : undefined;
-    } catch { /* Storage may be disabled. */ }
-    return { name: name.textContent };
-  }, true);
+  demoAfter(
+    quick,
+    () => {
+      // Use the active snapshot rather than the (independently editable) plan.
+      try {
+        const session = JSON.parse(localStorage.getItem('phusa_demo_active_session'));
+        const current = session?.exercises?.[session.curEx];
+        if (current) return current.name === name.textContent ? current : undefined;
+      } catch {
+        /* Storage may be disabled. */
+      }
+      return { name: name.textContent };
+    },
+    true,
+  );
 }
 
 function openDemo(clip, trigger) {
@@ -79,27 +86,36 @@ function openDemo(clip, trigger) {
   function load() {
     release();
     if (!navigator.onLine) return fail();
-    const v = video = document.createElement('video');
+    const v = (video = document.createElement('video'));
     v.playsInline = v.muted = v.loop = true;
     v.disablePictureInPicture = true;
     v.setAttribute('aria-label', clip.name);
-    const listen = (event, fn) => v.addEventListener(event, () => { if (v === video) fn(); });
+    const listen = (event, fn) =>
+      v.addEventListener(event, () => {
+        if (v === video) fn();
+      });
     const play = () => {
       if (document.hidden || video !== v) return;
       loading();
-      v.play().catch((e) => { if (v === video && e.name !== 'AbortError') fail(); });
+      v.play().catch((e) => {
+        if (v === video && e.name !== 'AbortError') fail();
+      });
     };
     const pause = () => v.pause();
     const ready = () => state('Tự lặp khi phát', 'Phát', play);
     function loading() {
-      state('Đang tải video…', '', null);
+      state('Đang tải video…', v.paused ? '' : 'Tạm dừng', pause);
       timer = setTimeout(fail, 18000);
     }
     listen('error', fail);
-    listen('loadeddata', () => { if (v.paused) ready(); });
+    listen('loadeddata', () => {
+      if (v.paused) ready();
+    });
     listen('playing', () => state('Đang phát lặp', 'Tạm dừng', pause));
     listen('pause', ready);
-    listen('waiting', () => { if (!v.paused) loading(); });
+    listen('waiting', () => {
+      if (!v.paused) loading();
+    });
     loading();
     v.poster = clip.poster;
     v.preload = 'auto';
@@ -109,7 +125,7 @@ function openDemo(clip, trigger) {
   function background() {
     if (document.hidden) video?.pause();
   }
-  const close = dismiss = () => {
+  const close = (dismiss = () => {
     dismiss = undefined;
     release();
     document.removeEventListener('visibilitychange', background);
@@ -117,12 +133,17 @@ function openDemo(clip, trigger) {
     dialog.close();
     dialog.remove();
     if (trigger.isConnected) trigger.focus({ preventScroll: true });
-  };
+  });
   document.addEventListener('visibilitychange', background);
   window.addEventListener('pagehide', close);
   dialog.querySelector('header button').onclick = close;
-  dialog.oncancel = (event) => { event.preventDefault(); close(); };
-  dialog.onclick = (event) => { if (event.target === dialog) close(); };
+  dialog.oncancel = (event) => {
+    event.preventDefault();
+    close();
+  };
+  dialog.onclick = (event) => {
+    if (event.target === dialog) close();
+  };
   document.body.append(dialog);
   dialog.showModal();
   if (clip) load();

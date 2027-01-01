@@ -6,9 +6,10 @@ import rows from './exercises.json';
 export type ExerciseRef = { id?: string; name: string };
 
 export function exercisePreview(exercise: ExerciseRef) {
-  const matches = catalog.filter((item) => includesExercise([exercise], item));
-  if (matches.length !== 1) return;
-  const row = rows.find((item) => item.id === matches[0].id);
+  const names = catalog.filter((item) => includesExercise([{ name: exercise.name }], item));
+  if (names.length > 1 || (exercise.id && names.length && exercise.id !== names[0].id)) return;
+  const id = exercise.id || names[0]?.id;
+  const row = rows.find((item) => item.id === id);
   if (!row) return;
   const base = 'https://previews.movekit.com/exercises/' + row.slug;
   return {
