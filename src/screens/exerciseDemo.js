@@ -146,7 +146,7 @@ function openDemo(clip, trigger) {
   dialog.onclick = (event) => {
     if (event.target === dialog) close();
   };
-  document.body.append(dialog);
+  (trigger.closest('.device-frame') ?? document.body).append(dialog);
   dialog.showModal();
   if (clip) load();
   else {

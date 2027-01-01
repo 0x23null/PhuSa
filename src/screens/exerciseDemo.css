@@ -87,3 +87,12 @@ button.demo-dark {
   color: #fffaf1;
   background: #39261d;
 }
+
+/* A modal dialog enters the top layer, outside the frame's visual transform.
+   Inherit fitPhone's scale once so a short desktop keeps the phone gutters. */
+@media (min-width: 768px) {
+  .device-frame .motion-demo {
+    width: 362px;
+    scale: var(--phone-scale, 1);
+  }
+}

@@ -29,6 +29,10 @@ def run(browser,w,h,mode):
         assert v.get_attribute('src')=='https://previews.movekit.com/exercises/'+slug+'/video.mp4'
         assert demo.evaluate('d=>d.scrollWidth<=d.clientWidth && d.scrollHeight<=d.clientHeight')
         assert v.evaluate("v=>getComputedStyle(v).objectFit==='contain'")
+        if w >= 768:
+            frame=p.locator('.device-screen').bounding_box()
+            box=demo.bounding_box()
+            assert frame['x']<box['x'] and box['x']+box['width']<frame['x']+frame['width'],(frame,box)
         control.press('Enter')
         expect(control).to_have_text('Tạm dừng')
         p.wait_for_function("document.querySelector('video').currentTime>0.25")
