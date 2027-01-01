@@ -569,3 +569,14 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Inspected member, coach, manager, roster and admin captures. Playwright auto-centering can scroll the outer scaled desktop stage when targeting an offscreen row. Also checked ordinary wheel input at both desktop widths in both motion settings. The phone frame stayed between y=16 and y=752 and the management alert was fully visible. See [review steps and selected screenshots](class-hours/README.md).
 - The saved test enrolment holds 8/12 through admin cancellation and restoration. Only explicit member cancellation drops it to 7/12. Tuesday Yoga coverage and January 1 Pilates are unchanged. The earlier clean build, 92 Node checks, six mounted scripts, QR 8+2 and typecheck were followed by a successful offline Android export (5.3 MB Hermes bundle).
 - Local fixed-week demo only. No server, automatic refunds or schedule edits. Mounted and RN Web checks cannot establish physical Android rendering, safe areas or FPS. Ready for lead review.
+
+### Class hours · PR #21 released
+
+- The lead accepted PR #21 at main d9acf36fb605068f03cb16c1d765ad87b5ded4fd. Verified its tree is identical to 1804577e062afa8bc51557b83bd6fcdd389ddc8b. Pages 53118762692 and EAS 53118762651 succeeded. Published at 16:24 ICT on runtime 1.0.0, update group 7f0e42c0-5a97-47c4-abcb-a405e7eaf81c, Android 01a2d090-db36-7f82-afe2-2a0a45256cdd and iOS 01a2d090-db36-7483-bab2-250b52f7c984.
+- Lead verification passed a clean Vite build, 92 Node checks, 13 Chromium suites (86 passes and 406 captures), six mounted suites, eight QR decodes and two clipping checks, TypeScript and a 5.2 MB Android export. The live read-only check of #class-detail?slot=4-2 showed the warning and no booking action. No physical Android verification.
+
+### Member PT hours · review plan
+
+- Verified the unchanged dot tip e243e358759d514f3edbfa26bc21ffb8470063e4 was an ancestor, then fast-forwarded dot normally to the release SHA. Started codex/dot-pt-hours in a separate worktree. No edits to the older checkouts or backups.
+- Audit only the member 60-minute picker and local booking paths. Reuse the released fixture calendar and published hours. Retain selected times on day changes, reject invalid or stale writes, and keep legacy bookings visible and cancellable with one refund. Leave staff operations, group scheduling, fixtures, storage keys and motion unchanged.
+- Pending: implementation, web and mounted Expo actions, narrow and desktop captures, full regression, typecheck and offline export. Review only.
