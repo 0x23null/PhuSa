@@ -1,3 +1,4 @@
+import './deskMotion.css';
 import { pt } from '../bookingState.js';
 import { readDesk, commit, storeKey, byId } from './records.js';
 import { key as staffKey, readRows } from './staffDirectory.js';
@@ -115,7 +116,7 @@ export function mountDesk(viewport, ctx, view) {
   }
   function go(route, search = '') {
     dialog.close();
-    ctx.navigate('admin-' + route, search);
+    ctx.navigate('admin-' + route, search, { bento: origin?.bento });
   }
   function open(action, key = '') {
     notice.textContent = '';
@@ -172,7 +173,14 @@ export function mountDesk(viewport, ctx, view) {
     if (!el) return;
     if (dialog.open && dialog.querySelector('button:disabled') && el.dataset.action !== 'close') return;
     const { action, key } = el.dataset;
-    if (!dialog.open) origin = { action, key };
+    if (!dialog.open) {
+      origin = { action, key };
+      if (el.closest('.ps-bento')) {
+        const name = action === 'scan' ? (el.matches('.ps-hero') ? 'hero' : 'traffic')
+          : action === 'tab' ? key : action;
+        origin.bento = { key: name, slot: key };
+      }
+    }
     switch (action) {
       case 'reload':
         return location.reload();
@@ -193,7 +201,6 @@ export function mountDesk(viewport, ctx, view) {
       case 'newMembers':
         return go('members', '?filter=Khách mới tháng 12');
       case 'classRoster':
-        ctx.remember(new URLSearchParams({ focus: 'class' }));
         return go('schedule', '?slot=' + encodeURIComponent(key));
       case 'expiring':
         return go('members', '?filter=Sắp hết hạn');
@@ -226,8 +233,6 @@ export function mountDesk(viewport, ctx, view) {
   viewport.addEventListener('click', click);
   window.addEventListener('storage', refresh);
   if (load()) {
-    if (view === 'dashboard' && ctx.previous === 'admin-schedule' && params.get('focus') === 'class')
-      root.querySelector('.ps-class').focus({ preventScroll: true });
     if (
       !viewport.inert &&
       sales &&

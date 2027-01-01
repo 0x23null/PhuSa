@@ -1,3 +1,4 @@
+import { interruptDeskMotion, moveDesk } from './animations/deskMotion.js';
 import { liquidNav } from './animations/liquidNav.js';
 import { syncProgress } from './screens/progress.js';
 import { fitPhone } from './animations/frame.js';
@@ -1019,6 +1020,7 @@ function executeScreenScript(screen, viewport) {
 
 function goBack() {
   if (historyStack.length > 0) {
+    if (historyStack.at(-1).bento) return navigate('admin-dashboard');
     const prev = historyStack.pop();
     navigate(prev.id, prev.search, { pushHistory: false, navType: 'back', scrollTop: prev.scrollTop, deskTop: prev.deskTop });
   } else {
@@ -1030,6 +1032,7 @@ let navigationId = 0;
 async function navigate(screenId, search = '', options = {}) {
   const { pushHistory = true, updateHash = true } = options;
   const request = ++navigationId;
+  interruptDeskMotion();
   const meta = SCREENS[screenId] || SCREENS['home-d5'];
   const viewport = document.getElementById('screen-viewport');
   document.getElementById('route-retry')?.remove();
@@ -1053,7 +1056,30 @@ async function navigate(screenId, search = '', options = {}) {
     if (request !== navigationId) return;
   }
   const screen = SCREENS[meta.id];
+  const last = historyStack.at(-1);
+  const returning = screen.id === 'admin-dashboard' && last?.bento?.route === currentScreenId;
+  if (returning && updateHash && history.state?.deskLink) {
+    // Use the browser's real dashboard entry for both the UI return and browser Back.
+    history.back();
+    return;
+  }
+  const opening = currentScreenId === 'admin-dashboard' && options.bento;
+  const bento = returning ? last.bento : opening && { ...opening, route: screen.id };
+  function render() {
+    if (request !== navigationId) return false;
+    if (returning) historyStack.pop();
+    renderRoute(screen, viewport, search, {
+      ...options, bento, pushHistory: !returning && pushHistory,
+      deskTop: returning ? last.deskTop : options.deskTop,
+    });
+    return true;
+  }
+  if (bento) moveDesk(viewport, bento, returning, render);
+  else render();
+}
 
+function renderRoute(screen, viewport, search, options) {
+  const { pushHistory, updateHash = true, bento } = options;
   const prevId = currentScreenId;
   const prevIdx = TAB_ORDER.indexOf(prevId);
   const nextIdx = TAB_ORDER.indexOf(screen.id);
@@ -1066,7 +1092,7 @@ async function navigate(screenId, search = '', options = {}) {
 
   if (pushHistory && currentScreenId && currentScreenId !== screen.id) {
     const scrollTop = ['active-workout', 'progress-tab'].includes(screen.id) ? viewport.querySelector('.app-scroll-area')?.scrollTop : 0;
-    historyStack.push({ id: currentScreenId, search: returnSearch || currentSearch, scrollTop, deskTop: SCREENS[currentScreenId]?.mode === 'admin' ? viewport.scrollTop : 0 });
+    historyStack.push({ id: currentScreenId, bento, search: returnSearch || currentSearch, scrollTop, deskTop: SCREENS[currentScreenId]?.mode === 'admin' ? viewport.scrollTop : 0 });
     if (historyStack.length > 30) historyStack.shift();
   }
 
@@ -1083,7 +1109,9 @@ async function navigate(screenId, search = '', options = {}) {
   if (updateHash) {
     const newHash = `#${screen.id}${currentSearch}`;
     if (window.location.hash !== newHash) {
-      window.history.replaceState(null, '', newHash);
+      if (bento && prevId === 'admin-dashboard') {
+        window.history.pushState({ deskLink: bento }, '', newHash);
+      } else window.history.replaceState(null, '', newHash);
     }
   }
 
@@ -1122,7 +1150,7 @@ async function navigate(screenId, search = '', options = {}) {
       if (splash) splash.addEventListener('reveal', enter, { once: true, signal: abort.signal });
       else enter();
     });
-  } else enter();
+  } else if (!bento) enter();
   if (options.reveal) {
     const abort = new AbortController();
     options.reveal(abort.signal);
@@ -1229,6 +1257,8 @@ mobileMql.addEventListener('change', () => {
 window.addEventListener('hashchange', () => {
   const next = parseInitialHash();
   if (next.id !== currentScreenId || next.search !== currentSearch || document.querySelector('#screen-viewport[aria-busy]')) {
-    navigate(next.id, next.search, { pushHistory: false, updateHash: false });
+    const link = history.state?.deskLink;
+    const bento = currentScreenId === 'admin-dashboard' && link?.route === next.id ? link : null;
+    navigate(next.id, next.search, { pushHistory: !!bento, updateHash: false, bento });
   }
 });
