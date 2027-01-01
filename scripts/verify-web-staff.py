@@ -25,8 +25,13 @@ def scenario(browser, w, h, motion):
     def content():
         return p.inner_text('.staff-app')
     def db():
-        return p.evaluate('JSON.parse(localStorage.phusa_riverside_desk_v1)')
+        return p.evaluate("JSON.parse(localStorage.getItem('phusa_riverside_desk_v1'))")
     def snap(name):
+        assert 'DEMO · 29/12' not in content()
+        heading = {'manager':'Phân công lớp', 'reception':'Lịch PT', 'pt':'Khách của tôi',
+                   'group':'Hôm nay · 29/12', 'coach':'PT'}.get(name)
+        if heading:
+            assert heading in p.locator('.staff-app h2').all_text_contents(), name
         p.wait_for_function("()=>document.querySelector('.staff-app main').getAnimations().every(a=>a.playState!=='running')")
         p.wait_for_timeout(80)
         overflow = p.evaluate("""()=>[...document.querySelectorAll('.staff-app,.staff-app main,.sw-row,.sw-options,.sw-top,.sw-action,.sw-hero strong,.sw-hero p,.sw-stats')]
@@ -50,7 +55,9 @@ def scenario(browser, w, h, motion):
     click('contracts:')
     snap('contracts')
     p.keyboard.press('Escape')
-    click('person:1','renew:1')
+    click('person:1')
+    snap('coach')
+    click('renew:1')
     snap('renew')
     click('do:renew')
     assert 'Đã gia hạn' in content() and not action('renew:1').count()
@@ -134,8 +141,8 @@ def scenario(browser, w, h, motion):
         mark.select_option('present')
         other.click('#save-attendance')
         p.wait_for_function("document.querySelector('input[value=present]').checked")
-        other.evaluate("""()=>{const d=JSON.parse(localStorage.phusa_staff_riverside_v1);
-          d.find(r=>r.id===5).paused=true;localStorage.phusa_staff_riverside_v1=JSON.stringify(d)}""")
+        other.evaluate("""()=>{const d=JSON.parse(localStorage.getItem('phusa_staff_riverside_v1'));
+          d.find(r=>r.id===5).paused=true;localStorage.setItem('phusa_staff_riverside_v1',JSON.stringify(d))}""")
         p.wait_for_selector('h1:text("Không thể truy cập")')
         assert not action('do:roll').count()
         snap('revoked')
@@ -144,7 +151,7 @@ def scenario(browser, w, h, motion):
     if action('switch').count():
         click('switch')
     click('reset:','confirm-reset')
-    assert p.evaluate("!localStorage.phusa_staff_riverside_v1 && !localStorage.phusa_riverside_desk_v1 && localStorage.phusa_demo_name==='Minh'")
+    assert p.evaluate("!localStorage.getItem('phusa_staff_riverside_v1') && !localStorage.getItem('phusa_riverside_desk_v1') && localStorage.getItem('phusa_demo_name')==='Minh'")
     click('exit')
     p.wait_for_url('**/#settings')
     p.goto(BASE+'#staff-workspace?role=class&id=5&slot=1-1')

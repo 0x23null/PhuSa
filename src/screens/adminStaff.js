@@ -33,7 +33,7 @@ const filters = [
 const icon = (n) => `<span aria-hidden="true" class="material-symbols-outlined">${n}</span>`;
 const badge = (r) => `<span class="team-badge" data-state="${status(r)}">${status(r)}</span>`;
 export const staff = `<main class="team">
-<header><div><h1>Nhân sự</h1><p>Phù Sa Riverside · 29/12/2026</p></div>
+<header><div><h1>Nhân sự</h1><p>Phù Sa Riverside</p></div>
 <button class="team-primary" data-new>${icon('add')}Thêm nhân sự</button></header>
 <section class="team-overview" aria-label="Tổng quan ca làm dự kiến">
   <div class="team-overview-heading">

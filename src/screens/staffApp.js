@@ -56,7 +56,6 @@ export function mountStaffApp(root, ctx) {
    ${page.role ? '<button data-sw="switch">Đổi ca</button>' : ''}
    <button data-sw="exit">Hội viên ${icon('arrow_forward')}</button></div>
    <main class="app-main">
-    <div class="sw-kicker">DEMO · 29/12/2026</div>
     <h1 tabindex="-1">${esc(page.title)}</h1><p class="sw-meta">${esc(page.subtitle)}</p>
     ${page.issue ? `<p class="sw-warn sw-alert" role="alert">${esc(page.issue)}</p>` : ''}
     ${page.message ? `<p class="sw-alert" role="status">${esc(page.message)}</p>` : ''}
