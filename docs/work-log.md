@@ -352,3 +352,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 ### Task 4 · Shared data checkpoint
 
 - Curated 36 repetition-based entries covering 11 primary muscle labels and seven movement patterns from the pinned 850-row source. The shared local catalog supplies Vietnamese labels, multi-word accent-insensitive search, original English aliases, combined primary muscle and equipment filters and matching for older name-only web saves. Retained the existing Expo routine IDs. See [attribution and selection](exercise-catalog.md). New entries will use editable demo targets with no assumed load.
+
+### Task 4 · Web integration checkpoint
+
+- Replaced the inline picker and editor script with mounted modules. The original AI template logic moved with the editor. The sheet uses the existing motion controller, a result count, keyboard focus containment, Escape, scroll restoration, combined filters and a local credit view. Select a row to review metadata and set targets. Existing entries remain inspectable and cannot be added twice.
+- Store edited routines within phusa_demo_plan so the current reset policy still owns the whole draft library. Accept older single-plan saves and preserve exercise IDs when building a session. Save and resume uses the current snapshot if one exists. Initial Chromium smoke passed adding RDL and starting at 320 and 390. Refined the short sheet and touch focus after inspecting the captures. Full validation pending.
