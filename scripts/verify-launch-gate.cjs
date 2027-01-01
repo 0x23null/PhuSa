@@ -87,6 +87,7 @@ const load=file=>{
   },{filename:file});
   return m.exports;
 };
+mocks['@/components/ExerciseDemo']=load('src/components/ExerciseDemo.tsx');
 mocks['@/data/visitDensity']=load('src/data/visitDensity.ts');
 mocks['@/theme/tokens']=load('src/theme/tokens.ts');
 // Use the production batch and asset inventory with controllable native decoders.
