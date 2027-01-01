@@ -180,12 +180,16 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const prompt='Lần trước tôi tập bài này bao nhiêu?';
  const composer=()=>find('TextInput',n=>n.props.accessibilityLabel==='Hỏi Phù Sa');
- async function askHistory(q){
+ async function askHistory(q,tap=false){
   composer().clear=noop;
-  if(q===prompt)press(q);
+  if(tap || q===prompt)press(q);
   else sync(()=>composer().props.onSubmitEditing({nativeEvent:{text:q}}));
   assert.ok(nodes(rootHost).some(n=>n.type==='Thinking'));
-  await wait(1100);
+  const deadline=performance.now()+3000;
+  while(nodes(rootHost).some(n=>n.type==='Thinking')){
+   assert.ok(performance.now()<deadline,'Still thinking about '+q);
+   await wait(20);
+  }
   return text(nodes(rootHost).filter(n=>n.type==='Text' && n.props.accessibilityLiveRegion==='polite').at(-1));
  }
  showHub();
@@ -223,6 +227,36 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
  unmount();showHub();await wait(45);
  assert.equal(await askHistory('BB Bench Press'),reply);
  assert.equal(writes.length,saved);
+ // Hydrate the three presses together and select actual follow-up controls.
+ unmount();
+ const bar=['bp','Đẩy tạ đòn ghế phẳng',62];
+ const flat=['db-bench','Đẩy tạ đơn ghế phẳng',24];
+ const incline=['idb','Đẩy tạ đơn ghế dốc trên',18];
+ const exercises=[bar,flat,incline].map(([id,name,weightKg])=>({
+  id,name,sets:[{weightKg,reps:8,completedAt:completed.completedAt},{weightKg:999,reps:8,done:false}],
+ }));
+ const fixture={...JSON.parse(storageData.get(storageKey)),history:[{...completed,exercises}]};
+ storageData.set(storageKey,JSON.stringify(fixture));
+ showHub();
+ const deadline=performance.now()+3000;
+ while(!app.hydrated){
+  assert.ok(performance.now()<deadline,'History fixture did not hydrate');
+  await wait(5);
+ }
+ for(const [question,choices] of [
+  ['Lần trước đẩy ngực tạ đơn bao nhiêu?',[flat,incline]],
+  ['lan truoc day nguc ta don bao nhieu?',[bar,flat,incline]],
+ ]){
+  for(const [,name,load] of choices){
+   assert.equal(await askHistory(question),'Bạn muốn xem bài nào?');
+   const chips=nodes(find('ScrollView',n=>n.props.horizontal)).filter(n=>n.type==='Pressable').map(text);
+   assert.deepEqual(chips,choices.map(([,label])=>label));
+   const answer=await askHistory(name,true);
+   assert.ok(answer.includes(name) && answer.includes(load+' kg × 8 lần'),answer);
+  }
+ }
+ assert.equal(writes.length,saved);
+ console.log('PASS mounted Expo paired press prompts and all five chip selections');
  console.log('PASS mounted Expo assistant and real provider, completed sessions, active isolation, typing, quick prompt, remount and read-only answers');
  process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1)});
