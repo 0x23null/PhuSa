@@ -54,9 +54,11 @@ def exercise(p, width, motion):
     p.wait_for_selector('.app-splash-overlay',state='detached')
     snap('overview')
     action('active')
+    p.wait_for_selector('.op-list button')
     assert p.locator('.op-list button').count()==17
     go('dashboard','.ps-members')
     action('newMembers')
+    p.wait_for_selector('.op-list button')
     assert p.locator('.op-list button').count()==3
     go('dashboard','.ps-class')
     p.locator('aside a[href="#admin-sales"]').press('Enter')

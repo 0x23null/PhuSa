@@ -1,4 +1,5 @@
 import './adminSchedule.css';
+import { moveRoster } from '../animations/deskMotion.js';
 
 import scheduleData from '../../apps/mobile/src/data/schedule.json';
 import { classes as slots, enrolled, cancelled } from './bookingState.js';
@@ -162,10 +163,26 @@ export function mountSchedule(viewport, ctx) {
   }
   filters.forEach((button) => button.addEventListener('click', () => filter(button.dataset.show)));
 
-  viewport.querySelector('.week-rows').onclick = (event) => openRoster(event.target.closest('.agenda-row'));
+  const fromTile = ctx.previous === 'admin-dashboard' && new URLSearchParams(ctx.search).has('slot');
+  viewport.querySelector('.week-rows').onclick = (event) => {
+    const row = event.target.closest('.agenda-row');
+    if (!row) return;
+    if (fromTile) moveRoster(viewport, row, dialog, false, () => openRoster(row));
+    else openRoster(row);
+  };
+  if (fromTile) {
+    dialog.style.animation = 'none';
+    const dismiss = (event) => {
+      event.preventDefault();
+      moveRoster(viewport, current, dialog, true, () => dialog.close());
+    };
+    dialog.addEventListener('cancel', dismiss);
+    dialog.querySelector('.dismiss-class').onclick = dismiss;
+  }
   function openRoster(row) {
     if (!row) return;
     current = row;
+    dialog.dataset.roster = row.dataset.slot;
     const { date, booked, status } = row.dataset;
     const time = row.querySelector('.agenda-time').textContent;
     dialog.querySelector('#class-name').textContent = row.querySelector('strong').textContent;

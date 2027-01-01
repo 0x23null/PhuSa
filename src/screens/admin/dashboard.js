@@ -78,7 +78,7 @@ export function dashboard(db) {
  <div class="op-overview ps-bento">
  <button class="tile-card ps-hero" data-action="scan" style="background-image:linear-gradient(0deg,#23140cf5,transparent 67%),url(${gym})">
  <span>Phù Sa Riverside</span><div>Đang tập<strong>${count}<em> / 50</em></strong></div>
- <footer>${visits} lượt vào <b>Check-in ${arrow}</b></footer></button>
+ <footer><span>${visits} lượt vào</span> <b>Check-in ${arrow}</b></footer></button>
  <section class="tile-card ps-income">
  <button data-action="tab" data-key="receipts"><span>Doanh thu hôm nay ${arrow}</span><strong>${money(
    sum(

@@ -1,0 +1,65 @@
+/* Only the desk transaction opts in. The browser owns all snapshots and hit testing stays live. */
+:root[data-desk-motion] {
+  --desk-travel: 410ms;
+  --desk-curve: cubic-bezier(.22,.74,.18,1);
+}
+:root[data-desk-motion=return] {
+  --desk-travel: 340ms;
+  --desk-curve: cubic-bezier(.3,.68,.18,1);
+}
+:root[data-desk-motion]::view-transition { pointer-events: none; }
+:root[data-desk-motion]::view-transition-group(root) { animation-duration: 190ms; }
+:root[data-desk-motion]::view-transition-group(desk-surface),
+:root[data-desk-motion]::view-transition-group(desk-value) {
+  animation-duration: var(--desk-travel);
+  animation-timing-function: var(--desk-curve);
+}
+:root[data-desk-motion]::view-transition-group(desk-value) { z-index: 2; }
+:root[data-desk-motion]::view-transition-image-pair(desk-surface) {
+  animation: desk-material var(--desk-travel) both;
+  overflow: clip;
+  border-radius: 20px;
+}
+:root[data-desk-motion]::view-transition-old(desk-surface),
+:root[data-desk-motion]::view-transition-new(desk-surface) {
+  height: 100%;
+  width: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+:root[data-desk-motion]::view-transition-old(desk-value),
+:root[data-desk-motion]::view-transition-new(desk-value) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* Keep text at its natural size while the container opens. Exchange content only once. */
+:root[data-desk-motion]::view-transition-old(desk-surface) {
+  animation: desk-leave var(--desk-travel) both;
+}
+:root[data-desk-motion]::view-transition-new(desk-surface) {
+  animation: desk-arrive var(--desk-travel) both;
+}
+:root[data-desk-motion]::view-transition-old(desk-value) {
+  animation: desk-ink-out var(--desk-travel) both;
+}
+:root[data-desk-motion]::view-transition-new(desk-value) {
+  animation: desk-ink-in var(--desk-travel) both;
+}
+:root[data-desk-motion]::view-transition-old(root) {
+  z-index: 1;
+  animation: desk-context 95ms ease-out both;
+}
+:root[data-desk-motion]::view-transition-new(root) { animation: none; }
+@keyframes desk-context { to { opacity: 0; } }
+@keyframes desk-leave { 0% { opacity: 1; } 19%,100% { opacity: 0; } }
+@keyframes desk-arrive { 0%,19% { opacity: 0; } 67%,100% { opacity: 1; } }
+@keyframes desk-ink-out { 0%,13% { opacity: 1; } 19%,100% { opacity: 0; } }
+@keyframes desk-ink-in { 0%,16% { opacity: 0; } 22%,100% { opacity: 1; } }
+@keyframes desk-material {
+  0% { background-color: var(--desk-from); }
+  43%,70% { background-color: var(--desk-to); }
+  100% { background-color: transparent; }
+}
