@@ -409,3 +409,9 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - After 46eb5a0 the mounted Expo test exercised the five roles, staff storage re-open, one reset, hardware back, save failure, notes and attendance with mocked platform controls. All 11 staff logic tests passed. The first browser pass on 320×568 succeeded. At 390×844 a live revocation removed client data but left an extra back step. The controller now discards that stack and guards partially revoked reception views. A tapped free locker is preselected and PT rows show remaining credits.
 - Next rerun Chromium from a clean build including both motion settings, inspect evidence, complete regression, typecheck and offline export. No physical-device claims or deployment.
+
+### Task 5 · Document staff review paths and browser evidence
+
+- Product and executable tests at 6280ae52cca91c4a38ca25622aeeceaed40a2b4b passed a clean archived root npm ci and Vite build, 70 Node tests including 11 staff cases and pinned MoveKit verification, all six mounted and native QA scripts, demo QR decode, mobile typecheck and offline Android Metro export. Bundle entry-38a328a59a91f9ec801b34d571619d48.hbc. No dependencies added to the project.
+- [Review guide and images](staff-workspaces.md) include both the web demo and a temporary React Native Web 0.21.2 browser host for the actual Expo screen with mocked platform services. Both passed 320×568 and 390×844 in normal and reduced motion. Desktop attendance and staff revocation reflected in the open web staff screen. The previously failing return after revocation now passes. Inspected the role, action, denial and admin captures. No device acceptance.
+- Prior web regression runs still in progress. Await final results before acceptance. Review branch only.
