@@ -140,7 +140,7 @@ export function workspace(storage, env) {
                 stack = [];
               }),
               false,
-              r.name
+              (r.id === 0 ? 'Phù Sa' : r.name)
                 .split(' ')
                 .slice(-2)
                 .map((w) => w[0])
@@ -200,7 +200,7 @@ export function workspace(storage, env) {
       function appointment(s) {
         row(
           member(s.member).name,
-          trainer(s.coach)?.name || 'Chưa có HLV',
+          role === 'pt' ? member(s.member).credits + ' buổi còn lại' : trainer(s.coach)?.name || 'Chưa có HLV',
           s.state,
           open('session', s.id),
           false,
@@ -347,7 +347,7 @@ export function workspace(storage, env) {
               : g.booked.length + '/' + s.capacity + ' đã đặt · ' + g.waiting.length + ' chờ',
             g.cancelled ? 0 : g.booked.length / s.capacity,
           );
-          if (!g.covered) text('Ngoài giờ đã khai báo · ' + hours(actor), true);
+          if (!g.cancelled && !g.covered) text('Ngoài giờ đã khai báo · ' + hours(actor), true);
           if (!g.cancelled) {
             section('Danh sách · ' + g.present + ' có mặt');
             for (const id of g.booked) {
@@ -424,7 +424,8 @@ export function workspace(storage, env) {
             for (const s of booked) appointment(s);
           }
         } else if (route.page === 'members') {
-          page.title = 'Tra cứu hội viên';
+          check(can('members') || (can('qr-scanner') && !subject), deny);
+          page.title = subject ? 'Chọn hội viên · ' + subject : 'Tra cứu hội viên';
           blocks.push({ type: 'search', title: 'Tên hoặc mã hội viên' });
           for (const m of db.members) row(m.name, '#' + m.id, cardState(m), open('member', m.id), !eligible(m));
         } else if (route.page === 'lockers' && can('members')) {
@@ -434,13 +435,14 @@ export function workspace(storage, env) {
               l.id,
               l.repair ? 'Bảo trì' : l.member ? member(l.member).name : 'Trống',
               '',
-              l.member ? open('member', l.member) : l.repair ? '' : open('members'),
+              l.member ? open('member', l.member) : l.repair ? '' : open('members', l.id),
             );
         } else if (route.page === 'cancel' && can('schedule')) {
           const s = byId(db.sessions, subject);
           text('Huỷ buổi PT lúc ' + time(s) + ' của ' + member(s.member).name + '?');
           button('Xác nhận huỷ', act('cancel', { session: subject }, true));
         } else {
+          check(route.page === 'member' && (can('members') || can('qr-scanner')), deny);
           const m = member(subject);
           check(m, deny);
           page.title = m.name;
@@ -459,6 +461,7 @@ export function workspace(storage, env) {
                 'Tủ trống',
                 'locker',
                 free.map((l) => [l.id, l.id]),
+                free.find((l) => l.id === stack.at(-2)?.id)?.id,
               );
               button(
                 'Cấp tủ',
@@ -490,7 +493,12 @@ export function workspace(storage, env) {
       }
     } catch (error) {
       handlers.clear();
+      // Never revive a revoked session if the directory changes again.
+      select();
       blocks.length = 0;
+      page.role = '';
+      page.message = '';
+      page.subtitle = 'Phù Sa Riverside';
       page.issue = error.message;
       page.title = 'Không thể truy cập';
     }

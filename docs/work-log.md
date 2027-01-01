@@ -404,3 +404,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - After 269753d, mounted native controls via Settings → Ca làm việc. Expo uses the same controller, schedule and grants with a separate AsyncStorage envelope. The member profile and bookings are read only. The existing preview revision policy now includes that envelope. No package, runtime, launch gate or navigation redesign.
 - Expo typecheck and eight revision tests passed. Next verify mounted actions, web desk sharing, screenshots, clean build, Android export and full regression on this branch.
+
+### Task 5 · Test mounted and browser staff actions and close revoked routes
+
+- After 46eb5a0 the mounted Expo test exercised the five roles, staff storage re-open, one reset, hardware back, save failure, notes and attendance with mocked platform controls. All 11 staff logic tests passed. The first browser pass on 320×568 succeeded. At 390×844 a live revocation removed client data but left an extra back step. The controller now discards that stack and guards partially revoked reception views. A tapped free locker is preselected and PT rows show remaining credits.
+- Next rerun Chromium from a clean build including both motion settings, inspect evidence, complete regression, typecheck and offline export. No physical-device claims or deployment.

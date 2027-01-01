@@ -167,3 +167,28 @@ test('Workspace confirmation resets only desk storage and initial fixtures are u
   assert.equal(storage.getItem('phusa_mobile_demo_state_v1'), 'member');
   assert.deepEqual(launch({ restricted: () => true }).view().blocks, []);
 });
+
+test('Reception follows the selected free locker and loses directory access on grant change', () => {
+  const { run, load, storage, view } = launch();
+  run('as:reception:6');
+  run('lockers:');
+  run('members:A07');
+  const detail = run('member:0842');
+  assert.equal(detail.blocks.find((b) => b.name === 'locker').value, 'A07');
+  const rows = load().staff;
+  rows[5].access = ['schedule'];
+  storage.setItem(key, JSON.stringify(rows));
+  assert.deepEqual(view().blocks, []);
+  assert.ok(run('do:assign', { locker: 'A07' }).issue);
+  assert.equal(load().db.lockers[6].member, '');
+  assert.equal(run('back').title, 'Chọn ca demo');
+});
+test('Cancellation is visible, excludes today count and never exposes attendance', () => {
+  const { run } = launch({ cancelled: new Set(['1-2']) });
+  const home = run('as:class:5');
+  assert.match(content(home), /1 lớp hôm nay/);
+  const roster = run('roster:1-2');
+  assert.match(content(roster), /Đã huỷ/);
+  assert.doesNotMatch(content(roster), /do:roll/);
+  assert.ok(run('do:roll').issue);
+});
