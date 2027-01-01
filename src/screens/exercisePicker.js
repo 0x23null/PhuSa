@@ -1,3 +1,4 @@
+import { demoAfter } from '#exercise-demo';
 import {
   catalog,
   credit,
@@ -119,6 +120,7 @@ export function mountPicker(root, current, add) {
         <label>Lần<input name="reps" value="10"></label><label>kg<input name="weight" inputmode="decimal" value="0"></label></div>
         <p role="alert"></p><button>Thêm vào giáo án</button></form>`
       }`;
+    demoAfter(info.querySelector('p'), item);
     info.querySelector('form')?.addEventListener('submit', (event) => {
       event.preventDefault();
       if (sheet.hidden || includesExercise(current(), item)) return;

@@ -1,3 +1,4 @@
+import { demoAfter } from '#exercise-demo';
 import { normalVisits, quietVisit } from '../../apps/mobile/src/data/visitDensity.ts';
 export function mountWorkoutTab(viewport) {
   const get = (id) => viewport.querySelector('#' + id);
@@ -141,6 +142,7 @@ export function mountWorkoutTab(viewport) {
     get('ex-edit-sets').value = ex.sets;
     get('ex-edit-reps').value = ex.reps;
     get('ex-edit-weight').value = ex.weight;
+    demoAfter(get('ex-sheet-title').parentElement, ex);
     exSheet.hidden = false;
   }
   get('close-ex-btn').addEventListener('click', () => {

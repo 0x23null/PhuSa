@@ -1,0 +1,20 @@
+button.demo-link {
+  display:inline-flex; align-self:flex-start; align-items:center; gap:7px; min-height:44px;
+  color:#884620; font:600 14px Inter,sans-serif;
+}
+button.demo-link svg {flex:none}
+button.demo-dark {margin-right:auto; order:-1; color:#ffce9e; font-size:13px}
+.motion-demo {
+  margin:auto; padding:0; border:0; border-radius:24px; width:min(390px,calc(100% - 28px));
+  max-height:calc(100dvh - 32px); color:#35251d; background:#fffaf1; font:500 14px Inter,sans-serif;
+}
+.motion-demo::backdrop {background:rgba(30,19,12,.55)}
+.motion-demo header,.motion-demo footer {display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px 18px;}
+.motion-demo small {color:#865435;font-size:12px;font-weight:600}
+.motion-demo h2 {margin-top:5px;font:700 18px/1.35 'Plus Jakarta Sans',sans-serif}
+.motion-demo header button {flex:none;width:44px;height:44px;border-radius:50%;background:#f1e8db}
+.motion-demo header button span {vertical-align:middle}
+.demo-stage {background:#eee6db;aspect-ratio:866/480}
+.demo-stage video {width:100%;height:100%;object-fit:contain}
+.motion-demo footer {min-height:76px;color:#705f52;font-size:13px}
+.motion-demo footer button {flex:none;font-weight:600;min-width:94px;min-height:44px;padding:0 16px;border-radius:30px;color:#fffaf1;background:#39261d}

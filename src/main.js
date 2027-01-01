@@ -759,6 +759,8 @@ function wireInlineOnclickNavs(viewport) {
   });
 }
 
+import { activeDemo, closeDemo } from '#exercise-demo';
+
 function wireScreenPolishHooks(screen, viewport, previous) {
   const navWrap = document.getElementById('persistent-bottom-nav');
   const pillWrap = document.getElementById('global-workout-pill');
@@ -808,6 +810,9 @@ function wireScreenPolishHooks(screen, viewport, previous) {
     const dispose = bindPaywallMotion(viewport);
     activeCleanups.push(dispose);
   }
+
+  if (['workout-tab', 'workout-plan', 'active-workout'].includes(screen.id)) activeCleanups.push(closeDemo);
+  if (screen.id === 'active-workout') activeDemo(viewport);
 
   // Active workout and its persistent mini player
   if (screen.id === 'active-workout') {
