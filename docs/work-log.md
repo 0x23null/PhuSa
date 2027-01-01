@@ -389,3 +389,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Audited the directory, grants, preview, metrics, member contracts, scanner, locker, sessions, classes, Expo launch guard and settings. Moved platform-independent desk logic under apps/mobile/src/staff so Metro and Vite can use the same records and mutations. Existing web imports re-export the shared code. No package or native changes.
 - Added scoped identity and class coverage tests. ID 5 is assigned to both Tuesday Yoga sessions, on shift at 18:02, outside declared hours at 07:00 and within hours at 18:30. No assignment or hours changed. 28 initial admin and staff checks passed.
 - Next implement role workflows, native and browser presentation, isolated persistence, revision cleanup, mounted and browser coverage. Billing requires an explicit stored grant. No edits to default reception rights.
+
+### Task 5 · Guard desk mutations by staff role, grant, revision and assignment
+
+- Following 56766c4, implemented shift actions with the shared desk transaction validator. Six staff tests passed including scoped access, duplicate completion, attendance, credit changes, stale writes, manager-only renewal, settlement and revocation of the persisted Sale grant. The built-in operator is separate from editable staff. The explicit Sale provisioning action adds a dedicated staff record, never a grant to reception.
+- Pending shared view model, native and web surfaces, storage isolation and full QA. No release.
