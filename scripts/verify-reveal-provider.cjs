@@ -171,7 +171,6 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
   'expo-linear-gradient':{LinearGradient:'Gradient'},
   'react-native-reanimated':{useReducedMotion:()=>true},
   '@/components/AssistantDot':{AssistantDot:'Dot'},
-  '@/components/AssistantClassPicker':{AssistantClassPicker:'Classes'},
   '@/components/AssistantThinking':{AssistantThinking:'Thinking'},
   '@/components/skia/SkiaBarChart':{SkiaMiniCrowdChart:'Chart'},
  });
@@ -286,5 +285,101 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
  console.log('PASS Expo sample entry card, dates, unmeasured traffic, saved notices, expiry and history isolation');
  console.log('PASS mounted Expo paired press prompts and all five chip selections');
  console.log('PASS mounted Expo assistant and real provider, completed sessions, active isolation, typing, quick prompt, remount and read-only answers');
+ // Use the same revision: a pre-existing holiday booking must survive hydration.
+ const closed='yoga-phuc-hoi-4', open='pilates-tham-4';
+ const warning='Ngoài giờ mở cửa · 07:00 – 19:00';
+ const slot=id=>app.classes.find(c=>c.id===id);
+ const credits=app.ptRemaining;
+ const before=app.bookings;
+ sync(()=>assert.equal(app.toggleClassBooking(closed),false));
+ sync(()=>assert.equal(app.toggleClassBooking('forged'),false));
+ assert.equal(app.bookings,before);
+ assert.equal(slot(closed).spotsLeft,5);
+ const askClasses=async q=>{
+  composer().clear=noop;
+  sync(()=>composer().props.onSubmitEditing({nativeEvent:{text:q}}));
+  const end=performance.now()+5000;
+  while(!text(rootHost).includes('Đã tra cứu')){
+   assert(performance.now()<end,text(rootHost).slice(-260));
+   await wait(20);
+  }
+ };
+ press('Cuộc trò chuyện mới');
+ await askClasses('Tìm lớp Yoga ngày 01/01');
+ assert.match(text(rootHost),/Chưa có lớp phù hợp/);
+ assert.doesNotMatch(text(rootHost),/Xác nhận đặt lớp/);
+ press('Cuộc trò chuyện mới');
+ await askClasses('Tìm lớp ngày 01/01');
+ assert.match(text(rootHost),/Pilates thảm/);
+ assert.doesNotMatch(text(rootHost),/Yoga phục hồi/);
+ press('Xác nhận đặt lớp');
+ assert.equal(slot(open).isBooked,true);
+ assert.equal(slot(open).spotsLeft,2);
+ assert.ok(!slot(closed).isBooked);
+ const params={};
+ mocks['expo-router'].useLocalSearchParams=()=>params;
+ mocks['react-native'].useWindowDimensions=()=>({width:320,height:568});
+ mocks['react-native-svg']={default:'Svg',Ellipse:'Ellipse',__esModule:true};
+ mocks['@/components/TrainerPanel']='PT';
+ Object.assign(mocks['react-native-reanimated'],{
+  __esModule:true,default:{View:'View'},Easing:{bezier:()=>noop},
+  useAnimatedStyle:f=>f(),useSharedValue:value=>({value}),
+ });
+ const Detail=npm('./app/class-detail').default;
+ const Booking=npm('./app/(tabs)/booking').default;
+ const show=(screen,id,section)=>{
+  Object.assign(params,{id,section});
+  sync(()=>r.updateContainer(e(AppStateProvider,null,e(App),e(screen)),root,null));
+ };
+ show(Detail,open);
+ press('Huỷ đặt');
+ assert.equal(slot(open).spotsLeft,3);
+ show(Detail,closed);
+ assert.ok(text(rootHost).includes(warning));
+ assert.doesNotMatch(text(rootHost),/Đặt chỗ|Vào danh sách chờ|Huỷ đặt/);
+ show(Detail,'yoga-phuc-hoi-1');
+ press('Đặt chỗ');
+ assert.equal(slot('yoga-phuc-hoi-1').isBooked,true);
+ press('Huỷ đặt');
+ show(Detail,'pilates-tham');
+ press('Vào danh sách chờ');
+ assert.equal(app.bookings[0].statusLabel,'Đang chờ');
+ press('Huỷ đặt');
+ show(Detail,'4-2');
+ assert.match(text(rootHost),/Không tìm thấy/);
+ show(Booking);
+ sync(()=>find('Pressable',n=>n.props.accessibilityLabel?.endsWith('01/01')).props.onPress());
+ assert.ok(text(rootHost).includes(warning));
+ assert.match(text(rootHost),/Ngưng đặt/);
+ const legacy={id:'legacy-holiday',kind:'class',classId:closed,title:slot(closed).title,
+  timeLabel:slot(closed).dayLabel+' · '+slot(closed).time,isUpcoming:true,statusLabel:'Đã đặt'};
+ await wait(40);
+ unmount();
+ const previous=JSON.parse(storageData.get(storageKey));
+ storageData.set(storageKey,JSON.stringify({...previous,bookings:[legacy,...previous.bookings]}));
+ const restore=async()=>{
+  mount();
+  const end=performance.now()+3000;
+  while(!app.hydrated){assert(performance.now()<end);await wait(10)}
+ };
+ await restore();
+ assert.equal(slot(closed).isBooked,true);
+ assert.equal(slot(closed).spotsLeft,4);
+ show(Detail,closed);
+ assert.ok(text(rootHost).includes(warning) && text(rootHost).includes('Huỷ đặt'));
+ show(Booking,null,'2');
+ assert.ok(text(rootHost).includes(warning));
+ press('Huỷ lịch Yoga phục hồi, '+legacy.timeLabel);
+ assert.equal(slot(closed).isBooked,false);
+ assert.equal(slot(closed).spotsLeft,5);
+ assert.equal(app.ptRemaining,credits);
+ assert.deepEqual(app.bookings,before);
+ await wait(40);
+ unmount();
+ await restore();
+ assert.equal(slot(closed).isBooked,false);
+ sync(()=>assert.equal(app.toggleClassBooking(closed),false));
+ assert.deepEqual(app.bookings,before);
+ console.log('PASS mounted Expo holiday search, booking, cancellation, direct guard, waitlist, same-revision restore and PT isolation');
  process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1)});

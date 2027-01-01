@@ -549,3 +549,9 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Added an hours notice to the admin week and roster, excluding restricted sessions from the open-only filter. Cancellation suppresses the hours notice and restoration returns the original restriction. Capacity, attendance and the weekly mix still use the original records.
 - The shared staff view shows the dated conflict to schedule-authorized management and the assigned group coach, including the coach roster. Kept Tuesday shift coverage separate, with no new roster permissions or assignments.
 - Passed 16 staff workspace and admin class tests plus mounted Expo staff including manager, Yoga roster and reception isolation. Next: exercise the hydrated member provider and built browser flows, inspect visuals and run all suites.
+
+### Class hours · Exercise legacy class bookings and keep notices clear on short phones
+
+- Mounted the real Expo class picker with the assistant, calendar, detail, booked panel and persisted provider. The pilot passed normal booking, PT isolation, regular waitlisting, direct denial, existing booking restore and cancellation followed by a second hydration. Added Chromium coverage using isolated tab-local fixture state for pre-existing enrolment and a forced full slot, with no production test hooks.
+- Initial Chromium captures showed a chevron overrun and a warning behind the floating tabs on 320×568. Tightened short calendar spacing on both surfaces and reserved the full icon width. Rechecked 320 in both motion modes. A 768 reduced-motion pilot also verified the roster, cancel and restore.
+- Shared assistant lookup now checks contradictory or unsupported numeric days and invalid times before recommending classes. Reused parsed intervals and added confirmation tests. 16 parity cases passed. Full clean regression and visual review pending on this commit.

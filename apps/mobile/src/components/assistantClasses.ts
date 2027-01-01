@@ -33,8 +33,9 @@ function plain(text: string) {
 export function classQuery(text: string, previous?: ClassQuery): ClassQuery | undefined {
   const q = plain(text);
   const subject = q.match(/yoga|pilates|zumba|nhay/)?.[0];
-  const day = q.match(/\b(?:thu\s*|t)([2-7])\b/);
-  const date = q.match(/\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d+))?\b/);
+  const day = q.match(/\b(?:thu\s*|t)(\d+)\b/);
+  const dates = [...q.matchAll(/\b(\d+)\s*[/-]\s*(\d+)(?:\s*[/-]\s*(\d+))?\b/g)];
+  const date = dates[0];
   const weekend = q.includes('cuoi tuan');
   const sunday = /chu nhat|\bcn\b|ngay mai|^mai\b/.test(q);
   const today = /hom nay|(?:sang|trua|chieu|toi) nay/.test(q);
@@ -58,7 +59,14 @@ export function classQuery(text: string, previous?: ClassQuery): ClassQuery | un
           : (previous?.days ?? [5, 6]);
   if (date) {
     const index = fixtureDay(date[1], date[2], date[3]);
-    days = index < 0 || (day && Number(day[1]) - 2 !== index) ? [] : [index];
+    const mismatch =
+      (day && Number(day[1]) - 2 !== index) ||
+      (weekend && index < 5) ||
+      (sunday && index !== 6) ||
+      (today && index !== 5);
+    days = index < 0 || mismatch || dates.length > 1 ? [] : [index];
+  } else if ((day && !/^[2-7]$/.test(day[1])) || /\bngay\s+\d+\b|\d\s*\//.test(q)) {
+    days = [];
   }
   let [from, until] =
     period === 'sang'
@@ -71,6 +79,7 @@ export function classQuery(text: string, previous?: ClassQuery): ClassQuery | un
             ? [1080, 1440]
             : [0, 1440];
   if (time) {
+    if (Number(time[2]) > 23 || Number(time[3] || 0) > 59) days = [];
     const value = Number(time[2]) * 60 + Number(time[3] || 0);
     if (time[1] === 'truoc') until = value;
     else {
@@ -81,9 +90,7 @@ export function classQuery(text: string, previous?: ClassQuery): ClassQuery | un
   return {
     days,
     subject:
-      subject === 'nhay'
-        ? 'zumba'
-        : (subject ?? (refine && !/\blop\b/.test(q) ? previous.subject : '')),
+      subject === 'nhay' ? 'zumba' : (subject ?? (refine && !/\blop\b/.test(q) ? previous.subject : '')),
     from,
     until,
   };
@@ -102,8 +109,14 @@ export function findClasses(query: ClassQuery, slots: ClassSlot[], ptLabels: str
   const busy = slots
     .filter((c) => c.isBooked)
     .map((c) => {
-      const [start, end] = c.time.split(' – ').map(minutes);
-      return { day: c.dayIndex, start, end, pt: false };
+      const range = classHours(c.dayIndex, c.time);
+      // A saved slot with no reliable interval cannot be cleared for a new overlap.
+      return {
+        day: c.dayIndex,
+        start: range ? minutes(range.start) : 0,
+        end: range ? minutes(range.end) : 1440,
+        pt: false,
+      };
     });
   for (const label of ptLabels) {
     const date = label.match(/\d{2}\/\d{2}/)?.[0];
@@ -114,9 +127,11 @@ export function findClasses(query: ClassQuery, slots: ClassSlot[], ptLabels: str
   }
   const days = slots.filter((c) => query.days.includes(c.dayIndex));
   const matches = days.filter((c) => {
-    const [start, end] = c.time.split(' – ').map(minutes);
+    const range = classHours(c.dayIndex, c.time);
+    if (!range || range.outside) return false;
+    const start = minutes(range.start);
+    const end = minutes(range.end);
     return (
-      classHours(c.dayIndex, c.time)?.outside === false &&
       !c.isBooked &&
       !c.isFull &&
       c.spotsLeft > 0 &&
@@ -137,8 +152,13 @@ export function findClasses(query: ClassQuery, slots: ClassSlot[], ptLabels: str
   const appointments = busy.filter((b) => query.days.includes(b.day));
   const pt = appointments.find((b) => b.pt);
   const date = (i: number) => slots.find((c) => c.dayIndex === i)?.dayLabel ?? '';
+  const unknown =
+    !query.days.length ||
+    days.some((c) => plain(c.title).includes(query.subject) && !classHours(c.dayIndex, c.time));
   const intro = !choices.length
-    ? 'Chưa có lớp phù hợp. Bạn thử đổi giờ hoặc xem lịch tuần nhé.'
+    ? unknown
+      ? 'Bạn xác nhận lại ngày và giờ học nhé.'
+      : 'Chưa có lớp phù hợp. Bạn thử đổi giờ hoặc xem lịch tuần nhé.'
     : pt && !count(choices[0].dayIndex)
       ? `Bạn đã có buổi PT vào ${date(pt.day)}. Mình ưu tiên ngày trống để bạn dễ sắp xếp.`
       : appointments.length

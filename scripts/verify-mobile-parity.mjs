@@ -291,3 +291,20 @@ test('Unverified day and interval require confirmation without inferred hours', 
   assert.equal(classWarning(4,'07:00 – 19:00'),'');
   assert.equal(classWarning(0,'05:30 – 22:00'),'');
 });
+
+test('The assistant asks for confirmation on contradictory dates or invalid intervals', async () => {
+  const {classQuery,findClasses} = await sourceModule('components/assistantClasses.ts');
+  const slots = structuredClone(INITIAL_CLASSES);
+  const ask = q => findClasses(classQuery(q),slots,[]);
+  for (const q of ['Yoga 01/01/2026', 'Yoga 31/02', 'Yoga ngày 01/', 'Lớp thứ 8',
+    'Yoga 01/01 và 03/01', 'Lớp Chủ nhật 01/01', 'Lớp trước 25:00']) {
+    assert.deepEqual(ask(q).choices, [], q);
+    assert.match(ask(q).intro,/xác nhận/, q);
+  }
+  const slot = slots.find(c=>c.id==='pilates-tham-4');
+  slot.time = '07:00-19:00';
+  assert.deepEqual(ask('Lớp 1 / 1').choices.map(c=>c.id),[slot.id]);
+  slot.time = '12:00 – 12:00';
+  assert.deepEqual(ask('Lớp 1/1').choices,[]);
+  assert.match(ask('Lớp 1/1').intro,/xác nhận/);
+});

@@ -15,6 +15,11 @@ let day = 3;
 let category = 0;
 import { classes, enrolled, pt, remaining, cancelled } from './bookingState.js';
 export { creditPtSessions } from './bookingState.js';
+const tone = (item) => {
+  if (item.full) return 'full';
+  if (enrolled.has(item.key)) return 'booked';
+  return item.hoursWarning ? 'restricted' : 'open';
+};
 const status = (item) =>
   enrolled.has(item.key)
     ? item.full
@@ -155,7 +160,7 @@ export function mountBooking(viewport, { previous }) {
       <a class="cs-class-card" href="../class-detail/ClassDetail.html?slot=${item.key}">
         <time>${item.time.slice(0, 5)}<small>${item.time.slice(-5)}</small></time>
         <span class="class-name"><strong>${item.title}</strong><small>${item.instructor} · ${item.room}</small></span>
-        <span class="class-status" data-tone="${item.full || item.hoursWarning && !enrolled.has(item.key) ? 'full' : enrolled.has(item.key) ? 'booked' : 'open'}">${status(item)}</span>
+        <span class="class-status" data-tone="${tone(item)}">${status(item)}</span>
         ${icon('chevron_right')}
         ${warningLine(item)}
       </a>`
@@ -213,9 +218,10 @@ export function mountClass(viewport, { search }) {
     get('#cd-book-btn').disabled = get('#cd-book-btn').hidden;
     get('#cd-book-btn').textContent = item.full ? 'Vào danh sách chờ' : 'Đặt chỗ';
     get('[data-class=confirmed]').textContent = item.full ? 'Đang chờ chỗ' : 'Đã đặt chỗ';
-    get('#cd-spots-badge').textContent = cancelled.has(item.key) ? 'Đã huỷ lớp' : warning ? 'Ngưng nhận đặt chỗ' : item.full
-        ? 'Đã đầy'
-        : `Còn ${item.spotsLeft - Number(booked)}/${item.capacity} chỗ`;
+    const spots = item.full ? 'Đã đầy' : `Còn ${item.spotsLeft - Number(booked)}/${item.capacity} chỗ`;
+    get('#cd-spots-badge').textContent = cancelled.has(item.key)
+      ? 'Đã huỷ lớp'
+      : warning ? 'Ngưng nhận đặt chỗ' : spots;
   }
   get('#cd-book-btn').onclick = () => {
     if (!enrol(item.key, true)) return;

@@ -11,7 +11,9 @@ const dates = schedule.days.map((label, index) => {
 
 export function fixtureDay(day: string, month: string, year?: string) {
   const label = day.padStart(2, '0') + '/' + month.padStart(2, '0');
-  return dates.findIndex((date) => date && (year ? date === label + '/' + year : date.startsWith(label + '/')));
+  return dates.findIndex(
+    (date) => date && (year ? date === label + '/' + year : date.startsWith(label + '/'))
+  );
 }
 
 const interval = /^((?:[01]\d|2[0-3]):[0-5]\d)\s*[–-]\s*((?:[01]\d|2[0-3]):[0-5]\d)$/;
@@ -24,6 +26,8 @@ export function classHours(dayIndex: number, time: string) {
   const hours = date === publishedHours.holiday.date ? publishedHours.holiday : publishedHours.normal;
   const outside = range[1] < hours.open || range[2] > hours.close;
   return {
+    start: range[1],
+    end: range[2],
     outside,
     reason: outside ? 'Ngoài giờ mở cửa · ' + hoursText(hours) : '',
   };

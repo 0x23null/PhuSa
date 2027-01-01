@@ -73,7 +73,8 @@ export default function Booking() {
   const [day, setDay] = useState(3);
   const [category, setCategory] = useState(0);
   const { classes, activeWorkout } = useAppState();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const compact = height <= 640;
   const items = classes.filter(
     (c) => c.dayIndex === day && (!category || c.category === sports[category])
   );
@@ -124,7 +125,7 @@ export default function Booking() {
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
-              paddingHorizontal: 20,
+              paddingHorizontal: width < 365 ? 14 : 20,
               paddingBottom: activeWorkout?.minimized ? 206 : 124,
             }}
           >
@@ -132,7 +133,7 @@ export default function Booking() {
               colors={['#302018', '#482d20', '#754229']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0.6 }}
-              style={styles.calendar}
+              style={[styles.calendar, compact && { paddingTop: 10, paddingBottom: 10 }]}
             >
               <Svg
                 style={StyleSheet.absoluteFill}
@@ -153,7 +154,7 @@ export default function Booking() {
                   />
                 ))}
               </Svg>
-              <View style={styles.week}>
+              <View style={[styles.week, compact && { marginBottom: 8 }]}>
                 <Icon name="calendar_month" size={18} color="#ffc189" />
                 <Text style={styles.range}>28/12 – 03/01</Text>
                 <Text style={styles.year}>2026 / 27</Text>
@@ -167,7 +168,7 @@ export default function Booking() {
                     accessibilityLabel={d.label + ' ' + d.date}
                     accessibilityState={{ selected: day === i }}
                     onPress={() => setDay(i)}
-                    style={styles.date}
+                    style={[styles.date, compact && { height: 52 }]}
                   >
                     <Text style={[styles.weekday, i === day && styles.ink]}>{d.label}</Text>
                     <Text style={[styles.day, i === day && styles.ink]}>{d.day}</Text>
@@ -175,7 +176,7 @@ export default function Booking() {
                 ))}
               </View>
             </LinearGradient>
-            <View style={styles.filters}>
+            <View style={[styles.filters, compact && { marginTop: 12, marginBottom: 4 }]}>
               {sports.map((sport, i) => (
                 <PressableScale
                   key={sport}
@@ -213,7 +214,7 @@ export default function Booking() {
                       onPress={() =>
                         router.push({ pathname: '/class-detail', params: { id: c.id } })
                       }
-                      style={styles.session}
+                      style={[styles.session, compact && { minHeight: 68, paddingVertical: 9 }]}
                     >
                       <View style={styles.sessionRow}>
                         <View style={styles.time}>
