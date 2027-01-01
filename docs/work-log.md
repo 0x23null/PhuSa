@@ -555,3 +555,9 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Mounted the real Expo class picker with the assistant, calendar, detail, booked panel and persisted provider. The pilot passed normal booking, PT isolation, regular waitlisting, direct denial, existing booking restore and cancellation followed by a second hydration. Added Chromium coverage using isolated tab-local fixture state for pre-existing enrolment and a forced full slot, with no production test hooks.
 - Initial Chromium captures showed a chevron overrun and a warning behind the floating tabs on 320×568. Tightened short calendar spacing on both surfaces and reserved the full icon width. Rechecked 320 in both motion modes. A 768 reduced-motion pilot also verified the roster, cancel and restore.
 - Shared assistant lookup now checks contradictory or unsupported numeric days and invalid times before recommending classes. Reused parsed intervals and added confirmation tests. 16 parity cases passed. Full clean regression and visual review pending on this commit.
+
+### Class hours · Record clean class-hours build and member evidence
+
+- Testing code 40dc1c0201eaf9ad05fd8968dc7d9d4a0f0e65a9 from this branch. Clean root git archive plus npm ci and Vite production build passed without mobile dependencies. All 92 Node cases passed, including exact pinned upstream catalog verification. All six mounted suites, mobile tsc, eight raster decodes and two clipping checks passed.
+- Added member captures and guided checks under docs/class-hours. A separate React Native Web smoke harness rendered the Expo components with simulated services at 320 and 390 in both motion settings. This is supplementary layout evidence only. Native device behavior and FPS are unverified.
+- Pending at this evidence checkpoint: complete the 13 Chromium suites, review operational captures and verify offline Android export. Documentation only since the tested code commit.
