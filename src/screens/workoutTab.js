@@ -104,15 +104,34 @@ export function mountWorkoutTab(viewport) {
 
   const scheduleSheet = get('schedule-sheet');
   const exSheet = get('ex-sheet');
-  function openScheduleSheet() {
+  const closeSchedule = get('close-schedule-btn');
+  let scheduleTrigger;
+  function openScheduleSheet(event) {
+    scheduleTrigger = event.currentTarget;
     renderHourlyBars();
     scheduleSheet.hidden = false;
+    // The sheet observer clears inert on reopen. Enter the sheet before the
+    // next Tab, without scrolling the workout list behind it.
+    queueMicrotask(() => {
+      if (!scheduleSheet.hidden) closeSchedule.focus({ preventScroll: true });
+    });
+  }
+  function closeScheduleSheet() {
+    scheduleSheet.hidden = true;
+    scheduleTrigger?.focus({ preventScroll: true });
   }
   get('open-schedule-btn').addEventListener('click', openScheduleSheet);
   const scheduleStripBtn = get('open-schedule-strip');
   if (scheduleStripBtn) scheduleStripBtn.addEventListener('click', openScheduleSheet);
-  get('close-schedule-btn').addEventListener('click', () => {
-    scheduleSheet.hidden = true;
+  closeSchedule.addEventListener('click', closeScheduleSheet);
+  scheduleSheet.addEventListener('click', (event) => {
+    if (event.target === scheduleSheet) closeScheduleSheet();
+  });
+  scheduleSheet.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      closeScheduleSheet();
+    }
   });
 
   function openExSheet(idx) {

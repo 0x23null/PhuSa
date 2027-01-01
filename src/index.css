@@ -271,6 +271,9 @@ body {
 }
 
 @media (min-width: 768px) {
+  /* The unscaled 868px phone can exceed the canvas. Unlike hidden, clip
+     never scrolls the presentation layer when focus reveals a descendant. */
+  .phusa-canvas:not(:has(.is-admin)) { overflow: clip; }
   .device-frame:not(.is-admin) { scale: var(--phone-scale, 1); flex-shrink: 0; }
 }
 
