@@ -249,7 +249,10 @@ export function mountSchedule(viewport, ctx) {
     header.prepend(back);
     const row = [...viewport.querySelectorAll('.agenda-row')].find((r) => r.dataset.slot === target);
     if (row) {
-      row.focus();
+      // Keep the dashboard return path near the selected roster on shorter screens.
+      filter('all', row.dataset.subject);
+      row.focus({ preventScroll: true });
+      row.scrollIntoView({ block: 'nearest' });
       openRoster(row);
     } else back.focus();
   }

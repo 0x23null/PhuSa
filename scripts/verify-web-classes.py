@@ -39,6 +39,13 @@ def exercise(page, width, motion):
     def return_to_desk():
         dialog.wait_for(state='detached')
         assert row.evaluate("e => e === document.activeElement")
+        assert page.locator('.mix-legend [aria-pressed=true]').get_attribute('data-discipline') == 'Yoga'
+        assert page.evaluate("""() => {
+            const view = document.querySelector('#screen-viewport').getBoundingClientRect()
+            const back = document.querySelector('.schedule header button').getBoundingClientRect()
+            const row = document.activeElement.getBoundingClientRect()
+            return back.top >= view.top && row.bottom <= view.bottom + 1
+        }""")
         back.press('Enter')
         tile.wait_for()
         assert tile.evaluate("e => e === document.activeElement")
