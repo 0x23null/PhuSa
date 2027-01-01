@@ -46,11 +46,13 @@ export function fold(text: string) {
     .trim();
 }
 
+// “Tạ đơn” and “tạ đòn” both fold to “ta don”. Only search should drop accents.
+const identity = (value: string) => value.normalize('NFC').trim().toLowerCase();
 export const catalog = rows.map((row) => {
   const muscles = row.primaryMuscles.map(label);
   const gear = row.equipment.map(label);
   const movement = row.movementPattern.map((key) => (key === 'Core' ? 'Ổn định thân & cơ bụng' : label(key)));
-  const names = [row.name, row.english, ...row.terms, ...row.aliases].map(fold);
+  const names = [row.name, row.english, ...row.terms, ...row.aliases].map(identity);
   const search = fold(
     [
       ...names,
@@ -80,9 +82,9 @@ export type Entry = (typeof catalog)[number];
 export const muscleOptions = [...new Set(catalog.flatMap((item) => item.muscles))];
 export const equipmentOptions = [...new Set(catalog.flatMap((item) => item.gear))];
 
-export function searchCatalog(query = '', muscle = '', equipment = '') {
+export function searchCatalog(query = '', muscle = '', equipment = '', entries = catalog) {
   const words = fold(query).split(' ');
-  return catalog.filter(
+  return entries.filter(
     (item) =>
       (!muscle || item.muscles.includes(muscle)) &&
       (!equipment || item.gear.includes(equipment)) &&
@@ -92,7 +94,7 @@ export function searchCatalog(query = '', muscle = '', equipment = '') {
 
 // Older web saves only have Vietnamese names. Preserve stored IDs and match old aliases as well.
 export function includesExercise(plan: { id?: string; name: string }[], entry: Entry) {
-  return plan.some((ex) => ex.id === entry.id || entry.names.includes(fold(ex.name)));
+  return plan.some((ex) => ex.id === entry.id || (!ex.id && entry.names.includes(identity(ex.name))));
 }
 
 export function target(sets: string, reps: string, kg: string) {

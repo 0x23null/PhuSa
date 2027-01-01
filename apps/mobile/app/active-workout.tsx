@@ -65,13 +65,14 @@ export default function ActiveWorkoutScreen() {
   const exercises = todayPlan.exercises;
   const curIdx = Math.min(activeWorkout?.currentExerciseIndex ?? 0, exercises.length - 1);
   const curEx = exercises[curIdx];
+  const unit = curEx.reps.includes('giây') ? 'giây' : 'lần';
   const nextEx = exercises[curIdx + 1];
   const loggedSets = activeWorkout?.setsByExercise[curEx.id] ?? [];
 
   const handleQuickLog = (w: number, r: number) => {
     logWorkoutSet(curEx.id, w, r);
     setQuickOpen(false);
-    showToast(`Đã ghi ${w > 0 ? `${w} kg × ` : ''}${r} lần`);
+    showToast(`Đã ghi ${w > 0 ? `${w} kg × ` : ''}${r} ${unit}`);
   };
 
   const volume = finishOpen
@@ -140,7 +141,7 @@ export default function ActiveWorkoutScreen() {
                   <Text style={[styles.setIdx, tabularNums]}>Hiệp {i + 1}</Text>
                   <Text style={[styles.setVal, tabularNums]}>
                     {s.weightKg > 0 ? `${s.weightKg} kg × ` : ''}
-                    {s.reps} lần
+                    {s.reps} {unit}
                   </Text>
                   <Icon name="check_circle" size={18} color={colors.sageGreen} filled />
                 </View>
@@ -289,7 +290,7 @@ function QuickLog({
           />
         </View>
         <View style={{ flex: 1, gap: 6 }}>
-          <Text style={styles.fieldLabel}>Số lần</Text>
+          <Text style={styles.fieldLabel}>{curEx.reps.includes('giây') ? 'Số giây' : 'Số lần'}</Text>
           <TextInput
             value={repsInput}
             onChangeText={setRepsInput}

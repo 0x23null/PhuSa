@@ -158,7 +158,7 @@ function shouldShowWorkoutPill(screen) {
       screen &&
       screen.mode === 'member' &&
       screen.group !== 'Xác thực' &&
-      !['active-workout','assistant-hub','pt-packages','renewal','qr-pass','feedback'].includes(screen.id)
+      !['active-workout','workout-plan','assistant-hub','pt-packages','renewal','qr-pass','feedback'].includes(screen.id)
   );
 }
 

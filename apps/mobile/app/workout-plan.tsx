@@ -2,6 +2,8 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ExercisePicker, mobileEntries } from '@/components/ExercisePicker';
+import { includesExercise } from '@/data/exerciseCatalog';
 import { Icon } from '@/components/Icon';
 import { BottomSheetModal, PressableScale } from '@/components/MotionPrimitives';
 import { EXTRA_EXERCISES, ExerciseItem } from '@/data/demoData';
@@ -12,7 +14,8 @@ export default function WorkoutPlanScreen() {
   const router = useRouter();
   const {
     routines,
-    todayPlan,
+    selectedRoutineId,
+    activeWorkout,
     weeklyGoal,
     selectRoutine,
     saveRoutine,
@@ -22,6 +25,9 @@ export default function WorkoutPlanScreen() {
     showToast,
   } = useAppState();
 
+  // The running session keeps its own snapshot while the next routine is edited.
+  const todayPlan = routines.find(r => r.id === selectedRoutineId) ?? routines[0];
+  const [editing, setEditing] = useState<number | null>(null);
   const [title, setTitle] = useState(todayPlan.title);
   const [exercises, setExercises] = useState<ExerciseItem[]>(todayPlan.exercises);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -40,12 +46,27 @@ export default function WorkoutPlanScreen() {
   };
 
   const handleSave = (andStart: boolean) => {
-    saveRoutine({ ...todayPlan, title: title.trim() || todayPlan.title, exercises });
+    if (!exercises.length) return showToast('Thêm ít nhất một bài tập');
+    const draft = { ...todayPlan, title: title.trim() || todayPlan.title, exercises };
+    saveRoutine(draft);
     showToast('Đã lưu giáo án');
     if (andStart) {
-      startWorkout(true);
+      startWorkout(false, draft);
       router.replace('/active-workout');
     }
+  };
+
+  const closePicker = () => {
+    setPickerOpen(false);
+    setEditing(null);
+  };
+  const applyExercise = (item: ExerciseItem) => {
+    setExercises(prev => {
+      if (editing !== null) return prev.map((ex, index) => index === editing ? item : ex);
+      const entry = mobileEntries.find(e => e.id === item.id);
+      return entry && !includesExercise(prev, entry) ? [...prev, item] : prev;
+    });
+    closePicker();
   };
 
   const handleUseAiPlan = () => {
@@ -140,17 +161,18 @@ export default function WorkoutPlanScreen() {
             </PressableScale>
           </View>
           <View style={styles.card}>
+            {!exercises.length && <Text style={[styles.exMeta,{padding:14}]}>Chọn “Thêm bài” để bắt đầu.</Text>}
             {exercises.map((ex, i) => (
               <View key={`${ex.id}-${i}`} style={[styles.exRow, i > 0 && styles.divider]}>
-                <View style={{ flex: 1 }}>
+                <PressableScale accessibilityRole="button" accessibilityLabel={'Chỉnh ' + ex.name}
+                  onPress={() => { setEditing(i); setPickerOpen(true); }} style={{ flex: 1 }}>
                   <Text style={styles.exName}>{ex.name}</Text>
                   <Text style={[styles.exMeta, tabularNums]}>
                     {ex.sets} hiệp × {ex.reps} · {ex.weightKg > 0 ? `${ex.weightKg} kg` : 'Không tạ'}
                   </Text>
-                </View>
-                <PressableScale
+                </PressableScale>
+                <PressableScale accessibilityRole="button" accessibilityLabel={'Xóa ' + ex.name}
                   onPress={() => {
-                    if (exercises.length <= 1) return;
                     setExercises((prev) => prev.filter((_, idx) => idx !== i));
                   }}
                   style={styles.delBtn}
@@ -167,38 +189,16 @@ export default function WorkoutPlanScreen() {
             <Text style={styles.secondaryText}>Lưu giáo án</Text>
           </PressableScale>
           <PressableScale onPress={() => handleSave(true)} style={styles.primaryBtn}>
-            <Text style={styles.primaryText}>Lưu &amp; bắt đầu</Text>
+            <Text style={styles.primaryText}>{activeWorkout ? 'Lưu & tiếp tục' : 'Lưu & bắt đầu'}</Text>
             <Icon name="arrow_forward" size={17} color={colors.warmIvory} />
           </PressableScale>
         </View>
       </ScrollView>
 
-      {/* Exercise Picker Sheet */}
-      <BottomSheetModal visible={pickerOpen} onClose={() => setPickerOpen(false)}>
-        <View style={styles.sheetHead}>
-          <Text style={styles.sheetTitle}>Chọn bài tập</Text>
-          <PressableScale onPress={() => setPickerOpen(false)} style={styles.closeBtn}>
-            <Icon name="close" size={20} color={colors.charcoal} />
-          </PressableScale>
-        </View>
-        {EXTRA_EXERCISES.map((ex, i) => (
-          <PressableScale
-            key={ex.id}
-            onPress={() => {
-              setExercises((prev) => [...prev, ex]);
-              setPickerOpen(false);
-              showToast(`Đã thêm ${ex.name}`);
-            }}
-            style={[styles.exRow, i > 0 && styles.divider]}
-          >
-            <View style={{ flex: 1 }}>
-              <Text style={styles.exName}>{ex.name}</Text>
-              <Text style={styles.exMeta}>{ex.muscle} · {ex.sets} hiệp × {ex.reps}</Text>
-            </View>
-            <Icon name="add_circle" size={22} color={colors.alluvialBrown} />
-          </PressableScale>
-        ))}
-      </BottomSheetModal>
+      {pickerOpen && (
+        <ExercisePicker exercises={exercises} editing={editing === null ? undefined : exercises[editing]}
+          onSave={applyExercise} onClose={closePicker} />
+      )}
 
       {/* AI Suggestion Sheet */}
       <BottomSheetModal visible={aiOpen} onClose={() => setAiOpen(false)}>
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   aiHint: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.mutedText },
   section: { gap: 8 },
   secHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  secTitle: { fontFamily: fonts.displayBold, fontSize: 16.5, color: colors.charcoal },
+  secTitle: { flexShrink: 1, fontFamily: fonts.displayBold, fontSize: 16.5, color: colors.charcoal },
   secMeta: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.mutedText },
   pills: { gap: 8 },
   pill: {
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderTopColor: colors.outlineSoft },
   exName: { fontFamily: fonts.bodySemiBold, fontSize: 14.5, color: colors.charcoal },
   exMeta: { fontFamily: fonts.bodyRegular, fontSize: 12.5, color: colors.mutedText },
-  delBtn: { padding: 6 },
+  delBtn: { padding: 10 },
   btnRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
   secondaryBtn: {
     flex: 1,
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingHorizontal: 16,
+    paddingHorizontal: 6,
   },
   primaryText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.warmIvory },
   sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
