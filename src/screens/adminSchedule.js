@@ -7,7 +7,8 @@ import { coaches, roster } from './admin/attendance.js';
 import { esc } from './admin/ui.js';
 import { mountDesk } from './admin/desk.js';
 import { STAFF_DEMO_TIME as now } from './staffMetrics.js';
-import { classCounts, deskDay } from './admin/groupClasses.js';
+import { bookingMix } from './admin/bookingMix.js';
+import { classCounts, deskDay, discipline } from './admin/groupClasses.js';
 
 const todayIndex = deskDay(scheduleData.days);
 const today = scheduleData.days[todayIndex];
@@ -29,6 +30,7 @@ function dayBlock({ date, day, sessions }, index, db, staff) {
           const { booked, waiting, present } = classCounts(slot, enrolled, db.attendance);
           return `
         <button type="button" class="agenda-row" data-status="${waiting ? 'wait' : booked >= total ? 'full' : 'open'}"
+          data-subject="${esc(discipline(slot))}"
           data-slot="${key}" data-date="${date}" data-booked="${booked}" aria-haspopup="dialog"
           ${index < todayIndex || (date === today && start < now) ? 'data-past' : ''}>
           <span class="agenda-time">${start}<span> – </span>${end}</span>
@@ -63,7 +65,9 @@ export const schedule = `
             <button type="button" aria-pressed="false" data-show="wait">Có người chờ</button>
           </div>
         </div>
-        <div class="week-rows"></div>
+        <div class="booking-mix"></div>
+        <span class="sr-only mix-results" role="status"></span>
+        <div class="week-rows" id="week-rows"></div>
         <p class="agenda-empty" hidden>Không có lớp phù hợp.</p>
       </section>
       <section class="pt-agenda" id="admin-pt"></section>
@@ -97,6 +101,22 @@ export function mountSchedule(viewport, ctx) {
     pt.querySelector('select')?.focus({ preventScroll: true });
   };
   const filters = viewport.querySelectorAll('[data-show]');
+  const mix = viewport.querySelector('.booking-mix');
+  const week = classes.flatMap((day) => day.sessions);
+  let subject = '';
+  let availability = 'all';
+  function drawMix() {
+    mix.innerHTML = bookingMix(week, enrolled, cancelled);
+  }
+  mix.onclick = (event) => {
+    const item = event.target.closest('[data-discipline]');
+    if (!item) return;
+    const name = item.dataset.discipline;
+    filter('all', name === subject ? '' : name);
+    // SVG slices and the native keyboard buttons share a single focus target per discipline.
+    const button = [...mix.querySelectorAll('button')].find((b) => b.dataset.discipline === name);
+    button.focus({ preventScroll: true });
+  };
   const toast = viewport.querySelector('#admin-notify-toast');
   function setCancelled(row, cancel) {
     if (cancel) row.dataset.beforeCancel = row.dataset.status;
@@ -113,19 +133,32 @@ export function mountSchedule(viewport, ctx) {
     viewport.querySelectorAll('.agenda-row').forEach((row) => {
       if (cancelled.has(row.dataset.slot)) setCancelled(row, true);
     });
-    filter(viewport.querySelector('[data-show][aria-pressed=true]').dataset.show);
+    filter(availability, subject);
   }
-  function filter(show) {
+  function filter(show, name = '') {
+    availability = show;
+    subject = name;
+    let visible = 0;
+    mix.querySelectorAll('button').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.discipline === name));
+    });
+    mix.querySelectorAll('circle[data-discipline]').forEach((arc) => {
+      arc.classList.toggle('mix-muted', !!name && arc.dataset.discipline !== name);
+    });
     const days = viewport.querySelectorAll('.agenda-day');
-    filters.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.show === show)));
+    filters.forEach((button) =>
+      button.setAttribute('aria-pressed', String(!name && button.dataset.show === show)),
+    );
     for (const day of days) {
       const rows = [...day.querySelectorAll('.agenda-row')];
       rows.forEach((row) => {
-        row.hidden = show !== 'all' && row.dataset.status !== show;
+        row.hidden = name ? row.dataset.subject !== name : show !== 'all' && row.dataset.status !== show;
+        if (!row.hidden) visible++;
       });
       day.hidden = rows.every((row) => row.hidden);
     }
-    viewport.querySelector('.agenda-empty').hidden = [...days].some((day) => !day.hidden);
+    viewport.querySelector('.agenda-empty').hidden = visible > 0;
+    viewport.querySelector('.mix-results').textContent = visible + ' buổi' + (name ? ' ' + name : '');
   }
   filters.forEach((button) => button.addEventListener('click', () => filter(button.dataset.show)));
 
@@ -176,6 +209,7 @@ export function mountSchedule(viewport, ctx) {
     action.textContent = status === 'cancelled' ? 'Khôi phục lớp' : 'Huỷ lớp';
     dialog.showModal();
   }
+  drawMix();
   const cleanup = mountDesk(viewport, { ...ctx, drawClasses: draw }, 'schedule');
   save.onclick = () => {
     const slot = slots.find((s) => s.key === current.dataset.slot);
@@ -200,7 +234,8 @@ export function mountSchedule(viewport, ctx) {
     else cancelled.delete(key);
     setCancelled(current, cancel);
     dialog.close();
-    filter('all');
+    drawMix();
+    filter('all', subject);
     notify(cancel ? 'Đã huỷ lớp' : 'Đã khôi phục lớp');
   });
   const target = new URLSearchParams(ctx.search).get('slot');

@@ -198,3 +198,65 @@
 @media (prefers-reduced-motion: no-preference) {
   .class-dialog[open] { animation: calmRiseIn .22s ease-out; }
 }
+
+.booking-mix:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 7%;
+  padding: 0 22px 18px 30px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.mix-ring {
+  position: relative;
+  flex: 0 0 118px;
+  color: #39271e;
+}
+.mix-ring svg { display: block; width: 100%; }
+.mix-ring path { stroke: #fffdf9; stroke-width: 1.8; pointer-events: none; }
+.mix-ring [data-discipline] { cursor: pointer; }
+.mix-ring .mix-muted { opacity: .35; }
+.mix-ring [data-discipline]:hover { opacity: .8; }
+.mix-ring > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  pointer-events: none;
+}
+.mix-ring strong {
+  color: #39271e;
+  font: 750 24px/1.2 'Plus Jakarta Sans';
+  letter-spacing: -.04em;
+}
+.mix-legend { flex: 1; min-width: 0; }
+.mix-legend button {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  align-items: center;
+  min-height: 40px;
+  border-radius: 11px;
+  font-weight: 550;
+  padding-inline: 12px;
+}
+.mix-legend i { width: 10px; height: 10px; border-radius: 50%; }
+.mix-legend .material-symbols-outlined { font-size: 16px; visibility: hidden; }
+.mix-legend b { margin-left: auto; font-weight: 650; }
+.mix-share { width: 50px; text-align: right; color: var(--muted); font-size: 12px; }
+.mix-legend button:hover { background: #f9f2e9; }
+.mix-legend [aria-pressed=true] { background: #f8e7d7; color: #753415; }
+.mix-legend [aria-pressed=true] .material-symbols-outlined { visibility: visible; }
+.mix-legend button:focus-visible { outline: 2px solid #99491e; outline-offset: 1px; }
+@media (height <= 842px) {
+  .schedule { padding-top: 17px; }
+  .schedule header { margin-bottom: 14px; }
+  .agenda-tools { min-height: 58px; }
+  .booking-mix:not(:empty) { padding-bottom: 12px; }
+  .mix-ring { flex-basis: 104px; }
+  .mix-legend button { min-height: 36px; }
+  .mix-ring strong { font-size: 22px; }
+}

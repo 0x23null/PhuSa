@@ -18,3 +18,23 @@ export function featuredClass(slots, day, cancelled, now = STAFF_DEMO_TIME) {
   // Keep a cancelled slot reachable for restoration if nothing else is coming up.
   return remaining.find(active) ?? remaining[0] ?? today.findLast(active) ?? today.at(-1);
 }
+
+// The member category “Nhảy” contains Zumba. Use the class name for that discipline.
+export const discipline = (slot) => (slot.id === 'zumba' ? slot.title : slot.category || slot.title);
+
+export function weeklyBookings(slots, enrolled, cancelled) {
+  const counts = new Map();
+  for (const slot of slots) {
+    const name = discipline(slot);
+    const count = cancelled.has(slot.key) ? 0 : roster(slot, enrolled).booked.length;
+    counts.set(name, (counts.get(name) ?? 0) + count);
+  }
+  // Retain zero-count disciplines so their cancelled classes can be restored.
+  let total = 0;
+  const groups = Array.from(counts, ([name, count]) => {
+    const start = total;
+    total += count;
+    return { name, count, start };
+  });
+  return { total, groups };
+}
