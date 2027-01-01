@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
-import React, { useRef, useState } from 'react';
-import { ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { ScrollView, type ScrollViewInstance, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { LinearTransition, FadeInDown, Easing, useReducedMotion } from 'react-native-reanimated';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/MotionPrimitives';
-import { PT_DAYS, PT_TIMES, TRAINERS } from '@/data/demoData';
+import { PT_DAYS, TRAINERS } from '@/data/demoData';
+import { trainerTimes, ptWarning, ptHolidayHours, ptConfirmLabel } from '@/data/ptHours';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 
@@ -18,8 +19,23 @@ export default function TrainerPanel({ active }: { active: boolean }) {
   const viewportHeight = useRef(0);
   const scrollY = useRef(0);
   const reveal = useRef<string | null>(null);
+  const { width } = useWindowDimensions();
   const reduced = useReducedMotion();
+  const openBottom = useRef(0);
+  // A retained press handler cannot submit a selection from an earlier render.
+  const live = useRef<object | null>(null);
+  const selection = {};
+  useLayoutEffect(() => {
+    live.current = active ? selection : null;
+    return () => { live.current = null; };
+  });
   const bottomInset = activeWorkout?.minimized ? 206 : 124;
+
+  function revealSelection() {
+    if (!viewportHeight.current) return;
+    const target = openBottom.current - viewportHeight.current + bottomInset + 8;
+    if (target > scrollY.current) scroller.current?.scrollTo({ y: target, animated: !reduced });
+  }
 
   return (
     <ScrollView
@@ -27,7 +43,7 @@ export default function TrainerPanel({ active }: { active: boolean }) {
       onLayout={(e) => { viewportHeight.current = e.nativeEvent.layout.height; }}
       onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
       scrollEventThrottle={16}
-      contentContainerStyle={[styles.content, { paddingBottom: bottomInset }]}
+      contentContainerStyle={[styles.content, { paddingBottom: bottomInset, paddingHorizontal: width < 365 ? 14 : 20 }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.packageBanner}>
@@ -43,19 +59,25 @@ export default function TrainerPanel({ active }: { active: boolean }) {
         const open = openIdx === idx;
         const dayIdx = selectedDayByPt[pt.id] ?? pt.defaultDayIdx;
         const timeVal = selectedTimeByPt[pt.id] ?? pt.defaultTime;
+        const day = PT_DAYS[dayIdx];
+        const hours = ptHolidayHours(day);
+        const warning = ptWarning(pt.name, day, timeVal);
         const booked = bookings.some(
           (b) =>
             b.isUpcoming &&
             b.title === 'PT 1:1 · ' + pt.name &&
-            b.timeLabel === PT_DAYS[dayIdx] + ' · ' + timeVal
+            b.timeLabel === day + ' · ' + timeVal
         );
+        const unavailable = !!warning || booked || ptRemaining <= 0;
 
         return (
           <Animated.View
             onLayout={(e) => {
-              if (!active || !open || reveal.current !== pt.id || !viewportHeight.current) return;
-              reveal.current = null;
+              if (!open) return;
               const { y, height } = e.nativeEvent.layout;
+              openBottom.current = y + height;
+              if (!active || reveal.current !== pt.id || !viewportHeight.current) return;
+              reveal.current = null;
               const visible = viewportHeight.current - bottomInset;
               const target = Math.min(y, y + height - visible + 8);
               if (target > scrollY.current || y < scrollY.current) {
@@ -70,6 +92,7 @@ export default function TrainerPanel({ active }: { active: boolean }) {
               accessibilityRole="button"
               accessibilityState={{ expanded: open }}
               onPress={() => {
+                live.current = null;
                 reveal.current = open ? null : pt.id;
                 setOpenIdx(open ? -1 : idx);
               }}
@@ -97,13 +120,13 @@ export default function TrainerPanel({ active }: { active: boolean }) {
             </PressableScale>
 
             {open ? (
-              <Animated.View entering={reduced ? undefined : FadeInDown.duration(270)} style={styles.drawer}>
+              <Animated.View entering={reduced ? undefined : FadeInDown.duration(270)} style={[styles.drawer, width < 365 && { paddingHorizontal: 10 }]}>
                 <View style={styles.drawerHead}>
-                  <Text style={styles.drawerTitle}>Lịch trống</Text>
-                  <Text style={styles.drawerSub}>60 phút/buổi</Text>
+                  <Text style={styles.drawerTitle}>{hours ? 'Buổi PT · 60 phút' : 'Lịch trống'}</Text>
+                  <Text style={styles.drawerSub}>{hours ? 'Mở cửa ' + hours : '60 phút/buổi'}</Text>
                 </View>
 
-                <View style={styles.dayGrid}>
+                <View style={[styles.dayGrid, width < 365 && { gap: 4 }]}>
                   {PT_DAYS.map((d, di) => {
                     const active = di === dayIdx;
                     return (
@@ -111,7 +134,12 @@ export default function TrainerPanel({ active }: { active: boolean }) {
                         key={d}
                         accessibilityRole="button"
                         accessibilityState={{ selected: active }}
-                        onPress={() => setSelectedDayByPt((prev) => ({ ...prev, [pt.id]: di }))}
+                        onPress={() => {
+                          if (live.current !== selection) return;
+                          live.current = null;
+                          setSelectedDayByPt((prev) => ({ ...prev, [pt.id]: di }));
+                          revealSelection();
+                        }}
                         style={[styles.dayBtn, active && styles.dayBtnActive]}
                       >
                         <Text
@@ -127,9 +155,8 @@ export default function TrainerPanel({ active }: { active: boolean }) {
                 </View>
 
                 <View style={styles.timeGrid}>
-                  {PT_TIMES.map((t, ti) => {
-                    const slot = pt.id === 'dt' && ti === 2 ? '10:00' : t;
-                    const disabled = ti === 0 || ti === 3;
+                  {trainerTimes(pt.id).map((slot) => {
+                    const disabled = !!ptWarning(pt.name, day, slot);
                     const active = slot === timeVal;
                     return (
                       <PressableScale
@@ -137,11 +164,17 @@ export default function TrainerPanel({ active }: { active: boolean }) {
                         accessibilityRole="button"
                         accessibilityState={{ selected: active, disabled }}
                         disabled={disabled}
-                        onPress={() => setSelectedTimeByPt((prev) => ({ ...prev, [pt.id]: slot }))}
+                        onPress={() => {
+                          if (disabled || live.current !== selection) return;
+                          live.current = null;
+                          setSelectedTimeByPt((prev) => ({ ...prev, [pt.id]: slot }));
+                          revealSelection();
+                        }}
                         style={[
                           styles.slotBtn,
                           active && styles.slotBtnActive,
                           disabled && styles.slotDisabled,
+                          disabled && active && styles.blockedSelection,
                         ]}
                       >
                         <Text
@@ -149,7 +182,7 @@ export default function TrainerPanel({ active }: { active: boolean }) {
                             styles.slotText,
                             tabularNums,
                             active && { color: colors.white },
-                            disabled && { color: '#8A7972', textDecorationLine: 'line-through' },
+                            disabled && { color: active ? '#8b401f' : '#78685e', textDecorationLine: 'line-through' },
                           ]}
                         >
                           {slot}
@@ -161,24 +194,19 @@ export default function TrainerPanel({ active }: { active: boolean }) {
 
                 <PressableScale
                   accessibilityRole="button"
-                  accessibilityState={{ disabled: booked || ptRemaining <= 0 }}
-                  disabled={booked || ptRemaining <= 0}
+                  accessibilityState={{ disabled: unavailable }}
+                  disabled={unavailable}
                   onPress={() => {
-                    const ok = addPtBooking(pt.name, PT_DAYS[dayIdx], timeVal);
-                    if (ok) {
-                      const msg = `Đã đặt ${timeVal}, ${PT_DAYS[dayIdx]} với ${pt.name}.`;
-
-                      showToast(msg);
+                    if (unavailable || live.current !== selection) return;
+                    if (addPtBooking(pt.name, day, timeVal)) {
+                      live.current = null;
+                      showToast(`Đã đặt ${timeVal}, ${day} với ${pt.name}.`);
                     }
                   }}
-                  style={[styles.confirmBtn, (booked || ptRemaining <= 0) && { opacity: 0.6 }]}
+                  style={[styles.confirmBtn, unavailable && { backgroundColor: '#efe6da' }]}
                 >
-                  <Text style={styles.confirmText}>
-                    {booked
-                      ? 'Đã đặt buổi PT'
-                      : ptRemaining <= 0
-                        ? 'Đã dùng hết gói PT'
-                        : 'Đặt buổi PT'}
+                  <Text accessibilityLiveRegion="polite" style={[styles.confirmText, unavailable && { color: '#685143' }]}>
+                    {ptConfirmLabel(warning, booked, ptRemaining)}
                   </Text>
                 </PressableScale>
               </Animated.View>
@@ -247,7 +275,7 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 12,
   },
-  drawerHead: { flexDirection: 'row', justifyContent: 'space-between' },
+  drawerHead: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'space-between' },
   drawerTitle: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, color: colors.charcoal },
   drawerSub: { fontFamily: fonts.bodyRegular, fontSize: 12, color: '#6E5F55' },
   dayGrid: { flexDirection: 'row', gap: 6 },
@@ -259,7 +287,7 @@ const styles = StyleSheet.create({
     borderColor: '#DFD4C7',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 2,
+    paddingHorizontal: 0,
   },
   dayBtnActive: { backgroundColor: colors.deepEarth, borderColor: colors.deepEarth },
   dayBtnText: { fontFamily: fonts.bodySemiBold, fontSize: 11, color: colors.charcoal },
@@ -273,6 +301,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   slotBtnActive: { backgroundColor: colors.darkOlive },
+  blockedSelection: { backgroundColor: '#f8e4d5', borderWidth: 1, borderColor: '#bc704b' },
   slotDisabled: { backgroundColor: '#F4EEE7' },
   slotText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.darkOlive },
   confirmBtn: {
@@ -282,5 +311,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  confirmText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.warmPaper },
+  confirmText: { textAlign: 'center', fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.warmPaper },
 });

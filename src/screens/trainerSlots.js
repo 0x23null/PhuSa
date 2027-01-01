@@ -12,7 +12,7 @@ export const trainerSlots = TRAINERS.map(({id, name, initials, rating: stars, fo
       <span>
         <strong class="font-section">${name} <small>${stars} ★</small></strong>
         <span>${focus}</span>
-        <span>${price}/buổi · ${days[day].split(' ')[0]} lúc ${time}</span>
+        <span class="pt-summary">${price}/buổi · ${days[day].split(' ')[0]} lúc ${time}</span>
       </span>
       <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
     </button>
@@ -24,7 +24,7 @@ export const trainerSlots = TRAINERS.map(({id, name, initials, rating: stars, fo
           <div class="pt-times">${trainerTimes(id).map(slot => {
             return `<button class="pt-slot-btn" data-slot="${slot}" aria-pressed="${slot === time}" ${ptWarning(name, days[day], slot) ? 'disabled' : ''}>${slot}</button>`;
           }).join('')}</div>
-          <button class="pt-confirm">Đặt buổi PT</button>
+          <button class="pt-confirm" aria-live="polite">Đặt buổi PT</button>
         </section>
       </div>
     </div>
@@ -69,6 +69,7 @@ export function mountTrainerSlots(viewport) {
     // Keep the selection independent of editable labels and aria attributes.
     function sync() {
       const label = days[day];
+      card.querySelector('.pt-summary').textContent = `${trainer.price}/buổi · ${label.split(' ')[0]} lúc ${time}`;
       const hours = ptHolidayHours(label);
       const warning = ptWarning(trainer.name, label, time);
       const booked = pt.has(ptKey(trainer.name, label, time));
@@ -107,7 +108,6 @@ export function mountTrainerSlots(viewport) {
         note.hidden = false;
         viewport.querySelector('#pt-package-count').textContent = `Còn ${remaining()} buổi PT`;
         drawer.querySelector('section').append(note);
-        reveal(drawer);
       } else {
         const di = dates.indexOf(button);
         const ti = slots.indexOf(button);
@@ -118,6 +118,7 @@ export function mountTrainerSlots(viewport) {
         note.hidden = true;
       }
       sync();
+      reveal(drawer);
     };
   }
 }

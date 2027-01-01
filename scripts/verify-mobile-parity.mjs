@@ -336,3 +336,29 @@ test('Member PT uses the exact four days, trainer slots and complete one-hour in
   assert.ok(ptWarning(TRAINERS[0].name,dates[1],'18:00'));
   assert.ok(ptWarning(TRAINERS[0].name,dates[1],null));
 });
+
+test('Web PT mutation rejects invalid requests before touching bookings, groups or credit', async () => {
+  const {addPtBooking,pt,remaining,enrolled} = await sourceModule('../../../src/screens/bookingState.js');
+  const qa='Trần Quốc Anh', dt='Lê Đức Thắng', fri='T6 · 01/01', sat='T7 · 02/01';
+  const initial = [...pt], group = [...enrolled];
+  const reject = (name,day,time) => {
+    const size = pt.size, credits = remaining();
+    assert.equal(addPtBooking(name,day,time),false);
+    assert.equal(remaining(),credits);
+    assert.equal(pt.size,size);
+  };
+  for (const t of ['07:00','14:00','10:00','18:00','18:30','17:0',undefined]) reject(qa,fri,t);
+  reject(qa,'T7 · 01/01','17:00');
+  reject(qa,sat,'09:00');
+  reject(dt,fri,'10:30');
+  reject('unknown',sat,'17:00');
+  assert.deepEqual([...pt],initial);
+  for (const [name,day,time] of [[dt,fri,'10:00'],[dt,fri,'17:00'],[qa,fri,'17:00'],
+    [qa,sat,'18:30'],[qa,sat,'10:30'],[dt,sat,'10:00']]) {
+    assert.ok(addPtBooking(name,day,time));
+    reject(name,day,time);
+  }
+  assert.equal(remaining(),0);
+  reject(qa,'CN · 03/01','17:00');
+  assert.deepEqual([...enrolled],group);
+});

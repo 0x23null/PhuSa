@@ -586,3 +586,9 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Member-only ptHours.ts resolves exact PT labels through fixtureDay and classHours. Both surfaces use the existing trainer data, the 60-minute end, fixed exclusions, Thắng's 10:00 exception and unchanged defaults. Web state now validates all inputs before inserting. The Expo provider checks the current hydrated snapshot and rejects stale or same-render double submissions. No storage key changes.
 - Web drawers retain each trainer's selection and independently validate controls. Both upcoming lists flag saved conflicts without editing the record or the existing cancellation/refund path.
 - Pilot Vite build, typecheck and 17 parity checks passed including the full PT matrix. Still pending Expo picker, browser and mounted action tests, responsive visual review and full regression.
+
+### Member PT hours · Retain blocked PT picks and verify restored Expo reservations
+
+- Kept 18:30 selected across day changes. Both pickers show holiday hours, a crossed-out selected chip, and an unavailable confirmation until the user explicitly changes the day or time. Web now mirrors the Expo selection summary. Reused the drawer scroll behavior to reveal the confirmation when needed. No changes to app navigation or motion settings.
+- The production provider and picker passed the mounted pilot covering stale handlers, disabled presses, invalid pairs, batched duplicates, zero balance, legacy hydration, one cancellation refund, remount and group isolation. All 18 parity cases passed, including direct web mutation tests.
+- Initial 320 captures revealed a web control under the floating navigation and a shortened Sunday label in the React Native Web harness. Rechecked both after adjusting the PT panel reveal and compact spacing. Next: focused browser interactions, full regression, fresh build and export.
