@@ -8,7 +8,7 @@ The [local selection](../apps/mobile/src/data/exercises.json) keeps 36 of 850 re
 
 Choose familiar pushes, pulls, squat and hinge variations, lunges, isolation and core work. Prefer repetition-based exercises to match the logger. Filters use all primary muscles and required equipment, so a dumbbell bench press appears under both dumbbells and benches. Bodyweight exercises may still require bars. Legacy workouts and history remain local.
 
-Both standard clients read bundled metadata. The separate [private evaluation](movekit-evaluation.md) can stream watermarked previews on demand. Standard builds include no remote lookup, previews, posters, other media, paid instructions or upstream MIT code. To audit a refresh, verify the upstream license and compare only these fields against the source JSON. Keep the metadata audit offline.
+Both standard clients read bundled metadata. The separate [noncommercial staging evaluation](movekit-evaluation.md) can stream watermarked previews on demand. Standard builds include no remote lookup, previews, posters, other media, paid instructions or upstream MIT code. To audit a refresh, verify the upstream license and compare only these fields against the source JSON. Keep the metadata audit offline.
 
 ## Review the workout flow
 

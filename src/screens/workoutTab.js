@@ -69,7 +69,7 @@ export function mountWorkoutTab(viewport) {
       btn.querySelector('.exercise-index').textContent = String(i + 1).padStart(2, '0');
       updateRow(btn, ex);
       btn.addEventListener('click', () => openExSheet(i));
-      rows.appendChild(demoRow(btn, ex));
+      rows.appendChild(import.meta.env.MODE === 'movekit-evaluation' ? demoRow(btn, ex) : btn);
     });
     listEl.replaceChildren(rows);
   }
