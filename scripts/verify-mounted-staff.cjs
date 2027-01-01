@@ -193,7 +193,13 @@ const db = () => JSON.parse(JSON.parse(data.get(staffKey)).phusa_riverside_desk_
   await click('as:class:5');
   assert.ok(!get('roster:1-1'));
   assert.ok(get('roster:1-2'));
-  await click('roster:1-0');
+  const hoursWarning = 'Ngoài giờ mở cửa · 07:00 – 19:00';
+  assert.equal(text().split(hoursWarning).length, 2);
+  await click('roster:4-2');
+  assert.ok(text().includes(hoursWarning));
+  assert.doesNotMatch(text(), /Ngoài giờ đã khai báo/);
+  assert.ok(!get('do:roll'));
+  await click('back', 'roster:1-0');
   assert.match(text(), /Ngoài giờ đã khai báo/);
   await flush(() =>
     nodes()
@@ -207,7 +213,13 @@ const db = () => JSON.parse(JSON.parse(data.get(staffKey)).phusa_riverside_desk_
   assert.doesNotMatch(text(), /Ngoài giờ/);
   await click('back', 'roster:3-2');
   assert.match(text(), /Hải/);
-  await click('switch', 'as:reception:6', 'members:', 'member:0842', 'do:visit', 'do:assign', 'do:book');
+  await click('switch', 'as:manager:0');
+  assert.ok(text().includes('Yoga phục hồi · 01/01') && text().includes(hoursWarning));
+  await click('person:5');
+  assert.ok(text().includes(hoursWarning));
+  await click('switch', 'as:reception:6');
+  assert.ok(!text().includes(hoursWarning));
+  await click('members:', 'member:0842', 'do:visit', 'do:assign', 'do:book');
   assert.ok(db().entries.includes('0842'));
   assert.ok(db().lockers.some((l) => l.member === '0842'));
   assert.equal(db().sessions.length, 5);

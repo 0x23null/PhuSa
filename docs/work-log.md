@@ -543,3 +543,9 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Continued codex/dot-class-hours from 11b50b7bbb5c97f252121c4e3e0af07ed3efd94c in a clean separate worktree. Verified remote main and dot at e243e35 and the sealed backup at 86e9b14. Left the previous checkout intact.
 - Member listings, details and upcoming bookings now share the published warning on web and Expo. New bookings and waitlist controls are unavailable. Retained the existing cancellation paths and canonical Expo hydration. Invalid explicit web slot IDs no longer open a different class. Unknown days or invalid intervals need confirmation and cannot be joined.
 - Passed 15 mobile parity cases and Expo typecheck. Next: operational views, mounted and browser behavior, full regression and screenshots. No release actions.
+
+### Class hours · Surface class hours separately from coach shifts and attendance
+
+- Added an hours notice to the admin week and roster, excluding restricted sessions from the open-only filter. Cancellation suppresses the hours notice and restoration returns the original restriction. Capacity, attendance and the weekly mix still use the original records.
+- The shared staff view shows the dated conflict to schedule-authorized management and the assigned group coach, including the coach roster. Kept Tuesday shift coverage separate, with no new roster permissions or assignments.
+- Passed 16 staff workspace and admin class tests plus mounted Expo staff including manager, Yoga roster and reception isolation. Next: exercise the hydrated member provider and built browser flows, inspect visuals and run all suites.

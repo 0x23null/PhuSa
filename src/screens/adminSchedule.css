@@ -260,3 +260,12 @@
   .mix-legend button { min-height: 36px; }
   .mix-ring strong { font-size: 22px; }
 }
+
+.agenda-row .agenda-hours, .class-dialog .agenda-hours:not([hidden]) {
+  display: block;
+  color: #92451e;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.agenda-row[data-status='cancelled'] .agenda-hours { display: none; }
