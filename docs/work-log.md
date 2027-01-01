@@ -580,3 +580,9 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - Verified the unchanged dot tip e243e358759d514f3edbfa26bc21ffb8470063e4 was an ancestor, then fast-forwarded dot normally to the release SHA. Started codex/dot-pt-hours in a separate worktree. No edits to the older checkouts or backups.
 - Audit only the member 60-minute picker and local booking paths. Reuse the released fixture calendar and published hours. Retain selected times on day changes, reject invalid or stale writes, and keep legacy bookings visible and cancellable with one refund. Leave staff operations, group scheduling, fixtures, storage keys and motion unchanged.
 - Pending: implementation, web and mounted Expo actions, narrow and desktop captures, full regression, typecheck and offline export. Review only.
+
+### Member PT hours · Validate member PT intervals and protect local booking writes
+
+- Member-only ptHours.ts resolves exact PT labels through fixtureDay and classHours. Both surfaces use the existing trainer data, the 60-minute end, fixed exclusions, Thắng's 10:00 exception and unchanged defaults. Web state now validates all inputs before inserting. The Expo provider checks the current hydrated snapshot and rejects stale or same-render double submissions. No storage key changes.
+- Web drawers retain each trainer's selection and independently validate controls. Both upcoming lists flag saved conflicts without editing the record or the existing cancellation/refund path.
+- Pilot Vite build, typecheck and 17 parity checks passed including the full PT matrix. Still pending Expo picker, browser and mounted action tests, responsive visual review and full regression.

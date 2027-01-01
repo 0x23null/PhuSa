@@ -308,3 +308,31 @@ test('The assistant asks for confirmation on contradictory dates or invalid inte
   assert.deepEqual(ask('Lớp 1/1').choices,[]);
   assert.match(ask('Lớp 1/1').intro,/xác nhận/);
 });
+
+test('Member PT uses the exact four days, trainer slots and complete one-hour interval', async () => {
+  const {ptWarning,trainerTimes,ptHolidayHours,savedPtWarning} = await sourceModule('data/ptHours.ts');
+  const {TRAINERS,PT_DAYS} = await sourceModule('data/demoData.ts');
+  const dates = ['T5 · 31/12','T6 · 01/01','T7 · 02/01','CN · 03/01'];
+  assert.deepEqual(PT_DAYS,dates);
+  assert.deepEqual(dates.map(ptHolidayHours), ['', '07:00 – 19:00', '', '']);
+  for (const t of TRAINERS) {
+    const times = trainerTimes(t.id);
+    assert.deepEqual(times,['07:00','09:00',t.id==='dt'?'10:00':'10:30','14:00','17:00','18:30']);
+    for (const day of dates) {
+      for (const time of times) {
+        const blocked = ['07:00','14:00'].includes(time) || (time==='18:30' && day===dates[1]);
+        const warning = ptWarning(t.name,day,time);
+        assert.equal(!!warning,blocked,[t.id,day,time].join(' '));
+        assert.equal(savedPtWarning('PT 1:1 · '+t.name,day+' · '+time),warning);
+      }
+      assert.ok(ptWarning(t.name,day,t.id==='dt'?'10:30':'10:00'));
+    }
+    assert.equal(ptWarning(t.name,dates[1],'18:30'),'Ngoài giờ mở cửa · 07:00 – 19:00');
+    assert.equal(ptWarning(t.name,dates[t.defaultDayIdx],t.defaultTime),'');
+  }
+  for (const day of ['T5 · 01/01','T6 · 01/01/2026','T4 · 30/12','01/01','',null,4])
+    assert.match(ptWarning(TRAINERS[0].name,day,'17:00'), /xác nhận/);
+  assert.ok(ptWarning('Thắng',dates[0],'17:00'));
+  assert.ok(ptWarning(TRAINERS[0].name,dates[1],'18:00'));
+  assert.ok(ptWarning(TRAINERS[0].name,dates[1],null));
+});

@@ -1,3 +1,4 @@
+import { ptWarning } from '../../apps/mobile/src/data/ptHours.ts';
 import schedule from '../../apps/mobile/src/data/schedule.json';
 import { trainerSlots, mountTrainerSlots } from './trainerSlots.js';
 import './booking.css';
@@ -96,7 +97,7 @@ export function mountBooking(viewport, { previous }) {
   }
   if (selected === 1) {
     get('#pt-package-count').textContent = 'Còn ' + remaining() + ' buổi PT';
-    return mountTrainerSlots(viewport, pt, remaining);
+    return mountTrainerSlots(viewport);
   }
   if (selected === 2) {
     const list = get('#upcoming');
@@ -113,11 +114,13 @@ export function mountBooking(viewport, { previous }) {
         }));
       pt.forEach((slot) => {
         const [time, name] = slot.split(' với ');
+        const [start, day] = time.split(', ');
         rows.push({
           title: 'PT 1:1 · ' + name,
           time,
           detail: 'Khu tạ tự do',
           label: 'Đã đặt',
+          hoursWarning: ptWarning(name, day, start),
           cancel: () => pt.delete(slot),
         });
       });

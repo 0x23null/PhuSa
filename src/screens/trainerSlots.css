@@ -49,3 +49,17 @@
   .pt-card .material-symbols-outlined { transition:transform .36s cubic-bezier(.2,.8,.2,1); }
   .pt-initials, .pt-options button { transition:background-color .2s,color .2s; }
 }
+.pt-times button:disabled[aria-pressed=true] {
+  background: #f8e4d5;
+  border-color: #bc704b;
+  color: #8b401f;
+  text-decoration: line-through;
+}
+.pt-options .pt-confirm:disabled { background: #efe6da; color: #685143; }
+.pt-options .pt-confirm { padding-inline: 8px; }
+.pt-options h3 { gap: 4px; flex-wrap: wrap; }
+@media (max-width: 365px) {
+  .pt-options { padding-inline: 10px; }
+  .pt-options h3, .pt-options .pt-day-btn { font-size: 11px; }
+  .pt-options .pt-confirm { font-size: 13px; }
+}
