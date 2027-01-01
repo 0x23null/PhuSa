@@ -1,0 +1,346 @@
+.staff-app {
+  --earth: #35251d;
+  --clay: #964a22;
+  --paper: #fffdf9;
+  --muted: #73665e;
+  --line: #e5dbcd;
+  display: flex;
+  flex-direction: column;
+  background: #f8f5ef;
+  color: var(--earth);
+  font:
+    500 14px/1.4 Inter,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.staff-app .app-main {
+  padding: 14px 20px calc(30px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.sw-top,
+.sw-top button,
+.sw-row,
+.sw-stats,
+.sw-options > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sw-top {
+  padding: 7px 18px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.sw-top .phusa-brand {
+  width: 97px;
+}
+.sw-top > :first-child {
+  margin-right: auto;
+}
+.sw-top button {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0 12px;
+  background: #eee6db;
+  border-radius: 24px;
+  font-weight: 600;
+  font-size: 13px;
+  justify-content: center;
+  gap: 4px;
+}
+.sw-top button:last-child {
+  color: #fff8f1;
+  background: var(--earth);
+}
+.sw-top .material-symbols-outlined,
+.sw-row .material-symbols-outlined {
+  font-size: 18px;
+}
+.sw-kicker {
+  font:
+    700 10px/1.3 Inter,
+    sans-serif;
+  letter-spacing: 0.13em;
+  color: var(--clay);
+  margin: 6px 0;
+}
+.staff-app h1,
+.staff-app h2,
+.sw-hero strong,
+.sw-stats strong {
+  font:
+    750 29px/1.23 'Plus Jakarta Sans',
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.staff-app h1:focus {
+  outline: none;
+}
+.sw-meta,
+.sw-text,
+.sw-empty {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.sw-meta {
+  margin-bottom: 17px;
+}
+.staff-app h2,
+.sw-field,
+.sw-options legend {
+  font:
+    700 16px/1.35 'Plus Jakarta Sans',
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin: 21px 0 9px;
+}
+.sw-hero {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(118deg, #35251d 38%, #70442d);
+  border-radius: 24px;
+  color: #fff8f0;
+  padding: 19px 18px;
+  margin: 0 0 14px;
+}
+.sw-hero:before,
+.sw-hero:after {
+  position: absolute;
+  content: '';
+  inset: -64px -93px auto auto;
+  width: 225px;
+  height: 225px;
+  border: 1px solid #ffc69742;
+  border-radius: 50%;
+  z-index: -1;
+}
+.sw-hero:after {
+  inset: -45px -100px auto auto;
+}
+.staff-app[data-role='pt'] .sw-hero {
+  background:
+    linear-gradient(90deg, #27180ff5, #291a11ab),
+    url('../../apps/mobile/assets/images/abcgym_strength_workout.webp') center 55% / cover;
+}
+.staff-app[data-role='class'] .sw-hero {
+  background: linear-gradient(118deg, #68361d, #a25430);
+}
+.sw-hero > span,
+.sw-hero p {
+  font-size: 13px;
+  color: #ffdfc4;
+}
+.sw-hero strong {
+  display: block;
+  font-size: 25px;
+  margin: 14px 0 5px;
+}
+.sw-line {
+  height: 5px;
+  background: #ffffff30;
+  border-radius: 10px;
+  margin-top: 16px;
+  overflow: hidden;
+}
+.sw-line i {
+  display: block;
+  height: 100%;
+  background: #ffb77d;
+  border-radius: 10px;
+}
+.sw-stats {
+  align-items: stretch;
+  margin: 12px 0;
+}
+.sw-stats > div {
+  flex: 1;
+  min-width: 0;
+  background: #eedfce;
+  border-radius: 16px;
+  padding: 13px 10px;
+  font-size: 12px;
+}
+.sw-stats strong {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+.sw-row {
+  width: 100%;
+  min-height: 68px;
+  text-align: left;
+  background: var(--paper);
+  padding: 12px;
+  border-radius: 17px;
+  margin: 7px 0;
+  border: 1px solid #ede4d9;
+}
+.sw-row[hidden] {
+  display: none;
+}
+.sw-name {
+  min-width: 0;
+  flex: 1;
+}
+.sw-name b {
+  display: block;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.sw-name small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.sw-row .material-symbols-outlined {
+  color: #957967;
+}
+.sw-badge,
+.sw-time {
+  font-size: 12px;
+  font-weight: 650;
+  color: #7e431f;
+}
+.sw-badge {
+  max-width: 40%;
+  text-align: right;
+}
+.sw-avatar {
+  background: #f1dfcb;
+  color: #673718;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+  flex: none;
+  font-weight: 650;
+}
+.sw-action {
+  min-height: 49px;
+  display: block;
+  width: 100%;
+  border-radius: 30px;
+  padding: 10px 15px;
+  margin: 14px 0;
+  background: var(--earth);
+  color: #fffaf4;
+  font-size: 15px;
+  font-weight: 650;
+}
+.sw-soft {
+  background: #ead9c6;
+  color: var(--earth);
+}
+.sw-field,
+.sw-options {
+  display: block;
+  min-width: 0;
+  margin: 16px 0 12px;
+}
+.sw-options legend {
+  margin: 0 0 8px;
+}
+.sw-options > div {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sw-options label {
+  position: relative;
+  flex: 1 0 auto;
+  min-width: 52px;
+}
+.sw-options input {
+  position: absolute;
+  opacity: 0;
+}
+.sw-options span {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  padding: 8px;
+  background: #ebe2d7;
+  border-radius: 14px;
+  color: var(--earth);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sw-options input:checked + span {
+  color: white;
+  background: #784326;
+}
+.staff-app button:focus-visible,
+.sw-options input:focus-visible + span {
+  outline: 3px solid #b85a25;
+  outline-offset: 2px;
+}
+.sw-field input,
+.sw-field textarea,
+.staff-app input[type='search'] {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  font:
+    500 16px/1.45 Inter,
+    sans-serif;
+  min-height: 48px;
+  background: white;
+  padding: 11px;
+  border: 1px solid #d8c8b5;
+  border-radius: 14px;
+}
+.sw-alert {
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  color: #385e56;
+  background: #e5f1ec;
+}
+.sw-warn {
+  color: #a33715;
+}
+.sw-alert.sw-warn {
+  background: #f9e5de;
+}
+@media (max-width: 355px) {
+  .staff-app .app-main {
+    padding-inline: 14px;
+  }
+  .sw-top {
+    padding-inline: 12px;
+  }
+  .sw-row {
+    gap: 6px;
+    padding: 10px;
+  }
+  .sw-avatar {
+    width: 30px;
+    height: 30px;
+  }
+  .sw-stats strong {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .staff-app .app-main {
+    animation: sw-rise 0.22s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  @keyframes sw-rise {
+    from {
+      opacity: 0.4;
+      transform: translateY(5px);
+    }
+  }
+  .staff-app button {
+    transition: transform 0.16s;
+  }
+  .staff-app button:active {
+    transform: scale(0.98);
+  }
+}

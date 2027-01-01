@@ -116,3 +116,54 @@ test('Group attendance cannot cross coaches or edit cancelled or future sessions
   }
   assert.throws(() => act(4, 'class', 'roll', { slot: '3-1' }));
 });
+
+import { workspace } from '../apps/mobile/src/staff/workspace.js';
+function launch(extra = {}) {
+  const { load, storage } = setup();
+  const app = workspace(storage, { ...env, days: schedule.days, ...extra });
+  app.view();
+  return { ...app, load, storage };
+}
+const content = (page) => JSON.stringify(page.blocks);
+test('Only visible destinations are callable, switching invalidates handlers and forged routes cannot select an actor', () => {
+  const { run, view } = launch({ deepLink: true });
+  assert.ok(view().issue);
+  assert.match(content(run('as:class:5')), /Ngoài giờ đã khai báo/);
+  assert.ok(run('roster:1-1').issue);
+  assert.ok(run('roster:0-3').issue);
+  assert.match(content(run('roster:1-0')), /07:00/);
+  run('switch');
+  assert.ok(run('do:roll').issue);
+  assert.doesNotMatch(content(run('as:reception:6')), /Ghi nhận thu|Công nợ/);
+  assert.ok(run('payment:HD-103').issue);
+  run('switch');
+  assert.match(content(run('as:class:4')), /3 chờ/);
+  assert.match(content(run('roster:3-1')), /Danh sách chờ/);
+});
+test('Changing staff grants or pausing a coach leaves no usable controls or client data', () => {
+  const { run, storage, load } = launch();
+  run('as:pt:3');
+  assert.ok(run('session:17:00').issue);
+  run('session:18:30');
+  const staff = load().staff;
+  staff[2].paused = true;
+  storage.setItem(key, JSON.stringify(staff));
+  const denied = run('do:arrive');
+  assert.ok(denied.issue);
+  assert.deepEqual(denied.blocks, []);
+  assert.equal(byId(load().db.sessions, '18:30').state, 'Đã đặt');
+});
+test('Workspace confirmation resets only desk storage and initial fixtures are unchanged', () => {
+  const { run, storage, load } = launch();
+  storage.setItem('phusa_mobile_demo_state_v1', 'member');
+  run('as:manager:0');
+  run('saleSeat:');
+  run('do:saleSeat');
+  assert.equal(load().staff.length, 10);
+  run('switch');
+  run('reset:');
+  run('confirm-reset');
+  assert.equal(load().staff.length, 9);
+  assert.equal(storage.getItem('phusa_mobile_demo_state_v1'), 'member');
+  assert.deepEqual(launch({ restricted: () => true }).view().blocks, []);
+});

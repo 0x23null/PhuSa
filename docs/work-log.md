@@ -394,3 +394,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - Following 56766c4, implemented shift actions with the shared desk transaction validator. Six staff tests passed including scoped access, duplicate completion, attendance, credit changes, stale writes, manager-only renewal, settlement and revocation of the persisted Sale grant. The built-in operator is separate from editable staff. The explicit Sale provisioning action adds a dedicated staff record, never a grant to reception.
 - Pending shared view model, native and web surfaces, storage isolation and full QA. No release.
+
+### Task 5 · Render scoped staff workspace on mobile web
+
+- Following 6a25461, added the shared screen controller, web demo route, Settings entry and web desk integration. Smoke checked the selector, manager, PT and both Yoga assignments in Chromium. Nine data tests passed.
+- Next on this branch: mount in Expo with isolated storage, verify persistence and revision reset, run responsive action tests and all regressions. No release.

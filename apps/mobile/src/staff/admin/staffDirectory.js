@@ -26,7 +26,7 @@ const initial = [
 }));
 function readRows(storage = localStorage) {
   const raw = storage.getItem(key);
-  if (raw === null) return initial;
+  if (raw === null) return initial.map(row => ({ ...row }));
   const parsed = JSON.parse(raw);
   if (
     !Array.isArray(parsed) ||
