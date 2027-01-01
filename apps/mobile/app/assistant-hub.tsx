@@ -16,6 +16,7 @@ import {
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AssistantDot } from '@/components/AssistantDot';
+import { historyReply } from '@/components/assistantHistory';
 import { THINKING_DURATION_MS } from '@/components/assistantTiming';
 import { classQuery, findClasses, ptTimes, SEARCH_DURATION, type ClassQuery } from '@/components/assistantClasses';
 import { AssistantClassPicker } from '@/components/AssistantClassPicker';
@@ -30,6 +31,7 @@ import { colors, fonts, radius, tabularNums } from '@/theme/tokens';
 interface ChatTurn {
   id: string;
   topic: number;
+  choices?: string[];
   query?: ClassQuery;
   result?: ReturnType<typeof findClasses>;
   question: string;
@@ -81,7 +83,6 @@ const TOPIC_PATTERNS = [
   /tet|mo cua|dong cua/,
   /dong|bao nhieu nguoi/,
   /tuan|tien do/,
-  /tang ta|muc ta/,
 ];
 
 function stripVietnamese(input: string): string {
@@ -110,7 +111,7 @@ function keyboardInset(
 
 export default function AssistantHubScreen() {
   const router = useRouter();
-  const { classes, bookings, member, todayPlan, completedThisWeek, weeklyGoal } = useAppState();
+  const { classes, bookings, member, todayPlan, history, activeWorkout, completedThisWeek, weeklyGoal } = useAppState();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const [turns, setTurns] = useState<ChatTurn[]>([]);
@@ -260,11 +261,6 @@ export default function AssistantHubScreen() {
       ctaLabel: 'Xem tiến độ',
       ctaRoute: '/progress',
     },
-    {
-      text: 'Với bài đẩy tạ đơn ghế dốc trên, hãy thử mức 25 kg nếu bạn đã hoàn thành đủ số lần ở mức 22 kg với tư thế ổn định.',
-      ctaLabel: 'Xem giáo án',
-      ctaRoute: '/workout-plan',
-    },
   ];
 
   const askQuestion = (text: string, forcedIdx?: number) => {
@@ -275,7 +271,13 @@ export default function AssistantHubScreen() {
       const normalized = stripVietnamese(trimmed);
       idx = TOPIC_PATTERNS.findIndex((re) => re.test(normalized));
     }
-    const query = classQuery(trimmed, idx === 7 ? undefined : turns[turns.length - 1]?.query);
+    const log = historyReply(trimmed, () => ({
+      history,
+      current: activeWorkout?.plan.exercises[activeWorkout.currentExerciseIndex],
+      plan: todayPlan.exercises,
+    }));
+    if (log) idx = 6;
+    const query = log ? undefined : classQuery(trimmed, idx === 7 ? undefined : turns[turns.length - 1]?.query);
     if (query) {
       idx = 7;
       Keyboard.dismiss();
@@ -287,12 +289,13 @@ export default function AssistantHubScreen() {
       {
         id,
         topic: idx,
+        choices: log?.choices,
         query,
         result: query && findClasses(query, classes, ptTimes(bookings)),
         pending: true,
         question: trimmed,
         answer:
-          res?.text ??
+          log?.text ?? res?.text ??
           'Mình chưa có thông tin này. Bạn thử hỏi về giờ vắng, lịch tập hoặc hạn thẻ nhé.',
         ctaLabel: res?.ctaLabel,
         ctaRoute: res?.ctaRoute,
@@ -371,7 +374,7 @@ export default function AssistantHubScreen() {
                   </View>
 
                   <View style={styles.quickList}>
-                    {[7, 2, 5].map((qi, i) => (
+                    {[7, 6, 2, 5].map((qi, i) => (
                       <PressableScale
                         key={qi}
                         onPress={() => askQuestion(ASSISTANT_QUESTIONS[qi].text, qi)}
@@ -403,12 +406,12 @@ export default function AssistantHubScreen() {
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.followUps}
                 >
-                  {(turns[turns.length - 1].query
+                  {(turns[turns.length - 1].choices ?? (turns[turns.length - 1].query
                     ? ['Chỉ buổi tối', 'Lớp Yoga', 'Sáng Chủ nhật']
                     : [7, 0, 1, 4, 2, 5].filter(i => i !== turns[turns.length - 1].topic)
                         .slice(0, 3).map(i => ASSISTANT_QUESTIONS[i].text)
-                  ).map(text => (
-                    <PressableScale key={text} onPress={() => askQuestion(text)} style={styles.followChip}>
+                  )).map(text => (
+                    <PressableScale accessibilityRole="button" key={text} onPress={() => askQuestion(text)} style={styles.followChip}>
                       <Text style={styles.followChipText}>{text}</Text>
                     </PressableScale>
                   ))}
@@ -609,6 +612,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   input: {
+    minWidth: 0,
     flex: 1,
     fontFamily: fonts.bodyRegular,
     fontSize: 15,

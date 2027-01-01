@@ -1,3 +1,4 @@
+import { HISTORY_PROMPT, historyReply } from '../../apps/mobile/src/components/assistantHistory.ts';
 import { CLASS_PROMPT, classQuery, SEARCH_DURATION } from '../../apps/mobile/src/components/assistantClasses.ts';
 import { showSearch, showChoices } from './assistantClasses.js';
 import { THINKING_DURATION_MS } from '../../apps/mobile/src/components/assistantTiming.ts';
@@ -13,7 +14,7 @@ const questions = [
   ['calendar_month','Tết phòng mở mấy giờ?'],
   ['person','Phòng đang đông không?'],
   ['edit_note','Tuần này tôi tập thế nào?'],
-  ['fitness_center','Bài nào nên tăng tạ?'],
+  ['fitness_center',HISTORY_PROMPT],
   ['calendar_month',CLASS_PROMPT],
 ];
 const quick = i => `<button type="button" class="qa-chip" data-question="${i}">${icon(questions[i][0])}${questions[i][1]}${i===7?'<small class="ai-demo">DEMO</small>':''}${icon('arrow_forward')}</button>`;
@@ -48,7 +49,7 @@ export const assistantHub = `
             <span class="mini-crowd" aria-hidden="true">${[43,38,57,100,36].map(v=>`<i style="height:${v}%"></i>`).join('')}</span>
           </button>
         </div>
-        <div class="quick-list">${quick(7)}${quick(2)}${quick(5)}</div>
+        <div class="quick-list">${quick(7)}${quick(6)}${quick(2)}${quick(5)}</div>
       </section>
       <section id="assistant-thread" hidden aria-live="polite" aria-label="Hội thoại"></section>
     </main>
@@ -94,9 +95,8 @@ export function mountAssistant(viewport) {
     ['Ngày 01/01, phòng mở từ 07:00 đến 19:00. Bạn có thể xem lịch nghỉ khác trong Thông báo.', 'Xem thông báo', 'notifications'],
     ['18:00 là giờ cao điểm. Bạn có thể tập sau 20:30 để đỡ phải chờ máy.', 'Xem mật độ phòng', 'home-d5'],
     [`Bạn đã tập ${completed} buổi tuần này${goal > completed ? `, còn ${goal-completed} buổi để đạt mục tiêu.` : ' và đã đạt mục tiêu.'}`, 'Xem tiến độ', 'progress-tab'],
-    ['Với bài đẩy tạ đơn ghế dốc trên, hãy thử mức 25 kg nếu bạn đã hoàn thành đủ số lần ở mức 22 kg với tư thế ổn định.', 'Xem giáo án', 'workout-plan'],
   ];
-  const topics = [/tap gi|bai tap|buoi tap|giao an/, /vang|it nguoi/, /goi|the |het han|bao nhieu ngay/, /tet|mo cua|dong cua/, /dong|bao nhieu nguoi/, /tuan|tien do/, /tang ta|muc ta/];
+  const topics = [/tap gi|bai tap|buoi tap|giao an/, /vang|it nguoi/, /goi|the |het han|bao nhieu ngay/, /tet|mo cua|dong cua/, /dong|bao nhieu nguoi/, /tuan|tien do/];
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let frame;
   const reactions = [];
@@ -113,9 +113,17 @@ export function mountAssistant(viewport) {
     cancelAnimationFrame(frame);
   }
   function answer(text, index) {
-    const query=classQuery(text, index===7 ? undefined : lastQuery);
+    const log = historyReply(text, () => {
+      let current;
+      try {
+        const active = JSON.parse(localStorage.getItem('phusa_demo_active_session'));
+        current = active?.exercises?.[active.curEx ?? 0];
+      } catch {}
+      return { history: readProgress().sessions, current, plan: plan?.exercises };
+    });
+    const query = log ? undefined : classQuery(text, index===7 ? undefined : lastQuery);
     lastQuery=query;
-    const response = query ? undefined : responses[index];
+    const response = query || log ? undefined : responses[index];
     const first = thread.hidden;
     hub.classList.add('chatting');
     thread.hidden = follow.hidden = false;
@@ -126,7 +134,7 @@ export function mountAssistant(viewport) {
       <div class="ai-thinking" role="status"></div>
       <div><p></p>${response ? `<a href="#${response[2]}">${response[1]} ${icon('arrow_forward')}</a>` : ''}</div></div>`;
     turn.querySelector('.ask').textContent = text;
-    turn.querySelector('.reply p').textContent = response?.[0] || 'Mình chưa có thông tin này. Bạn thử hỏi về giờ vắng, lịch tập hoặc hạn thẻ nhé.';
+    turn.querySelector('.reply p').textContent = log?.text || response?.[0] || 'Mình chưa có thông tin này. Bạn thử hỏi về giờ vắng, lịch tập hoặc hạn thẻ nhé.';
     reactions.push(makeCompanionPlayful(turn.querySelector('[data-play]')));
     const thinking = turn.querySelector('.ai-thinking');
     if (query) showSearch(thinking,query,later);
@@ -145,7 +153,16 @@ export function mountAssistant(viewport) {
       if (!reduced()) reply.animate([{opacity:0,translate:'0 3px'},{opacity:1,translate:'0 0'}], {duration:180});
       reveal();
     }, query ? SEARCH_DURATION : THINKING_DURATION_MS);
-    follow.innerHTML = query
+    if (log?.choices) {
+      follow.replaceChildren(...log.choices.map(name => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'qa-chip';
+        chip.dataset.refine = '';
+        chip.textContent = name;
+        return chip;
+      }));
+    } else follow.innerHTML = query
       ? ['Chỉ buổi tối','Lớp Yoga','Sáng Chủ nhật'].map(q=>`<button class="qa-chip" data-refine>${q}</button>`).join('')
       : [7,0,1,4,2,5].filter(i=>i!==index).slice(0,3).map(quick).join('');
     follow.scrollLeft = 0;

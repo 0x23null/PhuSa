@@ -16,6 +16,7 @@ import {
   WorkoutHistoryItem,
   WorkoutRoutine,
 } from '@/data/demoData';
+import { workoutDate } from '@/data/workoutDate';
 import { feedbackKey } from '@/data/feedback';
 import { DEMO_STATE_KEY as STORAGE_KEY, demoRevision, readDemoState } from './demoRevision';
 
@@ -683,16 +684,21 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
       const last = logged[logged.length - 1];
       return [
         {
+          id: ex.id,
           name: ex.name,
+          sets: logged,
+          unit: ex.reps.includes('giây') ? 'giây' as const : 'lần' as const,
           summary: `${logged.length} hiệp · Hiệp cuối ${last.reps} ${ex.reps.includes('giây') ? 'giây' : 'lần'} · ${last.weightKg > 0 ? last.weightKg + ' kg' : 'Không tạ'}`,
           volumeKg: logged.reduce((sum, set) => sum + set.weightKg * set.reps, 0),
         },
       ];
     });
+    const completedAt = Date.now();
     const newItem: WorkoutHistoryItem = {
-      id: `session-${Date.now()}`,
+      id: `session-${completedAt}`,
+      completedAt,
       title: todayPlan.title,
-      dateLabel: 'Hôm nay · 26/12/2026',
+      dateLabel: `Hôm nay · ${workoutDate(completedAt)}`,
       shortDate: `Hôm nay · ${durationMin} phút · ${exerciseSummaries.length} bài`,
       durationMin,
       volumeKg: exerciseSummaries.reduce((sum, ex) => sum + ex.volumeKg, 0),

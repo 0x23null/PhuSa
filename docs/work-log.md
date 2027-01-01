@@ -422,3 +422,67 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 - All nine prior Chromium suites passed on the clean build (admin layout, web admin, booking mix, catalog, classes, demo, desk motion, lifecycle, reset). The new web staff suite passed four size and motion combinations with 94 screenshots. Admin coverage included 768×768, 1366×768 and 1440×1000. The additional native browser host produced 52 images. See [review steps, evidence and boundaries](staff-workspaces.md).
 - Extra checks through the desktop UI verified ID 5 after rename, suspension and reactivation, removal of the Sale grant during collection, denial in a restricted desktop preview and the Tuesday evening cancellation after resizing to mobile. The morning assignment remains outside declared hours. No substitution or shift edit was made.
 - Reports and settlements use demo values. Local stores do not sync across devices. Real authorization, payroll, payment processing, device FPS and physical Android visual or keyboard checks remain outside this evidence. No main or dot push, merge, OTA, or deployment. Lead review is next.
+
+### Sealed milestone · All five user-plan tasks accepted and released
+
+| PR | Released scope | Main commit |
+| --- | --- | --- |
+| #14 | Actionable class bento | 9ecbb69aa578158946b99fb0b4df6720525f8273 |
+| #15 | Segmented booking chart | 04d20e647b5f1f33478cd89e66f0cd159a48a35c |
+| #16 | Shared element transitions | 47fd41c375c201759e879e53bc4f19cc09a761bd |
+| #17 | Exercise catalog and workout editor | f59db6e6517d23cc7502d44b672326f020e47323 |
+| #18 | Staff workspaces | 86e9b1477939576970a2c2abdd7ae9704b70960a |
+
+- Lead accepted candidate 3ce912184c5157c66ae0d3f564973ed60a3bc803 with tested code 6280ae52cca91c4a38ca25622aeeceaed40a2b4b. [Pages 53086613246](https://github.com/0x23null/PhuSa/actions/runs/53086613246) succeeded. [EAS preview 53086613221](https://github.com/0x23null/PhuSa/actions/runs/53086613221) succeeded at 11:12 ICT. Runtime 1.0.0, group e9164838-8c28-4ec9-9588-7491f5c5710e, Android 01a2cf72-8cc4-7fb9-93dd-dd1b2f310c70 (2f310c70), iOS 01a2cf72-8cc4-7f37-a7fd-d293a79cf80f.
+- Independent lead verification covered the exact merged tree, Vite, 68 Node checks plus exact MoveKit provenance, six mounted native QA scripts including staff, ten Chromium suites, eight QR decodes and two clipping checks, mobile typecheck, offline Android export and actual role and desktop captures. Live #staff-workspace showed 6/9 on shift for the manager. Switching to coach 5 showed both assigned Yoga rosters and the morning warning. No physical device or FPS sign-off. Authorization, payment and payroll remain simulations.
+- Verified protected recovery points on origin. Preserve backup/pre-plan-05-f59db6e at f59db6e6517d23cc7502d44b672326f020e47323 and the immutable backup/post-user-plan-86e9b14 at 86e9b1477939576970a2c2abdd7ae9704b70960a. Never move or overwrite either. The latter seals the five-task release baseline.
+
+### Dot experiment · Read-only workout history
+
+- Verified a clean tree, fetched main and dot, confirmed ancestry and exact old dot 3cdf0cb. A normal push fast-forwarded dot to the sealed 86e9b14. Started codex/dot-assistant-history at that exact point.
+- Documentation checkpoint only. Next audit saved sets, canonical IDs, legacy records and both assistant screens. Replace only the canned load suggestion. Review branch only, no merge, deployment or OTA.
+
+### Dot assistant · Resolve completed sets by catalog identity and preserve finish metadata
+
+- After 2532654, audited web completed sessions and Expo AppStateContext. The web store retained done flags but only a relative date. Expo retained a final-set summary and a session timestamp in its ID. Existing finish paths now keep a completion timestamp and Expo also retains the canonical ID, unit and logged sets. No migration or assistant write.
+- Added the shared read-only resolver and six passing logic tests plus the existing web history check. Static routine targets and demo sample summaries are excluded from personal records. Old undated web saves show an unknown date. Next integrate quick questions, verify both UIs and run full regression.
+
+### Dot assistant · Connect both assistant composers and exercise clarification chips
+
+- Integrated the same question, context lookup and exercise choices in assistantHub.js and assistant-hub.tsx. The current exercise supplies identity only. Other assistant prompts and the borderless thinking timer are unchanged. The assistant never writes training data.
+- Preliminary typecheck, Vite build, 76 Node checks and six native QA scripts passed. The mounted provider test now finishes real sets, keeps an active workout isolated and checks the same answer after remount. The initial 320 px Chromium run verified actual finish, keyboard submit, no-log response and clarification. Next finish edge cases, rerun all suites on an exact candidate and inspect evidence.
+
+### Dot assistant · Disambiguate equipment and prefer dated workout completions
+
+- After f6aa69b, clarified bare ambiguous searches, added indexed legacy matching, excluded marked incomplete sessions and prioritized dated records. Retained source order on ties. The old Expo session timestamp takes precedence over the former demo date label. Eight focused tests and typecheck passed.
+- Next run a clean archived build, all prior Chromium suites, the new assistant matrix, full Node and mounted QA, QR checks and offline Android export against this candidate.
+
+### Dot assistant · Keep the assistant send control within a narrow composer
+
+- Browser inspection of the actual Expo screen in a temporary React Native Web host found that the input's default intrinsic minimum put Send at x=321 at 320 px width. A single native-only minWidth rule keeps the existing button at x=255–297. Verified the new geometry. The production Vite composer already uses min-width 0.
+- 1e9eb66293af3b5f323f8cda965a9bc48a45b0aa passed 78 Node tests, six mounted scripts, QR, typecheck and offline export. A first run of the pre-existing mounted staff script checked its 25 ms loading state too early. The unchanged full rerun passed. Recheck native on this fix and compare the clean web artifact byte for byte with the artifact undergoing Chromium regression.
+
+### Dot assistant · Resume acceptance on codex/dot-assistant-history
+
+- Resumed exact 93ef173cc8e415087ea79955814ec30c5a00dcd3. Fetched main, dot and backup/post-user-plan-86e9b14 at 86e9b1477939576970a2c2abdd7ae9704b70960a. The sealed release is already recorded. No release or protected ref changes.
+- The unaccented Vietnamese press query now offers flat barbell, flat dumbbell and incline dumbbell. Explicit tạ đơn keeps the two dumbbell angles. Only query resolution changed. Stored legacy identity remains accent-sensitive. Added paired 62/24/18 kg fixture checks and touch coverage for both queries on the narrow Vite demo.
+- New Expo completions use the same local calendar formatter and completion timestamp as the answer. Kept the existing Hôm nay label, duration, older records and seed data. Added a mounted provider assertion for both dates.
+- Mounted staff QA now waits up to three seconds for the requested denial or the loaded picker without a stale denial, including remount. No product staff changes. Nine resolver cases and focused mounted provider and staff runs passed. Remaining checks include the expanded Chromium fixture, React Native Web host geometry and actions, and the complete candidate matrix.
+
+### Dot assistant · Prove the actual controls
+
+- On f4dd42409a47e62323a8062f001bf2a8d6408bd8 the temporary React Native Web 0.22 host passed 10 consecutive turns each at 320 × 568 and 390 × 844. The actual Expo assistant screen used its TextInput, Pressable, ScrollViews, local fonts, thinking component with text fallback, timer and answer resolver. The host supplied fixture state, web SVG and gradient adapters, zero safe area and stand-ins for platform, motion, sheet and unrelated chart/class primitives. No runtime dependency was added.
+- The 42 px Send control occupied x=255–297 in a bar spanning 16–304 at 320, and x=325–367 inside 16–374 at 390. Checked containment during typing, thinking and answers. Tap and Enter each cleared the field and produced exactly one turn. Both prompts clarified without a load. Selecting every offered chip yielded 24/18 kg and 62/24/18 kg respectively. Browser geometry does not establish physical keyboard, Android or iOS behavior, Skia animation or device frame rate.
+- Preliminary Vite build, 79 Node tests including pinned source verification, six mounted scripts, QR and typecheck passed. Also added a persistent mounted Expo check that hydrates the press fixture into the actual provider and presses all five choices, asserting no new writes. It passed. The exact candidate matrix and evidence follow separately.
+
+### Dot assistant · Review candidate and evidence
+
+- Branch `codex/dot-assistant-history`. Exact product and test checkpoint `4e6d4fa393a1c3fda300c8ddcda37af1f547460f`. This child only records evidence. The Vite assistant suite passed all eight viewport and motion flows on the same web code, including the real 57.5 kg × 7 completion, no log, ignored targets, unfinished session and the paired touch fixtures.
+- Browser captures from the unchanged screens show the Expo host at [320](assistant-history/rnw-320-thinking-2.png) and [390](assistant-history/rnw-390-thinking-2.png) during thinking, the incline choice after horizontal scrolling at [320](assistant-history/rnw-320-chip-18.png) and [390](assistant-history/rnw-390-chip-18.png), and the selected result on [Expo host 320](assistant-history/rnw-320-result-18.png), [Expo host 390](assistant-history/rnw-390-result-18.png), [Vite 320](assistant-history/web-320-result-18.png) and [Vite 390](assistant-history/web-390-result-18.png).
+- Verify the evidence commit itself from a fresh archive using Node 22, a root-only Vite build, all 11 Chromium scripts, pinned MOVEKIT_JSON and all Node tests, six mounted scripts, QR decoding and clipping, mobile typecheck, offline Android export and the separate RN Web host. The accompanying QA bundle identifies that exact HEAD and contains per-suite results and fresh screenshots. Review only. No merge, deployment, runtime change or release claim.
+
+### Dot assistant · Bound the remaining staff action waits
+
+- Archived checkpoint `60449a4e58dece272a18856d21c3b87a37874a9a` on `codex/dot-assistant-history` passed a clean Node 22 root-only Vite build, 11 Chromium suites including eight assistant flows, 79 data cases with the pinned source, six mounted scripts, 8 QR decodes and 2 clipping checks, mobile typecheck, offline Android export and both RN Web sizes.
+- An extra latency diagnostic exposed a second fixed wait after the initial denial. Delaying every mock storage read by 150 ms allowed the picker to appear but the expired-staff action had not committed within 25 ms. The test now observes a React commit or exit after each action and waits specifically for the current query's denial or a ready picker on mount. All waits are bounded at three seconds. Every assertion remains in place. Both normal and delayed storage passed. Only the staff harness and this log changed after the archived checkpoint.
+- Final review gate is a fresh run of that matrix plus the delayed-storage diagnostic on this commit. The separate QA archive names the exact tested commit in HEAD.txt and checks.txt. This is a read-only local demo lookup. No device measurements, live service or training recommendation.

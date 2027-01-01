@@ -23,6 +23,7 @@ const node = (type, props) => ({ type, props, children: [] });
 const hostContext = {},
   constants = npm('react-reconciler/constants');
 let priority = 0;
+let commits = 0;
 const r = Reconciler({
   supportsMutation: true,
   isPrimaryRenderer: true,
@@ -30,7 +31,7 @@ const r = Reconciler({
   getChildHostContext: () => hostContext,
   getPublicInstance: (n) => ({ ...n, scrollTo: noop }),
   prepareForCommit: () => null,
-  resetAfterCommit: noop,
+  resetAfterCommit: () => { commits++; },
   createInstance: node,
   createTextInstance: (value) => ({ type: '#text', value }),
   appendInitialChild: add,
@@ -153,15 +154,31 @@ const text = () =>
     .map((n) => n.value || '')
     .join(' ');
 const get = (id) => nodes().find((n) => n.props?.testID === id);
-const flush = async (fn) => {
-  r.flushSyncFromReconciler(fn);
-  await new Promise((resolve) => setTimeout(resolve, 25));
+const waitFor = async (ready, description) => {
+  const deadline = performance.now() + 3000;
+  while (!ready()) {
+    if (performance.now() >= deadline) assert.fail(`Timed out waiting for ${description} / ${text()}`);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
 };
-const mount = () => flush(() => r.updateContainer(e(Screen), root, null));
+const flush = async (fn, description = 'staff render') => {
+  const previous = commits;
+  const previousExits = exits;
+  r.flushSyncFromReconciler(fn);
+  // Actions read storage before updating React. Exit navigates without rendering.
+  await waitFor(() => commits > previous || exits > previousExits, description);
+};
+const mount = async () => {
+  r.flushSyncFromReconciler(() => r.updateContainer(e(Screen), root, null));
+  // A denied screen also contains the picker. Wait for the new query's actual result.
+  const denied = () => text().includes('Không có quyền');
+  if (Object.keys(query).length) await waitFor(denied, 'query denial');
+  else await waitFor(() => get('as:pt:3') && !denied(), 'role picker');
+};
 const click = async (...ids) => {
   for (const id of ids) {
     assert.ok(get(id), id + ' / ' + text());
-    await flush(() => get(id).props.onPress());
+    await flush(() => get(id).props.onPress(), id);
   }
 };
 const db = () => JSON.parse(JSON.parse(data.get(staffKey)).phusa_riverside_desk_v1);

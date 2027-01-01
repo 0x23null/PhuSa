@@ -1,3 +1,4 @@
+import { HISTORY_PROMPT } from '../components/assistantHistory';
 import { CLASS_PROMPT } from '../components/assistantClasses';
 import schedule from './schedule.json';
 import { IconName } from '@/components/iconGlyphMap';
@@ -31,7 +32,15 @@ export interface WorkoutHistoryItem {
   shortDate: string;
   durationMin: number;
   volumeKg: number;
-  exercises: { name: string; summary: string; volumeKg: number }[];
+  completedAt?: number;
+  exercises: {
+    id?: string;
+    name: string;
+    summary: string;
+    volumeKg: number;
+    sets?: LoggedSet[];
+    unit?: 'giây' | 'lần';
+  }[];
 }
 
 export interface ClassItem {
@@ -355,7 +364,7 @@ export const ASSISTANT_QUESTIONS: { icon: IconName; text: string }[] = [
   { icon: 'calendar_month', text: 'Tết phòng mở mấy giờ?' },
   { icon: 'person', text: 'Phòng đang đông không?' },
   { icon: 'edit_note', text: 'Tuần này tôi tập thế nào?' },
-  { icon: 'fitness_center', text: 'Bài nào nên tăng tạ?' },
+  { icon: 'fitness_center', text: HISTORY_PROMPT },
   { icon: 'calendar_month', text: CLASS_PROMPT },
 ];
 
