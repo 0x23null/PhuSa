@@ -597,3 +597,9 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - The focused built-preview script exercises touch and keyboard, trainer-specific slots, holding 18:30 across days, explicit 17:00 confirmation, disabled and altered controls, a detached confirmation and repeated submission. Tab-local fixtures simulate a legacy PT record and empty balance, with no production hook. The test also checks the released January 1 class warning.
 - The 320 reduced-motion pilot passed. Inspected narrow captures including the retained chip, Thắng's slot and the legacy cancellation. The React Native Web pilot passed both 320 and 390 in both motion settings after the Sunday spacing fix. Full clean QA starting from this candidate.
+
+### Member PT hours · Attach PT picker and legacy reservation evidence
+
+- Exact candidate under test: 75ccef2df816cc359768b25e79a0c6cbe5bbd9cd. A fresh git archive with root-only npm ci passed the Vite build. All 94 Node checks passed with the pinned catalog input. All six mounted scripts passed including the real provider and both PT panels. QR eight plus two and mobile typecheck also passed.
+- Added [review steps and selected captures](pt-hours/README.md) including the narrow web picker and supplementary Expo component layouts in React Native Web. Verified the retained selection, explicit credit debit, unchanged defaults and older cancellation view. Native device layout and FPS remain untested.
+- Documentation only since the candidate. Full 14-suite Chromium run and offline Android export still in progress.
