@@ -40,6 +40,10 @@ Renewal history, check-in and locker, keyboard focus on the PT note action, reje
 
 ![Short viewport actions](staff-review/actions.webp)
 
+The desktop staff editor renamed coach 5, then suspended and reactivated the account. Cancelling the evening class in the same browser tab left the assignment visible and removed attendance controls.
+
+![Renamed coach, suspension and cancelled roster](staff-review/sharing.webp)
+
 ## Reproduce
 
 Run `node --test scripts/verify-staff-workspaces.mjs scripts/verify-demo-revision.mjs` and `node scripts/verify-mounted-staff.cjs` with root and mobile dependencies installed. After building the web demo, run `python3 scripts/verify-web-staff.py http://localhost:4173 /tmp/staff-captures` against the preview. This uses fresh Chromium contexts and writes screenshots outside the repository.
