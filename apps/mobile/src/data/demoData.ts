@@ -31,7 +31,15 @@ export interface WorkoutHistoryItem {
   shortDate: string;
   durationMin: number;
   volumeKg: number;
-  exercises: { name: string; summary: string; volumeKg: number }[];
+  completedAt?: number;
+  exercises: {
+    id?: string;
+    name: string;
+    summary: string;
+    volumeKg: number;
+    sets?: LoggedSet[];
+    unit?: 'giây' | 'lần';
+  }[];
 }
 
 export interface ClassItem {

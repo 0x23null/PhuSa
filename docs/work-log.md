@@ -441,3 +441,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - Verified a clean tree, fetched main and dot, confirmed ancestry and exact old dot 3cdf0cb. A normal push fast-forwarded dot to the sealed 86e9b14. Started codex/dot-assistant-history at that exact point.
 - Documentation checkpoint only. Next audit saved sets, canonical IDs, legacy records and both assistant screens. Replace only the canned load suggestion. Review branch only, no merge, deployment or OTA.
+
+### Dot assistant · Resolve completed sets by catalog identity and preserve finish metadata
+
+- After 2532654, audited web completed sessions and Expo AppStateContext. The web store retained done flags but only a relative date. Expo retained a final-set summary and a session timestamp in its ID. Existing finish paths now keep a completion timestamp and Expo also retains the canonical ID, unit and logged sets. No migration or assistant write.
+- Added the shared read-only resolver and six passing logic tests plus the existing web history check. Static routine targets and demo sample summaries are excluded from personal records. Old undated web saves show an unknown date. Next integrate quick questions, verify both UIs and run full regression.
