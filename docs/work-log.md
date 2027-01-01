@@ -451,3 +451,8 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - Integrated the same question, context lookup and exercise choices in assistantHub.js and assistant-hub.tsx. The current exercise supplies identity only. Other assistant prompts and the borderless thinking timer are unchanged. The assistant never writes training data.
 - Preliminary typecheck, Vite build, 76 Node checks and six native QA scripts passed. The mounted provider test now finishes real sets, keeps an active workout isolated and checks the same answer after remount. The initial 320 px Chromium run verified actual finish, keyboard submit, no-log response and clarification. Next finish edge cases, rerun all suites on an exact candidate and inspect evidence.
+
+### Dot assistant · Disambiguate equipment and prefer dated workout completions
+
+- After f6aa69b, clarified bare ambiguous searches, added indexed legacy matching, excluded marked incomplete sessions and prioritized dated records. Retained source order on ties. The old Expo session timestamp takes precedence over the former demo date label. Eight focused tests and typecheck passed.
+- Next run a clean archived build, all prior Chromium suites, the new assistant matrix, full Node and mounted QA, QR checks and offline Android export against this candidate.

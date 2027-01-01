@@ -16,6 +16,8 @@ type Session = {
   id?: string;
   title?: string;
   completedAt?: number;
+  completed?: boolean;
+  status?: string;
   date?: string;
   dateLabel?: string;
   exercises: Exercise[];
@@ -61,14 +63,17 @@ const exercises = [
 }));
 type Item = (typeof exercises)[number];
 const byId = new Map(exercises.map((e) => [e.id, e]));
+const byName = new Map<string, Item | undefined>();
+for (const exercise of exercises) {
+  for (const name of exercise.names) byName.set(name, byName.has(name) ? undefined : exercise);
+}
+// Search terms with unspecified equipment or angle are not identities.
+for (const name of ['bench press', 'flat bench press', 'đẩy ngực ngang', 'đẩy ngực tạ đơn'])
+  byName.delete(name);
 function identity(ex?: Identity) {
   if (ex?.id) return byId.get(ex.id);
   if (typeof ex?.name !== 'string') return;
-  const name = normalize(ex.name);
-  // Bare bench press does not specify equipment, even though it is a catalog search term.
-  if (['bench press', 'flat bench press', 'đẩy ngực ngang'].includes(name)) return;
-  const hits = exercises.filter((e) => e.names.includes(name));
-  return hits.length === 1 ? hits[0] : undefined;
+  return byName.get(normalize(ex.name));
 }
 
 const presses = ['bp', 'db-bench', 'idb'].map((id) => byId.get(id)!);
@@ -76,6 +81,7 @@ function candidates(name: string): Item[] {
   const plain = fold(name);
   if (/^(bench( press)?|day nguc|chest press)$/.test(plain)) return presses;
   if (/^(flat bench( press)?|day nguc ngang|day nguc ghe phang)$/.test(plain)) return presses.slice(0, 2);
+  if (name === 'đẩy ngực tạ đơn') return presses.slice(1);
   const exact = exercises.filter((e) => e.names.includes(name) || normalize(e.id) === name);
   if (exact.length) return exact;
   // A qualified request must never fall back to the other kind of equipment.
@@ -108,12 +114,14 @@ function question(text: string) {
   if (!asks)
     return identity({ name: normalized }) ||
       byId.has(text.toLowerCase()) ||
-      ['bench press', 'day nguc', 'flat bench press'].includes(plain)
+      /^(bench( press)?|flat bench( press)?|day nguc( ngang)?|day (nguc )?ta don( ghe (phang|ngang))?|chest press)$/.test(
+        plain,
+      )
       ? normalized
       : undefined;
   const words = normalized.split(' ');
   const filler =
-    /^(lan truoc|buoi truoc|lan cuoi|gan nhat|lich su|muc ta|tang ta|bao nhieu|hom truoc|bai nay|bai nao|bai tap|da tap|cua toi|toi|minh|em|tap|bai|duoc|la|roi|vay|nhi|kg|ky|ki|lan|hiep|nen|giay|xem|cho|voi|may)$/;
+    /^(lan truoc|buoi truoc|lan cuoi|gan nhat|lich su|muc ta|tang ta|bao nhieu|hom truoc|bai nay|bai nao|bai tap|da tap|cua toi|toi|minh|em|tap|bai|duoc|la|roi|vay|nhi|kg|ky|ki|can|rep|reps|lan|hiep|nen|giay|xem|cho|voi|may)$/;
   while (words.length) {
     const first = fold(words.slice(0, 2).join(' '));
     const last = fold(words.slice(-2).join(' '));
@@ -130,6 +138,7 @@ function when(s: Session) {
   const stamp = s.completedAt ?? (/^session-\d{13}$/.test(s.id ?? '') ? Number(s.id!.slice(8)) : undefined);
   if (typeof stamp === 'number' && stamp > 0 && Number.isFinite(new Date(stamp).getTime())) return stamp;
   const label = s.date ?? s.dateLabel ?? '';
+  if (typeof label !== 'string') return;
   const vn = label.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   const iso = label.match(/^(\d{4})-(\d\d)-(\d\d)/);
   if (!vn && !iso) return;
@@ -156,8 +165,9 @@ function result(ex: Exercise) {
       typeof weight !== 'number' ||
       !Number.isFinite(weight) ||
       weight < 0 ||
-      !Number.isInteger(last.reps) ||
-      !(last.reps! > 0)
+      typeof last.reps !== 'number' ||
+      !Number.isSafeInteger(last.reps) ||
+      last.reps <= 0
     )
       return;
     // Older web logs store the time unit only on the exercise. Never read target numbers.
@@ -186,16 +196,22 @@ export function historyReply(text: string, read: () => Context): HistoryReply | 
   const { history, current, plan } = read();
   const hits = name ? candidates(name) : [];
   const item = name ? (hits.length === 1 ? hits[0] : undefined) : identity(current);
-  const rows = history.flatMap((s) =>
-    s && Array.isArray(s.exercises)
+  const rows = (Array.isArray(history) ? history : []).flatMap((s) =>
+    s &&
+    s.completed !== false &&
+    !['active', 'in-progress', 'cancelled', 'draft'].includes(s.status ?? '') &&
+    Array.isArray(s.exercises)
       ? s.exercises.flatMap((ex) => {
           const exercise = identity(ex);
-          const set = exercise && result(ex);
-          return exercise && set ? [{ exercise, set, title: s.title, stamp: when(s) }] : [];
+          const set = exercise && (!item || exercise === item) && result(ex);
+          return exercise && set
+            ? [{ exercise, set, title: typeof s.title === 'string' ? s.title : '', stamp: when(s) }]
+            : [];
         })
       : [],
   );
-  // Both stores prepend new sessions. Retain that order for ties and undated legacy saves.
+  // Prefer dated completions. Both stores prepend sessions, so keep their order on ties.
+  rows.sort((a, b) => (b.stamp ?? 0) - (a.stamp ?? 0));
   if (!item) {
     const choices = hits.length
       ? hits
@@ -205,14 +221,8 @@ export function historyReply(text: string, read: () => Context): HistoryReply | 
       choices: [...new Set(choices.flatMap((e) => (e ? [e.name] : [])))].slice(0, 5),
     };
   }
-  const latest = rows
-    .filter((r) => r.exercise.id === item.id)
-    .reduce<(typeof rows)[number] | undefined>(
-      (best, r) =>
-        !best || (r.stamp !== undefined && best.stamp !== undefined && r.stamp > best.stamp) ? r : best,
-      undefined,
-    );
-  if (!latest) return { text: `Chưa có hiệp đã lưu cho bài ${item.name}.` };
+  const latest = rows[0];
+  if (!latest) return { text: `Chưa có nhật ký cho bài ${item.name}.` };
   const { set, title, stamp } = latest;
   const weight = set.weight ? String(set.weight).replace('.', ',') + ' kg × ' : '';
   const detail = `${weight}${set.reps} ${set.unit}${set.weight ? '' : ' · Không tạ'}`;

@@ -122,3 +122,26 @@ test('Unrelated assistant intents leave history untouched', () => {
     );
   }
 });
+
+test('Ambiguous bare search, incomplete records, and untimed data cannot override a dated finish', () => {
+  const rows = [
+    workout('bp', 99, 'Hôm nay'),
+    { ...workout('bp', 98, '03/01/2027'), status: 'active' },
+    { ...workout('bp', 97, '04/01/2027'), completed: false },
+    { ...workout('bp', 96, '05/01/2027'), exercises: [null, { id: 'bp', sets: [logged(-1)] }] },
+    workout('bp', 55, '31/12/2026'),
+  ];
+  assert.match(ask('bp', rows).text, /55 kg/);
+  assert.deepEqual(ask('day ta don ghe phang', rows).choices, ['Đẩy tạ đòn ghế phẳng', 'Đẩy tạ đơn ghế phẳng']);
+  assert.deepEqual(ask('đẩy ngực tạ đơn', rows).choices, ['Đẩy tạ đơn ghế phẳng', 'Đẩy tạ đơn ghế dốc trên']);
+});
+test('Legacy Expo session ID takes precedence over the former fixed demo date', () => {
+  const stamp = new Date(2027, 0, 4, 12).getTime();
+  const old = {
+    id: 'session-' + stamp,
+    title: 'Đẩy',
+    dateLabel: 'Hôm nay · 26/12/2026',
+    exercises: [{ name: 'Đẩy tạ đòn ghế phẳng', summary: '2 hiệp · Hiệp cuối 6 lần · 62 kg' }],
+  };
+  assert.match(ask('bp', [workout('bp', 57, '01/01/2027'), old]).text, /62 kg × 6 lần\nĐẩy · 04\/01\/2027/);
+});
