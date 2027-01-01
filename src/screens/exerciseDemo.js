@@ -1,8 +1,7 @@
+import './evaluationScope.js';
 import { exercisePreview } from '../../apps/mobile/src/data/exercisePreview';
 import './exerciseDemo.css';
 
-// This module is only resolved in the private Vite evaluation mode.
-const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 let dismiss;
 
 export function closeDemo() {
@@ -10,12 +9,12 @@ export function closeDemo() {
 }
 
 export function demoAfter(anchor, exercise, dark = false) {
-  if (!local) return;
   const host = anchor.parentElement;
   host.querySelector('.demo-link')?.remove();
   const trigger = document.createElement('button');
   trigger.className = 'demo-link' + (dark ? ' demo-dark' : '');
   trigger.type = 'button';
+  trigger.setAttribute('aria-haspopup', 'dialog');
   trigger.innerHTML =
     '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 6.5v7l5.5-3.5Z" fill="currentColor"/></svg>Xem mẫu 3D';
   trigger.onclick = () => {
@@ -45,7 +44,7 @@ export function activeDemo(viewport) {
   );
 }
 
-function openDemo(clip, trigger) {
+function openDemo(clip, trigger, playOnOpen = false) {
   closeDemo();
   const dialog = document.createElement('dialog');
   dialog.className = 'motion-demo';
@@ -100,7 +99,9 @@ function openDemo(clip, trigger) {
       if (document.hidden || video !== v) return;
       loading();
       v.play().catch((e) => {
-        if (v === video && e.name !== 'AbortError') fail();
+        if (v !== video || e.name === 'AbortError') return;
+        if (e.name === 'NotAllowedError') ready();
+        else fail();
       });
     };
     const pause = () => v.pause();
@@ -123,6 +124,8 @@ function openDemo(clip, trigger) {
     v.preload = 'auto';
     v.src = clip.video;
     stage.append(v);
+    // Only the explicit play triangle starts playback in its tap gesture.
+    if (playOnOpen) play();
   }
   function background() {
     if (document.hidden) video?.pause();
@@ -156,9 +159,26 @@ function openDemo(clip, trigger) {
 }
 
 export function demoHint(list) {
-  if (!local) return;
-  const hint = document.createElement('p');
-  hint.className = 'text-[13px] text-light-on-surface-muted';
-  hint.textContent = 'Chọn bài để xem mẫu 3D.';
-  list.before(hint);
+  const heading = list.closest('.workout-shell').querySelector('.workout-head h1');
+  const label = document.createElement('small');
+  label.className = 'demo-eyebrow';
+  label.textContent = 'MoveKit · Bản đánh giá';
+  heading.prepend(label);
+  list.parentElement.querySelector('h3').textContent = 'Mẫu 3D';
+}
+
+export function demoRow(button, exercise) {
+  const clip = exercisePreview(exercise);
+  if (!clip) return button;
+  const row = document.createElement('div');
+  row.className = 'demo-row';
+  const play = document.createElement('button');
+  play.type = 'button';
+  play.className = 'demo-play';
+  play.setAttribute('aria-label', 'Phát mẫu 3D · ' + clip.name);
+  play.setAttribute('aria-haspopup', 'dialog');
+  play.innerHTML = '<span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path fill="currentColor" d="M5 3.8Q5 2.6 6.3 3.3L15 8.3Q16 9 15 9.7L6.3 14.7Q5 15.4 5 14.2Z"/></svg></span>';
+  play.onclick = () => openDemo(clip, play, true);
+  row.append(play, button);
+  return row;
 }

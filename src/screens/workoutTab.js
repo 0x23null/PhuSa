@@ -1,4 +1,4 @@
-import { demoAfter, demoHint } from '#exercise-demo';
+import { demoAfter, demoHint, demoRow } from '#exercise-demo';
 import { normalVisits, quietVisit } from '../../apps/mobile/src/data/visitDensity.ts';
 export function mountWorkoutTab(viewport) {
   const get = (id) => viewport.querySelector('#' + id);
@@ -69,7 +69,7 @@ export function mountWorkoutTab(viewport) {
       btn.querySelector('.exercise-index').textContent = String(i + 1).padStart(2, '0');
       updateRow(btn, ex);
       btn.addEventListener('click', () => openExSheet(i));
-      rows.appendChild(btn);
+      rows.appendChild(demoRow(btn, ex));
     });
     listEl.replaceChildren(rows);
   }

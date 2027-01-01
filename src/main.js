@@ -1175,6 +1175,7 @@ function renderRoute(screen, viewport, search, options) {
 }
 
 function resolveDefaultLanding() {
+  if (import.meta.env.MODE === 'movekit-evaluation') return 'workout-tab';
   try {
     const onboarded = localStorage.getItem('phusa_demo_onboarded_v2') === '1';
     if (!onboarded) return 'onboarding';
@@ -1243,6 +1244,13 @@ function showPendingResetNotice() {
 
 // Boot
 buildAppShell();
+if (import.meta.env.MODE === 'movekit-evaluation') {
+  document.querySelectorAll('.prototype-notice').forEach(node => {
+    node.lang = 'vi';
+    node.textContent = 'MoveKit 3D · Bản đánh giá';
+  });
+  document.getElementById('reset-demo-btn').textContent = 'Đặt lại bản 3D';
+}
 showPendingResetNotice();
 fitPhone(document.getElementById('device-frame'));
 motionMql.addEventListener('change', syncMascotVisibility);
@@ -1259,7 +1267,7 @@ if (!mobileMql.matches || SCREENS[initial.id]?.mode !== 'admin') {
   playAppOpenSplash(deviceScreen, prepareLaunch(launch, deviceScreen, !mobileMql.matches));
 }
 
-if (mobileMql.matches && SCREENS[initial.id]?.mode !== 'admin') {
+if (import.meta.env.MODE !== 'movekit-evaluation' && mobileMql.matches && SCREENS[initial.id]?.mode !== 'admin') {
   const splash = document.querySelector('.app-splash-overlay');
   if (splash) splash.addEventListener('reveal', showMobileAdminNotice, { once: true });
   else showMobileAdminNotice();

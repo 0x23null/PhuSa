@@ -96,3 +96,60 @@ button.demo-dark {
     scale: var(--phone-scale, 1);
   }
 }
+
+.demo-eyebrow {
+  display: block;
+  color: #884620;
+  font: 600 11px/1.5 Inter, sans-serif;
+  letter-spacing: 0;
+}
+.demo-row {
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+}
+#wt-exercise-list .demo-row .demo-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  grid-template-columns: 1fr;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+#wt-exercise-list .demo-play span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  color: #93441c;
+  background: #f4e4d5;
+}
+#wt-exercise-list .demo-row button + button {
+  grid-template-columns: minmax(0, 1fr) auto 19px;
+  min-width: 0;
+  padding-left: 6px;
+  gap: 6px;
+}
+.demo-row .exercise-index { display: none; }
+.demo-row button:focus-visible { outline: 2px solid #98451c; outline-offset: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .demo-play span { transition: transform 160ms ease; }
+  .demo-play:active span { transform: scale(.9); }
+  .motion-demo[open] { animation: demo-enter 220ms cubic-bezier(.2,.8,.2,1); }
+  .motion-demo[open]::backdrop { animation: demo-fade 180ms ease-out; }
+}
+@keyframes demo-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+}
+@keyframes demo-fade { from { opacity: 0; } }
+
+@media (max-width: 369px) {
+  .workout-shell div:has(> #wt-summary-meta) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+}

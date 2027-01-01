@@ -1,6 +1,14 @@
 import { defaultClientConditions, defineConfig } from 'vite';
 
 export default defineConfig(({ mode }) => ({
+  plugins: mode === 'movekit-evaluation' ? [{
+    name: 'evaluation-page',
+    transformIndexHtml(html) {
+      return html
+        .replace(/<title>.*?<\/title>/, '<title>Phù Sa · MoveKit 3D · Bản đánh giá</title>')
+        .replace(/<link rel="manifest"[^>]*>/, '<meta name="robots" content="noindex,nofollow,noarchive">');
+    },
+  }] : [],
   resolve: {
     conditions: mode === 'movekit-evaluation' ? [...defaultClientConditions, mode] : defaultClientConditions,
   },
