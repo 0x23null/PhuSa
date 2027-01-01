@@ -1,3 +1,5 @@
+import { visitReply } from '@/components/assistantVisits';
+import { quietVisit } from '@/data/visitDensity';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused, useRouter } from 'expo-router';
 import React, { ComponentRef, memo, useCallback, useEffect, useRef, useState } from 'react';
@@ -226,33 +228,18 @@ export default function AssistantHubScreen() {
 
   const estMin = Math.max(20, todayPlan.exercises.length * 7 + 3);
 
-  const responses: { text: string; ctaLabel: string; ctaRoute: string }[] = [
-    {
+  const responses: Record<number, { text: string; ctaLabel: string; ctaRoute: string }> = {
+    0: {
       text: `Hôm nay bạn có buổi ${todayPlan.title}. ${todayPlan.exercises.length} bài · ${estMin} phút.`,
       ctaLabel: 'Xem buổi tập',
       ctaRoute: '/workout',
     },
-    {
-      text: 'Sau 20:30 phòng thường vắng hơn, khoảng 15 lượt so với 42 lượt lúc 18:00.',
-      ctaLabel: 'Xem mật độ phòng',
-      ctaRoute: '/',
-    },
-    {
+    2: {
       text: `Gói ${member.planName} còn ${member.daysLeft} ngày, hết hạn ngày ${member.expiryDate}.`,
       ctaLabel: 'Xem thẻ thành viên',
       ctaRoute: '/profile',
     },
-    {
-      text: 'Ngày 01/01, phòng mở từ 07:00 đến 19:00. Bạn có thể xem lịch nghỉ khác trong Thông báo.',
-      ctaLabel: 'Xem thông báo',
-      ctaRoute: '/notifications',
-    },
-    {
-      text: '18:00 là giờ cao điểm. Bạn có thể tập sau 20:30 để đỡ phải chờ máy.',
-      ctaLabel: 'Xem mật độ phòng',
-      ctaRoute: '/',
-    },
-    {
+    5: {
       text: `Bạn đã tập ${completedThisWeek} buổi tuần này${
         weeklyGoal > completedThisWeek
           ? `, còn ${weeklyGoal - completedThisWeek} buổi để đạt mục tiêu.`
@@ -261,7 +248,7 @@ export default function AssistantHubScreen() {
       ctaLabel: 'Xem tiến độ',
       ctaRoute: '/progress',
     },
-  ];
+  };
 
   const askQuestion = (text: string, forcedIdx?: number) => {
     const trimmed = text.trim();
@@ -271,18 +258,24 @@ export default function AssistantHubScreen() {
       const normalized = stripVietnamese(trimmed);
       idx = TOPIC_PATTERNS.findIndex((re) => re.test(normalized));
     }
-    const log = historyReply(trimmed, () => ({
+    const visit = visitReply(trimmed);
+    if (visit) idx = visit.topic;
+    const log = visit ? undefined : historyReply(trimmed, () => ({
       history,
       current: activeWorkout?.plan.exercises[activeWorkout.currentExerciseIndex],
       plan: todayPlan.exercises,
     }));
     if (log) idx = 6;
-    const query = log ? undefined : classQuery(trimmed, idx === 7 ? undefined : turns[turns.length - 1]?.query);
+    const query = visit || log ? undefined : classQuery(trimmed, idx === 7 ? undefined : turns[turns.length - 1]?.query);
     if (query) {
       idx = 7;
       Keyboard.dismiss();
     }
-    const res = idx >= 0 ? responses[idx] : undefined;
+    const res = visit
+      ? visit.topic === 3
+        ? { text: visit.text, ctaLabel: 'Xem thông báo', ctaRoute: '/notifications' }
+        : { text: visit.text, ctaLabel: 'Xem mật độ phòng', ctaRoute: '/' }
+      : responses[idx];
     const id = `t-${++nextTurn.current}`;
     setTurns((prev) => [
       ...prev,
@@ -365,10 +358,10 @@ export default function AssistantHubScreen() {
                         <Text style={styles.ideaQuietTag}>Giờ vắng</Text>
                         <Icon name="arrow_forward" size={16} color="#38472B" />
                       </View>
-                      <Text style={[styles.ideaQuietTitle, tabularNums]}>20:30</Text>
-                      <Text style={styles.ideaQuietMeta}>Khoảng 15 lượt</Text>
+                      <Text style={[styles.ideaQuietTitle, tabularNums]}>{quietVisit.hour}</Text>
+                      <Text style={styles.ideaQuietMeta}>{quietVisit.count} lượt vào mẫu</Text>
                       <View style={{ marginTop: 'auto' }}>
-                        <SkiaMiniCrowdChart width={128} height={36} />
+                        <SkiaMiniCrowdChart height={36} />
                       </View>
                     </PressableScale>
                   </View>

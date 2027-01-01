@@ -1,3 +1,4 @@
+import { normalVisits, quietVisit, chartLabel } from '@/data/visitDensity';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -5,17 +6,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { BottomSheetModal, FadeSlideIn, PressableScale } from '@/components/MotionPrimitives';
 import { SkiaBarChart } from '@/components/skia/SkiaBarChart';
-import { ExerciseItem, OCCUPANCY_DATA, WEEK_SCHEDULE_ITEMS } from '@/data/demoData';
+import { ExerciseItem, WEEK_SCHEDULE_ITEMS } from '@/data/demoData';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, shadows, spacing, tabularNums } from '@/theme/tokens';
 
 function ScheduleTraffic() {
-  const [selectedOcc, setSelectedOcc] = useState(4);
+  const [selectedOcc, setSelectedOcc] = useState(normalVisits.indexOf(quietVisit));
   return (
     <View style={styles.occCard}>
       <View style={styles.sectionHead}>
         <Text style={styles.sectionTitleSm}>Lượt vào theo giờ</Text>
-        <Text style={styles.sampleBadge}>Dữ liệu mẫu</Text>
+        <Text style={styles.sampleBadge}>{chartLabel}</Text>
       </View>
       <SkiaBarChart
         height={68}
@@ -24,7 +25,7 @@ function ScheduleTraffic() {
         selectedIndex={selectedOcc}
         onSelectBar={setSelectedOcc}
         maxValue={1}
-        data={OCCUPANCY_DATA.map((item, idx) => {
+        data={normalVisits.map((item, idx) => {
           const active = idx === selectedOcc;
           return {
             label: item.hour,
@@ -46,8 +47,7 @@ function ScheduleTraffic() {
         })}
       />
       <Text style={[styles.occNote, tabularNums]}>
-        {OCCUPANCY_DATA[selectedOcc].hour} · {OCCUPANCY_DATA[selectedOcc].count} lượt ·{' '}
-        {OCCUPANCY_DATA[selectedOcc].note}
+        {normalVisits[selectedOcc].detail}
       </Text>
     </View>
   );

@@ -374,6 +374,12 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
             setState((prev) => ({
               ...prev,
               ...parsed,
+              // Refresh only published demo copy in saved notices, preserving read state and order.
+              notifications: (parsed.notifications ?? INITIAL_NOTIFICATIONS).map(n => {
+                if (n.id !== 'n1' && n.id !== 'n2') return n;
+                const notice = INITIAL_NOTIFICATIONS.find(item => item.id === n.id);
+                return notice ? { ...n, title: notice.title, subtitle: notice.subtitle, body: notice.body } : n;
+              }),
               bookings,
               classes,
               member: { ...prev.member, ...(parsed.member || {}) },

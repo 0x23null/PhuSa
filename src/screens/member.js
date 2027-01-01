@@ -1,3 +1,4 @@
+import { hoursNotice, chartLabel, quietHint, quietVisit } from '../../apps/mobile/src/data/visitDensity.ts';
 import { mountWorkoutPlan } from './workoutPlan.js';
 import { picker } from './exercisePicker.js';
 import { mountWorkoutTab } from './workoutTab.js';
@@ -98,9 +99,9 @@ export const screens = {
             type="button"
             data-notif-id="gym-hours"
             data-unread="true"
-            data-title="Giờ mở cửa hôm nay"
+            data-title="${hoursNotice.title}"
             data-time="06:00 · Hôm nay"
-            data-body="Phòng tập mở cửa từ 05:30 đến 22:00. Dịp Tết Dương lịch (01/01/2027) mở cửa 07:00 – 19:00."
+            data-body="${hoursNotice.body}"
             data-cta-label="Hiện mã QR vào cửa"
             data-cta-href="../qr-pass/QRPass.html"
             class="notif-row w-full text-left p-gutter-md rounded-lg border border-light-outline bg-light-surface-container/45 flex items-start gap-3.5 transition-colors hover:bg-light-surface-container/70"
@@ -110,13 +111,13 @@ export const screens = {
             </div>
             <div class="flex flex-col gap-1 flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-semibold text-light-on-surface truncate">Giờ mở cửa 05:30 – 22:00</span>
+                <span class="font-semibold text-light-on-surface truncate">${hoursNotice.title}</span>
                 <div class="flex items-center gap-2 shrink-0">
                   <span class="text-[12px] font-medium text-light-on-surface-muted tabular-nums">06:00</span>
                   <span class="unread-dot w-2 h-2 rounded-full bg-light-primary" aria-label="Chưa đọc"></span>
                 </div>
               </div>
-              <p class="text-d5-support font-medium text-light-on-surface-muted line-clamp-1">Tết Dương lịch 01/01 mở 07:00 – 19:00</p>
+              <p class="text-d5-support font-medium text-light-on-surface-muted line-clamp-1">${hoursNotice.subtitle}</p>
             </div>
           </button>
         </div>
@@ -383,12 +384,12 @@ export const screens = {
         <div class="pt-2.5 border-t border-light-outline/70 flex flex-col gap-2">
           <div class="flex items-center justify-between">
             <h3 class="text-[14px] font-semibold text-light-on-surface">Lượt vào theo giờ</h3>
-            <span class="text-[12px] font-medium text-light-on-surface-muted">Dữ liệu mẫu</span>
+            <span class="text-[12px] font-medium text-light-on-surface-muted">${chartLabel}</span>
           </div>
           <div id="wt-hourly-bars" class="grid grid-cols-5 gap-2 items-end"></div>
-          <div class="flex items-center justify-between gap-2 text-[12px] tabular-nums">
-            <span id="wt-hourly-detail" class="font-semibold text-light-on-surface">20:30 · 15 lượt</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-sage-green/25 text-dark-olive font-semibold">Ít lượt vào hơn lúc 20:30</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] tabular-nums">
+            <span id="wt-hourly-detail" aria-live="polite" class="font-semibold text-light-on-surface">${quietVisit.detail}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-sage-green/25 text-dark-olive font-semibold">${quietHint}</span>
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { normalVisits } from '@/data/visitDensity';
 import { Canvas, RoundedRect } from '@shopify/react-native-skia';
 import React, { useEffect, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -189,16 +190,17 @@ export function SkiaBarChart({
 }
 
 /**
- * Compact Skia 5-bar mini crowd chart inside the Assistant Hub "Giờ vắng 20:30" card.
+ * Use the available inner card width even on 320 px screens.
  */
-export function SkiaMiniCrowdChart({ width = 132, height = 38 }: { width?: number; height?: number }) {
-  const ratios = [0.43, 0.38, 0.57, 1.0, 0.36];
+export function SkiaMiniCrowdChart({ height = 38 }: { height?: number }) {
+  const [width, setWidth] = useState(0);
   const gap = 6;
-  const barW = (width - gap * (ratios.length - 1)) / ratios.length;
+  const barW = (width - gap * (normalVisits.length - 1)) / normalVisits.length;
   return (
-    <Canvas style={{ width, height }}>
-      {ratios.map((r, i) => {
-        const h = Math.max(6, r * height);
+    <View style={{ height }} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+      {width > 0 && <Canvas style={{ width, height }}>
+      {normalVisits.map((item, i) => {
+        const h = item.ratio * height;
         return (
           <RoundedRect
             key={i}
@@ -207,11 +209,12 @@ export function SkiaMiniCrowdChart({ width = 132, height = 38 }: { width?: numbe
             width={barW}
             height={h}
             r={4}
-            color={i === ratios.length - 1 ? '#506442' : '#AFBD95'}
+            color={item.isQuiet ? '#506442' : '#AFBD95'}
           />
         );
       })}
-    </Canvas>
+      </Canvas>}
+    </View>
   );
 }
 

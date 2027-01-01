@@ -1,3 +1,4 @@
+import { hoursNotice } from './visitDensity';
 import { HISTORY_PROMPT } from '../components/assistantHistory';
 import { CLASS_PROMPT } from '../components/assistantClasses';
 import schedule from './schedule.json';
@@ -94,23 +95,6 @@ export interface NotificationItem {
   ctaLabel: string;
   ctaRoute: string;
 }
-
-export interface OccupancyPoint {
-  hour: string;
-  count: number;
-  note: string;
-  ratio: number; // 0..1 relative to peak
-  isQuiet?: boolean;
-  isPeak?: boolean;
-}
-
-export const OCCUPANCY_DATA: OccupancyPoint[] = [
-  { hour: '06:00', count: 18, note: 'Vắng', ratio: 0.43 },
-  { hour: '12:00', count: 16, note: 'Vắng', ratio: 0.38 },
-  { hour: '16:00', count: 24, note: 'Vừa phải', ratio: 0.57 },
-  { hour: '18:00', count: 42, note: 'Cao điểm', ratio: 1.0, isPeak: true },
-  { hour: '20:30', count: 15, note: 'Vắng hơn', ratio: 0.36, isQuiet: true },
-];
 
 export const INITIAL_ROUTINES: WorkoutRoutine[] = [
   {
@@ -302,7 +286,7 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     title: 'Ngực & tay sau',
     time: '07:30',
     subtitle: '6 bài · 45 phút · Sẵn sàng tập',
-    body: 'Giáo án hôm nay đã được chuẩn bị sẵn với 6 bài tập chính cho nhóm cơ ngực và tay sau. Khung giờ vắng nhất là sau 20:30.',
+    body: 'Giáo án hôm nay đã được chuẩn bị sẵn với 6 bài tập chính cho nhóm cơ ngực và tay sau.',
     unread: true,
     ctaLabel: 'Mở buổi tập',
     ctaRoute: '/workout',
@@ -311,10 +295,8 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     id: 'n2',
     group: 'today',
     icon: 'schedule',
-    title: 'Giờ mở cửa 05:30 – 22:00',
+    ...hoursNotice,
     time: '06:00',
-    subtitle: 'Tết Dương lịch 01/01 mở 07:00 – 19:00',
-    body: 'Trong dịp Tết Dương lịch 01/01/2027, phòng tập Phù Sa hoạt động từ 07:00 đến 19:00. Các lớp Yoga sáng sẽ dời sang 09:00.',
     unread: true,
     ctaLabel: 'Xem lịch lớp',
     ctaRoute: '/class-schedule',

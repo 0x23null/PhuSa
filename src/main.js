@@ -858,7 +858,7 @@ function wireScreenPolishHooks(screen, viewport, previous) {
     mascotController.setState('idle');
   }
 
-  // Home D5: interactive occupancy hour bars synced to Stitch copy
+  // Home D5: sample entry counts
   if (screen.id === 'home-d5') {
     const barsWrap = viewport.querySelector('#occ-bars');
     const detailEl = viewport.querySelector('#occ-detail');
@@ -866,36 +866,33 @@ function wireScreenPolishHooks(screen, viewport, previous) {
       const btns = [...barsWrap.querySelectorAll('[data-occ-hour]')];
       btns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const hour = btn.dataset.occHour;
-          const count = btn.dataset.occCount;
-          const note = btn.dataset.occNote;
           btns.forEach((b) => {
             const on = b === btn;
             const bar = b.querySelector('[data-bar-grow]');
             const lbl = b.querySelector('span');
             b.setAttribute('aria-pressed', String(on));
             if (bar) {
-              bar.classList.remove('bg-light-primary', 'bg-sage-green', 'bg-light-surface-container');
+              bar.classList.remove('bg-dark-olive', 'bg-light-primary', 'bg-sage-green', 'bg-light-surface-container');
               if (on) {
-                bar.classList.add(b.dataset.occHour === '20:30' ? 'bg-dark-olive' : 'bg-light-primary');
+                bar.classList.add(b.dataset.quiet === 'true' ? 'bg-dark-olive' : 'bg-light-primary');
               } else {
-                bar.classList.add(b.dataset.occHour === '20:30' ? 'bg-sage-green' : 'bg-light-surface-container');
+                bar.classList.add(b.dataset.quiet === 'true' ? 'bg-sage-green' : 'bg-light-surface-container');
               }
             }
             if (lbl) {
               lbl.classList.remove('text-light-primary', 'text-dark-olive', 'text-light-on-surface-muted', 'font-semibold', 'font-medium');
               if (on) {
-                lbl.classList.add(b.dataset.occHour === '20:30' ? 'text-dark-olive' : 'text-light-primary', 'font-semibold');
+                lbl.classList.add(b.dataset.quiet === 'true' ? 'text-dark-olive' : 'text-light-primary', 'font-semibold');
               } else {
-                lbl.classList.add(b.dataset.occHour === '20:30' ? 'text-dark-olive' : 'text-light-on-surface-muted', 'font-medium');
+                lbl.classList.add(b.dataset.quiet === 'true' ? 'text-dark-olive' : 'text-light-on-surface-muted', 'font-medium');
               }
             }
           });
           if (detailEl) {
-            detailEl.textContent = `${hour} · ${count} lượt · ${note}`;
+            detailEl.textContent = btn.dataset.detail;
             if (!motionMql.matches) gsap.fromTo(detailEl, { opacity: 0.4, y: 3 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out' });
           }
-          mascotController.setState(hour === '18:00' ? 'crowded' : 'idle');
+          mascotController.setState(btn.dataset.peak === 'true' ? 'crowded' : 'idle');
         });
       });
     }

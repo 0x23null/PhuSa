@@ -1,3 +1,4 @@
+import { hoursText, publishedHours } from '../../apps/mobile/src/data/visitDensity.ts';
 import { brand } from '../brand/index.js';
 import { rings } from '../../apps/mobile/src/components/memberRings.ts';
 import { formatMetric, parseMetric } from '../../apps/mobile/src/components/memberMetrics.ts';
@@ -51,7 +52,7 @@ export const profileList = `
     <div class="mobile-admin-info"><span>Quản trị</span>${icon('laptop_mac')}<small>Chỉ trên máy tính</small></div>
     <button id="open-visits-btn"><span>Lịch sử ra vào</span>${chevron}</button>
     <button id="open-notif-btn"><span>Cài đặt thông báo</span>${chevron}</button>
-    <div><span>Giờ mở cửa</span><small>05:30 – 22:00</small></div>
+    <div><span>Giờ mở cửa</span><small>${hoursText(publishedHours.normal)}</small></div>
   </section>`;
 
 function readMetric(kind) {
