@@ -1,3 +1,4 @@
+import { normalVisits, quietVisit } from '../../apps/mobile/src/data/visitDensity.ts';
 export function mountWorkoutTab(viewport) {
   const get = (id) => viewport.querySelector('#' + id);
   const defaultPlan = {
@@ -71,29 +72,19 @@ export function mountWorkoutTab(viewport) {
     listEl.replaceChildren(rows);
   }
 
-  const HOURLY_CHECKINS = [
-    { hour: '06', full: '06:00', count: 18 },
-    { hour: '12', full: '12:00', count: 16 },
-    { hour: '16', full: '16:00', count: 24 },
-    { hour: '18', full: '18:00', count: 42 },
-    { hour: '20:30', full: '20:30', count: 15 },
-  ];
-  const selectedHour = '20:30';
-
   function renderHourlyBars() {
     const wrap = get('wt-hourly-bars');
     if (wrap.childElementCount) return;
     const detail = get('wt-hourly-detail');
-    const maxCount = Math.max(...HOURLY_CHECKINS.map((h) => h.count));
     let previous;
     function select(btn, item) {
       if (previous) previous.setAttribute('aria-pressed', 'false');
       previous = btn;
       btn.setAttribute('aria-pressed', 'true');
-      detail.textContent = `${item.full} · ${item.count} lượt`;
+      detail.textContent = item.detail;
     }
-    HOURLY_CHECKINS.forEach((item) => {
-      const barPx = Math.max(10, Math.round((item.count / maxCount) * 52));
+    normalVisits.forEach((item) => {
+      const barPx = item.ratio * 52;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'flex flex-col items-center gap-1 min-h-[44px] justify-end group';
@@ -104,9 +95,10 @@ export function mountWorkoutTab(viewport) {
           </div>
           <span class="text-[11px] tabular-nums font-medium text-light-on-surface-muted group-aria-pressed:font-bold group-aria-pressed:text-dark-olive">${item.hour}</span>
         `;
+      btn.setAttribute('aria-label', item.detail);
       btn.onclick = () => select(btn, item);
       wrap.appendChild(btn);
-      if (item.hour === selectedHour) select(btn, item);
+      if (item === quietVisit) select(btn, item);
     });
   }
 

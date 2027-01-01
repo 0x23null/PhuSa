@@ -236,6 +236,11 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
   id,name,sets:[{weightKg,reps:8,completedAt:completed.completedAt},{weightKg:999,reps:8,done:false}],
  }));
  const fixture={...JSON.parse(storageData.get(storageKey)),history:[{...completed,exercises}]};
+ // Older demo saves contain a suggestion after 20:30. Preserve read flags and unrelated notices.
+ const oldPlan=fixture.notifications.find(n=>n.id==='n1');
+ oldPlan.body='Khung giờ vắng nhất là sau 20:30.';
+ oldPlan.unread=false;
+ fixture.notifications.find(n=>n.id==='n2').body='old calendar';
  storageData.set(storageKey,JSON.stringify(fixture));
  showHub();
  const deadline=performance.now()+3000;
@@ -256,6 +261,29 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
   }
  }
  assert.equal(writes.length,saved);
+ assert.equal(app.notifications.find(n=>n.id==='n1').unread,false);
+ assert.ok(!app.notifications.find(n=>n.id==='n1').body.includes('20:30'));
+ assert.match(app.notifications.find(n=>n.id==='n2').body,/05:30 – 22:00.*01\/01\/2027.*07:00 – 19:00/);
+ assert.deepEqual(app.notifications.slice(2),fixture.notifications.slice(2));
+ const stored=storageData.get(storageKey);
+ find('ScrollView',n=>!n.props.horizontal).scrollTo=noop;
+ press('Cuộc trò chuyện mới');
+ assert.ok(text(rootHost).includes('15 lượt vào mẫu'));
+ assert.match(await askHistory('Giờ vắng',true),/Ngày thường.*\n.*20:30 · 15 lượt vào mẫu/);
+ assert.match(await askHistory('Ngày 1/1 lúc nào vắng?'),/12:00 · 16 lượt vào mẫu/);
+ assert.equal(await askHistory('tet phong mo may gio?'),'Bạn muốn hỏi Tết Dương lịch hay Tết Âm lịch?');
+ assert.equal(await askHistory('Tết Âm lịch lúc nào vắng?'),'Mình chưa có lịch mở cửa dịp Tết Âm lịch.');
+ assert.match(await askHistory('tet ta 1/1 gio nao vang?'),/Dương lịch hay Tết Âm lịch\?$/);
+ assert.match(await askHistory('Tết Dương lịch lúc nào vắng?'),/12:00 · 16 lượt vào mẫu/);
+ assert.match(await askHistory('sau 18:00 ngay 1/1'),/Không có mốc mẫu/);
+ assert.match(await askHistory('1/1 lúc 20:30 có vắng không?'),/ngoài giờ mở cửa/);
+ assert.match(await askHistory('Phòng đang đông không?'),/chưa có số người/);
+ assert.match(await askHistory('Có phải chờ máy không?'),/thời gian chờ máy/);
+ assert.match(await askHistory('Gói của tôi còn bao nhiêu ngày?'),/19\/01\/2027/);
+ assert.match(await askHistory('DB Bench Press'),/24 kg × 8 lần/);
+ assert.equal(storageData.get(storageKey),stored);
+ assert.equal(writes.length,saved);
+ console.log('PASS Expo sample entry card, dates, unmeasured traffic, saved notices, expiry and history isolation');
  console.log('PASS mounted Expo paired press prompts and all five chip selections');
  console.log('PASS mounted Expo assistant and real provider, completed sessions, active isolation, typing, quick prompt, remount and read-only answers');
  process.exit(0);

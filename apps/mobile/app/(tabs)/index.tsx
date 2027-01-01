@@ -17,7 +17,7 @@ import { weeklyBonus } from '@/components/weeklyBonus';
 import { MemberBackdrop } from '@/components/MemberBackdrop';
 import { PhusaLogo } from '@/components/PhusaLogo';
 import { SkiaBarChart } from '@/components/skia/SkiaBarChart';
-import { OCCUPANCY_DATA } from '@/data/demoData';
+import { normalVisits, peakVisit, chartLabel, quietHint } from '@/data/visitDensity';
 import { FirstFrame } from '@/components/skia/AppSplashOverlay';
 import { useAppState } from '@/state/AppStateContext';
 import { colors, fonts, radius, shadows, spacing, tabularNums } from '@/theme/tokens';
@@ -45,9 +45,9 @@ export default function HomeScreen() {
 
   const bonus = weeklyBonus(completedThisWeek, weeklyGoal);
   const entranceReady = hydrated && !splashVisible;
-  const [selectedOccIdx, setSelectedOccIdx] = useState(3); // 18:00 default
+  const [selectedOccIdx, setSelectedOccIdx] = useState(normalVisits.indexOf(peakVisit));
 
-  const selectedOcc = OCCUPANCY_DATA[selectedOccIdx] || OCCUPANCY_DATA[3];
+  const selectedOcc = normalVisits[selectedOccIdx] || peakVisit;
   const estMinutes = Math.max(20, todayPlan.exercises.length * 7 + 3);
 
 
@@ -164,9 +164,12 @@ export default function HomeScreen() {
             </PressableScale>
           </FadeSlideIn>
 
-          {/* 03C — Live Gym Occupancy Skia Bar Chart */}
+          {/* Sample gym entries */}
           <FadeSlideIn ready={entranceReady} delay={180} style={styles.occCard}>
-            <Text style={styles.occTitle}>Mật độ phòng</Text>
+            <View style={styles.occFooter}>
+              <Text style={styles.occTitle}>Mật độ phòng</Text>
+              <Text style={styles.occDetail}>{chartLabel}</Text>
+            </View>
             <SkiaBarChart
               animateWhen={entranceReady}
               height={64}
@@ -175,9 +178,9 @@ export default function HomeScreen() {
               selectedIndex={selectedOccIdx}
               onSelectBar={(idx) => {
                 setSelectedOccIdx(idx);
-                setMascotMood(OCCUPANCY_DATA[idx].isPeak ? 'crowded' : 'idle');
+                setMascotMood(normalVisits[idx].isPeak ? 'crowded' : 'idle');
               }}
-              data={OCCUPANCY_DATA.map((item, idx) => {
+              data={normalVisits.map((item, idx) => {
                 const active = idx === selectedOccIdx;
                 const barColor = active
                   ? item.isQuiet
@@ -205,9 +208,9 @@ export default function HomeScreen() {
             />
             <View style={styles.occFooter}>
               <Text style={[styles.occDetail, tabularNums]}>
-                {selectedOcc.hour} · {selectedOcc.count} lượt · {selectedOcc.note}
+                {selectedOcc.detail}
               </Text>
-              <Text style={styles.occHint}>Vắng hơn từ 20:30</Text>
+              <Text style={styles.occHint}>{quietHint}</Text>
             </View>
           </FadeSlideIn>
 
@@ -442,6 +445,7 @@ const styles = StyleSheet.create({
     color: colors.charcoal,
   },
   occFooter: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

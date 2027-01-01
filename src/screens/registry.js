@@ -1,3 +1,4 @@
+import { normalVisits, peakVisit, chartLabel, quietHint } from '../../apps/mobile/src/data/visitDensity.ts';
 import avatar from '../../apps/mobile/assets/images/member_avatar_hai.webp';
 import gymPhoto from '../../apps/mobile/assets/images/abcgym_strength_workout.webp';
 import memberQr from '../../apps/mobile/assets/qr/member-demo.png';
@@ -505,34 +506,26 @@ const initialScreens = {
         </a>
       </section>
 
-      <!-- 03C — Live Gym Occupancy Module (Aligned with Stitch AssistantHub & WorkoutTab data) -->
       <section aria-label="Mật độ phòng" data-gsap-card class="rounded-lg border border-light-outline bg-light-surface p-4 flex flex-col gap-3">
-        <h3 class="font-section text-[15px] text-light-on-surface">Mật độ phòng</h3>
-        <div id="occ-bars" class="grid grid-cols-5 gap-2 items-end h-16 pt-1" aria-label="Lượt vào theo giờ">
-          <button type="button" data-occ-hour="06:00" data-occ-count="18" data-occ-note="Vắng" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer">
-            <div class="w-full rounded-t-[4px] bg-light-surface-container transition-colors" data-bar-grow style="height: 43%;"></div>
-            <span class="text-[11px] text-light-on-surface-muted tabular-nums">06:00</span>
-          </button>
-          <button type="button" data-occ-hour="12:00" data-occ-count="16" data-occ-note="Vắng" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer">
-            <div class="w-full rounded-t-[4px] bg-light-surface-container transition-colors" data-bar-grow style="height: 38%;"></div>
-            <span class="text-[11px] text-light-on-surface-muted tabular-nums">12:00</span>
-          </button>
-          <button type="button" data-occ-hour="16:00" data-occ-count="24" data-occ-note="Vừa phải" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer">
-            <div class="w-full rounded-t-[4px] bg-light-surface-container transition-colors" data-bar-grow style="height: 57%;"></div>
-            <span class="text-[11px] text-light-on-surface-muted tabular-nums">16:00</span>
-          </button>
-          <button type="button" data-occ-hour="18:00" data-occ-count="42" data-occ-note="Cao điểm" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer" aria-pressed="true">
-            <div class="w-full rounded-t-[4px] bg-light-primary transition-colors" data-bar-grow style="height: 100%;"></div>
-            <span class="text-[11px] font-semibold text-light-primary tabular-nums">18:00</span>
-          </button>
-          <button type="button" data-occ-hour="20:30" data-occ-count="15" data-occ-note="Vắng hơn" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer">
-            <div class="w-full rounded-t-[4px] bg-sage-green transition-colors" data-bar-grow style="height: 36%;"></div>
-            <span class="text-[11px] font-medium text-dark-olive tabular-nums">20:30</span>
-          </button>
+        <div class="flex items-center justify-between gap-1 flex-wrap">
+          <h3 class="font-section text-[15px] text-light-on-surface">Mật độ phòng</h3>
+          <span class="text-[12px] text-light-on-surface-muted">${chartLabel}</span>
         </div>
-        <div class="flex items-center justify-between text-[12px] text-light-on-surface-muted tabular-nums pt-0.5">
-          <span id="occ-detail">18:00 · 42 lượt · Cao điểm</span>
-          <span class="text-dark-olive font-medium">Vắng hơn từ 20:30</span>
+        <div id="occ-bars" class="grid grid-cols-5 gap-2 items-end h-16 pt-1" aria-label="Lượt vào theo giờ">
+          ${normalVisits.map(item => `
+            <button type="button" data-occ-hour="${item.hour}" data-detail="${item.detail}"
+              data-quiet="${item.isQuiet}" data-peak="${item.isPeak}" aria-label="${item.detail}"
+              aria-pressed="${item === peakVisit}" class="occ-bar-btn flex flex-col items-center gap-1 h-full justify-end cursor-pointer">
+              <div class="w-full flex-1 flex items-end">
+                <div class="w-full rounded-t-[4px] transition-colors ${item.isPeak ? 'bg-light-primary' : item.isQuiet ? 'bg-sage-green' : 'bg-light-surface-container'}"
+                  data-bar-grow style="height:${item.ratio*100}%"></div>
+              </div>
+              <span class="text-[11px] tabular-nums ${item.isPeak ? 'font-semibold text-light-primary' : item.isQuiet ? 'font-medium text-dark-olive' : 'text-light-on-surface-muted'}">${item.hour}</span>
+            </button>`).join('')}
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1 text-[12px] text-light-on-surface-muted tabular-nums pt-0.5">
+          <span id="occ-detail" aria-live="polite">${peakVisit.detail}</span>
+          <span class="text-dark-olive font-medium">${quietHint}</span>
         </div>
       </section>
 

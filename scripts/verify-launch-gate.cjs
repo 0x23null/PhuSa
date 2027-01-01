@@ -65,7 +65,8 @@ const mocks={
   'react-native-safe-area-context':{SafeAreaProvider:({children})=>children,SafeAreaView:'SafeAreaView'},
   'react-native-svg':{__esModule:true,default:'Svg',Path:'Path'},
   '@/components/MotionPrimitives':{PressableScale:'Button',BottomSheetModal:()=>null,FadeSlideIn:p=>{homeReadiness.push(p.ready);return e('FadeSlideIn',p,p.children)}},
-  '@/data/demoData':{OCCUPANCY_DATA:Array.from({length:5},(_,i)=>({hour:String(i),ratio:.2,count:1,note:'Bình thường'}))},
+  '@/data/demoData':{},
+  '@/components/skia/SkiaBarChart':{SkiaBarChart:'Chart'},
   '@/components/AtlasBottomNav':{AtlasBottomNav:()=>null},
   'expo-image':{Image:'Image'},
   '@/state/AppStateContext':mockState,'@/theme/tokens':{colors:{warmIvory:'#fffbf4',deepEarth:'#35251d'}},
@@ -86,6 +87,7 @@ const load=file=>{
   },{filename:file});
   return m.exports;
 };
+mocks['@/data/visitDensity']=load('src/data/visitDensity.ts');
 mocks['@/theme/tokens']=load('src/theme/tokens.ts');
 // Use the production batch and asset inventory with controllable native decoders.
 let finishDecode, decodes=0;
@@ -244,6 +246,16 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   sync(()=>demo.props.onPress());mount();await pause();
   assert.equal(signedIn,true);assert.equal(pathname,'/');assert.equal(replaced.at(-1),'/');
   assert.ok(hasText(rootHost,'Mật độ phòng'),'actual Home content mounted');
+  const homeChart=find(rootHost,'Chart');
+  const verifyVisits=chart=>{
+    assert.deepEqual(Array.from(chart.props.data,d=>d.label),['06:00','12:00','16:00','18:00','20:30']);
+    assert.deepEqual(Array.from(chart.props.data,d=>d.value),[18,16,24,42,15].map(n=>n/42));
+    assert.ok(hasText(rootHost,'Mẫu ngày thường'));
+  };
+  verifyVisits(homeChart);
+  assert.ok(hasText(rootHost,'18:00 · 42 lượt vào'));
+  sync(()=>homeChart.props.onSelectBar(4));
+  assert.ok(hasText(rootHost,'20:30 · 15 lượt vào'));
   assert.ok(button(rootHost,'Hiện mã QR'),'actual Home QR button mounted');
   assert.ok(homeReadiness.length>0&&homeReadiness.every(Boolean),'all actual Home entrance wrappers enabled');
   assert.equal(find(rootHost,'Animated.Image'),undefined,'opening mark does not block signed-in Home');
@@ -267,7 +279,10 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
   sync(()=>button(rootHost,'Lịch tập tuần').props.onPress());
   const chart=find(find(rootHost,'Modal'),'Chart');
   assert.ok(chart);
+  verifyVisits(chart);
+  assert.ok(hasText(rootHost,'20:30 · 15 lượt vào'));
   sync(()=>chart.props.onSelectBar(1));
+  assert.ok(hasText(rootHost,'12:00 · 16 lượt vào'));
   assert.equal(chart.props.selectedIndex,1);
   sync(()=>find(rootHost,'Modal').props.onRequestClose());
   assert.equal(find(rootHost,'Chart'),undefined);

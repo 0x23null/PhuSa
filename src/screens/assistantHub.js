@@ -1,3 +1,5 @@
+import { normalVisits, quietVisit } from '../../apps/mobile/src/data/visitDensity.ts';
+import { visitReply } from '../../apps/mobile/src/components/assistantVisits.ts';
 import { HISTORY_PROMPT, historyReply } from '../../apps/mobile/src/components/assistantHistory.ts';
 import { CLASS_PROMPT, classQuery, SEARCH_DURATION } from '../../apps/mobile/src/components/assistantClasses.ts';
 import { showSearch, showChoices } from './assistantClasses.js';
@@ -44,9 +46,9 @@ export const assistantHub = `
           </button>
           <button class="idea quiet" data-question="1">
             <span>Giờ vắng ${icon('arrow_forward')}</span>
-            <strong>20:30</strong>
-            <small>Khoảng 15 lượt</small>
-            <span class="mini-crowd" aria-hidden="true">${[43,38,57,100,36].map(v=>`<i style="height:${v}%"></i>`).join('')}</span>
+            <strong>${quietVisit.hour}</strong>
+            <small>Ngày thường<br>${quietVisit.count} lượt vào mẫu</small>
+            <span class="mini-crowd" aria-hidden="true">${normalVisits.map(v=>`<i class="${v.isQuiet ? 'minimum' : ''}" style="height:${v.ratio*100}%"></i>`).join('')}</span>
           </button>
         </div>
         <div class="quick-list">${quick(7)}${quick(6)}${quick(2)}${quick(5)}</div>
@@ -88,14 +90,11 @@ export function mountAssistant(viewport) {
     get('#suggested-plan').textContent = plan.title;
     get('#suggested-time').textContent = `${n} bài · ${Math.max(20,n*7+3)} phút`;
   }
-  const responses = [
-    [`Hôm nay bạn có buổi ${get('#suggested-plan').textContent}. ${get('#suggested-time').textContent}.`, 'Xem buổi tập', 'workout-tab'],
-    ['Sau 20:30 phòng thường vắng hơn, khoảng 15 lượt so với 42 lượt lúc 18:00.', 'Xem mật độ phòng', 'home-d5'],
-    ['Gói Premium còn 24 ngày, hết hạn ngày 19/01/2027.', 'Xem thẻ thành viên', 'profile-tab'],
-    ['Ngày 01/01, phòng mở từ 07:00 đến 19:00. Bạn có thể xem lịch nghỉ khác trong Thông báo.', 'Xem thông báo', 'notifications'],
-    ['18:00 là giờ cao điểm. Bạn có thể tập sau 20:30 để đỡ phải chờ máy.', 'Xem mật độ phòng', 'home-d5'],
-    [`Bạn đã tập ${completed} buổi tuần này${goal > completed ? `, còn ${goal-completed} buổi để đạt mục tiêu.` : ' và đã đạt mục tiêu.'}`, 'Xem tiến độ', 'progress-tab'],
-  ];
+  const responses = {
+    0: [`Hôm nay bạn có buổi ${get('#suggested-plan').textContent}. ${get('#suggested-time').textContent}.`, 'Xem buổi tập', 'workout-tab'],
+    2: ['Gói Premium còn 24 ngày, hết hạn ngày 19/01/2027.', 'Xem thẻ thành viên', 'profile-tab'],
+    5: [`Bạn đã tập ${completed} buổi tuần này${goal > completed ? `, còn ${goal-completed} buổi để đạt mục tiêu.` : ' và đã đạt mục tiêu.'}`, 'Xem tiến độ', 'progress-tab'],
+  };
   const topics = [/tap gi|bai tap|buoi tap|giao an/, /vang|it nguoi/, /goi|the |het han|bao nhieu ngay/, /tet|mo cua|dong cua/, /dong|bao nhieu nguoi/, /tuan|tien do/];
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let frame;
@@ -113,7 +112,9 @@ export function mountAssistant(viewport) {
     cancelAnimationFrame(frame);
   }
   function answer(text, index) {
-    const log = historyReply(text, () => {
+    const visit = visitReply(text);
+    if (visit) index = visit.topic;
+    const log = visit ? undefined : historyReply(text, () => {
       let current;
       try {
         const active = JSON.parse(localStorage.getItem('phusa_demo_active_session'));
@@ -121,9 +122,13 @@ export function mountAssistant(viewport) {
       } catch {}
       return { history: readProgress().sessions, current, plan: plan?.exercises };
     });
-    const query = log ? undefined : classQuery(text, index===7 ? undefined : lastQuery);
+    const query = visit || log ? undefined : classQuery(text, index===7 ? undefined : lastQuery);
     lastQuery=query;
-    const response = query || log ? undefined : responses[index];
+    const response = visit
+      ? visit.topic === 3
+        ? [visit.text, 'Xem thông báo', 'notifications']
+        : [visit.text, 'Xem mật độ phòng', 'home-d5']
+      : query || log ? undefined : responses[index];
     const first = thread.hidden;
     hub.classList.add('chatting');
     thread.hidden = follow.hidden = false;

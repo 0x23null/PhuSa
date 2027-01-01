@@ -1,3 +1,4 @@
+import { hoursText, publishedHours } from '@/data/visitDensity';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
@@ -193,7 +194,7 @@ export default function ProfileTabScreen() {
           </PressableScale>
           <View style={[styles.row, styles.divider]}>
             <Text style={[styles.rowTitle, { flex: 1 }]}>Giờ mở cửa</Text>
-            <Text style={[styles.rowSub, tabularNums]}>05:30 – 22:00</Text>
+            <Text style={[styles.rowSub, tabularNums]}>{hoursText(publishedHours.normal)}</Text>
           </View>
         </FadeSlideIn>
 
