@@ -17,10 +17,16 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -33,6 +39,25 @@ jobs:
 
       - name: Build static site
         run: npm run build
+
+      # Pages replaces the whole site. Always include the separately reviewed,
+      # noncommercial UI evaluation, never the tip of a moving review branch.
+      - name: Checkout pinned evaluation source
+        uses: actions/checkout@v4
+        with:
+          ref: aca294941dcd67c1f23b269fa62ef4cf5e256f5d
+          path: .evaluation-source
+          persist-credentials: false
+
+      - name: Assemble the evaluation subdirectory
+        working-directory: .evaluation-source
+        run: |
+          npm ci
+          npm run build -- --mode movekit-evaluation
+          grep -Fq 'MoveKit 3D · Bản đánh giá' dist/index.html
+          test -z "$(find dist -type f \( -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mov' \) -print -quit)"
+          test ! -e ../dist/evaluation
+          mv dist ../dist/evaluation
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
