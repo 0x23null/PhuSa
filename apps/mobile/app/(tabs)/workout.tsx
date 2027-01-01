@@ -1,3 +1,4 @@
+import { ExerciseDemo, ExerciseDemoHint } from '@/components/ExerciseDemo';
 import { normalVisits, quietVisit, chartLabel } from '@/data/visitDensity';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
@@ -141,6 +142,7 @@ const WorkoutContent = React.memo(function WorkoutContent({
               <Text style={styles.sectionLink}>Chỉnh giáo án</Text>
             </PressableScale>
           </View>
+          <ExerciseDemoHint />
           <ExerciseList exercises={todayPlan.exercises} onEdit={setEditingEx} />
         </FadeSlideIn>
       </ScrollView>
@@ -260,6 +262,7 @@ function ExerciseEditor({ editingEx, close }: { editingEx: ExerciseItem; close: 
           <Icon name="close" size={20} color={colors.charcoal} />
         </PressableScale>
       </View>
+      <ExerciseDemo exercise={editingEx} />
       <View style={styles.formGrid}>
         <View style={styles.field}>
           <Text style={styles.fieldLabel}>Số hiệp</Text>

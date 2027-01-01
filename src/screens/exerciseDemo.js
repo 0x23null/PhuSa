@@ -131,3 +131,11 @@ function openDemo(clip, trigger) {
     state('Chưa có video cho bài này.', '', null);
   }
 }
+
+export function demoHint(list) {
+  if (!local) return;
+  const hint = document.createElement('p');
+  hint.className = 'text-[13px] text-light-on-surface-muted';
+  hint.textContent = 'Chọn bài để xem mẫu 3D hoặc chỉnh mục tiêu.';
+  list.before(hint);
+}

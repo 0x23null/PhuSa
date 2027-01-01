@@ -1,3 +1,4 @@
+import { ExerciseDemo } from '@/components/ExerciseDemo';
 import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Icon } from './Icon';
@@ -244,6 +245,7 @@ function Details({ entry, exercises, editing, onSave }: Omit<Props, 'onClose'> &
   return (
     <ScrollView style={s.body} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Text style={s.title}>{item.name}</Text>
+      <ExerciseDemo exercise={item} />
       {entry && (
         <>
           <Text style={s.meta}>{entry.english}</Text>

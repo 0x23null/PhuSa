@@ -1,3 +1,4 @@
+import { ExerciseDemo } from '@/components/ExerciseDemo';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -133,6 +134,7 @@ export default function ActiveWorkoutScreen() {
             {curEx.weightKg > 0 ? `${curEx.weightKg} kg` : 'Không tạ'}
           </Text>
 
+          <ExerciseDemo exercise={curEx} dark />
           {/* Logged Sets */}
           <View style={styles.setsWrap}>
             {loggedSets.length > 0 &&

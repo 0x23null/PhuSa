@@ -1,4 +1,4 @@
-import { demoAfter } from '#exercise-demo';
+import { demoAfter, demoHint } from '#exercise-demo';
 import { normalVisits, quietVisit } from '../../apps/mobile/src/data/visitDensity.ts';
 export function mountWorkoutTab(viewport) {
   const get = (id) => viewport.querySelector('#' + id);
@@ -34,6 +34,7 @@ export function mountWorkoutTab(viewport) {
   } catch (_) {}
 
   const listEl = get('wt-exercise-list');
+  demoHint(listEl);
   const titleEl = get('wt-plan-title');
   const metaEl = get('wt-summary-meta');
   let editingIndex = 0;
