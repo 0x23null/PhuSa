@@ -1,3 +1,4 @@
+import { workoutDate } from '../data/workoutDate';
 import { catalog, fold } from '../data/exerciseCatalog';
 
 export const HISTORY_PROMPT = 'Lần trước tôi tập bài này bao nhiêu?';
@@ -81,7 +82,11 @@ function candidates(name: string): Item[] {
   const plain = fold(name);
   if (/^(bench( press)?|day nguc|chest press)$/.test(plain)) return presses;
   if (/^(flat bench( press)?|day nguc ngang|day nguc ghe phang)$/.test(plain)) return presses.slice(0, 2);
-  if (name === 'đẩy ngực tạ đơn') return presses.slice(1);
+  // Without tone marks, "ta don" can mean either tạ đơn or tạ đòn.
+  if (/^day (nguc )?ta don$/.test(plain)) {
+    if (name.endsWith(' đơn')) return presses.slice(1);
+    if (!name.endsWith(' đòn')) return presses;
+  }
   const exact = exercises.filter((e) => e.names.includes(name) || normalize(e.id) === name);
   if (exact.length) return exact;
   // A qualified request must never fall back to the other kind of equipment.
@@ -145,11 +150,6 @@ function when(s: Session) {
   const [y, m, d] = vn ? [+vn[3], +vn[2], +vn[1]] : [+iso![1], +iso![2], +iso![3]];
   const day = new Date(y, m - 1, d);
   if (day.getFullYear() === y && day.getMonth() === m - 1 && day.getDate() === d) return day.getTime();
-}
-function date(stamp?: number) {
-  if (stamp === undefined) return 'Không rõ ngày';
-  const d = new Date(stamp);
-  return [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((n) => String(n).padStart(2, '0')).join('/');
 }
 function result(ex: Exercise) {
   if (Array.isArray(ex.sets)) {
@@ -227,6 +227,6 @@ export function historyReply(text: string, read: () => Context): HistoryReply | 
   const weight = set.weight ? String(set.weight).replace('.', ',') + ' kg × ' : '';
   const detail = `${weight}${set.reps} ${set.unit}${set.weight ? '' : ' · Không tạ'}`;
   return {
-    text: `${item.name} · ${set.count} hiệp\n${set.count > 1 ? 'Hiệp cuối · ' : ''}${detail}\n${[title, date(stamp)].filter(Boolean).join(' · ')}`,
+    text: `${item.name} · ${set.count} hiệp\n${set.count > 1 ? 'Hiệp cuối · ' : ''}${detail}\n${[title, stamp === undefined ? 'Không rõ ngày' : workoutDate(stamp)].filter(Boolean).join(' · ')}`,
   };
 }

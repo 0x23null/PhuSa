@@ -461,3 +461,10 @@ Maintain this log in English. Keep the user interface in Vietnamese. Read [AGENT
 
 - Browser inspection of the actual Expo screen in a temporary React Native Web host found that the input's default intrinsic minimum put Send at x=321 at 320 px width. A single native-only minWidth rule keeps the existing button at x=255–297. Verified the new geometry. The production Vite composer already uses min-width 0.
 - 1e9eb66293af3b5f323f8cda965a9bc48a45b0aa passed 78 Node tests, six mounted scripts, QR, typecheck and offline export. A first run of the pre-existing mounted staff script checked its 25 ms loading state too early. The unchanged full rerun passed. Recheck native on this fix and compare the clean web artifact byte for byte with the artifact undergoing Chromium regression.
+
+### Dot assistant · Resume acceptance on codex/dot-assistant-history
+
+- Resumed exact 93ef173cc8e415087ea79955814ec30c5a00dcd3. Fetched main, dot and backup/post-user-plan-86e9b14 at 86e9b1477939576970a2c2abdd7ae9704b70960a. The sealed release is already recorded. No release or protected ref changes.
+- The unaccented Vietnamese press query now offers flat barbell, flat dumbbell and incline dumbbell. Explicit tạ đơn keeps the two dumbbell angles. Only query resolution changed. Stored legacy identity remains accent-sensitive. Added paired 62/24/18 kg fixture checks and touch coverage for both queries on the narrow Vite demo.
+- New Expo completions use the same local calendar formatter and completion timestamp as the answer. Kept the existing Hôm nay label, duration, older records and seed data. Added a mounted provider assertion for both dates.
+- Mounted staff QA now waits up to three seconds for the requested denial or the loaded picker without a stale denial, including remount. No product staff changes. Nine resolver cases and focused mounted provider and staff runs passed. Remaining checks include the expanded Chromium fixture, React Native Web host geometry and actions, and the complete candidate matrix.

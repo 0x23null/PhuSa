@@ -16,6 +16,7 @@ import {
   WorkoutHistoryItem,
   WorkoutRoutine,
 } from '@/data/demoData';
+import { workoutDate } from '@/data/workoutDate';
 import { feedbackKey } from '@/data/feedback';
 import { DEMO_STATE_KEY as STORAGE_KEY, demoRevision, readDemoState } from './demoRevision';
 
@@ -697,7 +698,7 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
       id: `session-${completedAt}`,
       completedAt,
       title: todayPlan.title,
-      dateLabel: 'Hôm nay · 26/12/2026',
+      dateLabel: `Hôm nay · ${workoutDate(completedAt)}`,
       shortDate: `Hôm nay · ${durationMin} phút · ${exerciseSummaries.length} bài`,
       durationMin,
       volumeKg: exerciseSummaries.reduce((sum, ex) => sum + ex.volumeKg, 0),

@@ -57,6 +57,23 @@ test('Canonical press IDs stay separate, including aliases and ambiguous or unsu
     assert.doesNotMatch(reply.text, /kg/);
   }
 });
+test('Press clarification retains all plausible equipment and angles until a choice is made', () => {
+  const bar = 'Đẩy tạ đòn ghế phẳng';
+  const flat = 'Đẩy tạ đơn ghế phẳng';
+  const incline = 'Đẩy tạ đơn ghế dốc trên';
+  for (const [prompt, expected] of [
+    ['Lần trước đẩy ngực tạ đơn bao nhiêu?', [[flat, 24], [incline, 18]]],
+    ['lan truoc day nguc ta don bao nhieu?', [[bar, 62], [flat, 24], [incline, 18]]],
+    ['day ta don ghe phang lan truoc?', [[bar, 62], [flat, 24]]],
+  ]) {
+    const reply = ask(prompt, lifts, { id: 'bp' });
+    assert.doesNotMatch(reply.text, /kg|[0-9]/);
+    assert.deepEqual(reply.choices, expected.map(([label]) => label));
+    for (const [choice, kg] of expected) {
+      assert.ok(ask(choice, lifts).text.includes(kg + ' kg × 8 lần'), choice);
+    }
+  }
+});
 test('Legacy aliases retain accents and cannot override a stored ID or invent a date', () => {
   const saved = [
     {

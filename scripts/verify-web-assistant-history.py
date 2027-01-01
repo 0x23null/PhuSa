@@ -28,7 +28,10 @@ def run(browser,w,h,motion):
             p.screenshot(path=OUT/f'{w}-{motion}-{name}.png')
     def ask(text=None,button=None):
         if button:
-            p.click(button)
+            if w < 768:
+                p.tap(button)
+            else:
+                p.click(button)
         else:
             composer.fill(text)
             composer.press('Enter')
@@ -95,6 +98,33 @@ def run(browser,w,h,motion):
             assert '19 kg' in ask('Incline Dumbbell Press')
             shot('short-keyboard')
         assert data()==before and not errors,errors
+        if w < 768 and motion == 'no-preference':
+            p.set_viewport_size(dict(width=w,height=h))
+            p.evaluate('''()=>{
+              const rows=JSON.parse(localStorage.phusa_demo_completed_sessions)
+              rows[2].exercises[0].sets[0].weight=18
+              localStorage.phusa_demo_completed_sessions=JSON.stringify(rows)
+            }''')
+            before=data()
+            bar=('Đẩy tạ đòn ghế phẳng',62)
+            flat=('Đẩy tạ đơn ghế phẳng',24)
+            incline=('Đẩy tạ đơn ghế dốc trên',18)
+            for prompt,choices in [
+                ('Lần trước đẩy ngực tạ đơn bao nhiêu?', [flat,incline]),
+                ('lan truoc day nguc ta don bao nhieu?', [bar,flat,incline]),
+            ]:
+                for i,(label,load) in enumerate(choices):
+                    answer=ask(prompt)
+                    assert 'Bạn muốn xem bài nào' in answer and 'kg' not in answer,answer
+                    chips=p.locator('#follow-ups button')
+                    assert chips.all_text_contents()==[name for name,_ in choices],chips.all_text_contents()
+                    if i==0:
+                        shot(f'choices-{len(choices)}')
+                    result=ask(button=f'#follow-ups button:has-text("{label}")')
+                    assert label in result and f'{load} kg × 8 lần' in result,result
+                    if len(choices)==3:
+                        shot(f'choice-{load}')
+            assert data()==before and not errors,errors
         print('PASS assistant history, real sets, prompt, keyboard, ambiguity and isolation',w,h,motion,flush=True)
     finally:
         p.close()

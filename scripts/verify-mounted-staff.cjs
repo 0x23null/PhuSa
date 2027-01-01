@@ -157,7 +157,18 @@ const flush = async (fn) => {
   r.flushSyncFromReconciler(fn);
   await new Promise((resolve) => setTimeout(resolve, 25));
 };
-const mount = () => flush(() => r.updateContainer(e(Screen), root, null));
+const mount = async () => {
+  r.flushSyncFromReconciler(() => r.updateContainer(e(Screen), root, null));
+  // Wait for the async desk load to commit the expected screen, even under CI load.
+  const denied = Object.keys(query).length > 0;
+  const ready = () => text().includes('Không có quyền') === denied && (denied || get('as:pt:3'));
+  const deadline = performance.now() + 3000;
+  while (!ready()) {
+    if (performance.now() >= deadline)
+      assert.fail(`Timed out waiting for ${denied ? 'denial' : 'role picker'} / ${text()}`);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+};
 const click = async (...ids) => {
   for (const id of ids) {
     assert.ok(get(id), id + ' / ' + text());
