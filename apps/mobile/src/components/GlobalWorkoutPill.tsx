@@ -12,6 +12,7 @@ const hidden = new Set([
   '/register',
   '/forgot-pin',
   '/active-workout',
+  '/workout-plan',
   '/assistant-hub',
   '/renewal',
   '/pt-packages',

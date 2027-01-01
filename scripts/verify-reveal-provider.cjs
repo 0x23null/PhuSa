@@ -110,6 +110,56 @@ const sync=fn=>r.flushSyncFromReconciler(fn);
  assert.equal(app.demoResetOnLaunch,false);assert.equal(app.hasOnboarded,true);assert.equal(app.isSignedIn,true);assert.equal(app.weeklyGoal,7);
  unmount();updates.updateId='release-2';mount();await new Promise(resolve=>setTimeout(resolve,40));
  assert.equal(app.demoResetOnLaunch,true);assert.equal(app.hasOnboarded,false);assert.equal(app.isSignedIn,false);assert.equal(app.weeklyGoal,5);
+ // Reuse the hydrated production provider and mount the real editor and picker.
+ const routes = [];
+ const primitives = {
+   PressableScale:'Pressable',
+   BottomSheetModal: ({visible,children})=>visible ? e('Modal',null,children) : null,
+ };
+ Object.assign(mocks,{
+   'react-native':{Keyboard:{dismiss:noop,addListener:()=>({remove:noop})},StyleSheet:{create:x=>x},Pressable:'Pressable',Text:'Text',
+     TextInput:'TextInput',ScrollView:'ScrollView',View:'View'},
+   'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
+   'expo-router':{useRouter:()=>({replace:path=>routes.push(path)})},
+   '@/components/MotionPrimitives':primitives,'./MotionPrimitives':primitives
+ });
+ const Editor=npm('./app/workout-plan').default;
+ const nodes=n=>[n,...(n.children||[]).flatMap(nodes)];
+ const text=n=>nodes(n).map(child=>child.value||'').join('');
+ const find=(type,match)=>{
+   const n=nodes(rootHost).find(x=>x.type===type && match(x));
+   assert(n, 'Missing '+type+' in '+text(rootHost).slice(0,220));return n;
+ };
+ const press=label=>sync(()=>find('Pressable',n=>n.props.accessibilityLabel===label || text(n).includes(label)).props.onPress());
+ const type=(label,value)=>sync(()=>find('TextInput',n=>n.props.accessibilityLabel===label).props.onChangeText(value));
+ sync(()=>r.updateContainer(e(AppStateProvider,null,e(App),e(Editor)),root,null));
+ const original=app.todayPlan;
+ press('Thêm bài');
+ const scroller=find('ScrollView',n=>n.props.keyboardDismissMode==='on-drag');
+ scroller.scrollTo=noop;
+ type('Tìm bài tập','RDL');
+ press('Romanian deadlift');
+ type('Hiệp','4');type('Lần','8-12');type('kg','12,5');
+ press('Thêm vào giáo án');
+ press('Chỉnh Romanian deadlift tạ đòn');
+ type('Hiệp','2');press('Lưu thay đổi');
+ press('Lưu & bắt đầu');
+ assert.equal(routes.at(-1),'/active-workout');
+ assert.equal(app.todayPlan.exercises.length,original.exercises.length+1);
+ const added=app.todayPlan.exercises.at(-1);
+ assert.deepEqual([added.id,added.reps,added.sets,added.weightKg],['rdl','8–12 lần',2,12.5]);
+ const running=app.activeWorkout;
+ sync(()=>{app.logWorkoutSet('rdl',12.5,8);app.minimizeWorkout()});
+ press('Xóa Romanian deadlift tạ đòn');
+ press('Lưu & tiếp tục');
+ assert.equal(app.activeWorkout.startedAt,running.startedAt);
+ assert.equal(app.activeWorkout.plan,running.plan);
+ assert.equal(app.activeWorkout.setsByExercise.rdl.length,1);
+ sync(()=>app.finishWorkout());
+ assert.equal(app.history[0].volumeKg,100);
+ assert.equal(app.history[0].exercises[0].name,added.name);
+ assert.deepEqual(app.todayPlan.exercises,original.exercises);
+ console.log('PASS mounted Expo editor, search, targets, save/start, remove while minimized, resume and finish');
  console.log('PASS actual mounted providers: no broad screen rerender from reveal triggers/dismissals, no overlay rerender on unrelated persisted state, exactly-once navigation/callbacks, repeat triggers ignored, stale callbacks ignored, reopen after clear, stable API, preview release resets once and same version preserves data');
  process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1)});

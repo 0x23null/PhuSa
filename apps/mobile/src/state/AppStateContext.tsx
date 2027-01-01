@@ -177,7 +177,7 @@ interface AppStateContextValue extends RevealActions {
   extendMembership: (months: number) => void;
   addPtSessions: (sessions: number) => void;
   // Workout session controls
-  startWorkout: (forceFresh?: boolean) => void;
+  startWorkout: (forceFresh?: boolean, savedPlan?: WorkoutRoutine) => void;
   minimizeWorkout: () => void;
   resumeWorkout: () => void;
   adjustRest: (seconds: number) => void;
@@ -598,17 +598,17 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
     INITIAL_ROUTINES[0];
 
   const startWorkout = useCallback(
-    (forceFresh = false) => {
+    (forceFresh = false, savedPlan = todayPlan) => {
       setActiveWorkout((prev) => {
         if (prev && !forceFresh) {
           return { ...prev, minimized: false };
         }
         return {
           startedAt: Date.now(),
-          plan: todayPlan,
+          plan: savedPlan,
           minimized: false,
           restUntil: 0,
-          routineTitle: todayPlan.title,
+          routineTitle: savedPlan.title,
           currentExerciseIndex: 0,
           setsByExercise: {},
         };
@@ -684,7 +684,7 @@ function PersistedAppStateProvider({ children }: { children: React.ReactNode }) 
       return [
         {
           name: ex.name,
-          summary: `${logged.length} hiệp · Hiệp cuối ${last.reps} lần · ${last.weightKg > 0 ? last.weightKg + ' kg' : 'Không tạ'}`,
+          summary: `${logged.length} hiệp · Hiệp cuối ${last.reps} ${ex.reps.includes('giây') ? 'giây' : 'lần'} · ${last.weightKg > 0 ? last.weightKg + ' kg' : 'Không tạ'}`,
           volumeKg: logged.reduce((sum, set) => sum + set.weightKg * set.reps, 0),
         },
       ];

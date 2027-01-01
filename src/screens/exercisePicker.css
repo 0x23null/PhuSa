@@ -1,0 +1,270 @@
+#picker-sheet .sheet-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: min(92%, 714px);
+  padding: 10px 20px max(12px, env(safe-area-inset-bottom));
+  background: #fffaf4;
+  color: #191816;
+  border-radius: 28px 28px 0 0;
+  overflow: hidden;
+}
+#picker-sheet .sheet-panel::before {
+  margin: 0 auto 6px;
+  flex-shrink: 0;
+}
+#picker-sheet header,
+.catalog-summary,
+#picker-info dl div,
+#picker-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#picker-sheet h2 {
+  font-size: 21px;
+  font-weight: 750;
+  flex: 1;
+}
+#picker-sheet header button {
+  width: 40px;
+  height: 44px;
+  line-height: 0;
+  border-radius: 50%;
+}
+#close-picker-btn {
+  margin-right: -8px;
+}
+#picker-browser:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  padding-top: 10px;
+}
+#picker-sheet input,
+#picker-sheet select,
+.catalog-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #d8cfc4;
+  border-radius: 14px;
+  background-color: #fffdf9;
+  color: #35251d;
+  font-size: 16px;
+  font-weight: 500;
+}
+#picker-sheet select {
+  font-size: 14px;
+  padding-right: 28px;
+}
+#picker-sheet select:has(option:checked:not([value=''])) {
+  border-color: #986446;
+  background-color: #f8e6d5;
+}
+#picker-sheet :focus-visible {
+  outline: 2px solid #986446;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+.catalog-filters,
+.catalog-fields {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.catalog-fields label {
+  flex: 1;
+  min-width: 0;
+  color: #73665e;
+  font-size: 13px;
+}
+.catalog-fields input {
+  margin-top: 5px;
+  color: #191816;
+}
+.catalog-summary {
+  font-size: 13px;
+  height: 42px;
+  color: #73665e;
+  flex: none;
+}
+.catalog-summary button {
+  color: #874623;
+  height: 100%;
+  font-weight: 600;
+}
+#picker-list,
+#picker-info {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  scrollbar-width: thin;
+}
+#picker-list button {
+  text-align: left;
+  width: 100%;
+  padding: 13px 0;
+  border-top: 1px solid #e5dbcd;
+}
+#picker-list button:hover {
+  background: #f8f1e8;
+}
+#picker-list strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+#picker-list small,
+#picker-list .material-symbols-outlined {
+  color: #73665e;
+}
+#picker-list small {
+  display: block;
+  font-size: 13px;
+  margin-top: 4px;
+}
+#picker-list .material-symbols-outlined {
+  font-size: 19px;
+}
+#picker-list button > span:first-child {
+  flex: 1;
+}
+#picker-list .in-plan,
+#picker-info .in-plan {
+  color: #385e56;
+  font-weight: 600;
+}
+#picker-credit {
+  color: #73665e;
+  border-top: 1px solid #e5dbcd;
+  font-size: 12px;
+  min-height: 40px;
+}
+#picker-list p {
+  color: #73665e;
+  text-align: center;
+  margin-top: 36px;
+  font-size: 15px;
+}
+#picker-info h3 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 18px 0 6px;
+}
+#picker-info p {
+  color: #73665e;
+  font-size: 14px;
+}
+#picker-info dl {
+  margin: 22px 0;
+  font-size: 14px;
+}
+#picker-info dl div {
+  padding: 12px 0;
+  border-bottom: 1px solid #e5dbcd;
+}
+#picker-info dt {
+  color: #73665e;
+  flex: none;
+}
+#picker-info dd {
+  text-align: right;
+  font-weight: 600;
+}
+#picker-info form button {
+  background: #35251d;
+  color: #fffaf4;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 28px;
+  font-weight: 600;
+  margin-top: 20px;
+}
+#picker-info [role='alert'] {
+  color: #a33715;
+  margin-top: 6px;
+}
+.catalog-source {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+  user-select: text;
+}
+#open-picker-btn {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+#plan-exercise-list input {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  text-align: right;
+  background: none;
+  border: none;
+  font-size: 14px;
+}
+#plan-exercise-list label {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid #d8cfc4;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #73665e;
+}
+#plan-exercise-list input {
+  color: #191816;
+}
+@media (max-width: 355px), (max-height: 620px) {
+  #picker-sheet .sheet-panel {
+    padding: 8px 15px;
+    height: 96%;
+  }
+  #picker-browser:not([hidden]) {
+    padding-top: 3px;
+  }
+  #picker-info dl {
+    margin: 10px 0;
+  }
+  #picker-info dl div {
+    padding: 9px 0;
+  }
+  #picker-info h3 {
+    margin-top: 5px;
+    font-size: 20px;
+  }
+  #picker-credit {
+    font-size: 11px;
+  }
+  #open-picker-btn {
+    font-size: 13px;
+  }
+  #plan-exercise-list label {
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 420px) {
+  #picker-sheet .sheet-panel {
+    overflow: auto;
+  }
+  #picker-browser:not([hidden]),
+  #picker-info {
+    flex: none;
+  }
+  #picker-list {
+    flex: none;
+    max-height: 210px;
+  }
+}
+#picker-sheet .sheet-panel:has(#picker-browser[hidden]) { height:auto; max-height:96%; }
+#plan-exercise-list input:focus { box-shadow:none; outline:none }
+#plan-exercise-list label:focus-within { border-color:#986446 }
+#device-screen:has(#picker-sheet:not([hidden])) #admin-notice { visibility:hidden }

@@ -23,6 +23,12 @@ export function mountWorkoutTab(viewport) {
     const saved = localStorage.getItem('phusa_demo_plan');
     const data = saved && JSON.parse(saved);
     if (Array.isArray(data?.exercises) && data.exercises.length) plan = data;
+    const active = JSON.parse(localStorage.getItem('phusa_demo_active_session') || 'null');
+    if (active?.exercises?.length) {
+      const button = get('wt-start-btn');
+      button.setAttribute('href', '../active-workout/ActiveWorkout.html');
+      button.firstElementChild.textContent = 'Tiếp tục';
+    }
   } catch (_) {}
 
   const listEl = get('wt-exercise-list');
@@ -39,7 +45,7 @@ export function mountWorkoutTab(viewport) {
 
   function updateRow(btn, ex) {
     btn.querySelector('strong').textContent = ex.name;
-    btn.querySelector('small').textContent = `${ex.sets} hiệp × ${ex.reps} lần`;
+    btn.querySelector('small').textContent = `${ex.sets} hiệp × ${ex.reps}${/giây|\//.test(ex.reps) ? "" : " lần"}`;
     btn.querySelector('.exercise-weight').textContent =
       ex.weight > 0 ? `${ex.weight} kg` : 'Không tạ';
   }
@@ -130,7 +136,7 @@ export function mountWorkoutTab(viewport) {
     exSheet.hidden = true;
   });
   get('save-ex-btn').addEventListener('click', () => {
-    plan.exercises[editingIndex].sets = Math.max(1, parseInt(get('ex-edit-sets').value || 3, 10));
+    plan.exercises[editingIndex].sets = Math.min(10, Math.max(1, Number.parseInt(get('ex-edit-sets').value, 10) || 3));
     plan.exercises[editingIndex].reps = get('ex-edit-reps').value || '10';
     plan.exercises[editingIndex].weight = Math.max(0, parseFloat(get('ex-edit-weight').value || 0));
     localStorage.setItem('phusa_demo_plan', JSON.stringify(plan));
